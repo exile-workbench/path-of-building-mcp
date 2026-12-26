@@ -3,8 +3,14 @@ import type { Game, Spend } from '@exile-workbench/contracts';
 import { firstOf } from '../../commands/words.ts';
 import { numberText } from '../../answers/value.ts';
 import type { EquippedItem, SkillGroup } from '../../engine/protocol.ts';
-import { SPEND_LIMITS, type ItemPrice, type KnownPrice, type NotPriced } from '../types.ts';
-import { priceText } from './answer.ts';
+import {
+  SPEND_LIMITS,
+  type CorruptedCopies,
+  type ItemPrice,
+  type KnownPrice,
+  type NotPriced,
+} from '../types.ts';
+import { CORRUPTED_RULE, priceText } from './answer.ts';
 import {
   buildGems,
   gemAsks,
@@ -16,6 +22,7 @@ import {
   type WornItem,
 } from './build-items.ts';
 import type { NamedAsk } from './by-name.ts';
+import { withCorrupted } from './corrupted-copies.ts';
 
 type BuildPriceAsk = {
   readonly game: Game;
@@ -30,6 +37,8 @@ type BuildPriceAsk = {
     signal: AbortSignal,
   ) => Promise<ReadonlyMap<string, ItemPrice>>;
   readonly one: (item: EquippedItem, signal: AbortSignal) => Promise<ItemPrice>;
+  /** What corrupted copies of a unique ask, for one search. */
+  readonly corrupted: (item: EquippedItem, signal: AbortSignal) => Promise<CorruptedCopies>;
   readonly anoint: (recipe: readonly string[] | null, signal: AbortSignal) => Promise<ItemPrice>;
   /** What the command paid so far. */
   readonly spend: () => Spend;
@@ -110,14 +119,19 @@ const anointPrices = async (
   return prices;
 };
 
-/** The price of an item by its name. Null for one that has to be searched: a rare, or a unique poe.ninja does not list. */
+/** A PoE2 unique's price that is not of corrupted copies. */
+const isOfOthers = (price: ItemPrice | null | undefined): boolean =>
+  price?.kind === 'priced' && price.copies !== undefined && price.copies.of !== 'corrupted';
+
+/** The price of an item by its name. Null for one that has to be searched: a rare, a unique poe.ninja does not list, or one it lists by other copies. */
 const priceByItsName = (entry: WornItem, named: Named): ItemPrice | null => {
   const ask = itemAsks(entry).find(({ kind }) => kind === 'unique');
   if (ask === undefined) {
     return null;
   }
   const price = named.get(ask.key) ?? notReached(ENDED);
-  return price.kind === 'not-priced' && price.code === 'not-listed'
+  const isUnlisted = price.kind === 'not-priced' && price.code === 'not-listed';
+  return isUnlisted || (isOfOthers(price) && entry.item.states.includes('corrupted'))
     ? null
     : namedItemPrice(entry, price);
 };
@@ -144,6 +158,28 @@ const searchedPrices = async (
   }
   return prices;
 };
+
+/** What corrupted copies of the uniques poe.ninja lists ask, after every search for an item itself. One it does not list has them from its own search. */
+const corruptedBeside = async (
+  entries: readonly WornItem[],
+  { corrupted, report, signal }: BuildPriceAsk,
+  told: (soFar: Beside) => void,
+): Promise<Beside> => {
+  const beside = new Map<WornItem, CorruptedCopies>();
+  for (const entry of entries) {
+    if (!isOver(signal)) {
+      report(`asking for corrupted copies: ${entry.name}`);
+      const copies = await unlessEnded(async () => corrupted(entry.item, signal), signal);
+      if (copies !== null) {
+        beside.set(entry, copies);
+        told(beside);
+      }
+    }
+  }
+  return beside;
+};
+
+type Beside = ReadonlyMap<WornItem, CorruptedCopies>;
 
 const isSearched = (price: ItemPrice): boolean =>
   price.kind === 'priced' && price.source.kind !== 'poe.ninja';
@@ -187,34 +223,43 @@ export const priceBuild = async (ask: BuildPriceAsk): Promise<BuildPrice> => {
   const named = await namedPrices(asks, ask);
   const anoints = await anointPrices(worn, ask);
   const byItsName = new Map(worn.map((entry) => [entry, priceByItsName(entry, named)]));
-  const priceWith = (searched: Searched, run: BuildPrice['run']): BuildPrice => ({
+  const priceOf = (
+    entry: WornItem,
+    { searched, beside, run }: { searched: Searched; beside: Beside; run: BuildPrice['run'] },
+  ): ItemPrice => {
+    const price =
+      byItsName.get(entry) ??
+      searched.get(entry) ??
+      notReached(run === 'running' ? NOT_YET : ENDED);
+    const copies = beside.get(entry);
+    return copies === undefined ? price : withCorrupted(price, copies);
+  };
+  const priceWith = (searched: Searched, beside: Beside, run: BuildPrice['run']): BuildPrice => ({
     parts: [
       ...worn.flatMap((entry) =>
-        itemParts(
-          entry,
-          byItsName.get(entry) ??
-            searched.get(entry) ??
-            notReached(run === 'running' ? NOT_YET : ENDED),
-          {
-            named,
-            anoints,
-          },
-        ),
+        itemParts(entry, priceOf(entry, { searched, beside, run }), { named, anoints }),
       ),
       ...gems.map((gem) => gemPart(gem, named, game)),
     ],
     spend: spend(),
     run,
   });
-  ask.ready(priceWith(new Map(), 'running'));
+  ask.ready(priceWith(new Map(), new Map(), 'running'));
   const searched = await searchedPrices(
     worn.filter((entry) => byItsName.get(entry) === null),
     ask,
     (soFar) => {
-      ask.ready(priceWith(soFar, 'running'));
+      ask.ready(priceWith(soFar, new Map(), 'running'));
     },
   );
-  return priceWith(searched, signal.aborted ? 'ended' : 'whole');
+  const beside = await corruptedBeside(
+    worn.filter((entry) => isOfOthers(byItsName.get(entry))),
+    ask,
+    (soFar) => {
+      ask.ready(priceWith(searched, soFar, 'running'));
+    },
+  );
+  return priceWith(searched, beside, signal.aborted ? 'ended' : 'whole');
 };
 
 type PricedPart = BuildPart & { readonly price: KnownPrice };
@@ -297,20 +342,35 @@ const spendText = ({ spend, run }: BuildPrice): string => {
 const AGAIN =
   'The same call again goes on with what was not reached: a search of the last 60 minutes is answered from the archive and is not paid twice';
 
+/** Its own price or the one of its corrupted copies was not reached. */
+const isCut = ({ price }: BuildPart): boolean => {
+  if (price.kind === 'not-priced') {
+    return price.code === 'not-reached';
+  }
+  const { copies } = price;
+  return (
+    copies !== undefined &&
+    copies.of !== 'corrupted' &&
+    (copies.corrupted === null || copies.corrupted.kind === 'not-reached')
+  );
+};
+
 /** The rows of the answer, the total first. */
 export const buildPriceRows = (price: BuildPrice, nowMs: number): readonly string[] => {
   const { sure, guessed, leftOut, shown } = totalOf(price.parts);
   if (price.parts.length === 0) {
     return ['The active sets hold no item and no gem: there is nothing to price'];
   }
-  const isReached = leftOut.every((part) => part.price.code !== 'not-reached');
   return [
     `Price of the build, ${thingsText([...sure, ...guessed, ...leftOut])} in three parts that share none:`,
     `1. Sure: ${sumText(sure)}`,
     `2. Guessed or calculated: ${sumText(guessed)}`,
     `3. Left out: ${leftOutText(leftOut)}`,
     spendText(price),
-    ...(isReached ? [] : [AGAIN]),
+    ...([...sure, ...guessed, ...leftOut].some(isCut) ? [AGAIN] : []),
+    ...(price.parts.some(({ price: each }) => each.kind === 'priced' && each.copies !== undefined)
+      ? [CORRUPTED_RULE]
+      : []),
     ...section(
       'Sure:',
       sure.map((part) => partRow(part, nowMs)),

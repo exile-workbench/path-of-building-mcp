@@ -1,6 +1,7 @@
 -- The list `uniques`: the uniques of PoB's own database that go into a slot, each as its text reads.
 local changes = require("ew.changes")
 local lists = require("ew.list")
+local squire = require("ew.squire")
 
 -- The names of the version and the variants PoB has chosen, in the order it lists them.
 local function chosen(item)
@@ -37,12 +38,16 @@ end
 lists.named.uniques = {
 	read = function(ask)
 		local tab = build.itemsTab
-		if not tab.slots[ask.slot] then
-			changes.refuse("unknown-slot", "the build has no slot " .. ask.slot)
-		end
+		local slot = squire.slotOf(ask.slot) or changes.refuse("unknown-slot", "the build has no slot " .. ask.slot)
 		local rows = { }
 		for name, item in pairs(main.uniqueDB.list) do
-			if tab:IsItemValidForSlot(item, ask.slot) then
+			local fits
+			if slot.accepts then
+				fits = slot.accepts(item)
+			else
+				fits = tab:IsItemValidForSlot(item, ask.slot)
+			end
+			if fits then
 				local change = { kind = "item", slot = ask.slot, text = item:BuildRaw(), carry = { } }
 				rows[#rows + 1] = { id = name, name = StripEscapes(name), changes = { change }, marks = marksOf(item) }
 			end

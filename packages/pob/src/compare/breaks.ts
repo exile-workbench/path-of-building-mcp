@@ -1,6 +1,6 @@
 // What a change breaks: a need no longer met, a cost no longer paid, a limit passed, a cap or an immunity lost, a main skill that moved.
 import type { Game } from '@exile-workbench/contracts';
-import { isHisSlot } from '../answers/squire.ts';
+import { HIS_OUTPUT, hisLacks, isHisSlot, NEED_WORDS } from '../answers/squire.ts';
 import { numberOf, numberText, plainText, valueOf, valueText } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import { listOf } from '../commands/words.ts';
@@ -19,6 +19,8 @@ import type { Loss, Wearable } from '../measure/row.ts';
 import { poe1Breaks } from './breaks-poe1.ts';
 import { poe2Breaks } from './breaks-poe2.ts';
 import type { BreakKind, BreakTable, Immunity, Marker, WarningRule } from './breaks-poe2.ts';
+import { ATTRIBUTES, itemsThatCame, missingOf } from './wear.ts';
+import type { Missing } from './wear.ts';
 
 /** A measured change: the build before it, after it, and what the engine said of it. */
 export type Tried = {
@@ -60,57 +62,7 @@ const fell = (from: number, to: number): boolean =>
 export const itemTitle = ({ name, base }: Pick<EquippedItem, 'name' | 'base'>): string =>
   name === '' ? base : `${name}, ${base}`;
 
-const itemIn = ({ items }: BuildFacts, slot: string): EquippedItem | undefined =>
-  items.find((item) => item.slot === slot);
-
-/** The same item with another anoint or other runes: nobody puts a new one on. */
-const isRedressed = (worn: EquippedItem, now: EquippedItem): boolean => {
-  const own = ({ name, base, rarity, lines }: EquippedItem): string =>
-    JSON.stringify([
-      name,
-      base,
-      rarity,
-      lines.filter(({ section }) => section !== 'enchant' && section !== 'rune'),
-    ]);
-  return own(worn) === own(now);
-};
-
-const itemsThatCame = ({ base, after, notes }: Tried): readonly EquippedItem[] =>
-  notes.touched.flatMap((touched) => {
-    // What a Squire's item asks for is no need of the character.
-    const isWorn = touched.kind === 'slot' && !isHisSlot(touched.slot);
-    const now = isWorn ? itemIn(after.facts, touched.slot) : undefined;
-    const worn = now === undefined ? undefined : itemIn(base.facts, now.slot);
-    return now === undefined || (worn !== undefined && isRedressed(worn, now)) ? [] : [now];
-  });
-
-type Missing = Extract<Wearable, { readonly ok: false }>['missing'][number];
-
-const ATTRIBUTES = [
-  { what: 'str', output: 'Str', word: 'Strength' },
-  { what: 'dex', output: 'Dex', word: 'Dexterity' },
-  { what: 'int', output: 'Int', word: 'Intelligence' },
-] as const;
-
-const missingOf = (item: EquippedItem, { outputs, facts }: Measurement): readonly Missing[] => {
-  const { level } = facts.identity;
-  const isShort = (output: string, need: number, have: number): boolean => {
-    // PoB counts the needs of what is in use, with all that lowers or ignores them. The rest is compared as it stands.
-    const counted = numberOf(outputs, `Req${output}`) ?? 0;
-    return need > have && (item.use !== 'on' || counted > have);
-  };
-  return [
-    ...(item.requires.level > level
-      ? [{ what: 'level', need: item.requires.level, have: level } as const]
-      : []),
-    ...ATTRIBUTES.flatMap(({ what, output }) => {
-      const [need, have] = [item.requires[what], numberOf(outputs, output) ?? 0];
-      return isShort(output, need, have) ? [{ what, need, have }] : [];
-    }),
-  ];
-};
-
-/** Whether the character can wear today what the changes put on. Null when they put nothing on. */
+/** Whether the character, or the Squire, can wear today what the changes put on. Null when they put nothing on. */
 export const wearableOf = (tried: Tried): Wearable | null => {
   const came = itemsThatCame(tried);
   const missing = came.flatMap((item) => missingOf(item, tried.after));
@@ -120,29 +72,50 @@ export const wearableOf = (tried: Tried): Wearable | null => {
   return missing.length === 0 ? { ok: true } : { ok: false, missing };
 };
 
-const NEED_WORDS = {
-  level: 'level',
-  str: 'Strength',
-  dex: 'Dexterity',
-  int: 'Intelligence',
-} as const;
+/** His items stand with their slot: the character can wear one of the same name. */
+export const wornTitle = (item: EquippedItem): string =>
+  isHisSlot(item.slot) ? `${itemTitle(item)} (${item.slot})` : itemTitle(item);
+
+const hadBefore = (item: EquippedItem, what: Missing['what'], tried: Tried): AnswerValue | null => {
+  const { identity, squire } = tried.base.facts;
+  const isHis = isHisSlot(item.slot);
+  if (what === 'level') {
+    const level = isHis ? (squire?.level ?? null) : identity.level;
+    return level === null ? null : said(level);
+  }
+  const output = ATTRIBUTES.find((each) => each.what === what)?.output ?? '';
+  return outputEnds(tried, isHis ? `${HIS_OUTPUT}${output}` : output).from;
+};
 
 const wearBreaks = (tried: Tried): readonly Break[] =>
   itemsThatCame(tried).flatMap((item) =>
     missingOf(item, tried.after).map(({ what, need, have }) =>
       broken(
         'requirement',
-        `cannot be worn now: ${itemTitle(item)} asks for ${NEED_WORDS[what]} ${numberText(need)}`,
-        {
-          from:
-            what === 'level'
-              ? said(tried.base.facts.identity.level)
-              : outputEnds(tried, ATTRIBUTES.find((each) => each.what === what)?.output ?? '').from,
-          to: said(have),
-        },
+        `cannot be worn now: ${wornTitle(item)} asks for ${NEED_WORDS[what]} ${numberText(need)}`,
+        { from: hadBefore(item, what, tried), to: said(have) },
       ),
     ),
   );
+
+/** What the Squire wore already and lacks the level or the attribute for since the change: PoB warns of no need of his. */
+const hisNeedBreaks = (tried: Tried): readonly Break[] => {
+  const came = itemsThatCame(tried);
+  const before = hisLacks(tried.base.facts);
+  return hisLacks(tried.after.facts)
+    .filter(
+      ({ item, what }) =>
+        !came.includes(item) &&
+        !before.some((lack) => lack.item.slot === item.slot && lack.what === what),
+    )
+    .map(({ item, what, need, have }) =>
+      broken(
+        'requirement',
+        `not enough ${NEED_WORDS[what]} for ${wornTitle(item)}, which asks for ${numberText(need)}`,
+        { from: hadBefore(item, what, tried), to: said(have) },
+      ),
+    );
+};
 
 export const namesIn = (
   { pattern, lists }: WarningRule,
@@ -192,10 +165,12 @@ const needBreaks = (rule: WarningRule, tried: Tried): readonly Break[] => {
   // What `wearBreaks` says of a new item is not said twice.
   const told = new Set(
     itemsThatCame(tried)
-      .filter((item) =>
-        missingOf(item, after).some(({ what }) =>
-          ATTRIBUTES.some((a) => a.what === what && a.output === ends),
-        ),
+      .filter(
+        (item) =>
+          !isHisSlot(item.slot) &&
+          missingOf(item, after).some(({ what }) =>
+            ATTRIBUTES.some((a) => a.what === what && a.output === ends),
+          ),
       )
       .map(itemTitle),
   );
@@ -446,6 +421,7 @@ export const breaksOf = (game: Game, tried: Tried): readonly Break[] => {
   const table = game === 'poe1' ? poe1Breaks() : poe2Breaks();
   const warned = [
     ...wearBreaks(tried),
+    ...hisNeedBreaks(tried),
     ...table.warnings.flatMap((rule) => ruleBreaks(rule, tried)),
     ...unknownWarnings(table, tried),
   ];

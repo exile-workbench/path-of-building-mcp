@@ -209,14 +209,30 @@ export const queryOf = (plan: SlotPlan, look: Exclude<LookId, UniqueLook>): Trad
   );
 };
 
+type NamedQuery = Extract<TradeQuery, { readonly query: { readonly name: string } }>;
+
 /** A unique by the game's own name and base, the cheapest first. */
 export const uniqueQueryOf = (
   plan: Pick<SlotPlan, 'limits' | 'cap'>,
   { name, base }: { readonly name: string; readonly base: string },
-): TradeQuery => ({
+): NamedQuery => ({
   query: { ...headOf(plan, { filters: { rarity: { option: 'unique' } } }), name, type: base },
   sort: CHEAPEST,
 });
+
+/** The corrupted copies of a unique at any price, the cheapest first. */
+export const corruptedQueryOf = (unique: {
+  readonly name: string;
+  readonly base: string;
+}): TradeQuery => {
+  const { query, sort } = uniqueQueryOf({ limits: { kind: 'later' }, cap: null }, unique);
+  const { misc_filters: misc } = query.filters;
+  const corrupted = { filters: { ...misc.filters, corrupted: { option: 'true' } } } as const;
+  return {
+    query: { ...query, filters: { ...query.filters, misc_filters: corrupted } },
+    sort,
+  };
+};
 
 type MustPlan = Pick<SlotPlan, 'row' | 'must' | 'limits' | 'cap'>;
 

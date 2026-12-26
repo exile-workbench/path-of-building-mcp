@@ -16,6 +16,8 @@ type NinjaStashLine = {
   readonly baseType?: string;
   readonly primaryValue?: number;
   readonly listingCount?: number;
+  /** Whether the line prices corrupted copies: poe.ninja has one line a name and base, never both kinds. */
+  readonly corrupted?: boolean;
   readonly detailsId?: string;
   readonly sparkLine?: { readonly [member: string]: unknown };
   readonly [member: string]: unknown;
@@ -42,6 +44,7 @@ const ninjaStashOverviewRaw = z.looseObject({
       baseType: z.string().exactOptional(),
       primaryValue: z.number().exactOptional(),
       listingCount: z.number().exactOptional(),
+      corrupted: z.boolean().exactOptional(),
       detailsId: z.string().exactOptional(),
       sparkLine: z.looseObject({}).exactOptional(),
     }),

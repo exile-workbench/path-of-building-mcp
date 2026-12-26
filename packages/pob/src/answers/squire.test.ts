@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { assumptionsOf } from '../config/sources.ts';
 import { itemWithLines } from '../engine/equipped-item.testkit.ts';
 import type { BuildFacts, PobValue } from '../engine/protocol.ts';
+import { HIS_FACTS as geared } from '../engine/squire-facts.testkit.ts';
 import type { SquireFacts } from '../engine/squire-facts.ts';
 import { corpusState } from './answers.testkit.ts';
 import { squireBasis, squireBasisRows } from './squire.ts';
@@ -21,7 +22,6 @@ const factsWith = (
   const config = { ...facts.config, input: new Map(input), placeholder, read: READ };
   return { ...facts, squire, config };
 };
-const geared = { itemSetId: 2, itemSet: 'sq', skill: 'Sunder', disabled: null, read: [] } as const;
 
 const rowsOf = (facts: BuildFacts): readonly string[] => squireBasisRows(squireBasis(facts).squire);
 
@@ -121,6 +121,37 @@ describe('the conditions of the Squire', () => {
       factsWith({ ...geared, disabled: 'Main Hand weapon is not usable' }, []),
     );
     expect(first).toContain('Sunder, which he cannot use: Main Hand weapon is not usable');
+  });
+});
+
+describe('what his items ask for', () => {
+  const LEVEL_AND_ATTRIBUTES =
+    "The Squire is level 67 and has Strength 610 (gem 96, gems in it 50, gear 17, else 447), Dexterity 88 (gem 48, gems in it 25, gear 15), Intelligence 96 (gem 96). His items are judged by these, never by the character's own. gem = the level and quality of Summon Squire, else = increases, and what a passive of the character shares with him";
+
+  it('stands beside his own level and attributes, each with where it comes from', () => {
+    const rows = rowsOf(factsWith(geared, []));
+    expect(rows).toContain(LEVEL_AND_ATTRIBUTES);
+    expect(rows.join('\n')).not.toContain('what his items ask for');
+    expect(rows.join('\n')).not.toContain('cannot wear');
+  });
+
+  it('is named with what he has where he does not meet it', () => {
+    const unmet = [
+      { slot: 'Squire Weapon 1', what: 'level', need: 78, have: 67 },
+      { slot: 'Squire Weapon 1', what: 'dex', need: 127, have: 88 },
+    ] as const;
+    const staff = itemWithLines('Squire Weapon 1', []);
+    const facts = { ...factsWith({ ...geared, unmet }, []), items: [staff] };
+    expect(rowsOf(facts)).toContain(
+      `The Squire cannot wear now, though the numbers count it: ${staff.base} (Squire Weapon 1) asks for level 78, he has 67; ${staff.base} (Squire Weapon 1) asks for Dexterity 127, he has 88`,
+    );
+  });
+
+  it('is not known where Path of Building gave no attributes of his', () => {
+    const rows = rowsOf(factsWith({ ...geared, level: null, attributes: null }, []));
+    expect(rows).toContain(
+      'Not known: whether the Squire meets what his items ask for, Path of Building gave no level and no attributes of his',
+    );
   });
 });
 

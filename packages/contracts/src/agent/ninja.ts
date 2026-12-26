@@ -181,6 +181,8 @@ export type AgentNinjaPricePoe2 = {
     readonly listingCount: number | null;
   }[];
   readonly thin?: true;
+  /** A unique: whether the price is of corrupted copies. Absent = not known. */
+  readonly corrupted?: boolean;
   readonly warning?: string;
 };
 
@@ -204,6 +206,7 @@ const agentNinjaPricePoe2Raw = z.strictObject({
     }),
   ),
   thin: z.literal(true).exactOptional(),
+  corrupted: z.boolean().exactOptional(),
   warning: z.string().exactOptional(),
 });
 

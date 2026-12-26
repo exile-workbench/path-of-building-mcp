@@ -49,6 +49,10 @@ export const twoSkillsXml = (used: number | null): string => {
   );
 };
 
+/** The character at level 60: his passive grants the gem at level 14 then, which gives the Squire 84 of each attribute and not 120. */
+export const weakXml = (): string =>
+  swapped(squireXml(), ['className="Duelist" level="96"', 'className="Duelist" level="60"']);
+
 /** The gem names no set, as in a code of a site that does not know him: PoB takes the player's then. */
 export const noGearXml = (): string =>
   squireXml()

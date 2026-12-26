@@ -194,7 +194,7 @@ kinds.config = {
 }
 
 -- PoB makes a group's skills anew in every pass: the same skill is the same effect of the same gem.
-local function isSameSkill(a, b)
+function changes.isSameSkill(a, b)
 	return a and a.activeEffect.srcInstance == b.activeEffect.srcInstance and a.activeEffect.grantedEffect == b.activeEffect.grantedEffect
 end
 
@@ -217,7 +217,7 @@ kinds["main-skill"] = {
 			refuse("not-applied", "PoB did not take the skill group " .. change.group .. " as the main one")
 		end
 		-- PoB takes the last skill of the group when the asked one does not exist.
-		if group.mainActiveSkill ~= change.skill or not isSameSkill(group.displaySkillList[change.skill], measured) then
+		if group.mainActiveSkill ~= change.skill or not changes.isSameSkill(group.displaySkillList[change.skill], measured) then
 			refuse("unknown-skill", "the skill group " .. change.group .. " has no active skill " .. change.skill)
 		end
 	end,

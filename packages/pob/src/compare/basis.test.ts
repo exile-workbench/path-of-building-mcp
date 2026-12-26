@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import type { ConfigOption, PobValue } from '../engine/protocol.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import { configDifferences, groundOf } from './basis.ts';
 import type { Standing } from './basis.ts';
 import { worn } from './compare.testkit.ts';
@@ -121,7 +122,7 @@ describe('the ground of another build', () => {
 // PoB shows an option by the pass of the main skill, and a line of his gear is read by his own pass alone.
 it('counts an option that only the Squire reads among those that differ for real', () => {
   const name = 'conditionLowLife';
-  const his = { itemSetId: 2, itemSet: 'sq', skill: 'Sunder', disabled: null, read: [name] };
+  const his = { ...HIS_FACTS, read: [name] };
   const mine = { ...standing({ input: { [name]: true } }), squire: his };
   const { real, unread } = configDifferences(mine, standing({}), OPTIONS);
 

@@ -7,8 +7,8 @@ import { aloneCommands, NO_DOORS, NO_MARKET } from './alone.ts';
 const signal = new AbortController().signal;
 
 describe('the commands of the server alone', () => {
-  it('are all but the four that ask a site for characters or prices, in the same order', () => {
-    const needSite = ['upgrades', 'listing', 'price', 'characters'];
+  it('are all but the five that ask a site for characters or prices, in the same order', () => {
+    const needSite = ['upgrades', 'outfit', 'listing', 'price', 'characters'];
 
     expect(aloneCommands().map(({ name }) => name)).toEqual(
       POB_COMMANDS.map(({ name }) => name).filter((name) => !needSite.includes(name)),

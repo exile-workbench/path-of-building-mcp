@@ -85,6 +85,12 @@ export const meleeRows = (word: 'Hand' | 'Handed'): SlotTable['rows'] => {
   return Object.fromEntries(rows);
 };
 
+/** What PoB lets no Squire hold: he takes a shield or a melee weapon that is no talisman (`itemLib.canEquipMinionWeapon`). */
+export const NOT_FOR_SQUIRE: readonly string[] = [
+  ...['Bow', 'Crossbow', 'Staff', 'Wand', 'Sceptre', 'Trap', 'Talisman'],
+  ...['Quiver', 'Focus'],
+] as const;
+
 /** The weapons PoE2 alone has, or that go by rules of their own here. */
 const weaponRows = (): SlotTable['rows'] => ({
   Sceptre: {

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { ListRow } from '../engine/protocol.ts';
 import { refusal } from './market.testkit.ts';
 import type { SearchAsk } from './port.ts';
-import { list } from './price/price.testkit.ts';
+import { CORRUPTED_RULE } from './price/answer.ts';
+import { corruptedFrom, list } from './price/price.testkit.ts';
 import { upgradesRows } from './rows.ts';
 import { page } from './slot.testkit.ts';
 import type { UpgradeAsk, Upgrades } from './upgrade-types.ts';
@@ -332,6 +333,43 @@ describe('with no must line', () => {
       'Not measured by their lines, which differ from copy to copy: Prism of Belief. Ask with the line you want in `must`',
     );
     expect(rows.join('\n')).toContain('Uniques that Path of Building knows: 1 of 2 measured');
+  });
+});
+
+describe('a found unique', () => {
+  /** Bloom beats the worn jewel, and the market holds it from 1 chaos, the first two copies clean. */
+  const bloomWorld = (): UpgradeWorld => {
+    const world = upgradeWorld([worn(SLOT, { type: 'Jewel' })], (text) => ({
+      gain: text.includes('Bloom') ? 0.3 : 0,
+    }));
+    const { market } = world;
+    list(market, { Bloom: 1 });
+    const { listings } = corruptedFrom([1, 2, 3]);
+    market.search.standing((ask) =>
+      JSON.stringify(ask.query).includes('"name":"Bloom"')
+        ? {
+            ...corruptedFrom([1, 2, 3], 31),
+            listings: listings.map((each, at) => ({
+              ...each,
+              item: { ...each.item, corrupted: at === 2 },
+            })),
+          }
+        : page('rare', { total: 0 }),
+    );
+    return world;
+  };
+
+  it('has the price of copies that are not corrupted, what the corrupted ones ask by its own look, and the rule once', async () => {
+    const world = bloomWorld();
+
+    const text = rowsOf(await answerOf(world, CAP)).join('\n');
+
+    expect(text).toMatch(
+      /Unique Bloom, Sapphire: .*31 on the market for instant buyout; 1 divine .*; of copies that are not corrupted; corrupted copies from 3 chaos, 0\.3 divine;/u,
+    );
+    expect(text.split(CORRUPTED_RULE)).toHaveLength(2);
+    expect(text).toContain('a corrupted copy of a unique above it can still be within it');
+    expect(JSON.stringify(world.market.search.asked())).not.toContain('"corrupted"');
   });
 });
 

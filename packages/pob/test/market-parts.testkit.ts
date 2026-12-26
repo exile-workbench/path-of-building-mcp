@@ -142,8 +142,9 @@ const filtersOf = (
   };
 };
 
-const openMarket = (game: Game, { market }: MarketBench): void => {
-  const found = foundItems(game);
+/** The site finds the recorded items of a game from here on, at most `most` of a kind: the engine rebuilds the build for each. */
+export const openMarket = (game: Game, { market }: MarketBench, most: number = Infinity): void => {
+  const found = new Map([...foundItems(game)].map(([kind, items]) => [kind, items.slice(0, most)]));
   const lines = siteLines(game);
   market.search.standing((ask) => searchAnswer(ask, found));
   market.itemFilters.standing((ask) => filtersOf(ask, lines));
@@ -231,7 +232,7 @@ const checkedSlot = async (held: Held, slot: string): Promise<readonly Checked[]
 };
 
 /** The build of a game on an engine that has seen no other one, gone after `use`. */
-const withGame = async <T>(game: Game, use: (held: Held) => Promise<T>): Promise<T> =>
+export const withGame = async <T>(game: Game, use: (held: Held) => Promise<T>): Promise<T> =>
   await withPob(async (pob) => {
     openMarket(game, pob.market);
     return await use({ pob, id: await pob.made('load', { xml: fileOf(PLACES[game].corpus) }) });

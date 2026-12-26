@@ -9,6 +9,7 @@ import type {
   Passive,
   SkillGroup,
 } from '../engine/protocol.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import { groupWith, worn } from './compare.testkit.ts';
 import { withBothHands } from './item-pieces.ts';
 import { piecesOf, treeCandidate } from './pieces.ts';
@@ -353,13 +354,7 @@ describe('a config value', () => {
 });
 
 describe('what the Squire wears', () => {
-  const squire = {
-    itemSetId: 2,
-    itemSet: 'sq',
-    skill: 'Sunder',
-    disabled: null,
-    read: [],
-  } as const;
+  const squire = HIS_FACTS;
   const gloves = ring('Squire Gloves', 'New Mitts');
 
   it('is a piece where the first build has him, and nothing to put on where it has not', () => {

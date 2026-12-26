@@ -33,7 +33,11 @@ type AskOf<Request> = Omit<Request, keyof MarketCaller> & MarketCaller;
 /** An archive answer up to this age is taken. Said each time: the doors' own default is 60 minutes, a look takes 15. */
 type TakesAge = { readonly maxAgeMinutes: number };
 
-export type SearchAsk = Omit<AskOf<AgentSearchRequest>, keyof TakesAge> & TakesAge;
+export type SearchAsk = Omit<AskOf<AgentSearchRequest>, keyof TakesAge> &
+  TakesAge & {
+    /** The port leaves the user's own listings out, as the price door does. Whose they are stays with it. */
+    readonly leaveOutOwn?: true;
+  };
 export type NinjaAsk = AskOf<AgentNinjaPricesRequest>;
 export type ItemFiltersAsk = AskOf<AgentItemFiltersRequest>;
 

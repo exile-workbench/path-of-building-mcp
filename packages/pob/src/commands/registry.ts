@@ -13,6 +13,7 @@ import { exportCommand } from './export.ts';
 import { guideCommand } from './guide.ts';
 import { listingCommand } from './listing.ts';
 import { loadCommand } from './load.ts';
+import { outfitCommand } from './outfit.ts';
 import { planCommand } from './plan.ts';
 import { priceCommand } from './price.ts';
 import { showCommand } from './show.ts';
@@ -35,6 +36,7 @@ export const COMMANDS: readonly Command[] = [
   rankCommand,
   planCommand,
   upgradesCommand,
+  outfitCommand,
   listingCommand,
   priceCommand,
   runCommand,
@@ -60,6 +62,7 @@ export const POB_COMMANDS: readonly PobCommand[] = [
   rankCommand.listed,
   planCommand.listed,
   upgradesCommand.listed,
+  outfitCommand.listed,
   listingCommand.listed,
   priceCommand.listed,
   runCommand.listed,

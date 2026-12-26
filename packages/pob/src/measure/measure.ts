@@ -78,7 +78,8 @@ export type MeasureAsk = {
   readonly candidates: readonly Candidate[];
   /** The guide's, measured on the same base and told apart from the others. */
   readonly guide?: readonly Candidate[];
-  readonly by?: By;
+  /** A function chooses it on the base, undefined = the ruler of a call without one. */
+  readonly by?: By | ((base: Measurement) => By | undefined);
   readonly signal: AbortSignal;
   readonly runId?: string;
   /** Once, before any row: what every row is told against, and the ruler that weighs them. */
@@ -393,12 +394,13 @@ export const createMeasure =
       return control;
     }
     const { base } = control.value;
-    const ruler = rulerOf(ask.build.game, base, ask.by);
+    const by = typeof ask.by === 'function' ? ask.by(base) : ask.by;
+    const ruler = rulerOf(ask.build.game, base, by);
     if (!ruler.ok) {
       return ruler;
     }
     const own = ruler.value;
-    const squires = ask.by === undefined ? squireRulers(ask.build.game, base) : () => null;
+    const squires = by === undefined ? squireRulers(ask.build.game, base) : () => null;
     const rulerFor = (changes: readonly Change[]): Ruler => squires(changes) ?? own;
     const words = runWords(ask.candidates, own, rulerFor);
     ask.onBase?.(base, words);

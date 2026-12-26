@@ -139,8 +139,12 @@ const countsText = (counts: Counts): string => {
 
 const sumText = ({ stats, leftOut }: Omit<RulerWords, 'squire'>): string => {
   const sum = stats
-    .map(({ label, weight, lessIsBetter }) =>
-      [`${numberText(weight)} x ${label}`, ...(lessIsBetter ? ['(less is better)'] : [])].join(' '),
+    .map(({ label, weight, lessIsBetter, gainAtMost }) =>
+      [
+        `${numberText(weight)} x ${label}`,
+        ...(lessIsBetter ? ['(less is better)'] : []),
+        ...(gainAtMost === undefined ? [] : [`(its gain counts up to ${changeText(gainAtMost)})`]),
+      ].join(' '),
     )
     .join(' + ');
   const out = leftOut.map(({ label, reason }) => `${label}, ${reason}`).join('; ');

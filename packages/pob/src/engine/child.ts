@@ -15,6 +15,7 @@ const FIRST = [
   'changes.lua',
   'quest-rewards.lua',
   'lost.lua',
+  'needs.lua',
   'squire.lua',
   'facts.lua',
   'notes.lua',

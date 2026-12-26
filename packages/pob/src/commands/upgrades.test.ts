@@ -79,6 +79,29 @@ describe('upgrades', () => {
     expect(text).toContain('What these numbers stand on:');
   });
 
+  it('says which items the must lines leave out, in the argument and in the head, and nothing of it without them', async () => {
+    const t = marketCommands();
+    const line = '+10 to maximum Life';
+    t.market.market.itemFilters.standing(() => ({
+      ...{ ok: true, unmapped: [] },
+      stats: [
+        {
+          ...{ lines: [line], roll: 10, kind: 'explicit', tag: 'explicit' },
+          filters: [{ id: 'explicit.stat_3299347043', value: { min: 10 } }],
+        },
+      ],
+    }));
+    const id = await t.load();
+    const told = async (more: object) =>
+      t.text('upgrades', { build_id: id, slot: 'Ring 1', ...more });
+    const leftOut =
+      'asked for by the id of its explicit line where the trade site has one, so an item that has it only by an implicit or a rune is not found';
+
+    expect(await told({ must: [line] })).toContain(`every item has "${line}", ${leftOut}`);
+    expect(await told({})).not.toContain('by an implicit or a rune');
+    expect(JSON.stringify(upgradesCommand.listed.args)).toContain(leftOut);
+  });
+
   it('takes exactly one of `slot` and `all`', async () => {
     const t = marketCommands();
     const id = await t.load();

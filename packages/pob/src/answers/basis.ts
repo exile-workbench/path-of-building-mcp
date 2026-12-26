@@ -1,6 +1,8 @@
 // What the numbers of an answer stand on: one block, the same in every answer that holds a number.
 import type { Game } from '@exile-workbench/contracts';
 import type { BuildSource, PobBuild, PobVersions } from '../builds/build.ts';
+import { allSkillsTo } from '../changes/build-words.ts';
+import { firstOf } from '../commands/words.ts';
 import type {
   BuildFacts,
   ConfigFacts,
@@ -50,6 +52,8 @@ export type Basis = {
   readonly mixesStages: boolean;
   readonly questRewards: BuildFacts['passives']['questRewards'];
   readonly mainSkill: MainSkill | null;
+  /** The skills on another weapon set than the main one that could run on its set. Absent = none. */
+  readonly otherSetSkills?: readonly string[];
   readonly flasks: { readonly on: readonly string[]; readonly off: readonly string[] };
   readonly enemy: Enemy & {
     readonly states: readonly SetOption[];
@@ -150,6 +154,7 @@ export const basisOf = (build: PobBuild, facts: BuildFacts, versions: PobVersion
     mixesStages: mixesStages(facts.sets),
     questRewards: facts.passives.questRewards,
     mainSkill: facts.mainSkill,
+    ...(facts.otherSetSkills === undefined ? {} : { otherSetSkills: facts.otherSetSkills }),
     flasks: { on: flaskNames(facts, 'on'), off: flaskNames(facts, 'off') },
     enemy: { ...facts.enemy, ...enemyStates(facts.config) },
     typedMods: typedMods(facts.config),
@@ -226,6 +231,21 @@ const skillText = (skill: MainSkill | null, game: Game): string =>
         ...(skill.trigger === null ? [] : [triggerText(skill.trigger)]),
       ].join(', ');
 
+const SKILLS_SHOWN = 10;
+
+/** PoB counts an aura or a curse with the gear of the set it runs on, so on the other one it reads weaker or stronger than he plays it. */
+const otherSetRows = ({ mainSkill, otherSetSkills = [] }: Basis): readonly string[] => {
+  const set = mainSkill?.weaponSet ?? null;
+  if (set === null || otherSetSkills.length === 0) {
+    return [];
+  }
+  const names = firstOf(otherSetSkills.map(plainText), SKILLS_SHOWN);
+  const change = set === 1 || set === 2 ? `. ${allSkillsTo(set)}` : '';
+  return [
+    `Skills on the other weapon set, counted without what set ${String(set)} gives them, and what they reserve is not counted unless they reserve on every set: ${names}${change}`,
+  ];
+};
+
 const flaskRows = ({ on, off }: Basis['flasks']): readonly string[] =>
   on.length + off.length === 0
     ? ['Flasks and charms: the build holds none']
@@ -301,6 +321,7 @@ export const basisRows = (basis: Basis): readonly string[] => {
     `Skill set: ${setText(sets.skills)}`,
     `Config set: ${setText(sets.config)}`,
     `Main skill: ${skillText(basis.mainSkill, game)}`,
+    ...otherSetRows(basis),
     ...squireBasisRows(basis.squire),
     ...(basis.notCounted ?? []).map((row) => `Not counted: ${row}`),
     ...flaskRows(basis.flasks),

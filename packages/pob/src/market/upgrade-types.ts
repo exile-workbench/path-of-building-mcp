@@ -109,6 +109,9 @@ export type SlotOutcome = { readonly slot: string; readonly worn: EquippedItem |
 
 export type LookedSlot = Extract<SlotOutcome, { readonly kind: 'looked' }>;
 
+/** The slot is his, some of the slots are, or he deals more than the character's main skill. */
+export type SquireReason = 'his-slot' | 'his-and-own' | 'his-damage';
+
 export type PartPrice = { readonly what: string; readonly price: ItemPrice };
 
 /** A shown row with the worn runes and anoint on it. */
@@ -149,6 +152,8 @@ export type Upgrades = {
   readonly base: Measurement;
   readonly control: MeasuredRow;
   readonly ruler: RulerWords;
+  /** Why the Squire's numbers are the score though the caller named none. */
+  readonly bySquire: SquireReason | null;
   readonly guide: { readonly first: readonly string[]; readonly rows: readonly Row[] };
   readonly slots: readonly SlotOutcome[];
   readonly shown: readonly ShownParts[];

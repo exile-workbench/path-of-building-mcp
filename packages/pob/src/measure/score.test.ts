@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import { ordinal } from '../builds/build-id.ts';
 import type { BuildFacts, Measurement, PobValue } from '../engine/protocol.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import { BETTER_WHEN_LOWER, isBetterWhenLower } from './better-when-lower.ts';
 import { BySchema, rulerOf, squireRulers } from './score.ts';
 import type { By } from './score.ts';
@@ -76,6 +77,24 @@ describe('the score', () => {
       { stat: 'Ward', weight: 2, relative: null, baseIsZero: true },
       { stat: 'ChaosMaximumHitTaken', weight: 1, relative: null, baseIsZero: false },
     ]);
+  });
+
+  it('counts the gain of a hit pool up to its double by default, and whole where the caller named it', () => {
+    const five = { CombinedDPS: 700, TotalEHP: 100_000 };
+    expect(scoreOf(undefined, five)).toBeCloseTo(-0.3 + 0.5, 12);
+    expect(scoreOf(undefined, { TotalEHP: Infinity })).toBeCloseTo(0.5, 12);
+    expect(scoreOf(undefined, { TotalEHP: 0 })).toBeCloseTo(-0.5, 12);
+    const named = [
+      { stat: 'damage', weight: 1 },
+      { stat: 'TotalEHP', weight: 0.5 },
+    ];
+    expect(scoreOf(named, five)).toBeCloseTo(-0.3 + 2, 12);
+    const ruler = rulerOf('poe2', BASE);
+    expect(ruler).toMatchObject({
+      value: { stats: [{ stat: 'damage' }, { stat: 'TotalEHP', gainAtMost: 1 }] },
+    });
+    // The column tells the whole of it.
+    expect(ruler.ok ? ruler.value.weigh(moved(five)).columns[1]?.relative : null).toBe(4);
   });
 
   it('follows a negative base up and down', () => {
@@ -257,17 +276,10 @@ describe('the stats that are better when lower', () => {
 });
 
 describe('a change of what the Squire wears', () => {
-  const SQUIRE = {
-    itemSetId: 2,
-    itemSet: 'sq',
-    skill: 'Sunder',
-    disabled: null,
-    read: [],
-  } as const;
   const HIS = { 'Squire.CombinedDPS': 2000, 'Squire.TotalEHP': 100 } as const;
   const withHim = (
     outputs: Moves,
-    squire: NonNullable<BuildFacts['squire']> = SQUIRE,
+    squire: NonNullable<BuildFacts['squire']> = HIS_FACTS,
   ): Measurement => {
     const made = moved(outputs);
     return { ...made, facts: { ...made.facts, squire } };
@@ -294,7 +306,7 @@ describe('a change of what the Squire wears', () => {
   });
 
   it('has no score where he had no gear before, and is no matter of his without him', () => {
-    const bare = { ...SQUIRE, itemSet: null };
+    const bare = { ...HIS_FACTS, itemSet: null };
     const first = squireRulers('poe2', withHim({}, bare))([mace]);
     expect(first?.weigh(withHim(HIS)).score).toBeNull();
     expect(squireRulers('poe2', withHim(HIS))([ring])).toBeNull();

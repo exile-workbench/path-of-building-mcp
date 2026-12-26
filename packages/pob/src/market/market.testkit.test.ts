@@ -303,6 +303,7 @@ describe('the types of the market', () => {
     expect(limits.map(([name, { searches, fetches }]) => [name, searches, fetches])).toEqual([
       ['slot', 6, 9],
       ['build', 16, 20],
+      ['outfit', 36, 36],
       ['item', 6, null],
       ['price', 60, null],
     ]);

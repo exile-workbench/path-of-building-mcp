@@ -44,6 +44,10 @@ describe('the words for a change', () => {
       text: 'the tree of b1 at the stage Late',
     },
     {
+      change: { kind: 'weapon-sets', skill: 'all', sets: [2] },
+      text: 'every skill that can run there, on weapon set 2',
+    },
+    {
       change: { kind: 'weapon-sets', skill: 'Arc', sets: [1, 2] },
       text: 'Arc in the weapon sets 1 and 2',
     },

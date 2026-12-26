@@ -5,6 +5,7 @@ import { apartOf, buildLists, lookedSlots, mainRows } from './gains.ts';
 import type { MarketCaller } from './port.ts';
 import { partPrices, secondColumn, type ShownRow } from './second-column.ts';
 import type { LookListing } from './slot-looks.ts';
+import type { FoundListing, LookResult } from './types.ts';
 import type {
   SecondColumn,
   ShownParts,
@@ -42,11 +43,27 @@ const printedRows = (answer: Upgrades): readonly PrintedRow[] => {
   return [...new Map(all.map((row) => [keyOf(row), row])).values()];
 };
 
+type SeenListing = {
+  readonly game: Upgrades['build']['game'];
+  readonly look: LookResult;
+  readonly listing: FoundListing;
+};
+
 /** Stores the listing, so that the other commands know it by its handle. */
+export const storeListing = async (
+  { game, look, listing }: SeenListing,
+  { listings, clock }: Pick<UpgradeParts, 'listings' | 'clock'>,
+): Promise<Result<string, string>> =>
+  listings.put({
+    ...{ game, league: look.league, listingId: listing.id, item: listing.item },
+    ...{ price: listing.price.asked, listedAt: listing.listedAt, queryId: look.queryId },
+    seenAtMs: clock.nowMs() - look.ageMinutes * MINUTE_MS,
+  });
+
 const stored = async (
   { slot, look: id, listing }: PrintedRow,
   { slots, build }: Upgrades,
-  { listings, clock }: ShownDeps['parts'],
+  parts: ShownDeps['parts'],
 ): Promise<Result<string, string>> => {
   const look = lookedSlots(slots)
     .filter((each) => each.slot === slot)
@@ -54,11 +71,7 @@ const stored = async (
     .find((each) => each.look === id);
   return look === undefined
     ? { ok: false, error: 'its search is gone' }
-    : listings.put({
-        ...{ game: build.game, league: look.league, listingId: listing.id, item: listing.item },
-        ...{ price: listing.price.asked, listedAt: listing.listedAt, queryId: look.queryId },
-        seenAtMs: clock.nowMs() - look.ageMinutes * MINUTE_MS,
-      });
+    : storeListing({ game: build.game, look, listing }, parts);
 };
 
 /** The second columns, or for every row the words of what kept them away. */

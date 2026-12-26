@@ -21,7 +21,7 @@ const rateOf = (rates: RatesAnswer, currency: string): number | undefined =>
   new Map<string, number>(Object.entries(rates.rates)).get(currency);
 
 /** One divine in the game's small currency. Null when these are not the game's rates, or hold none. */
-const smallPerDivine = (rates: RatesAnswer, game: Game): SmallMoney | null => {
+export const smallPerDivine = (rates: RatesAnswer, game: Game): SmallMoney | null => {
   if (game === 'poe2') {
     return 'perDivine' in rates ? { amount: rates.perDivine.exalted, currency: 'exalted' } : null;
   }

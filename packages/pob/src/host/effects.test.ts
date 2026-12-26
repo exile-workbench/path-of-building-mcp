@@ -10,7 +10,7 @@ describe('the hints of the commands', () => {
     const none = POB_COMMANDS.filter(({ name }) => hinted(name).readOnlyHint === undefined);
 
     expect(new Set(none.map(({ name }) => name))).toEqual(
-      new Set(['characters', 'listing', 'price', 'upgrades']),
+      new Set(['characters', 'listing', 'outfit', 'price', 'upgrades']),
     );
   });
 

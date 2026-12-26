@@ -4,7 +4,7 @@ import { AgentCharacterAnswerSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, mainSkill } from '../answers/answers.testkit.ts';
 import { equippedItem, itemWithLines } from '../engine/equipped-item.testkit.ts';
-import type { BuildFacts, Passive } from '../engine/protocol.ts';
+import type { BuildFacts, EquippedItem, Passive } from '../engine/protocol.ts';
 import { recorded, refusalText } from '../doors/doors.testkit.ts';
 import { gapsOf, importText } from './gaps.ts';
 import type { Came, Gap } from './gaps.ts';
@@ -279,12 +279,32 @@ describe('what an import left out', () => {
 });
 
 describe('the text of an import', () => {
+  it('says which weapon set the numbers are of where both hold a weapon, with the change to the other', () => {
+    const items = ['Weapon 1', 'Weapon 1 Swap'].map((slot) => equippedItem({ slot }));
+    const told = (held: readonly EquippedItem[], weaponSet: number): string | undefined =>
+      statesOf(poe2(), came({ items: held, mainSkill: mainSkill('Ice Shot', { weaponSet }) })).find(
+        (row) => row.startsWith('Weapon set of a skill'),
+      );
+
+    expect(told(items, 1)).toContain(
+      '. Both sets hold a weapon, and the numbers are of set 1: if he fights with the other one, make a `change`: {"kind":"weapon-sets","skill":"all","sets":[2]}',
+    );
+    expect(told(items, 2)).toContain('are of set 2');
+    expect(told(items, 2)).toContain('"sets":[1]}');
+    expect(told(items.slice(0, 1), 1)).not.toContain('numbers are of');
+    const shield = equippedItem({ slot: 'Weapon 2 Swap' });
+    expect(told([...items.slice(0, 1), shield], 1)).not.toContain('numbers are of');
+  });
+
   it('begins with what was guessed, then the five states, then what is missing', () => {
     const prepared = poe2({}, { quest_stats: undefined });
     const both = { ...group([gem('Ice Shot')]), weaponSets: [1, 2] };
     const facts = came({
       mainSkill: mainSkill('Ice Shot', { part: 'Arrow', stages: 3 }),
-      skillGroups: [both, { ...group([gem('Rake')]), weaponSets: [1] }],
+      skillGroups: [
+        { ...both, skills: [...both.skills, ''] },
+        { ...group([gem('Rake')]), weaponSets: [1] },
+      ],
       flasks: [{ slot: 'Flask 1', kind: 'flask', name: 'Life Flask', on: false }],
     });
     const rows = importText({
@@ -298,7 +318,7 @@ describe('the text of an import', () => {
       '- Config: the level came with it, the resistance penalty is an estimate by his level and his points, -60%: it is 0 to -60 by the level of the area he is in, not by his own, and other in a hideout, `resistancePenalty` sets it; no quest reward stands among his passives, so none is counted; all else stands at PoB\'s default, the enemy at the preset "Pinnacle" too',
       '- Flasks and charms: all off, they give nothing: Life Flask',
       '- Main skill: PoB took the group with the most gems, Ice Shot',
-      '- Weapon set of a skill: which one he chose is not known. These can run in both and count for both: Ice Shot',
+      '- Weapon set of a skill: which one he chose is not known. These can run in both: Ice Shot',
       '- Part, stage, minion: PoB\'s first of each, for the main skill part "Arrow", 3 stages',
       'Not in the JSON, taken as empty:',
       '- the JSON has no `quest_stats`: how many boss faces he broke is not known',

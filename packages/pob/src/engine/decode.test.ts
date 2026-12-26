@@ -116,6 +116,7 @@ describe('decodeAnswer', () => {
       { kind: 'sets', tree: 1 },
       { kind: 'tree', xml: '<PathOfBuilding2/>', tree: 2 },
       { kind: 'weapon-sets', group: 1, sets: [1, 2] },
+      { kind: 'weapon-sets', group: 'all', sets: [2] },
       { kind: 'skill-choices', group: 1, skill: 2, part: 'Melee', stages: 3 },
       {
         ...{ kind: 'skill-choices', group: 1, skill: 1, on: 'on', secondEffect: 'off' },

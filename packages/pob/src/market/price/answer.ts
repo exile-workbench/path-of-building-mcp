@@ -7,6 +7,7 @@ import { listingPriceOf } from '../cap.ts';
 import type { PriceDoorAnswer, RatesAnswer } from '../port.ts';
 import {
   LOOK_MAX_AGE_MINUTES,
+  type CorruptedCopies,
   type HandlePrice,
   type ItemPrice,
   type KnownPrice,
@@ -14,6 +15,7 @@ import {
   type NotPriced,
   type NotSearchedLine,
   type PriceCertainty,
+  type PricedCopies,
   type PriceSource,
   type SmallMoney,
 } from '../types.ts';
@@ -171,15 +173,55 @@ const certaintyText = (certainty: PriceCertainty): string => {
   }
 };
 
+/** Said once an answer, not in every row. */
+export const CORRUPTED_RULE =
+  'A unique of PoE2 is priced by copies that are not corrupted, unless its row says otherwise. Most crafting currency no longer works on a corrupted copy, and the corruption may have changed a line, taken one or added one: read it before you buy';
+
+export const corruptedText = (corrupted: CorruptedCopies): string => {
+  switch (corrupted.kind) {
+    case 'listed': {
+      const { cheapest, dearest, read, listed } = corrupted;
+      const upTo = read === 1 ? '' : `, the ${String(read)} cheapest up to ${askedText(dearest)}`;
+      const count = listed === null ? '' : ` (${numberText(listed)} listed)`;
+      return `corrupted copies from ${askedText(cheapest)}${upTo}${count}`;
+    }
+    case 'none':
+      return corrupted.among === null
+        ? 'no other seller lists a corrupted copy'
+        : `no corrupted copy among the ${String(corrupted.among)} cheapest that were read`;
+    case 'not-known':
+    case 'not-reached':
+      return `what corrupted copies ask is not known: ${corrupted.why}`;
+  }
+};
+
+const copiesTexts = (copies: PricedCopies | undefined): readonly string[] => {
+  if (copies === undefined) {
+    return [];
+  }
+  if (copies.of === 'corrupted') {
+    return ['of corrupted copies'];
+  }
+  return [
+    copies.of === 'not-corrupted'
+      ? 'of copies that are not corrupted'
+      : 'poe.ninja does not say whether it is of corrupted copies',
+    copies.corrupted === null
+      ? 'what corrupted copies ask was not reached'
+      : corruptedText(copies.corrupted),
+  ];
+};
+
 /** One price on one line. */
 export const priceText = (price: ItemPrice, nowMs: number): string => {
   if (price.kind === 'not-priced') {
     return `not priced: ${price.text}`;
   }
-  const { divine, small, source, certainty, league, atMs, notSearched, warnings } = price;
+  const { divine, small, source, certainty, copies, league, atMs, notSearched, warnings } = price;
   return [
     `${numberText(divine)} divine (${numberText(small.amount)} ${small.currency})`,
     certaintyText(certainty),
+    ...copiesTexts(copies),
     sourceText(source),
     `league ${league}`,
     `priced ${whenText(atMs, nowMs)}`,

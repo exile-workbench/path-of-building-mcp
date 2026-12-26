@@ -19,6 +19,8 @@ export type ShownRow = {
   readonly worn: EquippedItem | null;
 };
 
+type ItemCandidate = Pick<MeasuredRow, 'name' | 'changes' | 'marks'>;
+
 /** What goes over from the worn item, or stays with it. */
 type Parts = {
   readonly lines: readonly ItemPart[];
@@ -39,7 +41,8 @@ type SecondAsk = {
 const runesOf = (worn: EquippedItem): Parts['runes'] =>
   wornItems([worn]).flatMap(({ runes }) => runes);
 
-const hasParts = ({ worn }: ShownRow): boolean =>
+/** Whether a worn item has a rune or an anoint to hand over. */
+export const carriesParts = (worn: EquippedItem | null): boolean =>
   worn !== null &&
   wornItems([worn]).some(({ runes, anoints }) => runes.length > 0 || anoints.length > 0);
 
@@ -82,12 +85,13 @@ const toldParts = (worn: EquippedItem, { lines, runes }: Parts): readonly ItemPa
   ];
 };
 
-const withParts = ({ key, row }: ShownRow): Candidate => ({
-  name: key,
-  changes: row.changes.map((change) =>
+/** The same with the runes and the anoint of what is worn now on each of its items. */
+export const withParts = ({ name, changes, marks }: ItemCandidate): Candidate => ({
+  name,
+  changes: changes.map((change) =>
     change.kind === 'item' ? { ...change, carry: ['anoint', 'runes'] } : change,
   ),
-  marks: row.marks,
+  marks,
 });
 
 const secondOf = async (
@@ -115,9 +119,11 @@ export const secondColumn = async ({
   measure,
   prices,
 }: SecondAsk): Promise<ReadonlyMap<string, SecondColumn>> => {
-  const bare = shown.filter(hasParts);
+  const bare = shown.filter(({ worn }) => carriesParts(worn));
   const answer: Awaited<ReturnType<SecondAsk['measure']>> =
-    bare.length === 0 ? { ok: true, value: { rows: [] } } : await measure(bare.map(withParts));
+    bare.length === 0
+      ? { ok: true, value: { rows: [] } }
+      : await measure(bare.map(({ key, row }) => withParts({ ...row, name: key })));
   const columns = new Map<string, SecondColumn>(
     shown.map(({ key }) => [key, { kind: 'nothing-moves' }]),
   );

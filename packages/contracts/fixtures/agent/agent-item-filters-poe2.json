@@ -139,6 +139,21 @@
             "tag": "fractured"
           },
           {
+            "lines": ["+90 to maximum Mana"],
+            "filters": [
+              {
+                "id": "explicit.stat_1050105434",
+                "value": {
+                  "min": 90
+                }
+              }
+            ],
+            "roll": 90,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
             "lines": ["Allocates Cooked"],
             "filters": [
               {
@@ -275,6 +290,21 @@
             "roll": 44,
             "kind": "explicit",
             "tag": "explicit"
+          },
+          {
+            "lines": ["+32 to Strength"],
+            "filters": [
+              {
+                "id": "explicit.stat_4080418644",
+                "value": {
+                  "min": 32
+                }
+              }
+            ],
+            "roll": 32,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
           }
         ],
         "unmapped": []
@@ -763,6 +793,21 @@
             "roll": 40,
             "kind": "explicit",
             "tag": "pseudo"
+          },
+          {
+            "lines": ["+40 to maximum Life"],
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 40
+                }
+              }
+            ],
+            "roll": 40,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
           }
         ],
         "unmapped": []
@@ -800,6 +845,21 @@
             "roll": 40,
             "kind": "explicit",
             "tag": "pseudo"
+          },
+          {
+            "lines": ["+40 to maximum Life"],
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 40
+                }
+              }
+            ],
+            "roll": 40,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
           }
         ],
         "unmapped": [
@@ -814,6 +874,182 @@
             "reason": "unmapped-lines"
           }
         ]
+      }
+    },
+    "mustLines": {
+      "comment": "The lines an item has to have: the price search asks for totals over them, and beside those each line stands with a filter of its own at its own value.",
+      "request": {
+        "game": "poe2",
+        "rarity": "rare",
+        "baseType": "Knightly Mitts",
+        "mods": {
+          "explicit": [
+            ["+37% to Fire Resistance"],
+            ["+30% to Cold Resistance"],
+            ["+25% to Lightning Resistance"],
+            ["+20% to Chaos Resistance"],
+            ["+33 to Dexterity"],
+            ["+21 to Strength"]
+          ]
+        },
+        "purpose": "pob_upgrades"
+      },
+      "response": {
+        "ok": true,
+        "game": "poe2",
+        "stats": [
+          {
+            "lines": [
+              "+37% to Fire Resistance",
+              "+30% to Cold Resistance",
+              "+25% to Lightning Resistance"
+            ],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 92
+                }
+              }
+            ],
+            "roll": 92,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+20% to Chaos Resistance"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_chaos_resistance",
+                "value": {
+                  "min": 20
+                }
+              }
+            ],
+            "roll": 20,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+21 to Strength"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_strength",
+                "value": {
+                  "min": 21
+                }
+              }
+            ],
+            "roll": 21,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+33 to Dexterity"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_dexterity",
+                "value": {
+                  "min": 33
+                }
+              }
+            ],
+            "roll": 33,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+37% to Fire Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_3372524247",
+                "value": {
+                  "min": 37
+                }
+              }
+            ],
+            "roll": 37,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_total_all_res"
+          },
+          {
+            "lines": ["+30% to Cold Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_4220027924",
+                "value": {
+                  "min": 30
+                }
+              }
+            ],
+            "roll": 30,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_total_all_res"
+          },
+          {
+            "lines": ["+25% to Lightning Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_1671376347",
+                "value": {
+                  "min": 25
+                }
+              }
+            ],
+            "roll": 25,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_total_all_res"
+          },
+          {
+            "lines": ["+20% to Chaos Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_2923486259",
+                "value": {
+                  "min": 20
+                }
+              }
+            ],
+            "roll": 20,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+21 to Strength"],
+            "filters": [
+              {
+                "id": "explicit.stat_4080418644",
+                "value": {
+                  "min": 21
+                }
+              }
+            ],
+            "roll": 21,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+33 to Dexterity"],
+            "filters": [
+              {
+                "id": "explicit.stat_3261801346",
+                "value": {
+                  "min": 33
+                }
+              }
+            ],
+            "roll": 33,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          }
+        ],
+        "unmapped": []
       }
     }
   },

@@ -164,7 +164,14 @@ export type QueryFilters = Readonly<
       readonly rarity?: { readonly option: 'nonunique' | 'unique' };
     }>
   > &
-    Record<'misc_filters', Block<{ readonly mirrored: { readonly option: 'false' } }>> &
+    Record<
+      'misc_filters',
+      Block<{
+        readonly mirrored: { readonly option: 'false' };
+        /** Absent = corrupted or not. */
+        readonly corrupted?: { readonly option: 'true' };
+      }>
+    > &
     Partial<
       Record<
         'req_filters',
@@ -223,11 +230,13 @@ export type LookId =
   | 'must-unique'
   | 'unique-1'
   | 'unique-2'
+  /** The corrupted copies of a unique that is priced by name. */
+  | 'corrupted'
   /** The second repair, for its count. */
   | 'without-cap';
 
 /** A search for uniques: it has no weighted sum. */
-export type UniqueLook = Extract<LookId, 'must-unique' | 'unique-1' | 'unique-2'>;
+export type UniqueLook = Extract<LookId, 'must-unique' | 'unique-1' | 'unique-2' | 'corrupted'>;
 
 /** What a seller asks, held against the rates of this run. */
 export type ListingPrice =
@@ -271,6 +280,8 @@ export type LookResult = {
 
 /** The archive age a look takes, in minutes. */
 export const LOOK_MAX_AGE_MINUTES = 15;
+/** The same of a price: a repeat within this time is answered from the daemon's archive at no search. */
+export const PRICE_MAX_AGE_MINUTES = 60;
 
 /** Why the searching ended before it was done. */
 export type SearchEnd =
@@ -302,12 +313,14 @@ export type SpendLimit = { readonly searches: number; readonly fetches: number |
 export const HELD_RETRY = 1;
 
 export const SPEND_LIMITS: Readonly<
-  Record<'slot' | 'build', Spend> & Record<'item' | 'price', SpendLimit>
+  Record<'slot' | 'build' | 'outfit', Spend> & Record<'item' | 'price', SpendLimit>
 > = {
   /** `upgrades` for one slot. */
   slot: { searches: 6, fetches: 9 },
   /** `upgrades` for a whole build. */
   build: { searches: 16, fetches: 20 },
+  /** `outfit`: two or three prices of up to 18 slots. */
+  outfit: { searches: 36, fetches: 36 },
   /** `price`, one item: the 5 the walk counts and `HELD_RETRY`. */
   item: { searches: 5 + HELD_RETRY, fetches: null },
   /** `price`, the whole command. */
@@ -371,6 +384,33 @@ export type PriceCertainty =
   /** Made from another price, for example a skill gem from the uncut gem of its level. `from` names it. */
   | { readonly kind: 'calculated'; readonly from: string };
 
+/** What corrupted copies of a PoE2 unique ask for an instant buyout. */
+export type CorruptedCopies =
+  | {
+      readonly kind: 'listed';
+      readonly cheapest: ListingPrice;
+      /** The highest ask of those that were read: one low ask can be a bait. */
+      readonly dearest: ListingPrice;
+      /** How many the two span. */
+      readonly read: number;
+      /** What the site counts, null where the search was not for them alone. */
+      readonly listed: number | null;
+    }
+  /** `among`: the cheapest listings of either kind that were read. Null = the site has none at all. */
+  | { readonly kind: 'none'; readonly among: number | null }
+  | { readonly kind: 'not-known'; readonly why: string }
+  /** The search for them was cut: the same call again goes on with it. */
+  | { readonly kind: 'not-reached'; readonly why: string };
+
+/** Which copies of a PoE2 unique a price is of. `not-said`: poe.ninja's line does not tell. */
+export type PricedCopies =
+  | { readonly of: 'corrupted' }
+  | {
+      readonly of: 'not-corrupted' | 'not-said';
+      /** Null = not asked yet. */
+      readonly corrupted: CorruptedCopies | null;
+    };
+
 export type KnownPrice = {
   readonly kind: 'priced';
   readonly divine: Divine;
@@ -378,6 +418,8 @@ export type KnownPrice = {
   readonly small: SmallMoney;
   readonly source: PriceSource;
   readonly certainty: PriceCertainty;
+  /** Of a PoE2 unique only. */
+  readonly copies?: PricedCopies;
   readonly league: LeagueId;
   /** UTC epoch milliseconds of the price itself, never of the answer. */
   readonly atMs: number;

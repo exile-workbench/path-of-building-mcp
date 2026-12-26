@@ -7,7 +7,7 @@ import type { ActiveSkill } from '../commands/skills.ts';
 import { resolveStage } from '../commands/stages.ts';
 import type { OpenBuildKind } from '../engine/build-kinds.ts';
 import type { BuildFacts, OpenChange, SkillGroup } from '../engine/protocol.ts';
-import type { AskedBuildKind } from './build-words.ts';
+import { isAllSkills, type AskedBuildKind } from './build-words.ts';
 import { treeSource } from './tree-source.ts';
 
 /** Another held build. `xml` is as PoB saved it: a raw old file names passives PoB drops, and those would be missing. */
@@ -70,6 +70,9 @@ const weaponSetsChange = (
 ): Resolved => {
   if (game === 'poe1') {
     return noWeaponSets();
+  }
+  if (isAllSkills(asked)) {
+    return { ok: true, value: { kind: 'weapon-sets', group: 'all', sets } };
   }
   const skill = skillOf(asked);
   return skill.ok

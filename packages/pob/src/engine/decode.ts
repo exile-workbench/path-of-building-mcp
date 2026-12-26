@@ -211,6 +211,7 @@ const FactsSchema: z.ZodType<BuildFacts> = z.object({
   }),
   mainSkill: MainSkillSchema.nullable(),
   skillGroups: z.array(SkillGroupSchema),
+  otherSetSkills: z.array(z.string()).exactOptional(),
   items: z.array(ItemSchema),
   spareItems: z.array(SpareItemSchema),
   passives: z.object({

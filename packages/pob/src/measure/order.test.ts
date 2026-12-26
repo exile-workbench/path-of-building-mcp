@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import type { Measurement, PobValue } from '../engine/protocol.ts';
-import { changeText, countsOf, orderRows, tableRows } from './order.ts';
+import { changeText, countsOf, orderRows, rulerText, tableRows } from './order.ts';
 import type { Loss, MeasuredRow, Row, UnmeasuredRow } from './row.ts';
 import { RowSchema } from './row.ts';
 import { rulerOf } from './score.ts';
@@ -101,7 +101,7 @@ describe('the table', () => {
     expect(ROWS.every((row) => RowSchema.safeParse(row).success)).toBe(true);
     expect(tableOf(ROWS)).toEqual([
       'Offered 11: measured 8, refused 1, not modelled 1, not measured 1. Not shown: 0',
-      `The score adds up relative changes: 1 x ${DAMAGE} + 0.5 x Effective hit pool`,
+      `The score adds up relative changes: 1 x ${DAMAGE} + 0.5 x Effective hit pool (its gain counts up to +100%)`,
       `1. Immune: score infinite; ${DAMAGE} from 1,000 to infinite (infinite); Effective hit pool from 20,000 to 20,000 (0%)`,
       `2. Arsonist: score +15%; ${DAMAGE} from 1,000 to 1,200 (+20%); Effective hit pool from 20,000 to 18,000 (-10%)`,
       `3. Heatproofing: score +10%, equal; ${DAMAGE} from 1,000 to 1,100 (+10%); Effective hit pool from 20,000 to 20,000 (0%)`,
@@ -169,6 +169,14 @@ describe('the counts', () => {
     expect(table).toHaveLength(2 + 3);
     expect(tableOf([])[0]).toBe(
       'Offered 0: measured 0, refused 0, not modelled 0, not measured 0. Not shown: 0',
+    );
+  });
+});
+
+describe('the words of the default score', () => {
+  it('say how much of a gained hit pool counts', () => {
+    expect(rulerText(rulerHere())).toContain(
+      ' + 0.5 x Effective hit pool (its gain counts up to +100%)',
     );
   });
 });

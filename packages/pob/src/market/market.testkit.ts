@@ -83,6 +83,14 @@ const recordedAt = (file: string, path: readonly string[]): unknown => {
 export const recordedSearch = (name: string): AgentSearchAnswer =>
   parsed(AgentSearchAnswerSchema, recordedAt(SEARCH, [name]), name);
 
+/** A recorded answer of the filters door by its case, for example 'mustLines'. */
+export const recordedFilters = (game: Game, name: string): AgentItemFiltersAnswer =>
+  parsed(
+    AgentItemFiltersAnswerSchema,
+    recordedAt(FILTERS[game], ['cases', name, 'response']),
+    name,
+  );
+
 /** A recorded price by its case: PoE1 'itemText', 'replay', 'floor', 'noMarket', 'noMods'; PoE2 'ringExalted', 'replayed', 'noMarket', 'uncutGemExchange'. */
 export const recordedPrice = (game: Game, name: string): PriceDoorAnswer => {
   if (game === 'poe1') {

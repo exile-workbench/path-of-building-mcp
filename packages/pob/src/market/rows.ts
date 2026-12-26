@@ -30,7 +30,7 @@ import type { LookListing } from './slot-looks.ts';
 import { buildLines, unprovenLines } from './unproven.ts';
 import type { PartPrice, SecondColumn, ShownParts, Upgrades } from './upgrade-types.ts';
 
-const listedText = (listedAt: string | null, nowMs: number): string =>
+export const listedText = (listedAt: string | null, nowMs: number): string =>
   listedAt === null
     ? 'when it was listed is not known'
     : `listed ${agoText(nowMs - Date.parse(listedAt))}`;
@@ -40,7 +40,7 @@ const textIn = (item: Readonly<Record<string, unknown>>, member: string): string
   return typeof value === 'string' ? value : '';
 };
 
-const titleOf = ({ listing: { item } }: Pick<LookListing, 'listing'>): string => {
+export const titleOf = ({ listing: { item } }: Pick<LookListing, 'listing'>): string => {
   const title = itemTitle({ name: textIn(item, 'name'), base: textIn(item, 'typeLine') });
   return title === '' ? 'an item with no name' : title;
 };
@@ -59,11 +59,11 @@ const shownIn = (answer: Upgrades, parts: TextParts): Shown => {
   return { answer, parts, of: (row) => byKey.get(keyOf(row)) };
 };
 
-const handleText = (shown: ShownParts | undefined): string => {
-  if (shown === undefined) {
+export const handleText = (handle: ShownParts['handle'] | null | undefined): string => {
+  if (handle === null || handle === undefined) {
     return 'no handle yet';
   }
-  return shown.handle.ok ? `handle ${shown.handle.value}` : `no handle, ${shown.handle.error}`;
+  return handle.ok ? `handle ${handle.value}` : `no handle, ${handle.error}`;
 };
 
 /** The price, the age, the handle and the search of a listing. */
@@ -72,26 +72,37 @@ const listingText = (row: Placed, { of, parts, answer }: Shown): string =>
     ...(answer.scope === 'all' ? [row.slot] : []),
     `asks ${askedText(row.listing.price)}`,
     listedText(row.listing.listedAt, parts.nowMs),
-    handleText(of(row)),
+    handleText(of(row)?.handle),
     `from ${lookText(row.look)}`,
   ].join('; ');
 
 /** What the titles of the parts and a row's first line say already. */
 const SAID = /^(?:Breaks: |PoB counts this without: )/u;
 
+/** A title with its lines on one line, the first `most` of them. */
+const foldedText = ([title = '', ...lines]: readonly string[], most: number): string => {
+  const left = lines.length - most;
+  const more = left > 0 ? `; ${String(left)} more in the data` : '';
+  return lines.length === 0 ? title : `${title} ${lines.slice(0, most).join('; ')}${more}`;
+};
+
 /** A row's details, each title with its lines on one line. */
-const detailLines = (row: MeasuredRow): readonly string[] => {
+export const detailLines = (
+  row: MeasuredRow,
+  { most = Infinity }: { readonly most?: number } = {},
+): readonly string[] => {
   const isFigureless = row.losses.length + row.gains.length === 0 && row.zero === null;
-  const folded: string[] = [];
+  const sections: string[][] = [];
   // The names of every output that moved are PoB's own words: they stand in the data.
   for (const line of rowLines({ ...row, moved: [] }).slice(1)) {
-    const last = folded.at(-1);
+    const last = sections.at(-1);
     if (line.startsWith('- ') && last !== undefined) {
-      folded.splice(-1, 1, `${last}${last.endsWith(':') ? ' ' : '; '}${line.slice(2)}`);
+      last.push(line.slice(2));
     } else {
-      folded.push(line);
+      sections.push([line]);
     }
   }
+  const folded = sections.map((lines) => foldedText(lines, most));
   return [
     ...folded.filter((line) => !SAID.test(line)),
     ...(isFigureless && row.moved.length > 0
@@ -131,7 +142,7 @@ const secondLines = (
   ];
 };
 
-const indented = (lines: readonly string[]): string =>
+export const indented = (lines: readonly string[]): string =>
   lines.map((line, i) => (i === 0 ? line : `   ${line}`)).join('\n');
 
 /** The prices of a worn item's parts are the same in every row of its slot, so they are printed once. */
@@ -174,7 +185,7 @@ const rankedRow = (gain: SlotGain, rank: number, shown: Printer): string => {
   ]);
 };
 
-const titled = (title: string, rows: readonly string[]): readonly string[] =>
+export const titled = (title: string, rows: readonly string[]): readonly string[] =>
   rows.length === 0 ? [] : ['', `${title}:`, ...rows];
 
 const gainsOnlyDressed = (gain: SlotGain, { of }: Shown): boolean => {
@@ -282,7 +293,7 @@ const bestText = (gain: SlotGain, shown: Shown): string => {
     broken.length === 0
       ? 'and breaks nothing that Path of Building checks'
       : `but it breaks something: ${broken.join('; ')}`;
-  return `${slot}: the best measured listing is ${titleOf(gain)}, ${changeText(gain.score)} by the score as it reads, asks ${askedText(listing.price)}, ${handleText(shown.of(gain))}, ${safe}`;
+  return `${slot}: the best measured listing is ${titleOf(gain)}, ${changeText(gain.score)} by the score as it reads, asks ${askedText(listing.price)}, ${handleText(shown.of(gain)?.handle)}, ${safe}`;
 };
 
 /** The answer itself, on one line. */

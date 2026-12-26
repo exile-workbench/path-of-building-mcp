@@ -6,7 +6,13 @@ import { z } from 'zod';
 import { PROGRAM } from './flags.ts';
 
 /** They ask the game's site for characters, or the trade and price sites. */
-const NEED_A_SITE: readonly string[] = ['characters', 'upgrades', 'listing', 'price'] as const;
+const NEED_A_SITE: readonly string[] = [
+  'characters',
+  'upgrades',
+  'outfit',
+  'listing',
+  'price',
+] as const;
 /** The arguments of `load` that ask one. */
 const LOAD_NEEDS_A_SITE: readonly string[] = ['link', 'character', 'fresh', 'ladder'] as const;
 

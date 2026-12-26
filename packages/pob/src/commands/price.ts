@@ -5,7 +5,7 @@ import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
 import type { EquippedItem } from '../engine/protocol.ts';
 import { lookupRefusal } from '../market/listings/store.ts';
-import { handleText, priceText } from '../market/price/answer.ts';
+import { CORRUPTED_RULE, handleText, priceText } from '../market/price/answer.ts';
 import { anointPrice } from '../market/price/anoint.ts';
 import { wornItems } from '../market/price/build-items.ts';
 import {
@@ -15,6 +15,7 @@ import {
   type BuildPrice,
 } from '../market/price/build-total.ts';
 import { priceByName } from '../market/price/by-name.ts';
+import { corruptedCopies } from '../market/price/corrupted-copies.ts';
 import {
   priceHandle,
   priceOne,
@@ -222,6 +223,7 @@ const buildPrice = async (
     ...{ game: build.game, items, gems: skillGroups, recipes, signal },
     byName: async (asks, until) => priceByName(asks, desk, until),
     one: async (item, until) => priceOne({ kind: 'item', item }, desk, until),
+    corrupted: async (item, until) => corruptedCopies(item, desk, until),
     anoint: async (recipe, until) => anointPrice(recipe, desk, until),
     spend: desk.asker.spend,
     report: step,
@@ -268,16 +270,21 @@ const priced = async (
   }
 };
 
+const ruleOf = (price: ItemPrice): readonly string[] =>
+  price.kind === 'priced' && price.copies !== undefined ? [CORRUPTED_RULE] : [];
+
 const rowsOf = (found: Priced, nowMs: number): readonly string[] => {
   switch (found.kind) {
     case 'item':
       return [
         `${found.what}: ${priceText(found.price, nowMs)}`,
+        ...ruleOf(found.price),
         `Searches spent: ${String(found.searches)}`,
       ];
     case 'handle':
       return [
         `${found.what}, ${handleText(found.price, nowMs)}`,
+        ...ruleOf(found.price.others),
         `Searches spent: ${String(found.searches)}`,
       ];
     case 'build':
@@ -318,7 +325,7 @@ export const priceRunText =
 export const priceCommand: Command = command({
   name: 'price',
   purpose:
-    'Says what an item is asked for now: use it for a found listing by its handle, for an item text, for the worn item of a slot, or with `all` for a whole build, every rune, anoint and gem included. Each price comes with its source and time, how sure it is and the lines it does not count; a build gets three sums that share nothing: sure, guessed, left out by name. A unique or an exchange good costs no search, another item at most 6, a build at most 60 and minutes: past `wait_s` it answers what is ready with a `run_id` for `run`. It prices what others ask, not what was paid.',
+    'Says what an item is asked for now: use it for a found listing by its handle, for an item text, for the worn item of a slot, or with `all` for a whole build, every rune, anoint and gem included. Each price comes with its source and time, how sure it is and the lines it does not count; a build gets three sums that share nothing: sure, guessed, left out by name. An exchange good and a PoE1 unique cost no search, a PoE2 unique that is not corrupted one for what corrupted copies ask, another item at most 6, a build at most 60 and minutes: past `wait_s` it answers what is ready with a `run_id` for `run`. It prices what others ask, not what was paid.',
   args: z.strictObject({
     item_id: z
       .string()

@@ -48,6 +48,7 @@
         "variant": "Tense Crossbow",
         "listingCount": 3295,
         "match": "exact",
+        "corrupted": false,
         "candidates": []
       },
       {
@@ -58,6 +59,7 @@
         "variant": "Tense Crossbow",
         "listingCount": 3295,
         "match": "name-only",
+        "corrupted": false,
         "candidates": [
           {
             "variant": "Runeforged Tense Crossbow",
@@ -83,6 +85,7 @@
         "variant": null,
         "listingCount": 472,
         "match": "exact",
+        "corrupted": false,
         "candidates": []
       },
       {

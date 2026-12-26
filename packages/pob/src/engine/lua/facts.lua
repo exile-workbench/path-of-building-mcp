@@ -269,6 +269,44 @@ local function skillGroups()
 	return encode.list(list)
 end
 
+--- What each group's main skill is in the calculation `env`: the skill by its group. PoB disables one the weapons there do not serve.
+-- The list before PoB put the skills of the other sets in it, when it keeps one (vendor/pob2/src/Modules/CalcSetup.lua, `weaponSetValidationSkillList`).
+function facts.mainSkillsIn(env)
+	local found, places = { }, { }
+	for _, skill in ipairs(env.weaponSetValidationSkillList or env.player.activeSkillList) do
+		local group = skill.socketGroup
+		if group then
+			places[group] = (places[group] or 0) + 1
+			if places[group] == (group.mainActiveSkill or 1) then
+				local statSet = skill.activeEffect.statSet
+				found[group] = { skill = skill, runs = not (statSet and statSet.skillFlags.disable) }
+			end
+		end
+	end
+	return found
+end
+
+-- The skills PoB runs on another weapon set than the main one, which could run on its set too. Nil when there is none.
+local function otherSetSkills()
+	local env, names = build.calcsTab.mainEnv, { }
+	if not isPoe2 or not env.player.mainSkill.socketGroup then
+		return nil
+	end
+	local tab, here, seen = build.skillsTab, facts.mainSkillsIn(env), { }
+	for _, group in ipairs(tab.socketGroupList) do
+		if group.enabled and here[group] and here[group].runs and not tab:IsSocketGroupWeaponSetLocked(group)
+			and tab:GetSocketGroupWeaponSet(group) ~= env.weaponSet then
+			for _, name in ipairs((groupSkills(group))) do
+				-- PoB gives the skill of some effects no name.
+				if name ~= "" and not seen[name] then
+					seen[name], names[#names + 1] = true, name
+				end
+			end
+		end
+	end
+	return names[1] and encode.list(names)
+end
+
 -- PoB keeps an item's lines in one list per section, in the order its window shows them.
 local SECTIONS = {
 	{ "buff", "buffModLines" },
@@ -673,6 +711,7 @@ function facts.read(xml)
 		sets = sets(),
 		mainSkill = encode.orNull(mainSkill()),
 		skillGroups = skillGroups(),
+		otherSetSkills = otherSetSkills(),
 		items = items(),
 		spareItems = spareItems(),
 		passives = passives(xml),

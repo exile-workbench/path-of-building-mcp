@@ -1,10 +1,13 @@
 // What was chosen for the skills of an earlier build goes over to a newer one of the line: the main skill, weapon sets, part, stages, minion, second effect, what is switched off. A group is found by its active skill, never by its place.
 import type { Game } from '@exile-workbench/contracts';
+import { parseBuildXml } from '../builds/build-id.ts';
+import { allSkillsTo } from '../changes/build-words.ts';
 import type { AskedChange } from '../changes/change.ts';
 import { skillId } from '../commands/skills.ts';
 import { listOf } from '../commands/words.ts';
 import type { SkillWeaponSets } from '../engine/build-kinds.ts';
 import type { Gem, MainSkill, SkillGroup } from '../engine/protocol.ts';
+import { attribute, childNamed } from '../same/elements.ts';
 import { pairSkills, type PairedGroup } from '../same/pair.ts';
 import { joinCarries, type CarriedItem, type Carry } from './carry-config.ts';
 import { gemTexts, secondEffect, type CarrySide, type GemTexts, textOfGem } from './gem-texts.ts';
@@ -124,7 +127,34 @@ const setsOf = ({ weaponSets }: SkillGroup): SkillWeaponSets | null => {
 const setsText = (sets: SkillWeaponSets | null): string =>
   sets === null ? 'none' : sets.map(String).join(' and ');
 
-const carryWeaponSets = ({ game }: SkillsAsk, pairs: Pairs): Carry => {
+/** The weapon set in use, which the facts do not name. PoB reads an absent one as the first (`loadWeaponSet` in vendor/pob2/src/Classes/ItemsTab.lua). */
+const setInUse = ({ xml }: CarrySide): 1 | 2 | null => {
+  const root = parseBuildXml(xml);
+  const items = root.ok ? childNamed(root.value, 'Items') : undefined;
+  if (items === undefined) {
+    return null;
+  }
+  const older = attribute(items, 'useSecondWeaponSet') === 'true' ? '2' : '1';
+  const written = attribute(items, 'weaponSet');
+  const set = written === '' ? older : written;
+  return [1 as const, 2 as const].find((each) => String(each) === set) ?? null;
+};
+/** A skill open to both sets runs on the one in use, and no change moves that one alone. */
+const stayedInUse = ({ earlier, now }: SkillsAsk, pairs: Pairs): readonly string[] => {
+  const open = pairs.filter(
+    ({ mine, theirs }) => mine.enabled && theirs.enabled && setsOf(theirs)?.length === 2,
+  );
+  const [was, is] = open.length === 0 ? [null, null] : [setInUse(earlier), setInUse(now)];
+  if (was === null || is === null || was === is) {
+    return [];
+  }
+  const names = listOf([...new Set(open.map(({ mine }) => groupName(mine)))]);
+  return [
+    `The weapon set in use, ${String(was)} in the earlier build and ${String(is)} here: a skill open to both runs on set ${String(is)} here, ${names}. ${allSkillsTo(was)}`,
+  ];
+};
+
+const carryWeaponSets = (ask: SkillsAsk, pairs: Pairs): Carry => {
   const ofGroup = ({ mine, theirs }: Pair): readonly CarriedItem[] => {
     const [before, after] = [setsOf(theirs), setsOf(mine)];
     const name = groupName(mine);
@@ -135,7 +165,9 @@ const carryWeaponSets = ({ game }: SkillsAsk, pairs: Pairs): Carry => {
     const ends = { now: setsText(after), then: setsText(before) };
     return [{ change, name: `Weapon sets of ${name}`, ...ends, mark: null }];
   };
-  return { changes: game === 'poe1' ? [] : pairs.flatMap(ofGroup), leftOut: [] };
+  return ask.game === 'poe1'
+    ? NOTHING
+    : { changes: pairs.flatMap(ofGroup), leftOut: stayedInUse(ask, pairs) };
 };
 
 type Choice = Omit<Extract<AskedChange, { readonly kind: 'skill-choices' }>, 'kind'>;

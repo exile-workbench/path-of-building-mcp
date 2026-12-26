@@ -27,7 +27,7 @@ import {
 import { differentNames, expectedOutputs, outputDifferences } from './corpus.testkit.ts';
 import { realDisk } from './real-disk.testkit.ts';
 import { recordedStart } from './recorded.testkit.ts';
-import { watched, type Watched } from './watched.testkit.ts';
+import { watched, type Cut, type Watched } from './watched.testkit.ts';
 
 const inRepo = (path: string): string => join(import.meta.dirname, '../../..', path);
 const VENDOR = { poe1: 'pob1', poe2: 'pob2' } as const satisfies Readonly<Record<Game, string>>;
@@ -145,16 +145,14 @@ type Commands = Pick<
   Pick<Watched, 'inOneRead'>;
 
 /** What a daemon is set to. Absent = no folder of builds is set, and the doors and the market give their recorded answers. */
-type Settings = {
+type Settings = Cut & {
   readonly buildsFolders?: Readonly<Record<Game, string | null>>;
   readonly doors?: DoorsPort;
   readonly market?: MarketBench;
-  /** The names a list by name is cut to: all rows of `anoints` take minutes. Each kept row is the engine's own. */
-  readonly onlyRows?: readonly string[];
 };
 
 const pobOver = (dir: string, started: Pool, settings: Settings): Commands => {
-  const { buildsFolders = { poe1: null, poe2: null }, onlyRows } = settings;
+  const { buildsFolders = { poe1: null, poe2: null } } = settings;
   const { doors = fakeDoors().port, market = marketBench() } = settings;
   const folders = Object.values(buildsFolders).filter((folder) => folder !== null);
   const disk = realDisk([dir, ...folders]);
@@ -162,7 +160,7 @@ const pobOver = (dir: string, started: Pool, settings: Settings): Commands => {
   const { now: nowMs, setTimer } = time.clock;
   const clock = { nowMs, monoMs: nowMs, setTimer };
   const log = { info: () => undefined };
-  const { engines, ...seen } = watched(started, onlyRows);
+  const { engines, ...seen } = watched(started, settings);
   let runs = 0;
   const pob = createPob({
     engines,
@@ -241,7 +239,7 @@ type Pobs = {
   /** Opens the commands over `dir`, as a daemon does at its start. */
   readonly withPobIn: <T>(dir: string, use: Use<T>, settings?: Settings) => Promise<T>;
   /** The same over a folder of its own, gone after `use`. */
-  readonly withPob: <T>(use: Use<T>) => Promise<T>;
+  readonly withPob: <T>(use: Use<T>, settings?: Settings) => Promise<T>;
 };
 
 /**
@@ -258,7 +256,8 @@ export const sharedPobs = (): Pobs => {
   };
   return {
     withPobIn,
-    withPob: async (use) => await withFolder(async (dir) => await withPobIn(dir, use)),
+    withPob: async (use, settings) =>
+      await withFolder(async (dir) => await withPobIn(dir, use, settings)),
   };
 };
 

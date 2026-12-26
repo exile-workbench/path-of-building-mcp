@@ -15,6 +15,7 @@ import { addSpend, NOTHING_SPENT, SpendLedger } from './spend.ts';
 import {
   HELD_RETRY,
   LOOK_MAX_AGE_MINUTES,
+  PRICE_MAX_AGE_MINUTES,
   SPEND_LIMITS,
   type FoundListing,
   type KeptOut,
@@ -164,10 +165,15 @@ type Page = {
 
 /** A paid search is asked for at any age it can have by the end of the run, or the door would pay for it again. */
 const searchAskOf = ({ ask, offset, archivedMinutes }: Page): SearchAsk => {
-  const { purpose, build, game, query } = ask;
-  const maxAgeMinutes =
-    archivedMinutes === null ? LOOK_MAX_AGE_MINUTES : archivedMinutes + RUN_MINUTES + 1;
-  return { purpose, build, game, query, offset, maxAgeMinutes };
+  const { look, purpose, build, game, query } = ask;
+  // What corrupted copies ask is a price, so it is as old as one may be and never rests on the user's own listings.
+  const isPrice = look === 'corrupted';
+  const oldest = isPrice ? PRICE_MAX_AGE_MINUTES : LOOK_MAX_AGE_MINUTES;
+  const maxAgeMinutes = archivedMinutes === null ? oldest : archivedMinutes + RUN_MINUTES + 1;
+  return {
+    ...{ purpose, build, game, query, offset, maxAgeMinutes },
+    ...(isPrice ? { leaveOutOwn: true } : {}),
+  };
 };
 
 const abortReason = (signal: AbortSignal): Error =>

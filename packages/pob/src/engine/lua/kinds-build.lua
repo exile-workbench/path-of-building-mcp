@@ -81,18 +81,129 @@ local function checkSets(group, sets)
 			if runsNowhere(group) then
 				refuse("does-not-fit", name .. " can run in no weapon set of this build: neither holds a weapon it can use")
 			end
-			refuse("not-applied", "PoB counts " .. name .. " in the weapon set " .. set .. " too, whatever is chosen")
+			refuse("not-applied", "PoB keeps " .. name .. " available in the weapon set " .. set .. " too, whatever is chosen")
 		end
+	end
+end
+
+local function placeText(sets)
+	return "weapon set " .. table.concat(sets, " and ")
+end
+
+local function standsOn(group, sets)
+	local tab = build.skillsTab
+	if sets[2] then
+		return tab:IsSocketGroupInAllWeaponSets(group)
+	end
+	return tab:GetSocketGroupWeaponSet(group) == sets[1]
+end
+
+-- What PoB makes of every group on each of the sets, before anything moves.
+local function mainSkillsOn(sets)
+	local found, calcs = { }, build.calcsTab.calcs
+	for i, set in ipairs(sets) do
+		local env = calcs.initEnv(build, "CALCULATOR", { weaponSet = set, mainSocketGroup = build.mainSocketGroup, skipWeaponSetContexts = true })
+		found[i] = require("ew.facts").mainSkillsIn(env)
+	end
+	return found
+end
+
+-- Of the asked sets those the group can run on, and why it cannot run on another one of them.
+local function runsOf(group, sets, found)
+	local runs, why = { }, nil
+	for i, set in ipairs(sets) do
+		local main = found[i][group]
+		if main and main.runs then
+			runs[#runs + 1] = set
+		else
+			why = main and main.skill.disableReason and plain(main.skill.disableReason) or "Path of Building does not run it there"
+		end
+	end
+	return runs, why
+end
+
+local function namesOf(group)
+	local names, seen = { }, { }
+	local skills = group.enabled and skillsOf(group) or { }
+	for _, skill in ipairs(skills) do
+		local name = nameOf(skill)
+		if name ~= "" and not seen[name] then
+			seen[name], names[#names + 1] = true, name
+		end
+	end
+	return skills[1] and (names[1] and table.concat(names, ", ") or "a skill with no name")
+end
+
+-- Every group that can run there. One that is off has no skill, so nothing says where it could run.
+local function moveAll(sets)
+	local tab, found = build.skillsTab, mainSkillsOn(sets)
+	local made = { sets = sets, moved = { }, stays = { } }
+	for _, group in ipairs(tab.socketGroupList) do
+		local names = namesOf(group)
+		if names and tab:IsSocketGroupWeaponSetLocked(group) then
+			-- PoB makes the bare attack of each weapon itself: nobody chose it.
+			if group.source ~= "Default Attack" and not standsOn(group, sets) then
+				made.stays[#made.stays + 1] = names .. " (" .. group.slot .. " grants it, so it runs on the set of that slot)"
+			end
+		elseif names then
+			local runs, why = runsOf(group, sets, found)
+			if runs[1] then
+				made.moved[#made.moved + 1] = { group = group, names = names, sets = runs, stood = standsOn(group, runs) }
+			end
+			if why then
+				made.stays[#made.stays + 1] = names .. " (" .. why .. ")"
+			end
+		end
+	end
+	return made
+end
+
+local function applyAll(change)
+	local made, touched = moveAll(change.sets), { }
+	if not made.moved[1] then
+		refuse("does-not-fit", "no skill of this build can run on " .. placeText(change.sets) .. ": " .. table.concat(made.stays, "; "))
+	end
+	for _, one in ipairs(made.moved) do
+		putSets(one.group, one.sets)
+		if not one.stood then
+			touched[#touched + 1] = { kind = "group", group = one.group }
+		end
+	end
+	if not change.sets[2] then
+		-- A skill that reserves in every set keeps both, and PoB runs it on the set in use.
+		build.itemsTab.activeItemSet.weaponSet = change.sets[1]
+	end
+	return touched, made
+end
+
+local function readBackAll(made, draft)
+	local went = { }
+	for _, one in ipairs(made.moved) do
+		if not isHeld(one.group) or not standsOn(one.group, one.sets) then
+			refuse("not-applied", "PoB did not keep " .. one.names .. " on " .. placeText(one.sets))
+		elseif not one.stood then
+			went[#went + 1] = one.names
+		end
+	end
+	local place = placeText(made.sets)
+	draft.assumed[#draft.assumed + 1] = went[1] and "on " .. place .. " now: " .. table.concat(went, "; ")
+		or "every skill that can run on " .. place .. " stands on it already"
+	if made.stays[1] then
+		draft.assumed[#draft.assumed + 1] = "not on " .. place .. ": " .. table.concat(made.stays, "; ")
 	end
 end
 
 -- No target, as of every kind that names a group: where a group stands is known once PoB calculated the changes before it.
 kinds["weapon-sets"] = {
 	fix = function(change, place)
-		return { kind = change.kind, group = place.positionOf(change.group), sets = change.sets }
+		local group = change.group == "all" and "all" or place.positionOf(change.group)
+		return { kind = change.kind, group = group, sets = change.sets }
 	end,
 	apply = function(change)
 		checkGame()
+		if change.group == "all" then
+			return applyAll(change)
+		end
 		local group = groupAt(change.group)
 		if build.skillsTab:IsSocketGroupWeaponSetLocked(group) then
 			refuse("does-not-fit", "the skill group " .. change.group .. " is granted by " .. group.slot .. ", so it runs in the weapon set of that slot")
@@ -100,7 +211,10 @@ kinds["weapon-sets"] = {
 		putSets(group, change.sets)
 		return { { kind = "group", group = group } }, group
 	end,
-	readBack = function(change, group)
+	readBack = function(change, group, draft)
+		if change.group == "all" then
+			return readBackAll(group, draft)
+		end
 		if not isHeld(group) then
 			refuse("not-applied", "PoB did not keep the skill group " .. change.group)
 		end

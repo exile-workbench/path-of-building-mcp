@@ -139,9 +139,9 @@ export const itemAsks = ({ item, runes }: WornItem): readonly NamedAsk[] => [
   ...runes.map(({ name }) => ({ key: `rune ${name}`, kind: 'good', name }) as const),
 ];
 
-/** A unique's price by its name. */
+/** A unique's price by its name. PoE1's lines do not say which copies they are of. */
 export const namedItemPrice = ({ item }: WornItem, price: ItemPrice): ItemPrice =>
-  price.kind === 'priced' && item.states.includes('corrupted')
+  price.kind === 'priced' && price.copies === undefined && item.states.includes('corrupted')
     ? {
         ...price,
         warnings: [...price.warnings, 'it is corrupted, and a price by name does not look at that'],

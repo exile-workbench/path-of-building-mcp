@@ -16,6 +16,14 @@ const cutTo = (reply: EngineReply, names: readonly string[]): EngineReply =>
       }
     : reply;
 
+/** What a test leaves out of the engine's work. Every row and line that stays is the engine's own. */
+export type Cut = {
+  /** The names a list by name is cut to: all rows of `anoints` take minutes. */
+  readonly onlyRows?: readonly string[];
+  /** The lines of a slot are weighed from the first trade id after this one: each line is a calculation of the build. */
+  readonly linesAfter?: string;
+};
+
 export type Watched = {
   readonly engines: Pool;
   /** The most writes of PoB any answer counted. */
@@ -28,16 +36,18 @@ export type Watched = {
 const rowText = (request: EngineRequest): string =>
   'changes' in request ? JSON.stringify(request.changes) : request.op;
 
-export const watched = (engines: Pool, onlyRows?: readonly string[]): Watched => {
+export const watched = (engines: Pool, { onlyRows, linesAfter }: Cut = {}): Watched => {
   let refused = 0;
   let before = 'nothing';
   const thrownAway: string[] = [];
   let held: Map<string, Promise<EngineReply | NotAccepted>> | null = null;
   const ask = async (
     game: Game,
-    request: EngineRequest,
+    whole: EngineRequest,
     o: Submitted,
   ): Promise<EngineReply | NotAccepted> => {
+    const request =
+      whole.op === 'weights' && linesAfter !== undefined ? { after: linesAfter, ...whole } : whole;
     const { accept } = o;
     const look = (value: Parameters<NonNullable<typeof accept>>[0]): boolean => {
       const isTaken = accept?.(value) ?? true;

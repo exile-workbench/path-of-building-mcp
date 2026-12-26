@@ -1,38 +1,23 @@
 // The command `upgrades`: the listings of the trade site that make a held build better, measured in Path of Building. The work is a held run: the bank and the engines take minutes.
-import { DivineSchema, type Result } from '@exile-workbench/contracts';
+import { DivineSchema } from '@exile-workbench/contracts';
 import { z } from 'zod';
-import type { Refusal } from '../answers/answer.ts';
-import { basisOf, type Basis } from '../answers/basis.ts';
-import type { FileNote, PobBuild } from '../builds/build.ts';
-import { lookedSlots } from '../market/gains.ts';
-import type { MarketRefusal } from '../market/port.ts';
+import type { PobBuild } from '../builds/build.ts';
+import { MUST_ASKS } from '../market/head.ts';
 import { upgradesData, upgradesRows } from '../market/rows.ts';
 import type { UpgradeAsk, Upgrades } from '../market/upgrade-types.ts';
 import { createUpgrades } from '../market/upgrades.ts';
 import { BySchema } from '../measure/score.ts';
-import { configOptions } from './ask-engine.ts';
 import { buildIdArgument, command, refuse, type Call, type Command } from './command.ts';
-import { fileNote, fileNoteRows, heldBuild } from './held-build.ts';
-import { answerOfRun, isOwn, throwDefect, waitArgument, type RunText } from './held-run.ts';
-import { upgradeParts } from './market-parts.ts';
-import {
-  headTeller,
-  marketHead,
-  MARKET_LIMIT,
-  marketRefused,
-  nothingReady,
-  standsText,
-  type Context,
-} from './market-run.ts';
-import { answerOnBasis, skipGuideArgument } from './measured-answer.ts';
+import { heldBuild } from './held-build.ts';
+import { answerOfRun, waitArgument, type RunText } from './held-run.ts';
+import { marketRunText, searchedFor } from './market-answer.ts';
+import { MARKET_LIMIT, type Context } from './market-run.ts';
+import { skipGuideArgument } from './measured-answer.ts';
 import { changesOf } from './rank-text.ts';
 
 const TOP = 5;
 const MAX_TOP = 10;
 const MAX_MUST = 10;
-
-/** One look at the run: what is ready, and what its numbers stand on. */
-type Ready = { readonly answer: Upgrades; readonly basis: Basis; readonly file: FileNote };
 
 type Asked = {
   readonly ask: UpgradeAsk & { readonly build: PobBuild };
@@ -40,86 +25,31 @@ type Asked = {
   readonly place: { readonly slot: string; readonly type: string | null } | null;
 };
 
-/** A market that let no search through is a refusal, never an answer with no rows. */
-const refusedWhole = ({ slots }: Upgrades): MarketRefusal | null => {
-  const looks = lookedSlots(slots).map((slot) => slot.looks);
-  const [refusal] = looks
-    .flatMap(({ leftOut }) => leftOut)
-    .flatMap(({ why }) => (why.kind === 'refused' ? [why.refusal] : []));
-  return looks.some((each) => each.looks.length > 0) ? null : (refusal ?? null);
-};
-
 const searched = async (
   { ask, place }: Asked,
   call: Call,
-  { open, report, step }: Context,
-): Promise<Result<Ready, Refusal>> => {
-  const { build } = ask;
-  const options = await configOptions(build, call);
-  if (!options.ok) {
-    return options;
-  }
-  const file = await fileNote(build, call);
-  if (!file.ok) {
-    return file;
-  }
-  const readyOf = (answer: Upgrades): Ready => ({
-    answer,
-    basis: basisOf(build, answer.base.facts, call.versions[build.game]),
-    file: file.value,
-  });
-  const tell = headTeller<Ready>(open);
-  const run = {
-    ...{ signal: call.signal, step, wait: tell.wait },
-    report: (soFar: Upgrades) => {
-      tell.ready(readyOf(soFar));
+  context: Context,
+): ReturnType<typeof searchedFor<Upgrades>> =>
+  searchedFor<Upgrades>(
+    {
+      build: ask.build,
+      search: async (parts, run) => {
+        const upgrades = createUpgrades(parts);
+        return place === null ? upgrades.all(ask, run) : upgrades.slot({ ...ask, ...place }, run);
+      },
+      foundIn: (answer) => answer,
+      keptOf: (row) => row,
     },
-  };
-  const upgrades = createUpgrades(
-    upgradeParts({ build, options: options.value, onRow: report }, call),
+    call,
+    context,
   );
-  const done = await (place === null
-    ? upgrades.all(ask, run)
-    : upgrades.slot({ ...ask, ...place }, run));
-  if (!done.ok) {
-    return done;
-  }
-  const refusal = refusedWhole(done.value);
-  return refusal === null
-    ? { ok: true, value: readyOf(done.value) }
-    : { ok: false, error: marketRefused('Nothing was searched', refusal) };
-};
 
 /** A run of `upgrades` at any moment of it. */
-export const upgradesRunText =
-  ({ market: { site, nowMs }, clock }: Pick<Call, 'market' | 'clock'>): RunText =>
-  (run) => {
-    throwDefect(run);
-    const { ready: soFar, wait } = marketHead<Ready>(run);
-    const end =
-      run.result?.ok === true
-        ? z.custom<Result<Ready, Refusal>>(isOwn, 'the end of upgrades').parse(run.result.value)
-        : null;
-    if (end !== null && !end.ok) {
-      return end;
-    }
-    const ready = end?.value ?? soFar;
-    const stands = standsText(run, wait, clock.monoMs());
-    if (ready === null) {
-      return nothingReady(run, stands);
-    }
-    const { answer, basis, file } = ready;
-    const parts = { site, nowMs: nowMs() };
-    return answerOnBasis([...upgradesRows(answer, parts, stands), '', ...fileNoteRows(file)], {
-      basis,
-      more: 'ask again with a smaller `top`, or for one slot',
-      data: {
-        ...{ run_id: run.runId, state: run.state, steps: run.steps },
-        ...upgradesData(answer, parts),
-        ...{ file, basis },
-      },
-    });
-  };
+export const upgradesRunText = (call: Pick<Call, 'market' | 'clock'>): RunText =>
+  marketRunText<Upgrades>(call, {
+    ...{ rows: upgradesRows, data: upgradesData },
+    more: 'ask again with a smaller `top`, or for one slot',
+  });
 
 export const upgradesCommand: Command = command({
   name: 'upgrades',
@@ -133,13 +63,13 @@ export const upgradesCommand: Command = command({
       .max(64)
       .optional()
       .describe(
-        "The slot to search for by Path of Building's name, for example Ring 1, Body Armour, Weapon 1 or Jewel 12345. Either this or `all`",
+        "The slot to search for by Path of Building's name, for example Ring 1, Body Armour, Weapon 1 or Jewel 12345. A slot of the Squire is named after him: Squire Gloves. Either this or `all`",
       ),
     all: z
       .literal(true)
       .optional()
       .describe(
-        'true = every slot of the build, with a page or two for each. Either this or `slot`',
+        'true = every slot the character wears, with a page or two for each; those of the Squire are asked for one by one. Either this or `slot`',
       ),
     cap: z
       .number()
@@ -153,7 +83,7 @@ export const upgradesCommand: Command = command({
       .max(MAX_MUST)
       .optional()
       .describe(
-        'Lines every found item has to have, as the game writes them, for example "+10% to all Elemental Resistances". The number is the least that is taken',
+        `Lines every found item has to have, as the game writes them, for example "+10% to all Elemental Resistances". The number is the least that is taken. Each is ${MUST_ASKS}`,
       ),
     by: BySchema.optional(),
     top: z

@@ -1,13 +1,11 @@
 // @layer unit. Prices by name at no search, what each match is worth, and the price of an anoint.
-import { AgentNinjaPricesAnswerSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { refusal, type FakeMarket } from '../market.testkit.ts';
-import type { NinjaAsk } from '../port.ts';
 import { anointPrice } from './anoint.ts';
 import { priceText } from './answer.ts';
 import { priceByName } from './by-name.ts';
 import { priceOne } from './one-item.ts';
-import { headhunter, itemOf, list, NOW_MS, priceDesk } from './price.testkit.ts';
+import { headhunter, itemOf, list, listVariant, NOW_MS, priceDesk } from './price.testkit.ts';
 
 const goods = (market: FakeMarket, names: readonly string[]): void => {
   market.names.standing(() => ({
@@ -87,26 +85,6 @@ describe('a unique with a line nothing maps', () => {
     expect(market.calls().price).toBe(0);
   });
 });
-
-/** A pass of PoE1 that has one line of the unique, of this variant. */
-const listVariant = (market: FakeMarket, variant: string): void => {
-  market.ninja.standing(({ items }: NinjaAsk) =>
-    AgentNinjaPricesAnswerSchema.parse({
-      ok: true,
-      league: 'Allflame',
-      fetchedAt: '2026-08-06T07:06:40.000Z',
-      prices: items.map(({ key }) => ({
-        key,
-        divine: 2,
-        chaos: 400,
-        variant,
-        listingCount: null,
-        match: 'exact',
-        candidates: [],
-      })),
-    }),
-  );
-};
 
 /** Sockets as PoB writes them, one letter each, the linked ones in one word. */
 const kingmaker = (sockets: string, slot = 'Weapon 1') =>

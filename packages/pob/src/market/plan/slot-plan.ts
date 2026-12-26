@@ -1,7 +1,8 @@
 // The plan of one slot made from the build: the blank item, the needs, the weights, the worn item's own sum and what the character can wear.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../../answers/answer.ts';
-import type { AnswerValue } from '../../answers/value.ts';
+import { HIS_OUTPUT, isHisSlot } from '../../answers/squire.ts';
+import { numberOf, type AnswerValue } from '../../answers/value.ts';
 import type { Change, EquippedItem, Measurement, Outputs } from '../../engine/protocol.ts';
 import type { Candidate } from '../../measure/measure.ts';
 import type { Row } from '../../measure/row.ts';
@@ -13,7 +14,7 @@ import type { Cap, MustLine, SlotPlan, SlotRow, WearLimits } from '../types.ts';
 import type { PlanNotes, UpgradeBuild, UpgradeParts } from '../upgrade-types.ts';
 import { needsOf } from './needs.ts';
 import { knownWeights, mustOf, withFloor, wornSum, type WornLine } from './query.ts';
-import { slotRowOf } from './slots.ts';
+import { ownerless, slotRowOf } from './slots.ts';
 
 type PlanParts = Pick<UpgradeParts, 'port' | 'weightsOf' | 'siteStats'>;
 
@@ -82,8 +83,11 @@ const typeOf = ({ type, subType }: EquippedItem): string =>
 const OTHER_HAND = { 'Weapon 1': 'Weapon 2', 'Weapon 2': 'Weapon 1' } as const;
 
 /** What stands in the other hand of the same weapon set. */
-const otherHandOf = (slot: string, items: readonly EquippedItem[]): EquippedItem | undefined => {
-  const other = Object.entries(OTHER_HAND).find(([hand]) => slot.startsWith(hand));
+const otherHandOf = (
+  { slot, game }: { readonly slot: string; readonly game: UpgradeBuild['game'] },
+  items: readonly EquippedItem[],
+): EquippedItem | undefined => {
+  const other = Object.entries(OTHER_HAND).find(([hand]) => ownerless(game, slot).startsWith(hand));
   return other === undefined
     ? undefined
     : items.find((item) => item.slot === slot.replace(other[0], other[1]));
@@ -99,7 +103,8 @@ export const rowFor = (
   { build, base }: Pick<PlanBase, 'build' | 'base'>,
 ): Result<SlotRow, Refusal> => {
   const worn = wornIn(slot, base);
-  const other = worn === null ? otherHandOf(slot, base.facts.items) : undefined;
+  const other =
+    worn === null ? otherHandOf({ slot, game: build.game }, base.facts.items) : undefined;
   const found = slotRowOf(build.game, {
     ...{ slot, type, baseType: worn === null ? null : typeOf(worn), tags: worn?.tags ?? [] },
     ...(other === undefined ? {} : { otherHand: typeOf(other) }),
@@ -154,17 +159,38 @@ const wholeOf = (outputs: Outputs, name: string): number => {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
 };
 
-const limitsOf = ({ later, build, base }: PlanBase, blank: Outputs): WearLimits => {
-  const { level } = base.facts.identity;
+const limitsOf = (
+  { later, build, base: { facts } }: PlanBase,
+  { slot, blank }: { readonly slot: string; readonly blank: Outputs },
+): WearLimits => {
   if (later) {
     return { kind: 'later' };
   }
+  // Without the Squire's level nothing of his was weighed, and no plan is made.
+  const [level, of] = isHisSlot(slot)
+    ? [facts.squire?.level ?? facts.identity.level, HIS_OUTPUT]
+    : [facts.identity.level, ''];
   return build.game === 'poe1'
     ? { kind: 'level', level }
     : {
-        ...{ kind: 'level-and-attributes', level, str: wholeOf(blank, 'Str') },
-        ...{ dex: wholeOf(blank, 'Dex'), int: wholeOf(blank, 'Int') },
+        ...{ kind: 'level-and-attributes', level, str: wholeOf(blank, `${of}Str`) },
+        ...{ dex: wholeOf(blank, `${of}Dex`), int: wholeOf(blank, `${of}Int`) },
       };
+};
+
+const HIS_DAMAGE = `${HIS_OUTPUT}TotalDPS` as const;
+
+/** The slots of the weapons that count in the damage: of the Squire's PoB says none, so his is one when a blank in it lowers his hits. */
+const hitsWith = (
+  slot: string,
+  { facts, outputs }: Measurement,
+  blank: Outputs,
+): readonly string[] => {
+  if (!isHisSlot(slot)) {
+    return facts.mainSkill?.hitsWith ?? [];
+  }
+  const [now, without] = [numberOf(outputs, HIS_DAMAGE), numberOf(blank, HIS_DAMAGE)];
+  return (now ?? 0) > (without ?? 0) ? [slot] : [];
 };
 
 /** PoE1: the linked sockets the main skill's group takes in the worn item. */
@@ -275,7 +301,7 @@ export const planSlot = async (
   }
   const { weights, notSent } = knownWeights(weighed.value, parts.siteStats(build.game));
   const main = {
-    hitsWith: base.facts.mainSkill?.hitsWith ?? [],
+    hitsWith: hitsWith(row.slot, base, blank),
     links: worn === null || build.game === 'poe2' ? null : linksIn(worn, base),
   };
   const side =
@@ -289,7 +315,7 @@ export const planSlot = async (
   const plan: SlotPlan = {
     ...{ row, weights, must: asked.value, cap, floor: null },
     needs: needsOf(blank, side, main),
-    limits: limitsOf(of, blank),
+    limits: limitsOf(of, { slot: row.slot, blank }),
   };
   const own = lines?.ok === true ? lines.value : [];
   return {

@@ -91,10 +91,11 @@ All are optional and go after the path of the server.
 
 ## What needs Exile Workbench
 
-[Exile Workbench](https://github.com/exile-workbench/exile-workbench) is the toolkit this server comes from. It has the same tools and four more, because
+[Exile Workbench](https://github.com/exile-workbench/exile-workbench) is the toolkit this server comes from. It has the same tools and five more, because
 it can ask the trade site and the game's site:
 
-- prices of an item or a whole build, and a search for upgrades within a budget (`upgrades`, `price`, `listing`);
+- prices of an item or a whole build, a search for upgrades within a budget, and the best set of items for one (`upgrades`,
+  `outfit`, `price`, `listing`);
 - your characters by name (`characters`), and builds from a link.
 
 Here a link or a character's name is refused with what to do instead: copy the export code, or import the character in Path of Building

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import { withSide } from './compare.testkit.ts';
 import { unmetNeeds, unmetRows } from './unmet-needs.ts';
 
@@ -56,6 +57,21 @@ describe('what cannot be used now', () => {
     const items = [equippedItem({ slot: 'Boots', base: 'Two-Toned Boots (Armour/Evasion)' })];
     expect(unmetNeeds('poe2', wearing('Vile Two-Toned Boots of X', { slots, items }))).toEqual([
       short('Vile Two-Toned Boots of X', 115),
+    ]);
+  });
+
+  it('holds what the Squire wears, by his own level and attributes', () => {
+    const staff = equippedItem({ slot: 'Squire Weapon 1', name: 'Some Post', base: 'Long Staff' });
+    const unmet = [
+      { slot: 'Squire Weapon 1', what: 'dex', need: 127, have: 88 },
+      { slot: 'Squire Weapon 1', what: 'level', need: 78, have: 67 },
+    ] as const;
+    const state = withSide(wearing(null), {
+      facts: { items: [robe, staff], squire: { ...HIS_FACTS, unmet } },
+    });
+    expect(unmetRows(unmetNeeds('poe2', state))).toEqual([
+      'CANNOT BE USED NOW: Some Post, Long Staff (Squire Weapon 1) asks for Dexterity 127, the Squire has 88, 39 short. The numbers below count it all the same, the game does not: fix this first',
+      'CANNOT BE USED NOW: Some Post, Long Staff (Squire Weapon 1) asks for level 78, the Squire has 67, 11 short. The numbers below count it all the same, the game does not: fix this first',
     ]);
   });
 

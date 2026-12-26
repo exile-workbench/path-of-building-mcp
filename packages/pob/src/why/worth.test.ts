@@ -4,6 +4,7 @@ import { buildOf, corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import { notesWith, worn } from '../compare/compare.testkit.ts';
 import { differingOutputs } from '../engine/reference.ts';
 import type { Change, Outputs, PobValue } from '../engine/protocol.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import { createMeasure } from '../measure/measure.ts';
 import type { Measure } from '../measure/measure.ts';
 import { nothingTold } from '../measure/measure.testkit.ts';
@@ -31,13 +32,7 @@ const namesOf = (sources: readonly Ranked[], count: number): readonly string[] =
 
 describe('the worn items', () => {
   const { facts } = corpusState('p2-made-two-sets');
-  const squire = {
-    itemSetId: 2,
-    itemSet: 'sq',
-    skill: 'Sunder',
-    disabled: null,
-    read: [],
-  } as const;
+  const squire = HIS_FACTS;
   const items = [worn('Ring 1', []), worn('Squire Gloves', ['+1 to Strength'], { name: 'His' })];
   const main = mainSkill('Summon Squire', { minion: 'Squire' });
 

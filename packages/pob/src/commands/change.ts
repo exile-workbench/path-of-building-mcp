@@ -37,6 +37,8 @@ type Plan = {
   readonly steps: readonly Step[];
   /** What the engine is asked, none = the build stands so already. */
   readonly changes: readonly Change[];
+  /** What the engine chose or saw while it made them. */
+  readonly told: readonly string[];
 };
 
 const ownChanges = (steps: readonly Step[]): readonly Change[] =>
@@ -100,7 +102,7 @@ const madeWhole = async (
   read: Read,
   asked: readonly AskedChange[],
   call: Call,
-): Promise<Result<readonly Change[], Refusal>> => {
+): Promise<Result<Pick<Plan, 'changes' | 'told'>, Refusal>> => {
   const { build, measured } = read;
   const name = candidateName({ changes: asked }, measured.facts);
   const candidates = await resolveCandidates(read, [{ name, changes: asked }], call);
@@ -123,7 +125,7 @@ const madeWhole = async (
     throw new Error('a change gave no row');
   }
   return row.reason === null
-    ? { ok: true, value: row.changes }
+    ? { ok: true, value: { changes: row.changes, told: row.assumed } }
     : { ok: false, error: rowRefusal(row) };
 };
 
@@ -137,10 +139,10 @@ const planOf = async (
     return steps;
   }
   if (steps.value.every(({ change }) => change !== 'the engine makes it')) {
-    return { ok: true, value: { steps: steps.value, changes: ownChanges(steps.value) } };
+    return { ok: true, value: { steps: steps.value, changes: ownChanges(steps.value), told: [] } };
   }
-  const changes = await madeWhole(read, asked, call);
-  return changes.ok ? { ok: true, value: { steps: steps.value, changes: changes.value } } : changes;
+  const whole = await madeWhole(read, asked, call);
+  return whole.ok ? { ok: true, value: { steps: steps.value, ...whole.value } } : whole;
 };
 
 /** The first change the measured build does not hold. A switch of sets that a later one replaces is not asked. */
@@ -297,7 +299,7 @@ const unchangedAnswer = (read: Read, plan: Plan): Done => {
     `\`stats\` with \`build_id\` ${build.id}, its \`names\` take single numbers`,
     {
       ...{ build_id: build.id, parent_id: null, made: [], already_so: soAlready(plan), file },
-      ...{ moved: [], other_outputs_moved: [], new_warnings: [], basis, ...headline },
+      ...{ told: [], moved: [], other_outputs_moved: [], new_warnings: [], basis, ...headline },
     },
   );
 };
@@ -334,6 +336,7 @@ const changedAnswer = (before: Read, after: Read, plan: Plan): Done => {
       `New build ${build.id} "${build.label}", made of ${before.build.id}, which stays as it was. Give ${build.id} as \`build_id\` to go on with the changed one`,
       ...made(plan).map((words) => `- made: ${words}`),
       ...already.map((label) => `- already so: ${label}`),
+      ...plan.told.map((words) => `- measured with: ${words}`),
       ...(estimated
         ? [`The level is ${String(level)}: PoB estimated it from the passives of this tree`]
         : []),
@@ -349,7 +352,13 @@ const changedAnswer = (before: Read, after: Read, plan: Plan): Done => {
     `\`stats\` with \`build_id\` ${build.id}, its \`names\` take single numbers`,
     {
       ...{ build_id: build.id, parent_id: before.build.id, made: made(plan), already_so: already },
-      ...{ file, moved: moves.figures, other_outputs_moved: moves.others, new_warnings: warnings },
+      ...{
+        told: plan.told,
+        file,
+        moved: moves.figures,
+        other_outputs_moved: moves.others,
+        new_warnings: warnings,
+      },
       ...{ basis, ...headline },
       basis_differences: differs,
       before: { basis: before.basis, ...before.headline },

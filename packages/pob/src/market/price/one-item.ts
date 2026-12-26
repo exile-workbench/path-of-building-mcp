@@ -2,16 +2,34 @@
 import type { EquippedItem } from '../../engine/protocol.ts';
 import { listingPriceOf } from '../cap.ts';
 import type { MarketCaller, MarketPort, MarketRefusal, PriceForm, RatesAnswer } from '../port.ts';
-import type { HandlePrice, ItemPrice, PriceCertainty, SearchEnd, StoredListing } from '../types.ts';
+import {
+  PRICE_MAX_AGE_MINUTES,
+  type HandlePrice,
+  type ItemPrice,
+  type NotPriced,
+  type PriceCertainty,
+  type SearchEnd,
+  type StoredListing,
+} from '../types.ts';
 import type { Asker } from '../waits.ts';
 import { itemPriceOf, type AskedItem } from './answer.ts';
 import { priceByName, refusedPrice } from './by-name.ts';
+import {
+  corruptedCopies,
+  corruptedPrice,
+  cutShort,
+  uniqueInText,
+  uniqueOfItem,
+  uniqueOfListing,
+  withCorrupted,
+  type AskedUnique,
+} from './corrupted-copies.ts';
 import { calledBy } from './names.ts';
 import { isUnique, rarityOf, readLines, type LinesRead } from './read-lines.ts';
 
 export type PriceDesk = {
   readonly port: Pick<MarketPort, 'ninja' | 'itemFilters' | 'itemCopy' | 'names'>;
-  readonly asker: Pick<Asker, 'price'>;
+  readonly asker: Pick<Asker, 'price' | 'search'>;
   readonly caller: MarketCaller;
   /** Read once for the whole run, null when there are none. */
   readonly rates: RatesAnswer | null;
@@ -26,9 +44,6 @@ export type PricedItem =
   | { readonly kind: 'good'; readonly name: string; readonly level?: number }
   /** A copy the caller gave. */
   | { readonly kind: 'text'; readonly itemText: string };
-
-/** A repeat within this time is answered from the daemon's archive at no search. */
-const PRICE_MAX_AGE_MINUTES = 60;
 
 const SURE: PriceCertainty = { kind: 'sure' } as const;
 const TIERS_UNKNOWN = 'tiers unknown: Path of Building keeps none, so the rolls weigh without them';
@@ -139,8 +154,8 @@ const searchedItem = async (
 
 const KEY = 'item';
 
-/** Known with its source, or not priced with the reason. It throws only the signal's reason. */
-export const priceOne = async (
+/** By its name or by its own copy. A unique of PoE2 is priced by copies that are not corrupted here. */
+const plainPrice = async (
   priced: PricedItem,
   desk: PriceDesk,
   signal: AbortSignal,
@@ -168,6 +183,78 @@ export const priceOne = async (
     : named;
 };
 
+/** The search found no price for its own lines: then what its kind asks by name says more than nothing. */
+const foundNone = ({ code }: Pick<NotPriced, 'code'>): boolean =>
+  code === 'no-market' || code === 'too-few-asks';
+
+/** A corrupted item's price. The price check holds it against corrupted copies alone. */
+const ofCorrupted = async (
+  own: ItemPrice,
+  { unique, ...from }: { readonly unique: AskedUnique } & Parameters<typeof corruptedPrice>[1],
+  signal: AbortSignal,
+): Promise<ItemPrice> => {
+  if (own.kind === 'priced') {
+    return { ...own, copies: { of: 'corrupted' } };
+  }
+  if (!foundNone(own) && own.code !== 'nothing-to-search') {
+    return own;
+  }
+  const found = await corruptedPrice(unique, from, signal);
+  return found.kind === 'refused' || found.kind === 'limit' ? cutShort(own, found) : found;
+};
+
+/** The price with what corrupted copies ask beside it, where that says more: not of a refusal, nor beside a price that is of them. */
+const besideCorrupted = async (
+  price: ItemPrice,
+  { unique, desk }: { readonly unique: AskedUnique | null; readonly desk: PriceDesk },
+  signal: AbortSignal,
+): Promise<ItemPrice> => {
+  const wanted = price.kind === 'priced' ? price.copies?.of !== 'corrupted' : foundNone(price);
+  return unique === null || !wanted
+    ? price
+    : withCorrupted(price, await corruptedCopies(unique, desk, signal));
+};
+
+/** Of corrupted copies: poe.ninja's where its line is of them, else what the site lists. No price of the others stands in for it. */
+const priceOfCorrupted = async (
+  unique: AskedUnique,
+  { priced, desk }: { readonly priced: PricedItem; readonly desk: PriceDesk },
+  signal: AbortSignal,
+): Promise<ItemPrice> => {
+  if (priced.kind !== 'item') {
+    return ofCorrupted(await plainPrice(priced, desk, signal), { unique, desk }, signal);
+  }
+  const { item } = priced;
+  const ask = { kind: 'unique', item, key: KEY } as const;
+  const named = (await priceByName([ask], desk, signal)).get(KEY);
+  return named?.kind === 'priced' && named.copies?.of === 'corrupted'
+    ? named
+    : ofCorrupted(await searchedItem(item, desk, signal), { unique, desk }, signal);
+};
+
+const uniqueOf = (priced: PricedItem, { caller: { game } }: PriceDesk): AskedUnique | null => {
+  switch (priced.kind) {
+    case 'item':
+      return uniqueOfItem(priced.item, game);
+    case 'text':
+      return uniqueInText(priced.itemText, game);
+    case 'good':
+      return null;
+  }
+};
+
+/** Known with its source, or not priced with the reason. It throws only the signal's reason. */
+export const priceOne = async (
+  priced: PricedItem,
+  desk: PriceDesk,
+  signal: AbortSignal,
+): Promise<ItemPrice> => {
+  const unique = uniqueOf(priced, desk);
+  return unique?.corrupted === true
+    ? priceOfCorrupted(unique, { priced, desk }, signal)
+    : besideCorrupted(await plainPrice(priced, desk, signal), { unique, desk }, signal);
+};
+
 /** A listing by its handle: what its seller asked when it was seen, and what others ask without it. */
 export const priceHandle = async (
   stored: StoredListing,
@@ -177,8 +264,13 @@ export const priceHandle = async (
   const { listingId, item, price, seenAtMs } = stored;
   const form = { kind: 'listing', listingId, item, asked: price } as const;
   const asked = { notSearched: null, certainty: SURE, warnings: [] };
+  const unique = uniqueOfListing(stored);
+  const own = await searched({ form, asked }, desk, signal);
   return {
     seller: { price: listingPriceOf(price, null, desk.rates), seenAtMs },
-    others: await searched({ form, asked }, desk, signal),
+    others:
+      unique?.corrupted === true
+        ? await ofCorrupted(own, { unique, desk, leaveOut: listingId }, signal)
+        : await besideCorrupted(own, { unique, desk }, signal),
   };
 };

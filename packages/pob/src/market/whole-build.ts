@@ -1,6 +1,7 @@
 // `upgrades` for a whole build: which slots are searched, one page for each, then deeper for the three with the biggest gain, then the loosening of those that found too few.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
+import { isHisSlot } from '../answers/squire.ts';
 import type { EquippedItem } from '../engine/protocol.ts';
 import type { Candidate } from '../measure/measure.ts';
 import { orderRows } from '../measure/order.ts';
@@ -25,10 +26,10 @@ const ARMOUR = ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Belt'] as
 const RINGS = ['Ring 1', 'Ring 2'] as const;
 const DEEPER = 3;
 
-type Place = Pick<SlotOutcome, 'slot' | 'worn'>;
+export type Place = Pick<SlotOutcome, 'slot' | 'worn'>;
 type Skipped = Extract<SlotOutcome, { readonly kind: 'skipped' }>;
 
-const skip = (slot: string, why: string, worn: EquippedItem | null = null): Skipped => ({
+export const skip = (slot: string, why: string, worn: EquippedItem | null = null): Skipped => ({
   ...{ slot, worn, kind: 'skipped', why },
 });
 
@@ -50,10 +51,14 @@ const leastMissed = (items: readonly EquippedItem[], rows: readonly Row[]): Equi
   return items.find(({ slot }) => slot === best?.name) ?? items[0] ?? null;
 };
 
+const IDLE = 'it is on the weapon set that is not in use, so the score counts nothing it does';
+/** PoB's sum over the marked skills, those of both weapon sets. */
+const BOTH_SETS = 'FullDPS';
+
 type Chosen = { readonly places: readonly Place[]; readonly skipped: readonly Skipped[] };
 
 /** Each weapon in use, the armour, the amulet, the belt, one ring and one jewel. */
-const chosenSlots = async ({ ask, run, parts, plan }: Opened): Promise<Chosen> => {
+export const chosenSlots = async ({ ask, run, parts, plan, head }: Opened): Promise<Chosen> => {
   const { base } = plan;
   const { items } = base.facts;
   const jewels = items.filter(({ slot, use }) => /^Jewel /u.test(slot) && use === 'on');
@@ -73,18 +78,25 @@ const chosenSlots = async ({ ask, run, parts, plan }: Opened): Promise<Chosen> =
   const jewel = leastMissed(jewels, rows);
   const worn = (slot: string): Place => ({ slot, worn: wornIn(slot, base) });
   const weapons = WEAPONS.map(worn);
+  const { stats, leftOut } = head.ruler;
+  const countsBoth = [...stats, ...leftOut].some(({ stat }) => stat === BOTH_SETS);
+  const idle = countsBoth ? [] : weapons.filter((place) => place.worn?.use === 'other-weapon-set');
   const left = [...rings, ...jewels].filter((item) => item !== ring && item !== jewel);
   return {
     places: [
-      ...weapons.filter((place) => place.worn !== null),
+      ...weapons.filter((place) => place.worn !== null && !idle.includes(place)),
       ...ARMOUR.map(worn),
       worn(ring?.slot ?? freeRing ?? 'Ring 1'),
       ...(jewel === null ? [] : [worn(jewel.slot)]),
     ],
     skipped: [
+      ...idle.map(({ slot, worn: item }) => skip(slot, IDLE, item)),
       ...weapons
         .filter((place) => place.worn === null)
         .map(({ slot }) => skip(slot, 'it is empty: ask for it by its name with a `type`')),
+      ...items
+        .filter(({ slot }) => isHisSlot(slot))
+        .map((item) => skip(item.slot, 'the Squire wears it: ask for it by its name', item)),
       ...(jewels.length === 0 ? [skip('Jewel', 'no jewel is worn in a socket that counts')] : []),
       ...left.map((item) =>
         skip(

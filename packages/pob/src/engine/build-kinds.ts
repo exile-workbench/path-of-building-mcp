@@ -40,8 +40,8 @@ export type BuildKind =
   | { readonly kind: 'tree'; readonly xml: string; readonly tree: number }
   /** PoE2: these and no other quest rewards, as modifiers where the tree has no passive for one. Of `compare` alone, no caller asks for it. */
   | { readonly kind: 'quest-rewards'; readonly taken: readonly QuestReward[] }
-  /** PoE2. `group` is a `SkillGroup.position`. */
-  | { readonly kind: 'weapon-sets'; readonly group: number; readonly sets: SkillWeaponSets }
+  /** PoE2. `group` is a `SkillGroup.position`, or every group that can run there. */
+  | { readonly kind: 'weapon-sets'; readonly group: number | 'all'; readonly sets: SkillWeaponSets }
   /** `gem` switches one gem of the group. */
   | (SkillChoices & { readonly gem?: PlacedGem & Pick<GemState, 'on'> })
   /** A new group at the end of the list. `weaponSets` is PoE2's, absent = both. */

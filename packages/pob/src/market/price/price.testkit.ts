@@ -1,16 +1,18 @@
 // An item of a build and a desk over the fake market for the price tests. Test code only.
 import { fakeClock } from '@exile-workbench/config/testing';
 import {
+  AgentNinjaPricesAnswerSchema,
   AgentNinjaPricesPoe2AnswerSchema,
   LeagueIdSchema,
   ListingIdSchema,
   MoneySchema,
   QueryIdSchema,
+  type AgentSearchAnswer,
   type Game,
 } from '@exile-workbench/contracts';
 import { equippedItem } from '../../engine/equipped-item.testkit.ts';
 import type { EquippedItem } from '../../engine/protocol.ts';
-import { fakeMarket, recordedRates, type FakeMarket } from '../market.testkit.ts';
+import { fakeMarket, madeSearch, recordedRates, type FakeMarket } from '../market.testkit.ts';
 import type { NinjaAsk } from '../port.ts';
 import { SPEND_LIMITS, type StoredListing } from '../types.ts';
 import { createAsker, type Asker } from '../waits.ts';
@@ -62,7 +64,12 @@ export const headhunter = (): EquippedItem =>
   });
 
 /** A pass that lists these names at these divines, and no other. A name with a level stands as `Name (Level 20)`. */
-export const list = (market: FakeMarket, divines: Readonly<Record<string, number>>): void => {
+export const list = (
+  market: FakeMarket,
+  divines: Readonly<Record<string, number>>,
+  /** Those whose line is of corrupted copies. */
+  corrupted: readonly string[] = [],
+): void => {
   const known = new Map(Object.entries(divines));
   market.ninja.standing(({ items }: NinjaAsk) =>
     AgentNinjaPricesPoe2AnswerSchema.parse({
@@ -83,10 +90,51 @@ export const list = (market: FakeMarket, divines: Readonly<Record<string, number
           listingCount: null,
           match: divine === undefined ? 'none' : 'exact',
           candidates: [],
+          ...(corrupted.includes(name) ? { corrupted: true } : { corrupted: false }),
         };
       }),
     }),
   );
+};
+
+/** A pass of PoE1 that has one line of the unique, of this variant. */
+export const listVariant = (market: FakeMarket, variant: string): void => {
+  market.ninja.standing(({ items }: NinjaAsk) =>
+    AgentNinjaPricesAnswerSchema.parse({
+      ok: true,
+      league: 'Allflame',
+      fetchedAt: '2026-08-06T07:06:40.000Z',
+      prices: items.map(({ key }) => ({
+        key,
+        divine: 2,
+        chaos: 400,
+        variant,
+        listingCount: null,
+        match: 'exact',
+        candidates: [],
+      })),
+    }),
+  );
+};
+
+/** What the site lists of a unique's corrupted copies: these asks in chaos, 10 to a divine, the cheapest first. */
+export const corruptedFrom = (
+  chaos: readonly number[],
+  total: number = chaos.length,
+): AgentSearchAnswer => {
+  const answer = madeSearch({
+    ...{ game: 'poe2', queryId: 'corrupted', total },
+    listings: chaos.map((amount, at) => ({
+      ...{ id: `c${String(at)}`, amount, currency: 'chaos', divine: amount / 10 },
+    })),
+  });
+  return {
+    ...answer,
+    listings: answer.listings.map((listing) => ({
+      ...listing,
+      item: { ...listing.item, corrupted: true },
+    })),
+  };
 };
 
 type Desk = {

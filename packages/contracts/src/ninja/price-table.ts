@@ -45,6 +45,8 @@ export type NinjaUniqueLine = {
   readonly chaos: number;
   readonly listingCount: number | null;
   readonly thin: boolean;
+  /** True = the price of corrupted copies, false = of the others. Absent = poe.ninja did not say, or a pass stored before it was kept. */
+  readonly corrupted?: boolean;
 };
 
 /** A guarded core rate: `raw` as downloaded, `bound` as stored, both > 0. */
@@ -162,6 +164,7 @@ const ninjaPriceTableV2Raw = z
             chaos: positive,
             listingCount: z.int().nonnegative().nullable(),
             thin: z.boolean(),
+            corrupted: z.boolean().exactOptional(),
           }),
         )
         .min(1),

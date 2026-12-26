@@ -1,7 +1,7 @@
 // What of a character did not come into the build, each with its reason, and the text of an import before its first number. PoB leaves things out with no message, so the JSON is compared with the build read back.
 import type { Game } from '@exile-workbench/contracts';
 import { z } from 'zod';
-import { HIS_SLOTS } from '../answers/squire.ts';
+import { hisSlotsText } from '../answers/squire.ts';
 import { plainText } from '../answers/value.ts';
 import { firstOf, listOf } from '../commands/words.ts';
 import { poe1Breaks } from '../compare/breaks-poe1.ts';
@@ -138,7 +138,7 @@ const squireGaps = ({ prepared, came }: Compared): readonly Gap[] => {
     {
       kind: 'item',
       what: 'the gear of the Squire',
-      reason: `${why}: his damage and his hit pool are not measured. Give his items by \`change\` in the slots ${HIS_SLOTS}`,
+      reason: `${why}: his damage and his hit pool are not measured. Give his items by \`change\` in the slots ${hisSlotsText()}`,
     },
   ];
 };

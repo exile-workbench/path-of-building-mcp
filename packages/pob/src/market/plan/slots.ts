@@ -1,11 +1,12 @@
 // The slot table: how a slot is searched, or why it is not.
 import type { Game } from '@exile-workbench/contracts';
+import { HIS_SLOT, isHisSlot } from '../../answers/squire.ts';
 import type { AtLeastOne, SlotLookup, SlotRefusal } from '../types.ts';
 import { slotsPoe1 } from './slots-poe1.ts';
-import { slotsPoe2, type SlotTable, type TypeRow } from './slots-poe2.ts';
+import { NOT_FOR_SQUIRE, slotsPoe2, type SlotTable, type TypeRow } from './slots-poe2.ts';
 
 export type SlotAsk = {
-  /** PoB's slot name, for example 'Weapon 1 Swap'. */
+  /** PoB's slot name, for example 'Weapon 1 Swap', or one of the Squire: 'Squire Gloves'. */
   readonly slot: string;
   /** The worn base's type as PoB's list of bases names it, the subtype after a colon: 'Flask: Life'. Null for an empty slot. */
   readonly baseType: string | null;
@@ -77,7 +78,17 @@ const refuse = (refusal: SlotRefusal): SlotLookup => ({ ok: false, refusal });
 const notSearchable = (reason: string): SlotLookup =>
   refuse({ code: 'slot-not-searchable', reason });
 
-type Search = { readonly game: Game; readonly table: SlotTable; readonly rows: readonly Named[] };
+type Search = {
+  readonly game: Game;
+  readonly table: SlotTable;
+  readonly rows: readonly Named[];
+  /** The slot without its owner: the Squire's take what the character's take. */
+  readonly place: string;
+};
+
+/** PoB's slot of the character that has the name, for a slot of the Squire too. */
+export const ownerless = (game: Game, slot: string): string =>
+  game === 'poe2' && isHisSlot(slot) ? slot.slice(HIS_SLOT.length) : slot;
 
 const found = ({ game }: Search, slot: string, row: Named): SlotLookup => {
   const { category, queryModsKey } = row;
@@ -91,7 +102,7 @@ const wornRow = (search: Search, ask: SlotAsk, baseType: string): SlotLookup => 
     const reason = reasonFor(search.table, baseType) ?? 'the slot table has no row for it';
     return notSearchable(`${baseType}: ${reason}`);
   }
-  if (!goesInto(row, slot)) {
+  if (!goesInto(row, search.place)) {
     return notSearchable(`the slot table has no search of a ${row.name} for ${slot}`);
   }
   if (type !== null && type !== row.name && !typesOf(row).includes(type)) {
@@ -105,14 +116,19 @@ const wornRow = (search: Search, ask: SlotAsk, baseType: string): SlotLookup => 
 };
 
 /** The rows an empty slot takes, beside what the other hand holds. */
-const fitting = ({ game, rows }: Search, { slot, otherHand }: SlotAsk): readonly Named[] => {
-  const inSlot = rows.filter((row) => goesInto(row, slot));
+const fitting = (
+  { game, rows, place }: Search,
+  { slot, otherHand }: Pick<SlotAsk, 'slot' | 'otherHand'>,
+): readonly Named[] => {
+  const inSlot = rows.filter(
+    (row) => goesInto(row, place) && !(isHisSlot(slot) && NOT_FOR_SQUIRE.includes(row.name)),
+  );
   const other = otherHand === undefined ? undefined : rowOfBase(rows, otherHand, []);
   if (other === undefined) {
     return inSlot;
   }
   return inSlot.filter((row) =>
-    slot.startsWith('Weapon 2') ? pairs(game, other, row) : pairs(game, row, other),
+    place.startsWith('Weapon 2') ? pairs(game, other, row) : pairs(game, row, other),
   );
 };
 
@@ -146,6 +162,6 @@ const emptyRow = (search: Search, ask: SlotAsk): SlotLookup => {
 /** How this slot is searched. A worn base decides its own row, an empty slot goes by `type`. */
 export const slotRowOf = (game: Game, ask: SlotAsk): SlotLookup => {
   const table = game === 'poe1' ? slotsPoe1() : slotsPoe2();
-  const search = { game, table, rows: namedRows(table) };
+  const search = { game, table, rows: namedRows(table), place: ownerless(game, ask.slot) };
   return ask.baseType === null ? emptyRow(search, ask) : wornRow(search, ask, ask.baseType);
 };

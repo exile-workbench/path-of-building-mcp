@@ -331,6 +331,21 @@
             "roll": 15,
             "kind": "explicit",
             "tag": "explicit"
+          },
+          {
+            "lines": ["+30 to maximum Life"],
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 30
+                }
+              }
+            ],
+            "roll": 30,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
           }
         ],
         "unmapped": []
@@ -492,6 +507,21 @@
             "roll": 5,
             "kind": "explicit",
             "tag": "explicit"
+          },
+          {
+            "lines": ["+7 to maximum Life"],
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 7
+                }
+              }
+            ],
+            "roll": 7,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
           }
         ],
         "unmapped": [
@@ -535,6 +565,195 @@
             "roll": 9,
             "kind": "explicit",
             "tag": "pseudo"
+          },
+          {
+            "lines": ["+9 to maximum Life"],
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 9
+                }
+              }
+            ],
+            "roll": 9,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "mustLines": {
+      "comment": "The lines an item has to have: the price search asks for totals over them, and beside those each line stands with a filter of its own at its own value.",
+      "request": {
+        "rarity": "rare",
+        "baseType": "Iron Gauntlets",
+        "mods": {
+          "explicit": [
+            ["+37% to Fire Resistance"],
+            ["+30% to Cold Resistance"],
+            ["+25% to Lightning Resistance"],
+            ["+20% to Chaos Resistance"],
+            ["+33 to Dexterity"],
+            ["+21 to Strength"]
+          ]
+        },
+        "purpose": "pob_upgrades"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": [
+              "+37% to Fire Resistance",
+              "+30% to Cold Resistance",
+              "+25% to Lightning Resistance"
+            ],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 92
+                }
+              }
+            ],
+            "roll": 92,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+20% to Chaos Resistance"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_chaos_resistance",
+                "value": {
+                  "min": 20
+                }
+              }
+            ],
+            "roll": 20,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+21 to Strength"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_strength",
+                "value": {
+                  "min": 21
+                }
+              }
+            ],
+            "roll": 21,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+33 to Dexterity"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_dexterity",
+                "value": {
+                  "min": 33
+                }
+              }
+            ],
+            "roll": 33,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+37% to Fire Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_3372524247",
+                "value": {
+                  "min": 37
+                }
+              }
+            ],
+            "roll": 37,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+30% to Cold Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_4220027924",
+                "value": {
+                  "min": 30
+                }
+              }
+            ],
+            "roll": 30,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+25% to Lightning Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_1671376347",
+                "value": {
+                  "min": 25
+                }
+              }
+            ],
+            "roll": 25,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+20% to Chaos Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_2923486259",
+                "value": {
+                  "min": 20
+                }
+              }
+            ],
+            "roll": 20,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+21 to Strength"],
+            "filters": [
+              {
+                "id": "explicit.stat_4080418644",
+                "value": {
+                  "min": 21
+                }
+              }
+            ],
+            "roll": 21,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
+          },
+          {
+            "lines": ["+33 to Dexterity"],
+            "filters": [
+              {
+                "id": "explicit.stat_3261801346",
+                "value": {
+                  "min": 33
+                }
+              }
+            ],
+            "roll": 33,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "unsearched"
           }
         ],
         "unmapped": []

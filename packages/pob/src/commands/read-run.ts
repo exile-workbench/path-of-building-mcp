@@ -8,6 +8,7 @@ import { defenceRunText } from './defence-text.ts';
 import { rowsArgument, waitArgument } from './held-run.ts';
 import type { RunText } from './held-run.ts';
 import { loadRunText } from './load-forms.ts';
+import { outfitRunText } from './outfit.ts';
 import { planRunText } from './plan.ts';
 import { priceRunText } from './price.ts';
 import { rankText } from './rank-text.ts';
@@ -20,6 +21,7 @@ const textsOf = (call: Call): ReadonlyMap<string, RunText> =>
     ['rank', rankText(call.items.idOf)],
     ['plan', planRunText],
     ['upgrades', upgradesRunText(call)],
+    ['outfit', outfitRunText(call)],
     ['price', priceRunText(call)],
     ['check-config', checkConfigText],
     ['compare', compareText],

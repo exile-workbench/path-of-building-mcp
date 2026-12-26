@@ -7,6 +7,9 @@ import {
   type Result,
 } from '@exile-workbench/contracts';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';
+import { isHisSlot } from '../answers/squire.ts';
+import type { SquireFacts } from '../engine/squire-facts.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import type { Change, EquippedItem, Measurement } from '../engine/protocol.ts';
 import { createMeasure } from '../measure/measure.ts';
 import { NO_NOTES } from '../measure/measure.testkit.ts';
@@ -79,16 +82,21 @@ const NOTES = NO_NOTES;
 export type Worth = {
   /** The gain in damage: 0.1 = 10 % more, which is its score too. */
   readonly gain: number;
+  /** The gain of the character's own hit pool. */
+  readonly pool?: number;
   readonly parts?: Partial<RowParts>;
 };
 
-const textOf = (changes: readonly Change[]): string => {
-  const [change] = changes;
-  if (change?.kind === 'empty') {
+const changeOf = (change: Change): string => {
+  if (change.kind === 'empty') {
     return `empty ${change.slot}`;
   }
-  return change?.kind === 'item' ? [change.text, ...change.carry].join(' + ') : 'control';
+  return change.kind === 'item' ? [change.text, ...change.carry].join(' + ') : change.kind;
 };
+
+/** Several items at once stand with ` & ` between them. */
+const textOf = (changes: readonly Change[]): string =>
+  changes.length === 0 ? 'control' : changes.map(changeOf).join(' & ');
 
 type FakeEngine = {
   /** The same with the build, its base and the guide: what `upgrades` measures with. */
@@ -100,11 +108,30 @@ type FakeEngine = {
   readonly hold: () => { readonly letGo: () => void };
 };
 
+const POOL = 'TotalEHP';
+const DAMAGE = { own: 'CombinedDPS', his: 'Squire.CombinedDPS' } as const;
+
+/** A build with these items. One with something on the Squire has him, and he deals 20 times the damage of the character. `squire` is for one that gives him nothing. */
+export const wearing = (items: readonly EquippedItem[], squire?: SquireFacts): Measurement => {
+  const { outputs, facts } = corpusState('p2-flameblast');
+  if (!items.some(({ slot }) => isHisSlot(slot))) {
+    return { outputs, facts: { ...facts, items, ...(squire === undefined ? {} : { squire }) } };
+  }
+  const his = {
+    ...{ [DAMAGE.his]: 20 * Number(outputs.get(DAMAGE.own)), 'Squire.TotalDPS': 1000 },
+    'Squire.CombinedAvg': 1000,
+    ...{ 'Squire.TotalEHP': 5000, 'Squire.Str': 610, 'Squire.Dex': 88, 'Squire.Int': 96 },
+  };
+  return {
+    outputs: new Map([...outputs, ...Object.entries(his)]),
+    facts: { ...facts, items, squire: HIS_FACTS },
+  };
+};
+
 /** An engine that knows each item by its text. The control row never waits for `hold`. */
-const engine = (worth: (text: string) => Worth, items: readonly EquippedItem[]): FakeEngine => {
-  const state = corpusState('p2-flameblast');
-  const base = { ...state, facts: { ...state.facts, items } };
-  const damage = Number(base.outputs.get('CombinedDPS'));
+const engine = (worth: (text: string) => Worth, base: Measurement): FakeEngine => {
+  const dealt = base.outputs.has(DAMAGE.his) ? DAMAGE.his : DAMAGE.own;
+  const damage = Number(base.outputs.get(dealt));
   const asked: string[] = [];
   let gate: PromiseWithResolvers<undefined> | null = null;
   const measure = createMeasure({
@@ -120,9 +147,13 @@ const engine = (worth: (text: string) => Worth, items: readonly EquippedItem[]):
         await Promise.race([gate?.promise, gone.promise]);
       }
       signal.throwIfAborted();
-      const gain = isControl ? 0 : worth(text).gain;
+      const { gain, pool = 0 } = isControl ? { gain: 0 } : worth(text);
       const after: Measurement = {
-        outputs: new Map([...base.outputs, ['CombinedDPS', damage * (1 + gain)]]),
+        outputs: new Map([
+          ...base.outputs,
+          [dealt, damage * (1 + gain)],
+          ...(pool === 0 ? [] : [[POOL, Number(base.outputs.get(POOL)) * (1 + pool)] as const]),
+        ]),
         facts: base.facts,
       };
       return { ok: true, value: { base, after, notes: NOTES } };
@@ -162,7 +193,7 @@ export type SlotWorld = {
 export const slotWorld = (
   worth: (text: string) => Worth = () => ({ gain: 0 }),
   limits: SpendLimit = SPEND_LIMITS.slot,
-  items: readonly EquippedItem[] = [],
+  build: Measurement = wearing([]),
 ): SlotWorld => {
   const market = fakeMarket();
   const time = fakeClock();
@@ -173,7 +204,13 @@ export const slotWorld = (
     rates: recordedRates('poe2'),
     report: () => undefined,
   });
-  return { market, time, asker, engine: engine(worth, items), run: new AbortController() };
+  return {
+    market,
+    time,
+    asker,
+    engine: engine(worth, build),
+    run: new AbortController(),
+  };
 };
 
 type PageParts = {

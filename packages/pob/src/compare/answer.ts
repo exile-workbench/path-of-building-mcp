@@ -1,7 +1,7 @@
 // The words of a comparison of two builds: what the two columns stand on, the three answers apart, then what each piece is worth, and what differs beside them.
 import type { Game } from '@exile-workbench/contracts';
 import { lostItemText } from '../answers/headline.ts';
-import { isHisSlot } from '../answers/squire.ts';
+import { hisLacks, isHisSlot, NEED_WORDS } from '../answers/squire.ts';
 import { numberOf, numberText, plainText, valueText } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import type { BasisChange } from '../commands/basis-changes.ts';
@@ -13,7 +13,7 @@ import type { Comparison, Differences } from '../same/same.ts';
 import type { ConfigDifferences, FlaskSwitch, OptionDifference } from './basis.ts';
 import { poe1Breaks } from './breaks-poe1.ts';
 import { poe2Breaks } from './breaks-poe2.ts';
-import { isChaosInoculated, itemTitle } from './breaks.ts';
+import { isChaosInoculated, itemTitle, wornTitle } from './breaks.ts';
 import { optionValueText } from './pieces.ts';
 import type { Pieces } from './piece.ts';
 import { isOfSets, setRows } from './set-rows.ts';
@@ -100,6 +100,10 @@ export const problemsOf = (game: Game, state: Measurement): readonly string[] =>
         ? [`${itemTitle(item)} in ${item.slot} gives nothing: ${item.useCause ?? item.use}`]
         : []),
     ]),
+    ...hisLacks(state.facts).map(
+      ({ item, what, need, have }) =>
+        `${wornTitle(item)} asks for ${NEED_WORDS[what]} ${numberText(need)}, the Squire has ${numberText(have)}`,
+    ),
     ...lost.gems.map((gem) => `this PoB does not know the gem ${plainText(gem)}`),
     ...lost.items.map((item) => `this PoB did not take the item ${lostItemText(item)}`),
   ];

@@ -257,6 +257,29 @@ describe('the carry of skills', () => {
     expect(rowsOf({ earlier, now: earlier })).toEqual([]);
   });
 
+  it('names the skills that follow the weapon set in use, when that is another one and stays behind', () => {
+    const text = (weaponSet: number): string =>
+      `<PathOfBuilding2><Items weaponSet="${String(weaponSet)}"/></PathOfBuilding2>`;
+    const groups = (sets: readonly number[]) => ({
+      skillGroups: [at(1, [gem('Eternal Rage')], { weaponSets: sets })],
+    });
+    const left = (
+      was: number,
+      sets: readonly number[],
+      parts: readonly CarryPart[] = CARRY_PARTS,
+    ) =>
+      planOf({
+        ...{ earlier: groups(sets), now: groups([1, 2]), parts, texts: [text(was), text(1)] },
+      }).leftOut;
+
+    expect(left(2, [1, 2])).toEqual([
+      'The weapon set in use, 2 in the earlier build and 1 here: a skill open to both runs on set 1 here, Eternal Rage. {"kind":"weapon-sets","skill":"all","sets":[2]} puts every skill that can run there on set 2',
+    ]);
+    expect(left(1, [1, 2])).toEqual([]);
+    expect(left(2, [2])).toEqual([]);
+    expect(left(2, [1, 2], ['main-skill'])).toEqual([]);
+  });
+
   it('switches gems and groups that were off, and knows them though PoB lists no skill of them', () => {
     const earlier = {
       skillGroups: [

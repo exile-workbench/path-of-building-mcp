@@ -150,6 +150,9 @@ describe('weapon sets, a new group and custom modifiers', () => {
   it('weapon sets go to the group of the skill, and PoE1 has none', async () => {
     const asked = { kind: 'weapon-sets', skill: 'Arc', sets: [2] } as const;
     expect(await resolved(asked)).toEqual({ kind: 'weapon-sets', group: 1, sets: [2] });
+    const all = { ...asked, skill: 'All' };
+    expect(await resolved(all)).toEqual({ kind: 'weapon-sets', group: 'all', sets: [2] });
+    expect(await resolved(all, { game: 'poe1' })).toContain('has no weapon set of its own');
     expect(await resolved(asked, { game: 'poe1' })).toContain(
       'does-not-fit: This build is of poe1',
     );

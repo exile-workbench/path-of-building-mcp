@@ -6,10 +6,12 @@ import { recordedPrice, refusal, type FakeMarket } from '../market.testkit.ts';
 import type { ItemPrice } from '../types.ts';
 import { SPEND_LIMITS } from '../types.ts';
 import { anointPrice } from './anoint.ts';
+import { CORRUPTED_RULE } from './answer.ts';
 import { buildPriceRows, priceBuild, totalOf, type BuildPrice } from './build-total.ts';
 import { priceByName } from './by-name.ts';
+import { corruptedCopies } from './corrupted-copies.ts';
 import { priceOne } from './one-item.ts';
-import { headhunter, itemOf, list, NOW_MS, priceDesk } from './price.testkit.ts';
+import { corruptedFrom, headhunter, itemOf, list, NOW_MS, priceDesk } from './price.testkit.ts';
 
 const LIFE = '+40 to maximum Life';
 /** The line of the recorded belt no filter holds. */
@@ -65,6 +67,7 @@ const command = (market?: FakeMarket) => {
       recipes: new Map(),
       byName: async (asks, signal) => priceByName(asks, desk, signal),
       one: async (item, signal) => priceOne({ kind: 'item', item }, desk, signal),
+      corrupted: async (item, signal) => corruptedCopies(item, desk, signal),
       anoint: async (recipe, signal) => anointPrice(recipe, desk, signal),
       spend: asker.spend,
       report: (step) => {
@@ -80,6 +83,7 @@ const command = (market?: FakeMarket) => {
 const market = (divines: Readonly<Record<string, number>> = {}) => {
   const first = command();
   stand(first.market);
+  first.market.search.standing(() => corruptedFrom([5, 7], 40));
   list(first.market, divines);
   return first;
 };
@@ -156,7 +160,7 @@ describe('the total', () => {
       '1. Sure: 300.61 divine (240,480 exalted) for 4 things, 1 thing of it with lines the price does not count',
       '2. Guessed or calculated: 2 divine (1,600 exalted) for 1 thing',
       '3. Left out: 2 things, in no sum: Ice Bite level 1, group 1; Flame Wall level 20, group 2',
-      'Searches spent: 10 of at most 60',
+      'Searches spent: 11 of at most 60',
     ]);
   });
 
@@ -388,13 +392,57 @@ describe('an item that stands twice', () => {
     expect(textOf({ parts, spend, run: 'whole' })).toContain('1. Sure: 4.05 divine');
     expect(t.market.calls().price).toBe(1);
   });
+});
 
-  it('corrupted is told where the price by its name does not look at it', async () => {
-    const t = market({ Headhunter: 2 });
+describe('uniques of PoE2 in a build', () => {
+  it('stand with what their corrupted copies ask, and the rule is said once', async () => {
+    const t = market({ Headhunter: 300, Mageblood: 200 });
+    const other = { ...headhunter(), id: 'other', name: 'Mageblood', slot: 'Belt 2' };
 
-    const price = await t.all({ items: [{ ...headhunter(), states: ['corrupted'] }] });
+    const price = await t.all({ items: [headhunter(), other] });
 
-    expect(textOf(price)).toContain('it is corrupted, and a price by name does not look at that');
+    const text = textOf(price);
+    expect(
+      text.split(
+        'corrupted copies from 5 chaos, 0.5 divine, the 2 cheapest up to 7 chaos, 0.7 divine (40 listed)',
+      ),
+    ).toHaveLength(3);
+    expect(text.split(CORRUPTED_RULE)).toHaveLength(2);
+    expect(text).toContain('1. Sure: 500 divine');
+    expect(price.spend.searches).toBe(2);
+  });
+
+  it('that are corrupted are priced by a search of their own kind, never by the price of the others', async () => {
+    const t = market({ Headhunter: 300 });
+
+    const { parts } = await t.all({ items: [{ ...headhunter(), states: ['corrupted'] }] });
+
+    expect(parts).toMatchObject([
+      { price: { source: { kind: 'trade' }, copies: { of: 'corrupted' } } },
+    ]);
+    expect(t.market.calls()).toMatchObject({ price: 1, search: 0 });
+  });
+
+  it('whose corrupted copies the searches ran out before leave the answer open: the same call goes on', async () => {
+    const names = Array.from({ length: 6 }, (_, at) => `Unique ${String(at)}`);
+    const t = market(Object.fromEntries(names.map((name) => [name, 1])));
+    const uniques = names.map((name) => ({ ...headhunter(), id: name, slot: name, name }));
+
+    const cut = await t.all({ items: [...uniques, ...rares(11)] });
+    const whole = await market({ 'Unique 0': 1 }).all({ items: uniques.slice(0, 1) });
+
+    expect(textOf(cut)).toContain('3. Left out: nothing');
+    expect(textOf(cut)).toContain('The same call again goes on with what was not reached');
+    expect(textOf(whole)).not.toContain('The same call again');
+  });
+
+  it('wait for the rares, which have no price without a search', async () => {
+    const t = market({ Headhunter: 300 });
+
+    const price = await t.all({ items: [headhunter(), ...rares(11)] });
+
+    expect(price.spend.searches).toBe(56);
+    expect(t.steps.at(-1)).toBe('asking for corrupted copies: Belt: Headhunter, Heavy Belt');
   });
 });
 
@@ -408,7 +456,8 @@ describe('a unique poe.ninja does not list', () => {
       { price: { source: { kind: 'trade' } }, counted: true },
       { counted: false },
     ]);
-    expect(price.spend.searches).toBe(5);
+    // 5 for the item itself and one for its corrupted copies.
+    expect(price.spend.searches).toBe(6);
   });
 });
 

@@ -1,5 +1,6 @@
 // What a candidate is called when its caller gave it no name: by what it changes, in the caller's own words.
 import { plainText } from '../answers/value.ts';
+import { isAllSkills } from '../changes/build-words.ts';
 import type { AskedChange, Candidate } from '../changes/change.ts';
 import type { BuildFacts } from '../engine/protocol.ts';
 import { after, listOf } from './words.ts';
@@ -113,7 +114,9 @@ export const changeText = (change: AskedChange, facts: BuildFacts): string => {
     case 'tree':
       return `the tree of ${change.fromBuildId}${after(' at the stage ', change.stage ?? '')}`;
     case 'weapon-sets':
-      return `${change.skill} in the weapon sets ${change.sets.join(' and ')}`;
+      return isAllSkills(change.skill)
+        ? `every skill that can run there, on weapon set ${change.sets.join(' and ')}`
+        : `${change.skill} in the weapon sets ${change.sets.join(' and ')}`;
     case 'skill-choices':
       return choicesText(change);
     case 'skill-group':

@@ -13,13 +13,20 @@ import type { Change, Measurement } from '../engine/protocol.ts';
 import { isBetterWhenLower } from './better-when-lower.ts';
 import type { Column, RowNumber } from './row.ts';
 
-type WeightedStat = { readonly stat: string; readonly weight: number };
+type WeightedStat = {
+  readonly stat: string;
+  readonly weight: number;
+  /** The most of its gain that counts, 1 = its double. Only a score of our own has one, never the caller's. */
+  readonly gainAtMost?: number;
+};
 
 /** One stat, or several with their weights. A stat is PoB's name of an output or the word `damage`. */
 export type By = string | readonly WeightedStat[];
 
 const DAMAGE = 'damage';
 const POOL = 'TotalEHP';
+/** A hit pool grows many times over where it was thin: more than its double outweighs no loss of damage. */
+export const MOST_POOL_GAIN = 1;
 
 const StatSchema = z
   .string()
@@ -47,18 +54,22 @@ export const BySchema: z.ZodType<By> = z
       .max(20),
   ])
   .describe(
-    'What "better" means: one stat, or several with weights, added up as relative changes. Without it: damage with weight 1 and TotalEHP with weight 0.5',
+    'What "better" means: one stat, or several with weights, added up as relative changes. Without it: damage with weight 1 and TotalEHP with weight 0.5, of whose gain at most +100% counts',
   );
 
 const DEFAULT_BY = [
   { stat: DAMAGE, weight: 1 },
-  { stat: POOL, weight: 0.5 },
+  { stat: POOL, weight: 0.5, gainAtMost: MOST_POOL_GAIN },
 ] as const satisfies By;
 
-const HIS_BY = [
+/** What a change of the Squire's gear alone is scored by. */
+export const HIS_BY: By = [
   { stat: `${HIS_OUTPUT}CombinedDPS`, weight: 1 },
-  { stat: `${HIS_OUTPUT}${POOL}`, weight: 0.5 },
-] as const satisfies By;
+  { stat: `${HIS_OUTPUT}${POOL}`, weight: 0.5, gainAtMost: MOST_POOL_GAIN },
+] as const;
+
+/** What a change of his gear and of the character's together is scored by. */
+export const HIS_AND_OWN_BY: By = [...HIS_BY, ...DEFAULT_BY] as const;
 
 /** A stat of the run: what the head of an answer names. */
 type RulerStat = WeightedStat & { readonly label: string; readonly lessIsBetter: boolean };
@@ -130,7 +141,7 @@ const unfitBase = ({ value }: Figure): string | null => {
   return Number.isFinite(base) ? null : 'its base is infinite';
 };
 
-type Weighed = { readonly stat: string; readonly weight: number; readonly base: Figure };
+type Weighed = WeightedStat & { readonly base: Figure };
 
 const relativeOf = (base: Figure, after: Figure): number | null => {
   const [from, to] = [numberIn(base.value), numberIn(after.value)];
@@ -176,17 +187,18 @@ const refused = (message: string, hint: string): Result<never, Refusal> => ({
 });
 
 /** Every stat once with the sum of its weights, the two default columns first. */
-const weightsOf = (by: By, damageName: string): ReadonlyMap<string, number> => {
-  const weights = new Map([
-    [DAMAGE, 0],
-    [POOL, 0],
+const weightsOf = (by: By, damageName: string): readonly WeightedStat[] => {
+  const weights = new Map<string, WeightedStat>([
+    [DAMAGE, { stat: DAMAGE, weight: 0 }],
+    [POOL, { stat: POOL, weight: 0 }],
   ]);
-  for (const { stat, weight } of typeof by === 'string' ? [{ stat: by, weight: 1 }] : by) {
+  for (const { stat, weight, ...most } of typeof by === 'string' ? [{ stat: by, weight: 1 }] : by) {
     // The damage by its output name is the same figure: asked twice it is one column.
     const word = stat === damageName ? DAMAGE : stat;
-    weights.set(word, (weights.get(word) ?? 0) + weight);
+    const sum = (weights.get(word)?.weight ?? 0) + weight;
+    weights.set(word, { ...most, stat: word, weight: sum });
   }
-  return weights;
+  return [...weights.values()];
 };
 
 type Ruled = {
@@ -219,7 +231,8 @@ const weighWith =
       .filter(({ each }) => counted.includes(each))
       .reduce<number | null>((sum, { each, relative }) => {
         const sign = isBetterWhenLower(each.base.name) ? -1 : 1;
-        return sum === null || relative === null ? null : sum + sign * each.weight * relative;
+        const gain = Math.min(relative ?? 0, each.gainAtMost ?? Infinity);
+        return sum === null || relative === null ? null : sum + sign * each.weight * gain;
       }, 0);
     return {
       columns: rows.map(({ each, to, relative }) => columnOf(each, to, relative)),
@@ -235,8 +248,8 @@ const noNumber = (stat: string, { outputs }: Measurement): Result<never, Refusal
   );
 };
 
-const named = ({ stat, weight, base: { name, label } }: Weighed): RulerStat => ({
-  ...{ stat, weight, label, lessIsBetter: isBetterWhenLower(name) },
+const named = ({ base: { name, label }, ...asked }: Weighed): RulerStat => ({
+  ...{ ...asked, label, lessIsBetter: isBetterWhenLower(name) },
 });
 
 /** Every stat of `by` read off the base, and which of them it can be compared by. */
@@ -247,10 +260,9 @@ const ruledBy = (
 ): Ruled & Pick<RulerWords, 'leftOut'> & { readonly asked: readonly Weighed[] } => {
   const labelsIn = (state: Measurement): Labels => labelsOf(game, base, state);
   const labels = labelsIn(base);
-  const weighed = [...weightsOf(by, damageFigure(base).name)].map(([stat, weight]): Weighed => ({
-    stat,
-    weight,
-    base: figureIn(base, stat, labels),
+  const weighed = weightsOf(by, damageFigure(base).name).map((each): Weighed => ({
+    ...each,
+    base: figureIn(base, each.stat, labels),
   }));
   const asked = weighed.filter(({ weight }) => weight !== 0);
   const counted = asked.filter((each) => unfitBase(each.base) === null);

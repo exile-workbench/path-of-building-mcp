@@ -1,6 +1,7 @@
 -- The Squire of PoE2: a companion who wears an item set of his own and uses the gems of his group. PoB counts a minion
 -- only while its skill is the main one, so he is measured in a pass of his own. Everything here is nil or empty without him.
 local encode = require("ew.encode")
+local needs = require("ew.needs")
 local squire = { }
 
 local SKILL = "SquireCompanionPlayer"
@@ -17,6 +18,7 @@ local OUTPUTS = {
 	"Speed", "HitSpeed", "HitChance", "CritChance", "CritMultiplier",
 	"Life", "EnergyShield", "Ward", "Toughness", "TotalEHP", "Armour", "Evasion",
 	"StunThreshold", "LifeRegenRecovery", "MovementSpeedMod",
+	"Str", "Dex", "Int",
 	"FireResist", "ColdResist", "LightningResist", "ChaosResist",
 	"PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken",
 }
@@ -203,6 +205,84 @@ function squire.addAssumed(to)
 	return to
 end
 
+local ATTRIBUTES = {
+	{ what = "str", name = "Str", asked = "strMod", words = "Strength" },
+	{ what = "dex", name = "Dex", asked = "dexMod", words = "Dexterity" },
+	{ what = "int", name = "Int", asked = "intMod", words = "Intelligence" },
+}
+
+-- PoB's names of the two lines of his gem that give him attributes (`Modules/CalcPerform.lua`, initMinionModDB).
+local GEM_PARTS = { ["Summon Squire"] = "gem", ["Summon Squire Gem Attributes"] = "socketed" }
+
+-- His attributes, each with the parts it is made of. Without gear of his own PoB counts the player's on him: nil then.
+local function attributes()
+	local actor = squire.actor()
+	if not actor then
+		return nil
+	end
+	local list = { }
+	for _, each in ipairs(ATTRIBUTES) do
+		local total = actor.output[each.name] or 0
+		local from = { gem = 0, socketed = 0, gear = 0, rest = total }
+		for _, row in ipairs(actor.modDB:Tabulate("BASE", nil, each.name)) do
+			local source = row.mod.source or ""
+			local part = GEM_PARTS[source] or source:find("^Item:") and "gear"
+			if part then
+				from[part] = from[part] + row.value
+				from.rest = from.rest - row.value
+			end
+		end
+		list[each.what] = { total = total, from = from }
+	end
+	return list
+end
+
+-- What he lacks to wear the item. An attribute is judged only where it is known: he has a set of his own.
+local function lacks(item)
+	local env, list = calculated(), { }
+	local actor = env and env.minion
+	if not actor then
+		return list
+	end
+	local asked = item.requirements
+	if (asked.level or 0) > actor.level then
+		list[1] = { what = "level", words = "level " .. asked.level, need = asked.level, have = actor.level }
+	end
+	if not squire.itemSet() then
+		return list
+	end
+	local scale = needs.scale(actor.modDB, item.base)
+	-- "Strength can satisfy other Attribute Requirements of Melee Weapons and Melee Skills": he takes no other weapon.
+	local byStrength = item.base.weapon and actor.modDB:Flag(nil, "StrengthSatisfiesMeleeWeaponsAndSkills")
+	for _, each in ipairs(ATTRIBUTES) do
+		local need, have = math.floor((asked[each.asked] or 0) * scale), actor.output[each.name] or 0
+		if need > (byStrength and math.max(have, actor.output.Str or 0) or have) then
+			list[#list + 1] = { what = each.what, words = need .. " " .. each.words, need = need, have = have }
+		end
+	end
+	return list
+end
+
+--- Why he cannot wear the item, "needs 127 Dexterity, the Squire has 88", nil when he can or when what he has is not known.
+function squire.cannotWear(item)
+	local told = { }
+	for i, lack in ipairs(lacks(item)) do
+		told[i] = "needs " .. lack.words .. ", the Squire has " .. lack.have
+	end
+	return told[1] and table.concat(told, "; ") or nil
+end
+
+-- The needs of what he wears that he does not meet: PoB counts the item all the same.
+local function unmet()
+	local list = { }
+	for _, held in ipairs(squire.actor() and squire.equipped() or { }) do
+		for _, lack in ipairs(lacks(held.item)) do
+			list[#list + 1] = { slot = held.slot.slotName, what = lack.what, need = lack.need, have = lack.have }
+		end
+	end
+	return encode.list(list)
+end
+
 --- What he is, for the facts (`SquireFacts`, protocol.ts). Nil without him. `readIn(env)` lists the options PoB shows after a calculation.
 function squire.read(readIn)
 	local gem = summoner()
@@ -215,6 +295,9 @@ function squire.read(readIn)
 		itemSetId = encode.orNull(set and set.id),
 		itemSet = encode.orNull(set and #squire.equipped() > 0 and (set.title or "") or nil),
 		skill = encode.orNull(skill and StripEscapes(skill.activeEffect.grantedEffect.name) or nil),
+		level = encode.orNull(actor and actor.level),
+		attributes = encode.orNull(attributes()),
+		unmet = unmet(),
 		disabled = encode.orNull(skill and skill.disableReason and StripEscapes(skill.disableReason) or nil),
 		read = actor and readIn(calculated()) or encode.list({ }),
 	}

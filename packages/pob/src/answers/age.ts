@@ -1,5 +1,5 @@
 // How long ago something was, in the one way every answer says it: minutes under 2 hours, hours under 2 days, then days.
-const MINUTE_MS = 60_000;
+export const MINUTE_MS = 60_000;
 const HOUR = 60;
 const DAY = 24 * HOUR;
 

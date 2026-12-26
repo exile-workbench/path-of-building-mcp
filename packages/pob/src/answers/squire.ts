@@ -1,6 +1,12 @@
 // What an answer says of the Squire, PoE2's companion with gear of his own: whose slot is his, the conditions his numbers take from the config, and what they leave out.
-import type { BuildFacts, Change, ConfigFacts, PobValue } from '../engine/protocol.ts';
-import type { SquireFacts } from '../engine/squire-facts.ts';
+import type {
+  BuildFacts,
+  Change,
+  ConfigFacts,
+  EquippedItem,
+  PobValue,
+} from '../engine/protocol.ts';
+import type { SquireFacts, SquireUnmet } from '../engine/squire-facts.ts';
 import { numberText, valueOf, valueText } from './value.ts';
 
 /** Before PoB's name of a slot he wears an item in, and before each of his outputs with a point. */
@@ -12,8 +18,16 @@ export const isHisSlot = (slot: string): boolean => slot.startsWith(HIS_SLOT);
 /** Whether a change is of what he wears. */
 export const isOnHim = (change: Change): boolean => 'slot' in change && isHisSlot(change.slot);
 
-export const HIS_SLOTS =
-  '`Squire Weapon 1`, `Squire Weapon 2`, `Squire Helmet`, `Squire Body Armour`, `Squire Gloves`, `Squire Boots`';
+export const HIS_SLOT_NAMES = [
+  'Squire Weapon 1',
+  'Squire Weapon 2',
+  'Squire Helmet',
+  'Squire Body Armour',
+  'Squire Gloves',
+  'Squire Boots',
+] as const;
+
+export const hisSlotsText = (): string => HIS_SLOT_NAMES.map((slot) => `\`${slot}\``).join(', ');
 
 export const NO_GEAR = 'the build gives the Squire no gear of his own';
 
@@ -59,7 +73,28 @@ type SquireCondition = {
   readonly isAssumed: boolean;
 };
 
-export type SquireBasis = Omit<SquireFacts, 'read'> & {
+/** What an item asks for, in words. */
+export const NEED_WORDS = {
+  level: 'level',
+  str: 'Strength',
+  dex: 'Dexterity',
+  int: 'Intelligence',
+} as const;
+
+type HisLack = Omit<SquireUnmet, 'slot'> & { readonly item: EquippedItem };
+
+/** What he wears without the level or the attribute for it, by his own and never the character's. */
+export const hisLacks = ({
+  squire,
+  items,
+}: Pick<BuildFacts, 'squire' | 'items'>): readonly HisLack[] =>
+  (squire?.unmet ?? []).flatMap(({ slot, ...lack }) => {
+    const item = items.find((each) => each.slot === slot);
+    return item === undefined ? [] : [{ ...lack, item }];
+  });
+
+export type SquireBasis = Omit<SquireFacts, 'read' | 'unmet'> & {
+  readonly unmet: readonly (SquireUnmet & { readonly base: string })[];
   /** Those the build or his own pass reads, with the value counted. */
   readonly conditions: readonly SquireCondition[];
 };
@@ -90,12 +125,17 @@ export const squireBasis = (facts: BuildFacts): { readonly squire?: SquireBasis 
   if (squire === undefined) {
     return {};
   }
-  const { itemSetId, itemSet, skill, disabled } = squire;
+  const { itemSetId, itemSet, skill, disabled, level, attributes } = squire;
+  const unmet = hisLacks(facts).map(({ item, ...lack }) => ({
+    ...{ slot: item.slot, base: item.base, ...lack },
+  }));
   const conditions = CONDITIONS.filter(({ option }) => isRead(facts, option)).map((each) => ({
     ...each,
     ...counted(each.option, config),
   }));
-  return { squire: { itemSetId, itemSet, skill, disabled, conditions } };
+  return {
+    squire: { itemSetId, itemSet, skill, disabled, level, attributes, unmet, conditions },
+  };
 };
 
 const NOT_COUNTED = [
@@ -103,7 +143,6 @@ const NOT_COUNTED = [
   'powers taken from killed rare monsters',
   "conditions of his own: he takes the player's config",
   "Soul Eater of The Master's Reach, Parry of Greentusk, Molten Shower",
-  'whether he meets what his items ask for',
 ] as const;
 
 const ESTIMATES: Readonly<Record<string, string>> = {
@@ -119,6 +158,39 @@ const assumedText = ({ option, words, value }: SquireCondition): string => {
   return `${words} = ${valueText(valueOf(value))}, ${which} (${option} is not set, or 0)`;
 };
 
+const PART_WORDS = [
+  ['gem', 'gem'],
+  ['socketed', 'gems in it'],
+  ['gear', 'gear'],
+  ['rest', 'else'],
+] as const;
+
+const wearRows = ({ level, attributes, unmet }: SquireBasis): readonly string[] => {
+  if (level === null || attributes === null) {
+    return [
+      'Not known: whether the Squire meets what his items ask for, Path of Building gave no level and no attributes of his',
+    ];
+  }
+  const all = (['str', 'dex', 'int'] as const).map((what) => {
+    const { total, from } = attributes[what];
+    const parts = PART_WORDS.flatMap(([part, words]) =>
+      from[part] === 0 ? [] : [`${words} ${numberText(from[part])}`],
+    );
+    const words = `${NEED_WORDS[what]} ${numberText(total)}`;
+    return parts.length === 0 ? words : `${words} (${parts.join(', ')})`;
+  });
+  const lacks = unmet.map(
+    ({ slot, base, what, need, have }) =>
+      `${base} (${slot}) asks for ${NEED_WORDS[what]} ${numberText(need)}, he has ${numberText(have)}`,
+  );
+  return [
+    `The Squire is level ${String(level)} and has ${all.join(', ')}. His items are judged by these, never by the character's own. gem = the level and quality of Summon Squire, else = increases, and what a passive of the character shares with him`,
+    ...(lacks.length === 0
+      ? []
+      : [`The Squire cannot wear now, though the numbers count it: ${lacks.join('; ')}`]),
+  ];
+};
+
 /** His rows of the basis: no row at all in a build without him. */
 export const squireBasisRows = (squire: SquireBasis | undefined): readonly string[] => {
   if (squire === undefined) {
@@ -127,7 +199,7 @@ export const squireBasisRows = (squire: SquireBasis | undefined): readonly strin
   const { itemSet, skill, disabled, conditions } = squire;
   if (itemSet === null) {
     return [
-      `Squire: not measured, ${NO_GEAR}. A \`change\` of the kind \`item\` puts it on him: ${HIS_SLOTS}`,
+      `Squire: not measured, ${NO_GEAR}. A \`change\` of the kind \`item\` puts it on him: ${hisSlotsText()}`,
     ];
   }
   const textOf = ({ option, words, value }: SquireCondition): string => {
@@ -144,6 +216,7 @@ export const squireBasisRows = (squire: SquireBasis | undefined): readonly strin
   const estimate = hasOwnHits ? undefined : ESTIMATES[skill ?? ''];
   return [
     `Squire: his own item set "${itemSet}", measured with ${skill ?? 'no skill'}${unusable}. Path of Building counts him in no release yet, only in an open change (pull request 3009), here with our own corrections read out of the game`,
+    ...wearRows(squire),
     `Conditions assumed for the Squire by the config: ${listed(set.filter(({ value }) => !isNothing(value)))}`,
     ...assumed.map((each) => `Assumed for the Squire by Path of Building: ${assumedText(each)}`),
     ...(off.length === 0

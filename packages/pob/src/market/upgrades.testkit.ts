@@ -3,10 +3,12 @@ import type { AgentSearchAnswer } from '@exile-workbench/contracts';
 import { buildOf } from '../answers/answers.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';
 import type { EquippedItem } from '../engine/protocol.ts';
+import type { SquireFacts } from '../engine/squire-facts.ts';
 import { listingsFolder } from './listings/listings.testkit.ts';
 import type { SearchAsk } from './port.ts';
-import { page, slotWorld, type SlotWorld, type Worth } from './slot.testkit.ts';
+import { page, slotWorld, wearing, type SlotWorld, type Worth } from './slot.testkit.ts';
 import { SPEND_LIMITS, type WeightedLine } from './types.ts';
+import { openRun, type Opened } from './upgrade-run.ts';
 import type { UpgradeAsk, UpgradeParts, UpgradeRun, Upgrades } from './upgrade-types.ts';
 
 const LIFE: WeightedLine = {
@@ -16,7 +18,7 @@ const LIFE: WeightedLine = {
 
 /** A rare item of the slot, named after it. */
 export const worn = (slot: string, more: Partial<EquippedItem> = {}): EquippedItem => {
-  const type = slot.replace(/ \d+(?: Swap)?$/u, '');
+  const type = slot.replace(/^Squire /u, '').replace(/ \d+(?: Swap)?$/u, '');
   return equippedItem({ slot, type, name: `Old ${slot}`, base: `${type} Base`, ...more });
 };
 
@@ -49,11 +51,24 @@ export const thirtyEach = (ask: SearchAsk): AgentSearchAnswer => {
   return page(`${searchedFor(ask).replaceAll(/[^A-Za-z]/gu, '')}${sort}`, { offset });
 };
 
+/** The run of a whole build, opened: what the parts of a search take. */
+export const openedOn = async ({ parts, ask, upgradeRun }: UpgradeWorld): Promise<Opened> => {
+  const opened = await openRun(parts, {
+    ...{ ask, run: upgradeRun, scope: 'all', purpose: 'a test' },
+    ...{ limits: SPEND_LIMITS.outfit, slots: [] },
+  });
+  if (!opened.ok) {
+    throw new Error(opened.error.message);
+  }
+  return opened.value;
+};
+
 export const upgradeWorld = (
   items: readonly EquippedItem[],
   worth: (text: string) => Worth = () => ({ gain: 0 }),
+  squire?: SquireFacts,
 ): UpgradeWorld => {
-  const world = slotWorld(worth, SPEND_LIMITS.slot, items);
+  const world = slotWorld(worth, SPEND_LIMITS.slot, wearing(items, squire));
   const { time, market, engine, run } = world;
   market.search.standing(thirtyEach);
   const folder = listingsFolder();

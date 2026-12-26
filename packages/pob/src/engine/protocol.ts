@@ -463,6 +463,8 @@ export type BuildFacts = {
   /** Null when the build has no skill. */
   readonly mainSkill: MainSkill | null;
   readonly skillGroups: readonly SkillGroup[];
+  /** PoE2: the active skills on another weapon set than the main one that could run on its set. Absent = none. */
+  readonly otherSetSkills?: readonly string[];
   /** The slots that hold an item, in PoB's order. */
   readonly items: readonly EquippedItem[];
   /** The other items the build holds, in PoB's order. */

@@ -9,6 +9,7 @@ import type {
   NotPriced,
   NotSearchedLine,
   PriceCertainty,
+  PricedCopies,
   SmallMoney,
 } from '../types.ts';
 import { calledBy, type Called, type CalledBy } from './names.ts';
@@ -112,13 +113,17 @@ const wireItem = (ask: NamedAsk, called: CalledBy, game: Game): Omit<AgentNinjaI
   }
 };
 
-const certaintyOf = (
-  { match, variant }: NinjaPrice,
-  called: Called,
-  game: Game,
-): PriceCertainty => {
+const isOfCorrupted = (price: NinjaPrice): boolean =>
+  'exalted' in price && price.corrupted === true;
+
+const certaintyOf = ({ ask, price, called }: Found, game: Game): PriceCertainty => {
+  const { match, variant } = price;
   if (called.shared.length > 0) {
     return { kind: 'guess', match: 'shared-name', matched: called.shared.join(' or ') };
+  }
+  if (ask.kind === 'unique' && isOfCorrupted(price) && !ask.item.states.includes('corrupted')) {
+    const matched = 'a corrupted copy, poe.ninja lists only corrupted copies';
+    return { kind: 'guess', match: 'any-roll', matched };
   }
   if (match !== 'exact' && match !== 'none') {
     return { kind: 'guess', match, matched: variant ?? called.refName };
@@ -149,6 +154,17 @@ const smallOf = (price: NinjaPrice): SmallMoney | null => {
   return amount === null ? null : { amount, currency };
 };
 
+/** The daemon hands on what poe.ninja says of its line: one line a name and base, of corrupted copies only where no other are sold. */
+const copiesOf = (ask: NamedAsk, price: NinjaPrice): PricedCopies | null => {
+  if (ask.kind !== 'unique' || !('exalted' in price)) {
+    return null;
+  }
+  if (isOfCorrupted(price)) {
+    return { of: 'corrupted' };
+  }
+  return { of: price.corrupted === false ? 'not-corrupted' : 'not-said', corrupted: null };
+};
+
 type Found = {
   readonly ask: NamedAsk;
   readonly price: NinjaPrice;
@@ -156,7 +172,8 @@ type Found = {
   readonly notSearched: KnownPrice['notSearched'];
 };
 
-const priceOf = ({ ask, price, called, notSearched }: Found, answer: NinjaAnswer): ItemPrice => {
+const priceOf = (found: Found, answer: NinjaAnswer): ItemPrice => {
+  const { ask, price, called, notSearched } = found;
   const warning = 'warning' in price ? [price.warning] : [];
   const divine = price.divine === null ? null : positiveDivine(price.divine);
   const small = smallOf(price);
@@ -168,6 +185,7 @@ const priceOf = ({ ask, price, called, notSearched }: Found, answer: NinjaAnswer
     const why = price.match === 'none' ? 'lists no' : 'gives no price in divine for';
     return notListed([`poe.ninja ${why} ${called.refName}`, ...warning].join(': '));
   }
+  const copies = copiesOf(ask, price);
   const thin =
     'thin' in price ? ['poe.ninja marks this price as thin: few trades are behind it'] : [];
   return {
@@ -180,7 +198,8 @@ const priceOf = ({ ask, price, called, notSearched }: Found, answer: NinjaAnswer
       // In PoE2 the door finds a name of any kind but a unique in the exchange's own table.
       soldOn: game === 'poe2' && ask.kind !== 'unique' ? 'currency-exchange' : 'trade-site',
     },
-    certainty: certaintyOf(price, called, game),
+    certainty: certaintyOf(found, game),
+    ...(copies === null ? {} : { copies }),
     league: answer.league,
     atMs: Date.parse(answer.fetchedAt),
     notSearched,

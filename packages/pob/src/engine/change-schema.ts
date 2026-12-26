@@ -113,7 +113,7 @@ const KINDS = {
   }),
   'weapon-sets': z.strictObject({
     kind: z.literal('weapon-sets'),
-    group: z.number(),
+    group: z.union([z.number(), z.literal('all')]),
     sets: WeaponSetsSchema,
   }),
   'skill-choices': z.strictObject({

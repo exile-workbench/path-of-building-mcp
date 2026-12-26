@@ -106,6 +106,53 @@ describe('a whole build', () => {
     ]);
   });
 
+  it('leaves out the weapons of the set that is not in use, and says so', async () => {
+    const idle = worn('Weapon 1', { type: 'Wand', use: 'other-weapon-set' });
+    const world = upgradeWorld([idle, worn('Weapon 1 Swap', { type: 'Wand' })], worth);
+
+    const { slots } = await whole(world);
+
+    expect(slots.filter(({ slot }) => slot.startsWith('Weapon 1'))).toMatchObject([
+      { slot: 'Weapon 1 Swap', kind: 'looked' },
+      {
+        ...{ slot: 'Weapon 1', kind: 'skipped' },
+        why: 'it is on the weapon set that is not in use, so the score counts nothing it does',
+      },
+    ]);
+  });
+
+  it('searches the weapons of both sets when the score goes by the sum that counts both', async () => {
+    const idle = worn('Weapon 1', { type: 'Wand', use: 'other-weapon-set' });
+    const world = upgradeWorld([idle, worn('Weapon 1 Swap', { type: 'Wand' })], worth);
+    const by = [
+      { stat: 'CombinedDPS', weight: 1 },
+      { stat: 'FullDPS', weight: 1 },
+    ];
+
+    const { slots } = await whole(world, {}, { by });
+
+    expect(slots.filter(({ slot }) => slot.startsWith('Weapon 1'))).toMatchObject([
+      { slot: 'Weapon 1', kind: 'looked' },
+      { slot: 'Weapon 1 Swap', kind: 'looked' },
+    ]);
+  });
+
+  it('leaves what the Squire wears to a question of its own, and says so', async () => {
+    const world = upgradeWorld([worn('Helmet'), worn('Squire Helmet')], worth);
+
+    const { slots } = await whole(world);
+
+    const helmets = slots.filter(({ slot }) => slot.endsWith('Helmet'));
+    expect(helmets).toMatchObject([
+      { slot: 'Helmet', kind: 'looked' },
+      {
+        slot: 'Squire Helmet',
+        kind: 'skipped',
+        why: 'the Squire wears it: ask for it by its name',
+      },
+    ]);
+  });
+
   it('looks for a ring in the empty place, and takes none off to see what it costs', async () => {
     const world = upgradeWorld([worn('Ring 1')], worth);
 
