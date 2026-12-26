@@ -1,4 +1,4 @@
-// @layer unit. S43 R24, R26, R28, R31, AC35, AC40, AC42, AC48, AC56, AC59, AC60: the command `save` over a disk in memory. What a real PoB makes of the saved file is test/save.e2e.test.ts.
+// @layer unit. The command `save` over a disk in memory. What a real PoB makes of the saved file is test/save.e2e.test.ts.
 import { describe, expect, it } from 'vitest';
 import { buildsCommand } from '../commands/builds.ts';
 import { fileNoteOf } from '../commands/held-build.ts';

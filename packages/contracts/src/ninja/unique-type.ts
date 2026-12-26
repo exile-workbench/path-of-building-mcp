@@ -1,4 +1,4 @@
-// NinjaUniqueType and NinjaType (S17 R1): the 8 poe.ninja PoE2 unique stash overview types, and the 23-type table a pass downloads.
+// NinjaUniqueType and NinjaType: the 8 poe.ninja PoE2 unique stash overview types, and the 23-type table a pass downloads.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { NINJA_EXCHANGE_TYPES, type NinjaExchangeType } from './exchange-type.ts';

@@ -1,11 +1,11 @@
-// toPriceAnswer (S1 R14, S21 R5): a PriceRun as the wire PriceAnswer, its members copied, and the asks of a run they are too few to price picked from its listings (S4 R50). Pure, no price is made here.
+// toPriceAnswer: a PriceRun as the wire PriceAnswer, its members copied, and the asks of a run they are too few to price picked from its listings. Pure, no price is made here.
 import type { PriceAnswer, PriceFacts } from './answer.ts';
 import type { PriceRun } from './run.ts';
 import type { Shown } from './shared.ts';
 
 /**
- * What the call adds: the daemon's repeat sets `cached` and `ageMinutes`, S4's showPrice computes `shown`;
- * `cachedFrom` (S21 R7) is the origin of the stored check a cached answer repeats, `trash` S4's isTrash (S24 R29).
+ * What the call adds: the daemon's repeat sets `cached` and `ageMinutes`, showPrice computes `shown`;
+ * `cachedFrom` is the origin of the stored check a cached answer repeats, `trash` isTrash.
  */
 export type PriceAnswerContext = {
   readonly cached: boolean;
@@ -15,7 +15,7 @@ export type PriceAnswerContext = {
   readonly trash?: boolean;
 };
 
-// S21 R5: soften without its step, populationSwap with the total of the run's swap-refused step.
+// Soften without its step, populationSwap with the total of the run's swap-refused step.
 const factsOf = (run: PriceRun): PriceFacts => ({
   droppedMods: run.droppedMods,
   loweredMins: run.loweredMins,
@@ -36,8 +36,8 @@ const factsOf = (run: PriceRun): PriceFacts => ({
 });
 
 /**
- * S4 R50: the kept asks of a run they are too few to price, one alone left out. The run's `listings` hold no ask of the
- * owner, no odd price (`outliers`) and none that no rate converts; a thin anchor names its own asks (`info`).
+ * The kept asks of a run they are too few to price, one alone left out. The run's `listings` hold no ask of the
+ * user, no odd price (`outliers`) and none that no rate converts; a thin anchor names its own asks (`info`).
  */
 const fewAsksOf = (run: PriceRun): Pick<PriceAnswer, 'fewAsks'> =>
   run.status !== 'insufficient_data' || run.info !== null || run.listings.length < 2

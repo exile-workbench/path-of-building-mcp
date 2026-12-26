@@ -1,4 +1,4 @@
-// The jobs family of S10: the worker row (R1) and the job routes' answers, query and body (R20, R21, R22).
+// The jobs family: the worker row and the job routes' answers, query and body.
 export {
   JobRunAnswerSchema,
   JobRunBodySchema,

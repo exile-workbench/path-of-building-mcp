@@ -1,4 +1,4 @@
-// The formulas of PoE2 for the critical chance and the damage of a critical hit (S44 "The formulas"), as PoB counts them.
+// The formulas of PoE2 for the critical chance and the damage of a critical hit, as PoB counts them.
 import type { FormulaTable, TableFormula } from '../table.ts';
 import {
   ENEMY,
@@ -108,7 +108,7 @@ const capStep = (pass: Pass): StepOf => ({
   ],
 });
 
-/** "Calculate crit chance" of `calcs.offence` (P2:Modules/CalcOffence.lua). */
+/** "Calculate crit chance" of `calcs.offence` (vendor/pob2/src/Modules/CalcOffence.lua). */
 const chanceSteps = (pass: Pass, { isLucky, isBifurcated }: Rolls): readonly StepOf[] => {
   const confirmed = 'confirmed';
   const lucky = isLucky ? 'lucky' : confirmed;
@@ -182,7 +182,7 @@ const chances = (): FormulaTable =>
     ),
   );
 
-/** "Calculate crit multiplier" of `calcs.offence` (P2:Modules/CalcOffence.lua). With a chance rolled twice PoB adds a line after it counted, with two weapons that are always critical the second hand adds one the first did not see: those have no formula. */
+/** "Calculate crit multiplier" of `calcs.offence` (vendor/pob2/src/Modules/CalcOffence.lua). With a chance rolled twice PoB adds a line after it counted, with two weapons that are always critical the second hand adds one the first did not see: those have no formula. */
 const multiplierSteps = (pass: Pass): readonly StepOf[] => {
   const bonus = 'critical damage bonus';
   const lines = passLines(pass);

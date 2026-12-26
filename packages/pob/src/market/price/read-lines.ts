@@ -1,4 +1,4 @@
-// Which lines of an item the trade site can be asked for (S42 R35): the filters door reads them, and each line a price will not count is named.
+// Which lines of an item the trade site can be asked for: the filters door reads them, and each line a price will not count is named.
 import {
   AGENT_ITEM_KINDS,
   AGENT_PSEUDO_TAG,

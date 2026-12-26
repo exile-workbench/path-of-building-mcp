@@ -1,4 +1,4 @@
-// StoreHealth (S1 R19, X32): S5's health() snapshot plus S1's path, size and reachability, the store part of GET /status.
+// StoreHealth: the health() snapshot plus the path, size and reachability, the store part of GET /status.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { parseWith } from '../common/parse.ts';

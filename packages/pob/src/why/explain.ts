@@ -1,4 +1,4 @@
-// An explanation put together from what the engine read (S44 "The answer as data"): the figure that was asked, what its formula or PoB's window says of it, and what moved it between two ends.
+// An explanation put together from what the engine read: the figure that was asked, what its formula or PoB's window says of it, and what moved it between two ends.
 import type { Game } from '@exile-workbench/contracts';
 import { damageRows } from '../answers/damage.ts';
 import { headlineOf } from '../answers/headline.ts';
@@ -23,7 +23,7 @@ import { asksForAll, byId, questionFor, withoutFormula } from './table.ts';
 import type { FormulaTable } from './table.ts';
 import type { SourceFacts } from './taken-off.ts';
 
-/** The word for the figure `stats` prints first (S40 R15). */
+/** The word for the figure `stats` prints first. */
 export const DAMAGE = 'damage';
 /** Where `damageRows` finds that figure. Which of the two it is only the read build knows, so both are read at once. */
 const DAMAGE_OUTPUTS = ['Minion.CombinedDPS', 'CombinedDPS'] as const;

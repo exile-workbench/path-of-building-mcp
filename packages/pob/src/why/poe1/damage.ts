@@ -1,4 +1,4 @@
-// The damage of one hit of PoE1 from its lines (S44 "The formulas", R9), read in `calcDamage` and `calcs.offence` of `P1:Modules/CalcOffence.lua` at the pin.
+// The damage of one hit of PoE1 from its lines, read in `calcDamage` and `calcs.offence` of `vendor/pob1/src/Modules/CalcOffence.lua` at the pin.
 import {
   conversionOf,
   enemyInPass,

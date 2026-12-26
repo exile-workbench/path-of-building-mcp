@@ -1,5 +1,5 @@
 // @layer unit
-// S44 R11, R12, R21, R22, AC6, AC7, AC8, AC13, AC22, AC23: what a model reads, in which order, and what is left out.
+// What a model reads, in which order, and what is left out.
 import { describe, expect, it } from 'vitest';
 import { valueOf } from '../answers/value.ts';
 import { pageOf } from '../commands/pages.ts';

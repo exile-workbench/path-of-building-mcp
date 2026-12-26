@@ -1,10 +1,10 @@
-// What a tried change left to say beside its numbers (S41 R2, R9 to R11, R16, R17): why PoB did not take it, or what the engine saw while it made it. The types and their schemas.
+// What a tried change left to say beside its numbers: why PoB did not take it, or what the engine saw while it made it. The types and their schemas.
 import type { PobRefusalCode } from '@exile-workbench/contracts/pob';
 import { z } from 'zod';
 
 /**
- * Why PoB's rules take no change. The engine is sound after it (S40 R6 is for a refused load).
- * 'not-applied' = PoB did not hold the change after the rebuild: the row is not measured, never a zero (S41 R2).
+ * Why PoB's rules take no change. The engine is sound after it, unlike after a refused load.
+ * 'not-applied' = PoB did not hold the change after the rebuild: the row is not measured, never a zero.
  */
 export type ChangeRefusal = {
   readonly code: Extract<
@@ -36,7 +36,7 @@ export type NamedPassive = { readonly id: number; readonly name: string };
 /** A line of something the changes touched. `of` is the name of that item, passive or gem. */
 export type TouchedLine = { readonly of: string; readonly line: string };
 
-/** A modifier of a touched line that counts only under a condition (S41 R17). */
+/** A modifier of a touched line that counts only under a condition. */
 export type ConditionalLine = TouchedLine & {
   /** PoB's name of the modifier, for example 'CritChance'. */
   readonly modifier: string;
@@ -58,7 +58,7 @@ export type Touched =
   /** One of the four as a whole. */
   | { readonly kind: 'set'; readonly list: 'tree' | 'items' | 'skills' | 'config' };
 
-/** What the engine saw while it made the changes: the reasons of a row stand on it (S41 R9 to R11, R16, R17). A list is empty when there is nothing to say. */
+/** What the engine saw while it made the changes: the reasons of a row stand on it. A list is empty when there is nothing to say. */
 export type TryNotes = {
   /** Lines PoB did not understand. */
   readonly notRead: readonly TouchedLine[];

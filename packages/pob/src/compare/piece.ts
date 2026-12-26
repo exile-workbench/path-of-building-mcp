@@ -1,4 +1,4 @@
-// The shape of what is measured of the other build on the first one (S43 R37): one difference, and what cannot be one.
+// The shape of what is measured of the other build on the first one: one difference, and what cannot be one.
 import type { AskedChange } from '../changes/change.ts';
 import type { ChangeRefusal } from '../engine/try-notes.ts';
 
@@ -18,7 +18,7 @@ export type Pieces = {
   /** What has no partner and is no piece: each with its place. */
   readonly onlyMine: readonly string[];
   readonly onlyTheirs: readonly string[];
-  /** Skills and uniques of the other build the first one lacks, by name (R51). */
+  /** Skills and uniques of the other build the first one lacks, by name. */
   readonly lacks: readonly string[];
   /** What differs and no kind of a change can carry over. */
   readonly notCarried: readonly string[];

@@ -119,7 +119,7 @@ export const decode = (bytes: Buffer): unknown => {
   }
   return whole;
 };
-// z.number() refuses the infinite and the not-a-number PoB answers (T11.1).
+// z.number() refuses the infinite and the not-a-number PoB answers.
 const PobValueSchema = z.custom<PobValue>(
   (v) => typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean',
   'a value of PoB',

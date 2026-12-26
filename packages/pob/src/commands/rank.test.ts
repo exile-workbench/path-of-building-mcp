@@ -1,4 +1,4 @@
-// @layer unit. S41 R7, R13, R16, R17, R20 to R26, AC19, T1.5, T12.1: many candidates and lists by name in order, as a run that outlives its call, is joined, cut, ended and read again.
+// @layer unit. Many candidates and lists by name in order, as a run that outlives its call, is joined, cut, ended and read again.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';

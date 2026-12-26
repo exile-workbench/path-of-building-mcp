@@ -1,4 +1,4 @@
--- The request `import` (S43 R6): a new build that PoB's own import fills with a character of GGG's JSON, read as `measure`
+-- The request `import`: a new build that PoB's own import fills with a character of GGG's JSON, read as `measure`
 -- reads one. The character's name does not come here: its hash does.
 local dkjson = require("dkjson")
 local encode = require("ew.encode")
@@ -20,7 +20,7 @@ local function decoded(text)
 end
 
 local UNKNOWN_GEMS = "Unrecognised Gems"
--- What PoB adds to a skill whose supports it left out with it (P2:Classes/ImportTab.lua:1268).
+-- What PoB adds to a skill whose supports it left out with it (vendor/pob2/src/Classes/ImportTab.lua:1268).
 local WITH_SUPPORTS = " %(and %d+ socketed supports?%)$"
 
 -- PoB 2 says them in a window, one a line under a sentence of its own.
@@ -36,7 +36,7 @@ local function gemsOfWindow()
 	return names
 end
 
--- The gem PoB 1 looks for (P1:Classes/ImportTab.lua:1839-1848). It leaves out one it does not find without a word.
+-- The gem PoB 1 looks for (vendor/pob1/src/Classes/ImportTab.lua:1839-1848). It leaves out one it does not find without a word.
 local function isKnown(gem)
 	local hybrid = gem.hybrid
 	local id = data.gemForBaseName[sanitiseText(hybrid and hybrid.baseTypeName or gem.typeLine):lower()]
@@ -84,7 +84,7 @@ local function placed()
 	return encode.list(list)
 end
 
--- PoB 1 lists the set of a guardian twice (P1:Classes/ImportTab.lua:1352): it would stand twice in the saved build.
+-- PoB 1 lists the set of a guardian twice (vendor/pob1/src/Classes/ImportTab.lua:1352): it would stand twice in the saved build.
 local function listSetsOnce()
 	local once, seen = { }, { }
 	for _, id in ipairs(build.itemsTab.itemSetOrderList) do
@@ -147,7 +147,7 @@ local function choiceMade(node, picked)
 	return #byName == 1 and byName[1] or nil
 end
 
--- PoB takes a choice by its name alone (P2:Classes/ImportTab.lua:968-985), and two options of one passive can share it.
+-- PoB takes a choice by its name alone (vendor/pob2/src/Classes/ImportTab.lua:968-985), and two options of one passive can share it.
 local function settleChoices(overrides)
 	local spec = build.spec
 	for id, picked in pairs(overrides) do

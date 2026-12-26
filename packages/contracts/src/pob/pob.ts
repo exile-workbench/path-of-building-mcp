@@ -1,16 +1,16 @@
-// GET /pob/commands and POST /pob/run (S40 R22, R23, S41 R27): the one command list, a command with its arguments, and the answer or the refusal with its code.
+// GET /pob/commands and POST /pob/run: the one command list, a command with its arguments, and the answer or the refusal with its code.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import type { JsonObject } from '../hub/bus.ts';
 
 /**
- * R23: POST /pob/run's body limit, the one bound on the size of `args`: the route sets it as its bodyLimit, and the
+ * POST /pob/run's body limit, the one bound on the size of `args`: the route sets it as its bodyLimit, and the
  * command's own schema bounds each argument.
  */
 export const MAX_POB_RUN_REQUEST_BYTES = 12_582_912;
 
 /**
- * A command's name, here and in the runs of GET /pob/status: a kebab word, or a plugin's `<plugin>_<name>` (S48 R24).
+ * A command's name, here and in the runs of GET /pob/status: a kebab word, or a plugin's `<plugin>_<name>`.
  * Built-ins and plugin names hold no `_`, so the one `_` splits it; MCP's `pob_<name>` and the Claude API's tool name
  * (`^[a-zA-Z0-9_-]{1,128}$`) take it as it is.
  */
@@ -19,7 +19,7 @@ export const commandName: z.ZodString = z
   .max(64)
   .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:_[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?$/u);
 
-/** S48 R24: whether a plugin's `<plugin>_<name>` is a name the command list and POST /pob/run take. */
+/** Whether a plugin's `<plugin>_<name>` is a name the command list and POST /pob/run take. */
 export const isCommandName = (name: string): boolean => commandName.safeParse(name).success;
 
 /** One command: its name, one sentence of purpose and the JSON schema of its arguments. */
@@ -55,7 +55,7 @@ export const PobRunRequestSchema: z.ZodType<PobRunRequest> = pobRunRequestRaw sa
   typeof pobRunRequestRaw
 >;
 
-/** S40 R22, S41 R27, S43 R52: why a command gave no answer. */
+/** Why a command gave no answer. */
 const REFUSAL_CODES = [
   'unknown-command',
   'bad-arguments',
@@ -115,7 +115,7 @@ export type PobRunAnswer =
       readonly hint?: string;
     };
 
-// JSON prints Infinity and NaN as null, which R14 forbids: such a value is refused, never sent as null.
+// JSON prints Infinity and NaN as null, which no answer may hold: such a value is refused, never sent as null.
 const isJson = (data: unknown): boolean => z.json().safeParse(data).success;
 
 const pobRunAnswerRaw = z.discriminatedUnion('ok', [

@@ -1,4 +1,4 @@
-// @layer unit. S42 R4, R31, R41, AC49: the command `upgrades`: its arguments, the place of the guide's item, and a market that let nothing through.
+// @layer unit. The command `upgrades`: its arguments, the place of the guide's item, and a market that let nothing through.
 import { PobRunAnswerSchema } from '@exile-workbench/contracts/pob';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';

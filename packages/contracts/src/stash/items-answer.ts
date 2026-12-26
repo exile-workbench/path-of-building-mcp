@@ -1,4 +1,4 @@
-// StashItemsAnswer (S29 R7, R9): the loose answer of GET /character-window/get-stash-items, the tab list and one tab's items.
+// StashItemsAnswer: the loose answer of GET /character-window/get-stash-items, the tab list and one tab's items.
 // The member names are the old reader's (`old: service-dotnet/src/Stash/StashParser.cs`), a member the schema does not name is kept.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';

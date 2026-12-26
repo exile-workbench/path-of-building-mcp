@@ -1,4 +1,4 @@
-// @layer unit. S44 R17, AC12: which sources are taken off and measured, and the order of their rows, through S41's own measure over an engine the test plays.
+// @layer unit. Which sources are taken off and measured, and the order of their rows, through the real measure over an engine the test plays.
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import { notesWith, worn } from '../compare/compare.testkit.ts';

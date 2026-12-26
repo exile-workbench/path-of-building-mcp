@@ -1,4 +1,4 @@
-// @layer unit. S41 R1 to R7, R13, R37, AC19, T5.1: one change measured and told whole, refused whole, and held against the record of its build.
+// @layer unit. One change measured and told whole, refused whole, and held against the record of its build.
 import { describe, expect, it } from 'vitest';
 import type { Change, Tried } from '../engine/protocol.ts';
 import { bench, twoSetsWorld } from './commands.testkit.ts';

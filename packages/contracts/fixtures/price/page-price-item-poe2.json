@@ -1,5 +1,5 @@
 {
-  "comment": "Wire contract of POST /price-suggest/poe2/price-item (#497), the PoE2 price-check page's door, served behind the /price-suggest token check. Body { itemText, unit, refresh? }: itemText Advanced Mod Descriptions, unit exactly \"exalted\" | \"chaos\" (absent or anything else is a 400 naming unit and the value, before any spend), refresh a boolean (absent = false); any other member is a 400. The ask runs the PoE2 pipeline of POST /v1/agent/price/item with game: \"poe2\" (agent-price-item-poe2.json): its refusals are answered with the same status and error text; its row is an apt_archive_poe2.agent_price_items row with purpose \"panel\"; its searches go at the interactive priority. The same rung-0 question answered within 48 h (by either door) is answered from its row with cached true, its ageMinutes and spend 0; refresh: true asks again and appends a row. An answer is the agent door's poe2 members (ratesFrom included: where its rates came from, #531; a replay keeps the stored one) plus shown: { unit, price, band: { low, high } | null, info: { low, high, unit?, reason, asks? } | null }, every number converted from the answer's chaos by its own rates (a replay: the stored ones), in divine when the headline (price, else the cheapest of info.asks, else info.low) is at least rates.divine chaos, else in the requested unit, except that a chaos headline above 0 and under one chaos (ShownPrice.ExaltedBelowChaos) is shown in exalted (#529, #533; one decimal of chaos there is up to 2x off); rounded one decimal under 10, an integer from 10, divine always one decimal; a positive amount never shows 0 (one step, 0.1, at least). info is the band the run holds as information (a strict anchor over too few stranger asks, no fresh ask) with its reason; over too few stranger asks (D-173) its band is the similar items' market in its own unit (info.unit, picked by info.low like a headline) and asks the identical stranger asks, cheapest first, in unit; price and band are then null. In a test entry, itemTextFixture names a file under tests/fixtures/poe2/ that stands for itemText; market scripts trade2 (anchor = the first search's exalted asks, relaxed = every later search's, listedDaysAgo = their age; absent = anchor [40, 44, 48], relaxed twenty asks of 8 to 12, fresh); poe2League, noRates and poe2Unavailable set the service's state as in agent-price-item-poe2.json; askedMinutesAgo asks the same request first, that many minutes earlier; firstFill asks it first with no pass archived (refused), then lets the PoE2 refresher take one tick of the league's first fill from a poe.ninja double (the Currency overview downloaded and held, nothing archived) before the pinned ask. Every response is pinned whole; shape names every member an answer carries, and no other.",
+  "comment": "The PoE2 price window's door. `itemTextFixture` names a recorded PoE2 item copy that stands for `itemText`. `market` scripts the trade site: `anchor` the first search's asks in exalted, `relaxed` every later search's, `listedDaysAgo` their age; absent = [40, 44, 48], then twenty asks of 8 to 12, fresh. `askedMinutesAgo` asks the same request first, that many minutes earlier; `firstFill` asks it during a league's first poe.ninja pass. Every response is pinned whole; `shape` names every member an answer carries (false: only on some), and no other.",
   "league": "Forbidden Rites",
   "shape": {
     "ok": true,
@@ -82,7 +82,7 @@
       }
     },
     "ringHeldRates": {
-      "comment": "#535: the ring asked during the league's first fill, once the Currency overview is downloaded and held and nothing is archived yet: priced off the held rates (ratesFrom source held, no overviewId).",
+      "comment": "The ring asked during the league's first fill, once the Currency overview is downloaded and held and nothing is archived yet: priced off the held rates (ratesFrom source held, no overviewId).",
       "firstFill": true,
       "request": {
         "itemTextFixture": "ring-rare.txt",
@@ -257,7 +257,7 @@
       }
     },
     "ringTenthChaos": {
-      "comment": "#533: a ring priced at about 0.1 chaos on a chaos page: one decimal of chaos would be up to 2x off, so it is shown and copied in exalted.",
+      "comment": "A ring priced at about 0.1 chaos on a chaos page: one decimal of chaos would be up to 2x off, so it is shown and copied in exalted.",
       "market": {
         "anchor": [7, 7, 7],
         "relaxed": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
@@ -316,7 +316,7 @@
       }
     },
     "ringSubStepChaos": {
-      "comment": "#529: a ring priced under one chaos step (0.05 chaos) on a chaos page: shown in exalted, the page's smaller unit, never 0.",
+      "comment": "A ring priced under one chaos step (0.05 chaos) on a chaos page: shown in exalted, the page's smaller unit, never 0.",
       "market": {
         "anchor": [1, 1, 1],
         "relaxed": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
@@ -430,7 +430,7 @@
       }
     },
     "thinAnchor": {
-      "comment": "Two stranger asks match every mod: insufficient_data, no range built from them (D-173): info names the identical asks (asks, shown unit) beside the similar items' market (low, high: the relaxed band), with its reason. Regenerated by hand for D-173 from S4's own pipeline over this market script; the old door answered the anchored band 40-40 and a longer warning.",
+      "comment": "Two stranger asks match every mod: insufficient_data, no range built from them: info names the identical asks (asks, shown unit) beside the similar items' market (low, high: the relaxed band), with its reason. Regenerated by hand from our own pipeline over this market script; the old door answered the anchored band 40-40 and a longer warning.",
       "market": {
         "anchor": [40, 44]
       },
@@ -535,7 +535,7 @@
       }
     },
     "uncutGemExchange": {
-      "comment": "#558: an uncut gem as the game copies it with plain Ctrl+C, priced off its line in the archived pass's poe.ninja UncutGems exchange overview (1 divine) at 0 searches: basis exchange, no band, no rung, shown in divines (the headline is worth one).",
+      "comment": "An uncut gem as the game copies it with plain Ctrl+C, priced off its line in the archived pass's poe.ninja UncutGems exchange overview (1 divine) at 0 searches: basis exchange, no band, no rung, shown in divines (the headline is worth one).",
       "request": {
         "itemTextFixture": "uncut-skill-gem.txt",
         "unit": "exalted"
@@ -586,7 +586,7 @@
       }
     },
     "thinExchange": {
-      "comment": "#561 review: an Essence of Command (constructed copy) whose line in the archived pass's Essences overview is thin (volume 0.001447 divine under its 0.002893 divine price, Poe2Rates.IsThinLine): still ok, `thin: true` (shape false: present only on such an answer) and the thin warning.",
+      "comment": "An Essence of Command (constructed copy) whose line in the archived pass's Essences overview is thin (volume 0.001447 divine under its 0.002893 divine price, Poe2Rates.IsThinLine): still ok, `thin: true` (shape false: present only on such an answer) and the thin warning.",
       "request": {
         "itemTextFixture": "exchange-essence.txt",
         "unit": "exalted"
@@ -639,7 +639,7 @@
       }
     },
     "currencyStack": {
-      "comment": "#561: a stack of seven Orbs of Alchemy as the game copies it with plain Ctrl+C (constructed from EE2's spec layout), priced per unit off the Currency overview's line at 0 searches; `stack` names the size and the total (chaos), `shown.stack` the total in the shown unit. `stack` (shape false) is present only on such an answer.",
+      "comment": "A stack of seven Orbs of Alchemy as the game copies it with plain Ctrl+C (constructed from EE2's spec layout), priced per unit off the Currency overview's line at 0 searches; `stack` names the size and the total (chaos), `shown.stack` the total in the shown unit. `stack` (shape false) is present only on such an answer.",
       "request": {
         "itemTextFixture": "exchange-currency-alchemy.txt",
         "unit": "exalted"

@@ -1,5 +1,5 @@
 // @layer unit
-// S41 AC11, AC12: the reason of a row that moved nothing. The outputs are pairs the corpus recorded, the lines are wordings of PoB's data.
+// The reason of a row that moved nothing. The outputs are pairs the corpus recorded, the lines are wordings of PoB's data.
 import { bundleReader } from '@exile-workbench/config/testing';
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';

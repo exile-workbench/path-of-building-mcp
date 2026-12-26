@@ -1,4 +1,4 @@
-# The recorded PoE2 pobb.in build (S33 Task 15, R12, AC11, D1)
+# The recorded PoE2 pobb.in build
 
 provenance: recorded on 10.12.2026 in the separate automation Chrome (not the user's profile), read
 with `evaluate_script` only; nothing was clicked, typed, posted or saved on the site, no login.
@@ -10,7 +10,7 @@ characters: the same read the extension's worker makes).
 | File                 | Source                                                  | What it holds                                                                                                                                                                                                                     |
 | -------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `page-poe2.html`     | RECORDED 10.12.2026, `https://pobb.in/v5UTJqS57JbX`     | the "Open" link (`pob2://pobbin/<id>`) with its two wrappers, the one `<select>` ("Select gear set", inside a `div.hidden`), the gear `div.inventory` (17 `img.item`), the gem column `div.columns-2xs` (13 `[data-gem-id]` rows) |
-| `build-poe2.pob.txt` | RECORDED 10.12.2026, `https://pobb.in/v5UTJqS57JbX/raw` | line 1: the answer byte for byte (9792 characters, sha256 `2333aacce6caf0e0f61442302f3ae5c548a8a68abd7faddeec91e6bd71b96017`); line 2: a provenance line (the fixture rule, S32 R18)                                              |
+| `build-poe2.pob.txt` | RECORDED 10.12.2026, `https://pobb.in/v5UTJqS57JbX/raw` | line 1: the answer byte for byte (9792 characters, sha256 `2333aacce6caf0e0f61442302f3ae5c548a8a68abd7faddeec91e6bd71b96017`); line 2: a provenance line (the fixture rule)                                                       |
 
 What was trimmed and replaced:
 

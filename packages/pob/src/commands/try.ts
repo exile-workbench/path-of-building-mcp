@@ -1,4 +1,4 @@
-// The command `try` (S41 R1 to R19): one list of changes on a held build, measured and told whole. No build is made of it.
+// The command `try`: one list of changes on a held build, measured and told whole. No build is made of it.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

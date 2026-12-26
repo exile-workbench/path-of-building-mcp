@@ -1,4 +1,4 @@
-// S33 R3: a Path of Building build as the extension reads it from pobb.in's `/raw` (untrusted): item texts, item sets, tree specs with their jewel sockets, skill sets with their gems, each set's position resolved.
+// A Path of Building build as the extension reads it from pobb.in's `/raw` (untrusted): item texts, item sets, tree specs with their jewel sockets, skill sets with their gems, each set's position resolved.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

@@ -1,4 +1,4 @@
-// A held build as an export code (S43 R32): the code itself while an answer can hold it, else a file beside at most 49 others.
+// A held build as an export code: the code itself while an answer can hold it, else a file beside at most 49 others.
 import { win32 } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import type { Result } from '@exile-workbench/contracts';
@@ -11,12 +11,12 @@ import { reasonOf, removeIfPossible } from '../files/json-file.ts';
 import { patiently, pathKey, writeWhole } from './records.ts';
 import type { ExportDeps } from './types.ts';
 
-/** R32: how many exports the folder keeps. */
+/** How many exports the folder keeps. */
 export const MAX_EXPORTS = 50;
 
 const EXPORT_FILE = /^b[0-9a-f]{12}\.txt$/u;
 
-/** What PoB's own export gives for a text: zlib, then base64 with `-` and `_` and its `=` (`P2:Classes/ImportTab.lua:136`). */
+/** What PoB's own export gives for a text: zlib, then base64 with `-` and `_` and its `=` (`vendor/pob2/src/Classes/ImportTab.lua:136`). */
 export const encodeExportCode = (xml: string): string =>
   deflateSync(Buffer.from(xml)).toString('base64').replaceAll('+', '-').replaceAll('/', '_');
 

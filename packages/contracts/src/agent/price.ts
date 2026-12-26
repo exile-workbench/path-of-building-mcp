@@ -1,16 +1,16 @@
-// POST /v1/agent/price/item (S1 "Later: M3"): the strict AgentPriceItemRequest and AgentPriceItemAnswer, PriceAnswer without shown.
+// POST /v1/agent/price/item: the strict AgentPriceItemRequest and AgentPriceItemAnswer, PriceAnswer without shown.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, ListingIdSchema, type Game, type ListingId } from '../common/ids.ts';
 import { parseWith } from '../common/parse.ts';
 import type { ContractViolation } from '../common/violation.ts';
 import { checkCachedAnswer, priceAnswerShape, type PriceAnswer } from '../price/answer.ts';
-import { boundedItemText, MAX_PRICE_REQUEST_BYTES } from '../price/request.ts';
+import { boundedItemText } from '../price/request.ts';
 import { checkOrderedRange, checkSharedPriceRules, issue } from '../price/rules.ts';
 import type { PriceStatus } from '../price/shared.ts';
 import type { Result } from '../result.ts';
 import type { PartialView } from './partial.ts';
-import { AgentBuildSchema, AgentPurposeSchema, parseCappedJson } from './search.ts';
+import { AgentBuildSchema, AgentPurposeSchema } from './search.ts';
 
 type Ctx = z.core.$RefinementCtx;
 
@@ -19,7 +19,7 @@ export type AgentPriceItemForm =
   | { readonly shape: 'trade2'; readonly listing: Readonly<Record<string, unknown>> }
   | { readonly shape: 'character'; readonly item: Readonly<Record<string, unknown>> };
 
-/** A PoE2 ask (S1 R22): `game` names it, the JSON form is one of AgentPriceItemForm. */
+/** A PoE2 ask: `game` names it, the JSON form is one of AgentPriceItemForm. */
 type AgentPriceItemRequestPoe2 = {
   readonly itemText?: string;
   readonly item?: AgentPriceItemForm;
@@ -30,7 +30,7 @@ type AgentPriceItemRequestPoe2 = {
   readonly game: 'poe2';
 };
 
-/** A PoE1 ask (S34 R18): `game` absent or poe1, `item` GGG's item object as the old door took it. */
+/** A PoE1 ask: `game` absent or poe1, `item` GGG's item object as the old door took it. */
 type AgentPriceItemRequestPoe1 = {
   readonly itemText?: string;
   readonly item?: Readonly<Record<string, unknown>>;
@@ -112,16 +112,6 @@ export const AgentPriceItemRequestPartialSchema: z.ZodType<AgentPriceItemRequest
     typeof agentPriceItemRequestPartialRaw
   >;
 
-/** Parses a POST /v1/agent/price/item body, at most 1048576 bytes. */
-export const parseAgentPriceItemRequestText = (
-  body: string,
-): Result<AgentPriceItemRequest, ContractViolation> =>
-  parseCappedJson(body, {
-    maxBytes: MAX_PRICE_REQUEST_BYTES,
-    schema: AgentPriceItemRequestSchema,
-    schemaName: 'AgentPriceItemRequest',
-  });
-
 /** PriceStatus plus `no-mods`, which the door admits and never produces. */
 export type AgentPriceStatus = PriceStatus | 'no-mods';
 
@@ -158,7 +148,7 @@ const agentAnswerOverrides = {
 } as const;
 
 /**
- * PriceAnswer's R15 and R16 rules, `shown` aside. A `no-mods` answer has no status meaning (never produced):
+ * PriceAnswer's shared rules, `shown` aside. A `no-mods` answer has no status meaning (never produced):
  * it keeps the ordered-range and cached rules only.
  */
 const checkAgentAnswer = (answer: AgentPriceItemAnswer, ctx: Ctx): void => {
@@ -194,7 +184,7 @@ export const AgentPriceItemAnswerPartialSchema: z.ZodType<AgentPriceItemAnswerPa
   >;
 
 /**
- * The PoE1 answer (S34 R20): the PoE2 agent answer without `game`, `rates` and `ratesFrom`, `form` naming the old door's
+ * The PoE1 answer: the PoE2 agent answer without `game`, `rates` and `ratesFrom`, `form` naming the old door's
  * forms (`item` for GGG's item object, `itemText` for text).
  */
 export type AgentPriceItemAnswerPoe1 = Omit<

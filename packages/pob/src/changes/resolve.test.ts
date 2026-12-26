@@ -1,4 +1,4 @@
-// @layer unit. S41 R5a to R7, AC19: a caller's words become ids, or are refused with the closest three. The names and ids are PoB's own (tree `1_0`, both `Gems.lua`), cut to what is asked here.
+// @layer unit. A caller's words become ids, or are refused with the closest three. The names and ids are PoB's own (tree `1_0`, both `Gems.lua`), cut to what is asked here.
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, sets } from '../answers/answers.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';

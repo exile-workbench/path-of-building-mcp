@@ -1,4 +1,4 @@
-// Who is next among the waiting requests of one game (S41 R32): single ones first, then one row of each run in turn, the oldest run first.
+// Who is next among the waiting requests of one game: single ones first, then one row of each run in turn, the oldest run first.
 import type { Ask } from './ask.ts';
 
 export class Waiting {

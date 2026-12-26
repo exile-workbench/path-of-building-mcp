@@ -1,4 +1,4 @@
-// @layer unit. S44 R1 to R3: what `explain` read off PoB keeps its shape, a number in a text is a number, and nothing else passes as one.
+// @layer unit. What `explain` read off PoB keeps its shape, a number in a text is a number, and nothing else passes as one.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import { notesWith } from '../compare/compare.testkit.ts';

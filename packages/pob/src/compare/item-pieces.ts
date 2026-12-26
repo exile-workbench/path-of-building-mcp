@@ -1,4 +1,4 @@
-// The items of the other build as candidates on the first one (S43 R37, R39): which item is which, the slot each takes, and the two hands of a set that go over together.
+// The items of the other build as candidates on the first one: which item is which, the slot each takes, and the two hands of a set that go over together.
 import type { Game } from '@exile-workbench/contracts';
 import { isHisSlot } from '../answers/squire.ts';
 import type { AskedChange } from '../changes/change.ts';

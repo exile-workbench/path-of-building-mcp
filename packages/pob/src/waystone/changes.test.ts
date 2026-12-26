@@ -1,4 +1,4 @@
-// @layer unit. S41 R38, AC60: modifiers of a waystone as one state, relative to what the build's enemy deals now.
+// @layer unit. Modifiers of a waystone as one state, relative to what the build's enemy deals now.
 import { describe, expect, it } from 'vitest';
 import type { ConfigFacts, PobValue } from '../engine/protocol.ts';
 import { changesOf } from './changes.ts';

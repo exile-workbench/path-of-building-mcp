@@ -1,4 +1,4 @@
-// The price of a whole build (S42 R38, R39): names first at no search, then one search after another, and three lines that cover every item and gem it holds.
+// The price of a whole build: names first at no search, then one search after another, and three lines that cover every item and gem it holds.
 import type { Game, Spend } from '@exile-workbench/contracts';
 import { firstOf } from '../../commands/words.ts';
 import { numberText } from '../../answers/value.ts';
@@ -46,7 +46,7 @@ export type BuildPart = {
   readonly copies: number;
   /** Of one copy. */
   readonly price: ItemPrice;
-  /** False = shown only: the searched price of its item holds it already (R39). */
+  /** False = shown only: the searched price of its item holds it already. */
   readonly counted: boolean;
 };
 
@@ -124,7 +124,7 @@ const priceByItsName = (entry: WornItem, named: Named): ItemPrice | null => {
 
 type Searched = ReadonlyMap<WornItem, ItemPrice>;
 
-/** One item at a time, and none is started that the limit could not pay (R38). */
+/** One item at a time, and none is started that the limit could not pay. */
 const searchedPrices = async (
   entries: readonly WornItem[],
   { one, spend, report, signal }: BuildPriceAsk,

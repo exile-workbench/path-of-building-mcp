@@ -1,4 +1,4 @@
-// What a skill of PoE1 deals in one use, per second and over time (S44 "The formulas"), read at the end of `calcs.offence` in `P1:Modules/CalcOffence.lua` at the pin.
+// What a skill of PoE1 deals in one use, per second and over time, read at the end of `calcs.offence` in `vendor/pob1/src/Modules/CalcOffence.lua` at the pin.
 import type { FormulaTable } from '../table.ts';
 import { critChanceSteps, critMultiplierSteps } from './crit-and-speed.ts';
 import { conversionFeeds, DAMAGE_TYPES, hitId, hitSteps } from './damage.ts';
@@ -146,7 +146,7 @@ const ratedWays = (way: Way): readonly Rated[] => {
   ];
 };
 
-// "Calculate combined DPS estimate": PoB shows some skills as the damage of one use, and adds no damage over time then (E10).
+// "Calculate combined DPS estimate": PoB shows some skills as the damage of one use, and adds no damage over time then.
 const combinedSteps = (
   actor: Actor,
   base: Part,

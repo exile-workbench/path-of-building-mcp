@@ -1,4 +1,4 @@
-// The logs family of S15a: the Hub Logs screen's query, line and answers (R11).
+// The logs family: the Hub Logs screen's query, line and answers.
 export {
   LOG_LEVEL_WORDS,
   LogDaysAnswerSchema,

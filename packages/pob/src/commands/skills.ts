@@ -1,4 +1,4 @@
-// A skill of a build by its name or its id (S40 R21, T5.1, T5.3): a name two skills share is refused with the ids, never guessed.
+// A skill of a build by its name or its id: a name two skills share is refused with the ids, never guessed.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { closest } from '../config/closest.ts';

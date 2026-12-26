@@ -8,10 +8,7 @@ export {
   sweepStaleProfiles,
 } from './browser-profiles.ts';
 export { endTracked, spawnTracked } from './children.ts';
-export {
-  /** @public the overlay's home cleanup uses them, outside knip's view. */
-  isRunning,
-} from './end-process.ts';
+export { isRunning } from './end-process.ts';
 export type { Ending } from './end-process.ts';
 export type { TrackedSpawnOptions } from './children.ts';
 export { gateText, loadScaledMs, POB_ENGINE_ENV } from './calibration.ts';

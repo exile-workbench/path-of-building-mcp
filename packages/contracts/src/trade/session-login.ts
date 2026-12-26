@@ -1,4 +1,4 @@
-// The login window's door (S16 R50, R54): the query mark and the address the Configure page and the overlay's main agree on, and the event main fires on the page once a session was saved. None carries a value.
+// The login window's door: the query mark and the address the Configure page and the overlay's main agree on, and the event main fires on the page once a session was saved. None carries a value.
 
 /** The Configure page's query member (`login=1`) that says this overlay can open the login window. */
 export const SESSION_LOGIN_QUERY = 'login';

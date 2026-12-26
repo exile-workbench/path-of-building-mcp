@@ -1,4 +1,4 @@
-// What a `load` of one of his characters hands on (S48 R29, D-S48-15, D-S48-16): its class, main skill, level and league, and beside them its name and the code of the held build (R36).
+// What a `load` of one of his characters hands on: its class, main skill, level and league, and beside them its name and the code of the held build.
 import type { LoadedBuild, LoadedCharacter } from '@exile-workbench/contracts/pob';
 import type { PobBuild } from '../builds/build.ts';
 import type { BuildFacts } from '../engine/protocol.ts';

@@ -1,4 +1,4 @@
-// What the numbers of `upgrades` do not say (S42 R24, R30): a worn item PoB does not count whole, and for a whole build what does not function, what was not judged and what was not compared.
+// What the numbers of `upgrades` do not say: a worn item PoB does not count whole, and for a whole build what does not function, what was not judged and what was not compared.
 import type { Game } from '@exile-workbench/contracts';
 import { numberText, plainText, valueText } from '../answers/value.ts';
 import { after, firstOf } from '../commands/words.ts';
@@ -43,7 +43,7 @@ const IDLE_WORDS = {
   'no-slot': 'its socket or slot is not there',
 } as const;
 
-/** The rules of S41's losses on the build as it stands: held against the same build with no warning, each warning is a break. */
+/** The rules of `lossesOf` on the build as it stands: held against the same build with no warning, each warning is a break. */
 const brokenNow = (game: Game, base: Measurement): readonly string[] => {
   const sound = { ...base, facts: { ...base.facts, warnings: [] } };
   const tried = { base: sound, after: base, notes: NO_NOTES, changes: [] };
@@ -72,7 +72,7 @@ const brokenNow = (game: Game, base: Measurement): readonly string[] => {
   ];
 };
 
-/** The three things a whole build is told apart (R30). */
+/** The three things a whole build is told apart. */
 export const buildLines = ({ scope, build, base }: Upgrades): readonly string[] => {
   if (scope !== 'all') {
     return [];

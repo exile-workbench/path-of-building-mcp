@@ -1,4 +1,4 @@
-// PluginManifest (S48 manifest table, R1, D-S48-3): a plugin folder's plugin.json, strict, every path relative inside the folder.
+// PluginManifest: a plugin folder's plugin.json, strict, every path relative inside the folder.
 import { z } from 'zod';
 import { parseWith } from '../common/parse.ts';
 import type { SameType } from '../common/type-equal.ts';
@@ -7,13 +7,13 @@ import type { Result } from '../result.ts';
 import { HUB_SECTIONS, type HubGame, type HubSection } from '../hub/screen.ts';
 import { PLUGIN_SLOTS, type PluginSlot } from './slots.ts';
 
-/** S27's `LOCAL_ID` (`packages/trade/src/local-module.ts`): contracts imports no other package, so the rule is written here too. */
+/** `LOCAL_ID` (`packages/trade/src/local-module.ts`): contracts imports no other package, so the rule is written here too. */
 export const PLUGIN_NAME: RegExp = /^[a-z][a-z0-9-]{0,31}$/u;
 
-/** D-S48-3: the plugin API majors this daemon serves. */
+/** The plugin API majors this daemon serves. */
 export const PLUGIN_APIS: readonly number[] = [1] as const;
 
-/** R1: the largest plugin.json read, in bytes. */
+/** The largest plugin.json read, in bytes. */
 export const MAX_PLUGIN_MANIFEST_BYTES = 16384;
 
 /** The most files `hub.assets` or `overlay.assets` may list. */
@@ -42,7 +42,7 @@ export type PluginManifest = {
     readonly title: string;
     readonly games: readonly HubGame[];
   };
-  /** D-S48-17: the views it offers to slots of built-in Hub screens. */
+  /** The views it offers to slots of built-in Hub screens. */
   readonly slots?: readonly {
     readonly slot: PluginSlot;
     readonly games: readonly HubGame[];

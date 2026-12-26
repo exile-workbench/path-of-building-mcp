@@ -1,4 +1,4 @@
-// What PoB rewrote in the items no change touched, when it saved the build after a change (S43 R26, E12).
+// What PoB rewrote in the items no change touched, when it saved the build after a change.
 import { parseBuildXml, type XmlElement } from '../builds/build-id.ts';
 import { textOf } from '../same/elements.ts';
 import { effectiveDifferences, itemNameOf, type LineDifference } from '../same/item-lines.ts';

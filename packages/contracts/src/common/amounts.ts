@@ -1,4 +1,4 @@
-// Branded amounts of S1 data and R3: Chaos and Divine (finite, >= 0) and Money, an amount in a named currency.
+// Branded amounts: Chaos and Divine (finite, >= 0) and Money, an amount in a named currency.
 import { z } from 'zod';
 import type { SameType } from './type-equal.ts';
 import { CurrencyIdSchema, type CurrencyId } from './ids.ts';

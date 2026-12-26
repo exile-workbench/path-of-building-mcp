@@ -1,5 +1,5 @@
 // @layer unit
-// S44 R13 to R15, AC11, AC33: each thing once, by a person's name, with the change that takes it off or the reason there is none; and the lines that give nothing now.
+// Each thing once, by a person's name, with the change that takes it off or the reason there is none; and the lines that give nothing now.
 import { describe, expect, it } from 'vitest';
 import { aPassive } from '../engine/passive.testkit.ts';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';

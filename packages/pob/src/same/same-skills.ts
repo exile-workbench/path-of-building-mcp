@@ -1,4 +1,4 @@
-// What differs in the skill groups of two sets: a group only one has, its settings, a gem and its level, quality or state (S43 R34, R36).
+// What differs in the skill groups of two sets: a group only one has, its settings, a gem and its level, quality or state.
 import type { XmlElement } from '../builds/build-id.ts';
 import { listOf } from '../commands/words.ts';
 import {

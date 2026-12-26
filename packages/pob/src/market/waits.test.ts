@@ -1,4 +1,4 @@
-// @layer unit. S42 R4, R20, D-S42-5, AC11, AC24: the asker on a fake clock over the fake market: its waits, limits and cancels.
+// @layer unit. The asker on a fake clock over the fake market: its waits, limits and cancels.
 import { fakeClock, flush } from '@exile-workbench/config/testing';
 import { AgentSearchAnswerSchema } from '@exile-workbench/contracts';
 import { describe, expect, expectTypeOf, it } from 'vitest';

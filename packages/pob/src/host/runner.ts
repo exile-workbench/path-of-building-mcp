@@ -25,7 +25,7 @@ type RunnerDeps = {
   readonly faultText: string;
 };
 
-// R22 has no code for a fault of ours: the run route answers it as a 500, a tool as its error.
+// No refusal code stands for a fault of ours: the run route answers it as a 500, a tool as its error.
 const fault = (message: string): ApiError => ({ code: 'internal_error', message });
 
 // No line holds an argument: a path, a label or a build belongs to the caller.

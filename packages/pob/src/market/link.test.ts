@@ -1,8 +1,8 @@
-// @layer unit. S42 R26, AC13, AC47: which search a listing is linked to, the link itself, and the age of a search from the archive.
+// @layer unit. The link to a search, and the age of a search from the archive.
 import { fakeClock } from '@exile-workbench/config/testing';
 import { LeagueIdSchema, QueryIdSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
-import { linkOf, lookLinkText, rowsWithLook } from './link.ts';
+import { linkOf, lookLinkText } from './link.ts';
 import { fakeMarket, madeSearch, recordedRates } from './market.testkit.ts';
 import { weightQuery } from './random-site.testkit.ts';
 import { SPEND_LIMITS, type LookId, type LookResult } from './types.ts';
@@ -46,7 +46,7 @@ const search = (queryId: string, ids: readonly string[], ageMinutes = 0) =>
   });
 
 describe('links of three looks', () => {
-  it('give each row the id of the look that found it first and none to an empty search', async () => {
+  it('open the search of each look and give none to an empty search', async () => {
     const { market, look } = asking();
     market.search.next(
       search('bestSum', ['a', 'b']),
@@ -61,14 +61,6 @@ describe('links of three looks', () => {
       await look('unique-1'),
     ];
 
-    const rows = rowsWithLook(looks);
-
-    expect(rows.map(({ listing, look: from }) => [listing.id, from.queryId])).toEqual([
-      ['a', 'bestSum'],
-      ['b', 'bestSum'],
-      ['c', 'cheapest'],
-      ['d', 'withoutNeeds'],
-    ]);
     expect(looks.map((each) => lookLinkText(SITE, 'poe2', each))).toEqual([
       `${SITE}/trade2/search/poe2/Forbidden%20Rites/bestSum, searched just now`,
       `${SITE}/trade2/search/poe2/Forbidden%20Rites/cheapest, searched just now`,

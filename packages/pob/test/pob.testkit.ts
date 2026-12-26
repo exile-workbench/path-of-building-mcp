@@ -291,7 +291,7 @@ export const withFolder = async <T>(use: (dir: string) => Promise<T>): Promise<T
 
 /**
  * The same over a folder of its own, gone after `use`. Tests that share their engines take `sharedPobs`.
- * @public The tests of S41's commands start engines of their own.
+ * @public The tests of the commands start engines of their own.
  */
 export const withPob = async <T>(use: Use<T>, setup?: Setup & Settings): Promise<T> =>
   await withFolder(async (dir) => await withPobIn(dir, use, setup));

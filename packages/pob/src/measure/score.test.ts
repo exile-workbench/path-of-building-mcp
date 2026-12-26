@@ -1,4 +1,4 @@
-// @layer unit. S41 R20a, R20b, AC48: what "better" weighs, on made numbers whose sums are done by hand, with the facts of corpus builds.
+// @layer unit. What "better" weighs, on made numbers whose sums are done by hand, with the facts of corpus builds.
 import { bundleReader } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';

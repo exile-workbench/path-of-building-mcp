@@ -1,4 +1,4 @@
-// @layer unit. S40 R12, R13, R17, R21, T5.3: the parts of a build in the names and ids the other commands take, long ones in pages.
+// @layer unit. The parts of a build in the names and ids the other commands take, long ones in pages.
 import { describe, expect, it } from 'vitest';
 import { aPassive } from '../engine/passive.testkit.ts';
 import { corpusState, gem } from '../answers/answers.testkit.ts';

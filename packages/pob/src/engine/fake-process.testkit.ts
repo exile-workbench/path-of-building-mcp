@@ -1,4 +1,4 @@
-// The engines on a hand-driven clock and hand-driven processes (S40 R3 to R6): the test makes a process ready, answer, print and exit. Test code only.
+// The engines on a hand-driven clock and hand-driven processes: the test makes a process ready, answer, print and exit. Test code only.
 import { fakeClock, flush } from '@exile-workbench/config/testing';
 import type { Game } from '@exile-workbench/contracts';
 import fc from 'fast-check';
@@ -8,7 +8,7 @@ import { createEngines, type Engines } from './engine.ts';
 import type { EngineEvents, PlaceDeps, StartEngine } from './place.ts';
 import type { EngineAnswer, EngineRequest, ToEngine } from './protocol.ts';
 
-// The spec's values, written out: the code under test is not their source.
+// The values, written out: the code under test is not their source.
 export const DEADLINE_MS = 60_000;
 export const IDLE_MS = 600_000;
 export const EXIT_WAIT_MS = 10_000;

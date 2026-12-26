@@ -1,4 +1,4 @@
-// The module's one way to characters, links and ladder builds (S43 R2; a port, its adapter is the daemon's pob module over the peer `agentDoors`).
+// The module's one way to characters, links and ladder builds (a port, its adapter is the daemon's pob module over the peer `agentDoors`).
 import type {
   AgentBuildsAnswer,
   AgentBuildSiteAnswer,
@@ -13,13 +13,13 @@ import type {
   Game,
 } from '@exile-workbench/contracts';
 
-/** The doors take an absent game for PoE1. Here it is said: a game is never guessed (R1). */
+/** The doors take an absent game for PoE1. Here it is said: a game is never guessed. */
 type WithGame<Query> = Omit<Query, 'game'> & { readonly game: Game };
 
 type CharacterAsk = WithGame<AgentCharacterQuery>;
 type CharactersAsk = WithGame<AgentCharactersQuery>;
 
-/** Why the daemon gave no answer: `daemon-refused` in its own words, `off` when the part that answers is not there (R53). */
+/** Why the daemon gave no answer: `daemon-refused` in its own words, `off` when the part that answers is not there. */
 export type DoorRefusal = {
   readonly ok: false;
   readonly code: 'daemon-refused' | 'off';

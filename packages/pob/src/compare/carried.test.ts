@@ -1,5 +1,5 @@
 // @layer unit
-// S41 AC8: the things of the old item that stand in no number. The lines are PoB's own wordings (Data/ModCache.lua of both games).
+// The things of the old item that stand in no number. The lines are PoB's own wordings (Data/ModCache.lua of both games).
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import type { BuildFacts } from '../engine/protocol.ts';

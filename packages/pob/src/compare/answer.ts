@@ -1,4 +1,4 @@
-// The words of a comparison of two builds (S43 R34, R35, R37, R40, R51, T13): what the two columns stand on, the three answers apart, then what each piece is worth, and what differs beside them.
+// The words of a comparison of two builds: what the two columns stand on, the three answers apart, then what each piece is worth, and what differs beside them.
 import type { Game } from '@exile-workbench/contracts';
 import { lostItemText } from '../answers/headline.ts';
 import { isHisSlot } from '../answers/squire.ts';
@@ -83,7 +83,7 @@ const poolAndCapProblems = (game: Game, { outputs }: Measurement): readonly stri
   ];
 };
 
-/** What does not work in a build by itself: needs, costs, caps and limits, and what PoB lost of it (T13). */
+/** What does not work in a build by itself: needs, costs, caps and limits, and what PoB lost of it. */
 export const problemsOf = (game: Game, state: Measurement): readonly string[] => {
   const { mainSkill, warnings, items, lost, identity } = state.facts;
   return [
@@ -193,7 +193,7 @@ const withUnit = (value: AnswerValue, unit: string): string =>
 const numberIn = (value: AnswerValue): number | null =>
   value.kind === 'computed' && typeof value.value === 'number' ? value.value : null;
 
-// Both ends and the distance between them, never one as a share of the other (T13).
+// Both ends and the distance between them, never one as a share of the other.
 const figureText = ({ before, after, unit }: Figure): string => {
   const [mine, theirs] = [withUnit(before.value, unit), withUnit(after.value, unit)];
   if (before.label !== after.label) {
@@ -226,7 +226,7 @@ const farRows = ({ figures, moved }: Compared): readonly string[] => {
   ];
 };
 
-/** The three answers to "does this version work", each by itself (R51, T13). */
+/** The three answers to "does this version work", each by itself. */
 export const threeAnswers = (compared: Compared): readonly string[] => {
   const { mine, theirs, pieces } = compared;
   const lacks = pieces?.lacks ?? [];

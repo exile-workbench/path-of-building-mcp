@@ -1,4 +1,4 @@
-// The ninja family of S8 and S17: the poe.ninja PoE2 exchange and unique types, the loose overviews, the strict pass and price table.
+// The ninja family: the poe.ninja PoE2 exchange and unique types, the loose overviews, the strict pass and price table.
 export { NINJA_EXCHANGE_TYPES, NinjaExchangeTypeSchema } from './exchange-type.ts';
 export type { NinjaExchangeType } from './exchange-type.ts';
 export {

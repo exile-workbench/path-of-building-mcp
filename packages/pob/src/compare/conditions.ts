@@ -1,4 +1,4 @@
-// The gains of a row, each with the condition it hangs on (S41 R17, SC5.7).
+// The gains of a row, each with the condition it hangs on.
 import type { Game } from '@exile-workbench/contracts';
 import type { BuildFacts } from '../engine/protocol.ts';
 import type { ConditionalLine, Touched, TouchedLine } from '../engine/try-notes.ts';
@@ -80,7 +80,7 @@ const conditionFor = (name: string, conditions: readonly ConditionalLine[]): Gai
   return { text: `${counted}${beside}`, countsNow: true };
 };
 
-/** The shown figures that got better, in the order of SC4. */
+/** The shown figures that got better, in their order. */
 export const gainsOf = (game: Game, tried: Tried): readonly Gain[] => {
   const stood = standing(tried);
   const conditions = tried.notes.conditions.filter((each) => !stood(each));

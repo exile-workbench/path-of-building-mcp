@@ -1,4 +1,4 @@
-// What each piece of the other build is worth on the first one, a line each (S43 R37, R37a): what can be got stands first, then what the other config assumes. What else a piece moved is in the data.
+// What each piece of the other build is worth on the first one, a line each: what can be got stands first, then what the other config assumes. What else a piece moved is in the data.
 import { isOnHim } from '../answers/squire.ts';
 import { plainText, valueText } from '../answers/value.ts';
 import { firstOf } from '../commands/words.ts';
@@ -31,7 +31,7 @@ type PieceOrder = {
   readonly notWearable: readonly Row[];
 };
 
-/** The pieces that are done, the biggest first by the score alone (R37), those without one by what PoB counts of them. */
+/** The pieces that are done, the biggest first by the score alone, those without one by what PoB counts of them. */
 export const pieceOrder = (rows: readonly Row[]): PieceOrder => {
   const ordered = orderRows(rows)
     .toSorted((a, b) => {
@@ -233,7 +233,7 @@ export const pieceRows = (
 
 const BEST_SHOWN = 3;
 
-/** The first line of a finished answer: what of the other build is worth most to take (R37a). */
+/** The first line of a finished answer: what of the other build is worth most to take. */
 export const bestRows = ({ pieces }: Pieces, rows: readonly Row[]): readonly string[] => {
   const names = new Set(pieces.filter(({ from }) => from === 'build').map(({ name }) => name));
   const { worn } = pieceOrder(rows.filter(({ name }) => names.has(name)));

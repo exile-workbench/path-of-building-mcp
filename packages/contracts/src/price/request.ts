@@ -1,4 +1,4 @@
-// PriceRequest: the strict body of POST /price (S1 R11). The league is the daemon's one configured league, never a request member.
+// PriceRequest: the strict body of POST /price. The league is the daemon's one configured league, never a request member.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { parseJson } from '../common/parse.ts';
@@ -25,12 +25,12 @@ type PriceRequestMembers = {
   readonly unidUnique?: string;
 };
 
-/** S25 R10 (X77): a union on `game`, each game with its own units; the other members are the same in both. */
+/** A union on `game`, each game with its own units; the other members are the same in both. */
 export type PriceRequest =
   | (PriceRequestMembers & { readonly game: 'poe2'; readonly unit: 'exalted' | 'chaos' })
   | (PriceRequestMembers & { readonly game: 'poe1'; readonly unit: 'chaos' | 'divine' });
 
-/** The `poe2` branch of PriceRequest: what the PoE2 price path and its doors take until S23 (fix-round W5). */
+/** The `poe2` branch of PriceRequest. */
 export type Poe2PriceRequest = Extract<PriceRequest, { readonly game: 'poe2' }>;
 
 const members = {

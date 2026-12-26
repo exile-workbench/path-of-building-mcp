@@ -1,4 +1,4 @@
-// The browser-ext family of S32: the extension's key and id, the Hub's pair message and its answer, the content-script message union, the extension's stored shapes.
+// The browser-ext family: the extension's key and id, the Hub's pair message and its answer, the content-script message union, the extension's stored shapes.
 export { CONTROL_CHARACTERS, CONTROL_CHARACTERS_ALL } from '../common/ids.ts';
 export { EXTENSION_ID, EXTENSION_KEY } from './id.ts';
 export { PairAnswerSchema, PairMessageSchema } from './pair.ts';

@@ -1,4 +1,4 @@
-// The outputs that are better when they are lower (S41 R20b), by PoB's names over both games. A game that has no such output never shows one.
+// The outputs that are better when they are lower, by PoB's names over both games. A game that has no such output never shows one.
 
 // The rows with `transform = -value` in `vendor/pob2/src/Modules/Data.lua:175-179` and `vendor/pob1/src/Modules/Data.lua:164-168`.
 const TAKEN_HITS = [

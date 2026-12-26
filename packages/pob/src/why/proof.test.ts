@@ -1,4 +1,4 @@
-// @layer unit. S44 R7 to R9, R11, AC3, AC5, AC15, AC30: a formula is believed only where the lines, the divided terms and the steps all agree with PoB.
+// @layer unit. A formula is believed only where the lines, the divided terms and the steps all agree with PoB.
 import { describe, expect, it } from 'vitest';
 import type { ReadGroup, ReadLine } from '../engine/explain-request.ts';
 import type { FoundSource } from './explanation.ts';

@@ -1,4 +1,4 @@
-// GET /v1/agent/builds and GET /v1/agent/builds/summary (S35 R13, R14): the strict query and both answers over the exported build archive.
+// GET /v1/agent/builds and GET /v1/agent/builds/summary: the strict query and both answers over the exported build archive.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, LeagueIdSchema, type Game, type LeagueId } from '../common/ids.ts';
@@ -122,7 +122,7 @@ export const AgentBuildsAnswerPartialSchema: z.ZodType<AgentBuildsAnswerPartial>
     typeof agentBuildsAnswerPartialRaw
   >;
 
-/** One run; `ok` null while it runs, `league` naming it when it is not the asked league's (S35 R14). */
+/** One run; `ok` null while it runs, `league` naming it when it is not the asked league's. */
 export type AgentBuildsRun = {
   readonly id: number;
   readonly version: string;

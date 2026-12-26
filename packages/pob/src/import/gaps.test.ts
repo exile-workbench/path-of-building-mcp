@@ -1,5 +1,5 @@
 // @layer unit
-// What an import left out and what it cannot carry (S43 R7, R8, R9) over facts made as the engine answers them.
+// What an import left out and what it cannot carry over facts made as the engine answers them.
 import { AgentCharacterAnswerSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, mainSkill } from '../answers/answers.testkit.ts';

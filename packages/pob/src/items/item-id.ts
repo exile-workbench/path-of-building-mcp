@@ -1,4 +1,4 @@
-// The id of an item text (S41 R5): its content, so one text has one id on every machine and after every restart.
+// The id of an item text: its content, so one text has one id on every machine and after every restart.
 import { createHash } from 'node:crypto';
 
 /** `i` and the first 12 hex digits of the SHA-256 of the text, with line ends made `\n` and outer blank lines cut. */

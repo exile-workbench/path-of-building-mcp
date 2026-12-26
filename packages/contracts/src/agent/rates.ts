@@ -1,12 +1,9 @@
-// AgentRatesAnswer (S1 "Later: M3"): the strict answer of GET /v1/agent/rates?game=poe2, chaos per unit of each trade2 id.
+// AgentRatesAnswer: the strict answer of GET /v1/agent/rates?game=poe2, chaos per unit of each trade2 id.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { ChaosSchema, type Chaos } from '../common/amounts.ts';
 import { CurrencyIdSchema, LeagueIdSchema, type CurrencyId, type LeagueId } from '../common/ids.ts';
-import { parseWith } from '../common/parse.ts';
-import type { ContractViolation } from '../common/violation.ts';
 import { RatesFromSchema, type RatesFrom } from '../price/shared.ts';
-import type { Result } from '../result.ts';
 import type { PartialView } from './partial.ts';
 
 /** The Currency overview's own two numbers: units of each per one divine. */
@@ -50,7 +47,7 @@ export const AgentRatesAnswerPartialSchema: z.ZodType<AgentRatesAnswerPartial> =
     typeof agentRatesAnswerPartialRaw
   >;
 
-/** GET /v1/agent/rates with no game or poe1 (S34 R22): chaos per unit by trade id, `chaos` 1, no game member. */
+/** GET /v1/agent/rates with no game or poe1: chaos per unit by trade id, `chaos` 1, no game member. */
 export type AgentRatesPoe1Answer = {
   readonly ok: true;
   readonly league: LeagueId;
@@ -77,6 +74,3 @@ export const AgentRatesPoe1AnswerPartialSchema: z.ZodType<AgentRatesPoe1AnswerPa
     AgentRatesPoe1AnswerPartial,
     typeof agentRatesPoe1AnswerPartialRaw
   >;
-
-export const parseAgentRatesAnswer = (raw: unknown): Result<AgentRatesAnswer, ContractViolation> =>
-  parseWith(AgentRatesAnswerSchema, 'AgentRatesAnswer', raw);

@@ -1,4 +1,4 @@
-// @layer module. S40 R20: both source tables against PoB's own data files, so a new pin that renames a skill, an option or a line turns red here.
+// @layer module. Both source tables against PoB's own data files, so a new pin that renames a skill, an option or a line turns red here.
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { readPob } from './pob-files.testkit.ts';

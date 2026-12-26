@@ -1,4 +1,4 @@
-// One promise chain per key (S43 R11a): works under one key run one after another, works of two keys do not wait for each other.
+// One promise chain per key: works under one key run one after another, works of two keys do not wait for each other.
 
 export type Chains = {
   /** Runs `work` after every earlier work of this key ended, whatever way it ended. A work never asks for its own key again: it would wait for itself. */

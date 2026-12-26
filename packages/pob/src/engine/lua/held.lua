@@ -1,4 +1,4 @@
--- Puts the loaded build back as it stood right after its load (S41 R1a, Memento): every table PoB made for it gets the fields it
+-- Puts the loaded build back as it stood right after its load (Memento): every table PoB made for it gets the fields it
 -- had then. Nothing is undone by its kind, so no change can be forgotten here.
 local held = { }
 

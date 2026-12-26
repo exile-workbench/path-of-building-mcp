@@ -1,4 +1,4 @@
--- What the build's text names and PoB did not take, the items of the sets that are not active too (S40 R11a). PoB drops both without a word: a gem it does not
+-- What the build's text names and PoB did not take, the items of the sets that are not active too. PoB drops both without a word: a gem it does not
 -- know stays in its group with no data (`vendor/pob1/src/Classes/SkillsTab.lua:1171-1216`, `vendor/pob2/src/Classes/SkillsTab.lua:1318-1372`),
 -- an item whose base it does not know never enters its list (`vendor/pob2/src/Classes/ItemsTab.lua:1287-1294`).
 local encode = require("ew.encode")

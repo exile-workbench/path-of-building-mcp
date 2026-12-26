@@ -1,4 +1,4 @@
-// What differs between two measurements of a build (S40 R15, T2.2, T4, T12.1): losses first, both ends of every figure, differences taken before rounding.
+// What differs between two measurements of a build: losses first, both ends of every figure, differences taken before rounding.
 import type { Headline } from '../answers/headline.ts';
 import { numberText, valueText } from '../answers/value.ts';
 import type { AnswerRow, AnswerValue } from '../answers/value.ts';
@@ -161,7 +161,7 @@ export const headlineFigures = (
   });
 };
 
-/** The outputs outside `shown` that read another value, by name in a fixed order (T4.2). */
+/** The outputs outside `shown` that read another value, by name in a fixed order. */
 export const otherMoved = (
   before: Outputs,
   after: Outputs,

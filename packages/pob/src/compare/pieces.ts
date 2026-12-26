@@ -1,4 +1,4 @@
-// What the other build has and the first one has not, as candidates to measure on the first one (S43 R36 to R39): each item, each skill group, the whole tree, each config value.
+// What the other build has and the first one has not, as candidates to measure on the first one: each item, each skill group, the whole tree, each config value.
 import type { Game } from '@exile-workbench/contracts';
 import { plainText } from '../answers/value.ts';
 import type { AskedChange } from '../changes/change.ts';
@@ -330,7 +330,7 @@ type TreePut = {
   readonly game: Game;
 };
 
-/** The tree as a candidate once it was put on: refused when a part of it is not there, marked when it takes points the level does not give (R38). */
+/** The tree as a candidate once it was put on: refused when a part of it is not there, marked when it takes points the level does not give. */
 export const treeCandidate = (
   candidate: Extract<ListRow, { readonly changes: unknown }>,
   { asked, after, level, game }: TreePut,

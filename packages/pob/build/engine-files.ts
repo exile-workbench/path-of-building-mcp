@@ -1,4 +1,4 @@
-// What stands beside a program that runs Path of Building, put there by its build: the native packages its bundle loads by name, the engine's Lua files, and pob-place.json. Exports copyAddons, copyEngine, KOFFI, ENGINE_LUA, writePobPlace.
+// What stands beside a program that runs Path of Building, put there by its build: the native packages its bundle loads by name, the engine's Lua files, and pob-place.json.
 import { cpSync, existsSync, realpathSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';

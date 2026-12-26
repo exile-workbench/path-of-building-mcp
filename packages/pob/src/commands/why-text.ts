@@ -1,4 +1,4 @@
-// The words of `why` at any moment of it (S44 R18, R22): the explanation is there from the start, what was measured comes under it as the run goes on.
+// The words of `why` at any moment of it: the explanation is there from the start, what was measured comes under it as the run goes on.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

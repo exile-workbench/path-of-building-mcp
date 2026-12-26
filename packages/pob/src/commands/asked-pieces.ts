@@ -1,4 +1,4 @@
-// What `compare` puts on the first build, a piece at a time (S43 R37): what differs, with the two hands of a set together where a weapon does not go in alone.
+// What `compare` puts on the first build, a piece at a time: what differs, with the two hands of a set together where a weapon does not go in alone.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';

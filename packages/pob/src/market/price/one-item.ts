@@ -1,4 +1,4 @@
-// The price of one item in the order of S42 R32: by its name at no search, else by a search through the asker; a handle's own price apart from what others ask (R35, R36).
+// The price of one item in their order: by its name at no search, else by a search through the asker; a handle's own price apart from what others ask.
 import type { EquippedItem } from '../../engine/protocol.ts';
 import { listingPriceOf } from '../cap.ts';
 import type { MarketCaller, MarketPort, MarketRefusal, PriceForm, RatesAnswer } from '../port.ts';
@@ -22,12 +22,12 @@ export type PriceDesk = {
 export type PricedItem =
   /** An item of a build. */
   | { readonly kind: 'item'; readonly item: EquippedItem }
-  /** A good of the currency exchange. It has a price by name or none, never a search (R40). */
+  /** A good of the currency exchange. It has a price by name or none, never a search. */
   | { readonly kind: 'good'; readonly name: string; readonly level?: number }
   /** A copy the caller gave. */
   | { readonly kind: 'text'; readonly itemText: string };
 
-/** A repeat within this time is answered from the daemon's archive at no search (R38). */
+/** A repeat within this time is answered from the daemon's archive at no search. */
 const PRICE_MAX_AGE_MINUTES = 60;
 
 const SURE: PriceCertainty = { kind: 'sure' } as const;
@@ -88,7 +88,7 @@ const withItsName = ({ name }: EquippedItem, refusal: MarketRefusal): MarketRefu
       }
     : refusal;
 
-/** R34, R35: the item's own copy, without the lines no filter holds. */
+/** The item's own copy, without the lines no filter holds. */
 const searchedItem = async (
   item: EquippedItem,
   desk: PriceDesk,
@@ -162,7 +162,7 @@ export const priceOne = async (
   if (named === undefined) {
     throw new Error('a price by name lost its ask');
   }
-  // R33: a unique poe.ninja does not list is searched, a good of the exchange never is.
+  // A unique poe.ninja does not list is searched, a good of the exchange never is.
   return priced.kind === 'item' && named.kind === 'not-priced' && named.code === 'not-listed'
     ? searchedItem(priced.item, desk, signal)
     : named;

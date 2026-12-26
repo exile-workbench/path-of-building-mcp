@@ -1,4 +1,4 @@
-// Trade2FetchAnswer and Trade2Listing (S1 R8): the loose answer of GET /api/trade2/fetch, and parseTrade2Fetch with the error body first.
+// Trade2FetchAnswer and Trade2Listing: the loose answer of GET /api/trade2/fetch, and parseTrade2Fetch with the error body first.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import {
@@ -67,7 +67,7 @@ export type Trade2Item = {
   readonly [member: string]: unknown;
 };
 
-/** One fetched entry. Only the members S3 reads are typed, every other member passes through. */
+/** One fetched entry. Only the members the client reads are typed, every other member passes through. */
 export type Trade2Listing = {
   readonly id: ListingId;
   readonly listing: Trade2ListingOffer;

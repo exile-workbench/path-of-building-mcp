@@ -1,4 +1,4 @@
-// The held runs (S41 R24 to R26): a piece of work that outlives the call that started it, read by its id until it is dropped. A registry of runs that own their state, and no job queue: live runs go side by side.
+// The held runs: a piece of work that outlives the call that started it, read by its id until it is dropped. A registry of runs that own their state, and no job queue: live runs go side by side.
 import { serialize } from 'node:v8';
 import type { Result } from '@exile-workbench/contracts';
 import type { PobRunStatus } from '@exile-workbench/contracts/pob';
@@ -108,9 +108,9 @@ type RunsDeps = {
   readonly newId: () => string;
 };
 
-const MAX_LIVE = 4; // R24
-const MAX_FINISHED = 20; // R26
-const MAX_FINISHED_BYTES = 64 * 1024 * 1024; // R26
+const MAX_LIVE = 4;
+const MAX_FINISHED = 20;
+const MAX_FINISHED_BYTES = 64 * 1024 * 1024;
 
 // A structured clone, so a Map, an Infinity and a NaN are counted as what they are.
 const bytesOf = (value: unknown): number => serialize(value).byteLength;

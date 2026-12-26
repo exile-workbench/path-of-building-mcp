@@ -1,4 +1,4 @@
-// @layer unit. S42 R1, R3: the fake market plays the recorded answers, counts each door, refuses by every kind, holds an answer, honours the signal; and the states the market's types refuse.
+// @layer unit. The fake market plays the recorded answers, counts each door, refuses by every kind, holds an answer, honours the signal; and the states the market's types refuse.
 import { flush } from '@exile-workbench/config/testing';
 import { AgentSearchRequestSchema } from '@exile-workbench/contracts';
 import type { AgentSearchRequest } from '@exile-workbench/contracts';
@@ -299,7 +299,6 @@ describe('the types of the market', () => {
       Omit<Extract<ItemPrice, { kind: 'priced' }>, 'source'>
     >().not.toExtend<ItemPrice>();
 
-    // D-S42-5, the numbers of the spec.
     const limits = Object.entries(SPEND_LIMITS);
     expect(limits.map(([name, { searches, fetches }]) => [name, searches, fetches])).toEqual([
       ['slot', 6, 9],

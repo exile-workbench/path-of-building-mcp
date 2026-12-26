@@ -1,5 +1,5 @@
-// The My market view of the Hub's screen and the overlay's widget (S15b R8-R13, R27): pure rows, triage groups, cells, rounding, sort and filter, no vue (D-S15bP-1).
-// The verdict, target and cut are S12b's: this file only paints them (R10).
+// The My market view of the Hub's screen and the overlay's widget: pure rows, triage groups, cells, rounding, sort and filter, no vue.
+// The verdict, target and cut are the market watch's: this file only paints them.
 import type { ListingId } from '../common/ids.ts';
 import { countText, MISSING, numberText, priceAmount, shortUnit } from '../common/number-text.ts';
 import { fmtAgo, fmtDateTime, hasTime } from '../common/time-text.ts';
@@ -13,13 +13,13 @@ const CUT_TIP = 'no cut schedule: set one in Configure under Market watch';
 export const emptyMarketText = (game: HubGame): string =>
   `no ${GAME_LABEL[game]} listing tracked in this league`;
 
-/** One answer row with its item: label the item's, else the listing id (R8). */
+/** One answer row with its item: label the item's, else the listing id. */
 export type MarketRow = {
   readonly row: MyMarketRow;
   readonly label: string;
   readonly sub: string | null;
   readonly mods: readonly string[];
-  /** The answer's position: every sort's tie-break (R13). */
+  /** The answer's position: every sort's tie-break. */
   readonly index: number;
 };
 
@@ -57,7 +57,7 @@ export const marketRows = (
     };
   });
 
-/** The triage in R9's order, default Need action. */
+/** The triage groups in order, default Need action. */
 export const GROUPS = [
   { key: 'need', label: 'Need action', tip: 'overpriced or underpriced: the ask should move' },
   { key: 'priced', label: 'Priced', tip: 'the ask sits inside the band' },
@@ -85,7 +85,7 @@ const GROUP_OF_ACTION = {
   silent: 'silent',
 } as const satisfies Record<MyMarketRow['verdict']['action'], GroupKey>;
 
-/** A sold row is in Sold whatever its verdict (D-S15b-7). */
+/** A sold row is in Sold whatever its verdict. */
 export const groupOf = (r: MarketRow): Exclude<GroupKey, 'all'> =>
   r.row.sold === null ? GROUP_OF_ACTION[r.row.verdict.action] : 'sold';
 
@@ -108,13 +108,13 @@ export const groupCounts = (rows: readonly MarketRow[]): Readonly<Record<GroupKe
   return counts;
 };
 
-/** The group on screen: the user's pick, else the first non-empty group in R9's order, else Need action (hub-live 10.12.2026). */
+/** The group on screen: the user's pick, else the first non-empty group, else Need action. */
 export const shownGroup = (
   counts: Readonly<Record<GroupKey, number>>,
   picked: GroupKey | null,
 ): GroupKey => picked ?? GROUPS.find((g) => counts[g.key] > 0)?.key ?? DEFAULT_GROUP;
 
-/** R11: one decimal under 10, an integer from 10, never under 0.1. */
+/** One decimal under 10, an integer from 10, never under 0.1. */
 export const roundAsk = (amount: number): number =>
   Math.max(0.1, amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10);
 
@@ -129,7 +129,7 @@ const cell = (text: string, more: Partial<Omit<Cell, 'text'>> = {}): Cell => ({
 // The colours of Change: an overpriced ask goes down, an underpriced one up.
 const VERDICT_BADGE = { ok: 'muted', overpriced: 'danger', underpriced: 'pos' } as const;
 
-// A rounded ask (R11) with its unit, digits grouped; a copy button writes it bare.
+// A rounded ask with its unit, digits grouped; a copy button writes it bare.
 const askText = (amount: number, currency: string | null): string =>
   `${numberText(amount, 1)} ${shortUnit(currency ?? '')}`.trim();
 
@@ -157,7 +157,7 @@ const CHECK_TEXT = {
   'no-market': 'no market found for it',
 } as const satisfies Record<NonNullable<MyMarketRow['status']>, string | null>;
 
-/** Band: `low–high <currency>` rounded as the target is (R11), one amount when they round equal; the tip names the pricing state (R18). */
+/** Band: `low–high <currency>` rounded as the target is, one amount when they round equal; the tip names the pricing state. */
 export const bandCell = (r: MarketRow, nowMs: number): Cell => {
   const { band, priced, status, checkTs, deferredUntil } = r.row;
   const low = band === null ? null : roundAsk(band.low);
@@ -199,7 +199,7 @@ export const targetCell = (r: MarketRow): Cell => {
   return cell(askText(shown, target.currency), { copy: String(shown) });
 };
 
-// The rounded target minus the ask, in one currency only (R11).
+// The rounded target minus the ask, in one currency only.
 const changeOf = (r: MarketRow): number | null => {
   const { target } = r.row.verdict;
   const { ask } = r.row;
@@ -222,7 +222,7 @@ export const changeCell = (r: MarketRow): Cell => {
   return cell(change > 0 ? `+${text}` : text, { ink });
 };
 
-// The cut's amount: shown only on a row that is neither underpriced nor sold (R12).
+// The cut's amount: shown only on a row that is neither underpriced nor sold.
 const cutShown = (r: MarketRow): boolean =>
   r.row.sold === null && r.row.verdict.action !== 'underpriced';
 
@@ -246,7 +246,7 @@ export const cutCell = (r: MarketRow): CutCell => {
 
 const RANK: Readonly<Record<string, number>> = { exalted: 1, chaos: 2, divine: 3 } as const;
 
-/** R13's money key: rank(currency) * 1e9 + |amount|, null with no amount. */
+/** The money key: rank(currency) * 1e9 + |amount|, null with no amount. */
 export const amountKey = (amount: number | null, currency: string | null): number | null =>
   amount === null ? null : (RANK[currency ?? ''] ?? 0) * 1e9 + Math.abs(amount);
 
@@ -285,7 +285,7 @@ const SORT_VALUE = {
 
 const ordinal = (a: number | string, b: number | string): number => Number(a > b) - Number(a < b);
 
-/** Stable by the answer's order; a row with no value under every row with one, in both directions (R13). */
+/** Stable by the answer's order; a row with no value under every row with one, in both directions. */
 export const sortRows = (
   rows: readonly MarketRow[],
   key: SortKey,
@@ -305,7 +305,7 @@ export const sortRows = (
     .map(({ r }) => r);
 };
 
-/** Case-insensitive on label or type line (R13); an empty needle keeps every row. */
+/** Case-insensitive on label or type line; an empty needle keeps every row. */
 export const filterRows = (rows: readonly MarketRow[], needle: string): readonly MarketRow[] => {
   const n = needle.trim().toLowerCase();
   return n === ''

@@ -1,4 +1,4 @@
-// The short set of numbers that fits any build: damage, its cost, the pool, max hits, resistances, avoidance (S40 R14 to R16, SC2, SC8).
+// The short set of numbers that fits any build: damage, its cost, the pool, max hits, resistances, avoidance.
 import type { Game } from '@exile-workbench/contracts';
 import { listOf } from '../commands/words.ts';
 import type { BuildFacts, Lost, MainSkill, Outputs } from '../engine/protocol.ts';
@@ -427,7 +427,7 @@ const sectionRows = ({ title, rows, atZero, notes = [] }: Section): readonly str
   ...(atZero.length === 0 ? [] : [`- Computed and 0: ${atZero.join('; ')}`]),
 ];
 
-/** The whole text, line by line, for the caller to cut to R17's size: the basis, the warnings, then the numbers. */
+/** The whole text, line by line, for the caller to cut to the size: the basis, the warnings, then the numbers. */
 export const headlineRows = ({ basis, numbers }: WithBasis<Headline>): readonly string[] => [
   ...basisRows(basis),
   '',

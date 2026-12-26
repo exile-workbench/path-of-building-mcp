@@ -1,4 +1,4 @@
-// The assumptions of a build that the basis of an answer names (S40 T2.1): those with no source on the character, and those whose source nobody checked.
+// The assumptions of a build that the basis of an answer names: those with no source on the character, and those whose source nobody checked.
 import type { UnsourcedAssumptions } from '../answers/basis.ts';
 import type { Assumption, AssumptionState } from '../config/sources.ts';
 import { nameOf } from './assumption-rows.ts';

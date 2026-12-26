@@ -1,4 +1,4 @@
-// A measured candidate as data (S41 R13, "The row as data"): the one shape `try`, `rank` and every later command answer, plain JSON throughout.
+// A measured candidate as data: the one shape `try`, `rank` and every later command answer, plain JSON throughout.
 import { z } from 'zod';
 import type { AnswerValue } from '../answers/value.ts';
 import { EngineChangeSchema } from '../engine/change-schema.ts';
@@ -36,7 +36,7 @@ export type Loss = {
 
 export type Gain = Ends & {
   readonly what: string;
-  /** What the gain hangs on, and whether the numbers count it (R17). */
+  /** What the gain hangs on, and whether the numbers count it. */
   readonly condition: { readonly text: string; readonly countsNow: boolean } | null;
 };
 
@@ -51,7 +51,7 @@ export type Wearable =
       }[];
     };
 
-/** Why no output moved, by T4's order (R16). */
+/** Why no output moved. */
 export type Zero = {
   readonly code:
     | 'not-read'
@@ -65,9 +65,9 @@ export type Zero = {
   readonly text: string;
 };
 
-/** What `lossesOf` fills of a row: what breaks and what is lost (R14, R19). */
+/** What `lossesOf` fills of a row: what breaks and what is lost. */
 export type LossParts = {
-  /** What breaks first, then the rest in the order of R14. */
+  /** What breaks first, then the rest in their order. */
   readonly losses: readonly Loss[];
   /** Every output that moved, sorted by name. */
   readonly moved: readonly (Ends & { readonly name: string })[];
@@ -78,7 +78,7 @@ export type LossParts = {
   readonly leftBehind: readonly ItemPart[];
 };
 
-/** What the reasons fill of a row: why it reads as it does (R16 to R18). */
+/** What the reasons fill of a row: why it reads as it does. */
 export type WhyParts = {
   readonly gains: readonly Gain[];
   /** The lines PoB did not read. */
@@ -108,7 +108,7 @@ export type PathParts =
   | NoPath;
 type NoPath = { readonly path: null; readonly points: null; readonly pointsSpare: null };
 
-/** A row with numbers. 'not-modelled' is never ranked and never called a zero (R16). */
+/** A row with numbers. 'not-modelled' is never ranked and never called a zero. */
 export type MeasuredRow = Candidate &
   RowParts &
   PathParts & {

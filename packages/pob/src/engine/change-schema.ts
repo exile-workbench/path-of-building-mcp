@@ -98,7 +98,7 @@ const KINDS = {
   }),
   tree: z.strictObject({
     kind: z.literal('tree'),
-    // A build keeps its changes, and these two elements of a build can name a player (S43 R6).
+    // A build keeps its changes, and these two elements of a build can name a player.
     xml: z
       .string()
       .refine(

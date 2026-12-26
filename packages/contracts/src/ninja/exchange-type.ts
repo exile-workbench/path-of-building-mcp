@@ -1,4 +1,4 @@
-// NinjaExchangeType (S8 R1): the 15 poe.ninja PoE2 exchange overview types, in the table order a pass downloads them.
+// NinjaExchangeType: the 15 poe.ninja PoE2 exchange overview types, in the table order a pass downloads them.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

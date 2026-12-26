@@ -1,4 +1,4 @@
-// The command `save` (S43 R24 to R31): a held build into a file Path of Building opens, the user's own file only on their words.
+// The command `save`: a held build into a file Path of Building opens, the user's own file only on their words.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

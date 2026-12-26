@@ -1,4 +1,4 @@
-// The guide's own item beside the ones that are tried (S41 R37, S43 R42, R43): where it comes from, who may leave it out, and what is said first when it is missing.
+// The guide's own item beside the ones that are tried: where it comes from, who may leave it out, and what is said first when it is missing.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -86,7 +86,7 @@ export const createGuide = (): Guide => {
         ok: true,
         value: {
           candidates: found.flatMap((each) => (each.ok ? each.value : [])),
-          // No guide at all is one reason for every slot (S43 R43).
+          // No guide at all is one reason for every slot.
           first: [...new Set(found.flatMap((each) => (each.ok ? [] : [oneLine(each.error)])))].map(
             (reason) => `The guide's row is missing: ${reason}`,
           ),

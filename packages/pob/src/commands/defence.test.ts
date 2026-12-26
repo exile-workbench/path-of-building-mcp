@@ -1,5 +1,5 @@
 // @layer unit
-// The command `defence` (S43 R47, R52a, AC50): the report twice, each source alone, a run that outlives its call or its time. The numbers are those of the corpus, the engine is played.
+// The command `defence`: the report twice, each source alone, a run that outlives its call or its time. The numbers are those of the corpus, the engine is played.
 import { flush } from '@exile-workbench/config/testing';
 import { PobRunAnswerSchema } from '@exile-workbench/contracts/pob';
 import { describe, expect, it } from 'vitest';

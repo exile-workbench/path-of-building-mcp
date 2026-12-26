@@ -1,4 +1,4 @@
-// Test kit of S44's tests: the popups of PoB's own window and the numbers that stand still, as the corpus recorded them (the corpus spec C3).
+// Test kit: the popups of PoB's own window and the numbers that stand still, as the corpus recorded them.
 // Test code only: nothing in the package imports it.
 import { z } from 'zod';
 import { corpusBuilds, type CorpusBuild } from '../../../tools/pob-corpus/src/builds.ts';
@@ -62,7 +62,7 @@ const StillSchema = z.object({
 
 /**
  * The popups PoB's own window opens on a build of the corpus, by the name of the output. One that PoB does not have is not there.
- * @public S44's tests compare the lines of an answer with it.
+ * @public The tests of `why` compare the lines of an answer with it.
  */
 export const popupsOf = (build: string): ReadonlyMap<string, Popup> => {
   const popups = Object.entries(PopupsSchema.parse(expectedOf(build).popups));
@@ -118,7 +118,7 @@ const ringCases = (
 
 /**
  * The cases of one game in which the asked output did not move. A line that moves it on that build is not among them.
- * @public S44's tests of a number that stands still read it.
+ * @public The tests of a number that stands still read it.
  */
 export const stillCases = (vendor: Vendor): readonly StillCase[] =>
   corpusBuilds()

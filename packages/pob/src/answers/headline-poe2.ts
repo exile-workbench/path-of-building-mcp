@@ -1,4 +1,4 @@
-// What the headline of a PoE2 build shows beside the parts both games have: spirit and deflection, no suppression (S40 R16, SC8.2).
+// What the headline of a PoE2 build shows beside the parts both games have: spirit and deflection, no suppression.
 import { EVADED_ATTACKS } from './counted.ts';
 import type { HeadlineTable } from './value.ts';
 

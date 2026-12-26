@@ -1,5 +1,5 @@
 // @layer unit
-// The defence report on the corpus builds: what binds, the layers of each game, caps, ailments, a hit he names, two states side by side (S43 R44 to R50).
+// The defence report on the corpus builds: what binds, the layers of each game, caps, ailments, a hit he names, two states side by side.
 import { describe, expect, it } from 'vitest';
 import { CORPUS, corpusState as readState } from '../answers/answers.testkit.ts';
 import type { CorpusState } from '../answers/answers.testkit.ts';

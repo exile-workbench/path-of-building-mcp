@@ -1,4 +1,4 @@
-// Turns a caller's words into the changes the engine is asked for (S41 R5a to R7): every name becomes an id, or the change is refused with the closest three. What needs the tree, the sockets or the groups stays open for `fix` in the engine.
+// Turns a caller's words into the changes the engine is asked for: every name becomes an id, or the change is refused with the closest three. What needs the tree, the sockets or the groups stays open for `fix` in the engine.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { refuse } from '../commands/command.ts';

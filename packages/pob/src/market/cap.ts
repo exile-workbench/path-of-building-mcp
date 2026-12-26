@@ -1,4 +1,4 @@
-// The budget of a search (S42 R12, R13): the cap at the rates of this run, a listing's price in divine, and the rows the cap lets through.
+// The budget of a search: the cap at the rates of this run, a listing's price in divine, and the rows the cap lets through.
 import {
   DivineSchema,
   type Divine,
@@ -9,7 +9,7 @@ import {
 import type { RatesAnswer } from './port.ts';
 import type { Cap, FoundListing, ListingPrice, SmallMoney } from './types.ts';
 
-/** The site converts at its own rates, so it is asked for a little more than the cap (R12). */
+/** The site converts at its own rates, so it is asked for a little more than the cap. */
 const SITE_MARGIN = 1.1;
 
 export type NoRates = { readonly code: 'no-rates'; readonly text: string };
@@ -68,7 +68,7 @@ export const divineOf = (price: Money, rates: RatesAnswer | null): Divine | null
     : positiveDivine((price.amount * perUnit) / perDivine);
 };
 
-/** What a seller asks: the door's own divine first, else the table's (R13). */
+/** What a seller asks: the door's own divine first, else the table's. */
 export const listingPriceOf = (
   asked: Money,
   doorDivine: number | null,

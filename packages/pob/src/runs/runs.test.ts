@@ -1,4 +1,4 @@
-// @layer unit. S41 R24 to R26, AC24, AC25, AC43, AC44, AC50: the held runs on a fake clock, with work the test moves by hand.
+// @layer unit. The held runs on a fake clock, with work the test moves by hand.
 import { fakeClock, flush } from '@exile-workbench/config/testing';
 import type { FakeClock } from '@exile-workbench/config/testing';
 import { PobStatusSchema } from '@exile-workbench/contracts/pob';

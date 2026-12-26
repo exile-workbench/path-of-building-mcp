@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 const repoRoot = (): string => fileURLToPath(new URL('../../', import.meta.url));
 
-// S38 R4: the product's one version, the root package.json's.
+// The product's one version, the root package.json's.
 const version = (): string =>
   z.object({ version: z.string() }).parse(createRequire(import.meta.url)('../../package.json'))
     .version;

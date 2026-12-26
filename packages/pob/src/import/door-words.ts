@@ -1,4 +1,4 @@
-// What the sources of a build say of a door of the daemon (S43 R2, D5): its refusal in its own words with the wait it named, the games by name, and a time.
+// What the sources of a build say of a door of the daemon: its refusal in its own words with the wait it named, the games by name, and a time.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal, RefusalCode } from '../answers/answer.ts';
 import { refuse } from '../commands/command.ts';

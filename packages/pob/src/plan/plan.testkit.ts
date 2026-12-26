@@ -18,7 +18,7 @@ export type Tree = {
   readonly damage: (taken: ReadonlySet<number>) => number;
   /** True = these changes break a resistance. */
   readonly breaks?: (changes: readonly Change[]) => boolean;
-  /** True = PoB does not hold these changes as connected (S41 R2). */
+  /** True = PoB does not hold these changes as connected. */
   readonly refuses?: (changes: readonly Change[]) => boolean;
   /** The passives the build has before the plan, all of them on the bench's names. */
   readonly allocated?: readonly number[];
@@ -104,7 +104,7 @@ export type PlanBench = {
   readonly requests: readonly EngineRequest[];
 };
 
-/** A held build on the played tree, and a call that measures on it as S41's `measure` does. */
+/** A held build on the played tree, and a call that measures on it as `measure` does. */
 export const planBench = async (tree: Tree): Promise<PlanBench> => {
   const world = twoSetsWorld();
   const own = new Set(tree.allocated ?? []);

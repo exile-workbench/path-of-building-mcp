@@ -1,5 +1,5 @@
 {
-  "about": "The pictures of S39 AC11. `lines` is what `ew-vision.exe --image` reads in each, in its order (Windows 11, the en-US recogniser). `cursor` and `windowHeight` are the press the picture stands for: the cursor in the picture's pixels, the height of the whole game window the crop was cut from. The captures of the game live in private/fixtures/vision/ with a list of the same shape (ADR-0009).",
+  "about": "`lines` is what `ew-vision.exe --image` reads in each, in its order (Windows 11, the en-US recogniser). `cursor` and `windowHeight` are the press the picture stands for: the cursor in the picture's pixels, the height of the whole game window the crop was cut from. The captures of the game live in private/fixtures/vision/ with a list of the same shape (ADR-0009).",
   "provenance": {
     "drawn": "Not the game: Path of Exile 2 reward rows drawn by a script in Aileron Regular (CC0, the font inside Pillow), 20 px, right-aligned, one row every 47 px: counted rows, which no kept frame of the real list has.",
     "flat": "Not the game: one grey colour."

@@ -1,4 +1,4 @@
-// The `--import` of an engine a test watches (S41 AC29, AC47): writes what the process opens, one line of JSON each, to the file its URL names as `log`.
+// The `--import` of an engine a test watches: writes what the process opens, one line of JSON each, to the file its URL names as `log`.
 import fs from 'node:fs';
 import { watchDoors, type Seen } from './closed-doors.testkit.ts';
 

@@ -1,4 +1,4 @@
-// One request of one caller on its way through a line (S40 R3, S41 R3, R32): what it may say, what it is answered, and `submit`, which waits for it.
+// One request of one caller on its way through a line: what it may say, what it is answered, and `submit`, which waits for it.
 import type { Game } from '@exile-workbench/contracts';
 import type { EngineAnswer, EngineRequest, EngineValues } from './protocol.ts';
 
@@ -21,7 +21,7 @@ export type NotAccepted = {
 };
 
 type EngineValue = EngineValues[EngineRequest['op']];
-/** Looks at an answer before the caller gets it: false = its engine is not to be trusted (S41 R3). */
+/** Looks at an answer before the caller gets it: false = its engine is not to be trusted. */
 type Accept = (value: EngineValue) => boolean;
 
 export type AskOptions = {
@@ -29,15 +29,15 @@ export type AskOptions = {
   readonly signal: AbortSignal;
   /** From the hand-over to an engine, its start included. Absent = 60 s. */
   readonly deadlineMs?: number;
-  /** The id of the run this row belongs to. Absent = a single request, which goes before every waiting row (S41 R32). */
+  /** The id of the run this row belongs to. Absent = a single request, which goes before every waiting row. */
   readonly runId?: string;
 };
 /** With no `accept` every answer is taken, so the reply is never `NotAccepted`. */
 export type Unchecked = AskOptions & { readonly accept?: never };
 export type Submitted = AskOptions & { readonly accept?: Accept };
 
-export const DEADLINE_MS = 60_000; // R3
-/** Single requests of one game that wait, over all its engines (S40 R3). Each can hold a build of 10 MB. */
+export const DEADLINE_MS = 60_000;
+/** Single requests of one game that wait, over all its engines. Each can hold a build of 10 MB. */
 export const WAITING_MAX = 16;
 
 const abortReason = (signal: AbortSignal): Error =>

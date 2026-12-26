@@ -160,7 +160,7 @@ const ownFetch = {
 export default tseslint.config(
   // .superpowers/: local orchestration notes and scripts (gitignored), not product files (as in .prettierignore).
   // private/: a nested repo with its own gate, ignored by .git/info/exclude.
-  // vendor/ and .build/: the upstream trees and their patched copies (S6 R1); ESLint reads no .gitignore (D12).
+  // vendor/ and .build/: the upstream trees and their patched copies; ESLint reads no .gitignore.
   {
     ignores: [
       '**/dist/**',
@@ -171,7 +171,7 @@ export default tseslint.config(
       '.build/**',
       'native/target/**',
       'private/**',
-      // WXT's build output and generated types (S32 R5).
+      // WXT's build output and generated types.
       'apps/browser-ext/.output/**',
       'apps/browser-ext/.wxt/**',
     ],
@@ -229,13 +229,13 @@ export default tseslint.config(
   },
   {
     files: ['packages/pricing/src/walk/**/*.ts', 'packages/pricing/src/liquidity/noise-batch.ts'],
-    // S4's RunState is the run's one mutable record: its fields change through `state`.
+    // RunState is the run's one mutable record: its fields change through `state`.
     rules: {
       'no-param-reassign': ['error', { props: true, ignorePropertyModificationsFor: ['state'] }],
     },
   },
   {
-    // WXT reads each entry point's default export (S32 R1).
+    // WXT reads each entry point's default export.
     files: ['**/*.config.{ts,js}', 'apps/browser-ext/src/entrypoints/**/*.ts'],
     rules: { 'no-restricted-exports': 'off' }, // the tool needs a default export
   },
@@ -286,7 +286,7 @@ export default tseslint.config(
       'packages/price-panel/src/panel-sources.test.ts',
     ],
     fsPattern,
-  ), // S21 AC2, AC26: the package's source scans read the package, the PoE2 mount and the EE2 patches
+  ), // The package's source scans read the package, the PoE2 mount and the EE2 patches
   allowImports(['packages/config/testing/children.ts'], childPattern), // the one test-side child runner
   allowImports(['packages/config/testing/network-guard.ts'], netPattern), // the guard patches net itself
   allowImports(['packages/config/testing/unit-layer-guard.ts'], timersPattern), // TS-TEST-22: the unit-layer guard wraps the timers modules itself
@@ -296,27 +296,27 @@ export default tseslint.config(
       'no-restricted-globals': ['error', ...restrictedGlobals.filter((g) => g.name !== 'fetch')],
     }, // TS-ASYNC-7: tests reach the servers they start through this one loopback fetch, so no test file needs its own exemption
   },
-  allowImports(['packages/config/fitness/fixtures/depcruise-rules/**/list.ts'], childPattern), // S24 AC13f: the planted child_process import auto-switch-starts-no-process must catch
-  allowImports(['packages/config/fitness/fixtures/grading-imports-https/**'], netPattern), // S18 AC27: the planted node:https import grading-no-network must catch
+  allowImports(['packages/config/fitness/fixtures/depcruise-rules/**/list.ts'], childPattern), // The planted child_process import auto-switch-starts-no-process must catch
+  allowImports(['packages/config/fitness/fixtures/grading-imports-https/**'], netPattern), // The planted node:https import grading-no-network must catch
   {
     files: ['packages/trade/src/http/**'],
-    rules: ownFetch, // TS-ASYNC-7, -8, -9: the trade http helper is the one network path (S3 R24), its tests serve on loopback
+    rules: ownFetch, // TS-ASYNC-7, -8, -9: the trade http helper is the one network path, its tests serve on loopback
   },
-  // S6: the overlay main starts the daemon and reads its files, the build copies and patches the vendor
-  // trees. Before X34's block: network is lifted only on its paths, which keep their own list.
+  // The overlay main starts the daemon and reads its files, the build copies and patches the vendor
+  // trees. Before the block that lifts it: network is lifted only on its paths, which keep their own list.
   allowImports(['apps/overlay/src/main/**', 'apps/overlay/build/**'], fsPattern, childPattern),
   {
     files: [
       'apps/overlay/src/main/daemon-client/**',
       'apps/overlay/src/poe2-panel/poe2-adapter.ts',
     ],
-    rules: ownFetch, // S3 R24, X34: the overlay's loopback daemon client and the PoE2 adapter's main-origin fetch (S21 R3; S17 R27: EE2 reads go through the client)
+    rules: ownFetch, // The overlay's loopback daemon client and the PoE2 adapter's main-origin fetch (EE2 reads go through the client)
   },
   ...[hubBlocks(), pobMcpBlocks()].flat(),
-  // S6: the e2e and patch tests serve a fake daemon on loopback and build a patched tree.
+  // The e2e and patch tests serve a fake daemon on loopback and build a patched tree.
   allowImports(['apps/overlay/test/**'], fsPattern, childPattern, netPattern),
   {
-    // S32 R16, Task 13: the extension's two composition roots hand the page's fetch and the wall clock to the units
+    // The extension's two composition roots hand the page's fetch and the wall clock to the units
     // they wire (the daemon client, a pending pairing's expiry); every other extension file takes them from deps.
     files: [
       'apps/browser-ext/src/entrypoints/popup/main.ts',
@@ -331,23 +331,17 @@ export default tseslint.config(
     },
   },
   {
-    // S32 R12, AC13: the worker's dropped-event lines go to the service worker's console at debug level, nothing else.
+    // The worker's dropped-event lines go to the service worker's console at debug level, nothing else.
     files: ['apps/browser-ext/src/entrypoints/background.ts'],
     rules: { 'no-console': ['error', { allow: ['debug'] }] },
   },
-  // S32 R19: the extension's e2e harness owns its temp profiles and serves the mapped pages on loopback.
+  // The extension's e2e harness owns its temp profiles and serves the mapped pages on loopback.
   allowImports(['apps/browser-ext/test/**'], fsPattern, netPattern),
-  {
-    // S32 Task 3: the probe's plain MV3 stub worker registers its listeners at load (MV3) on the chrome global.
-    files: ['apps/browser-ext/test/probe/stub-ext/*.js'],
-    languageOptions: { globals: { chrome: 'readonly' } },
-    rules: { 'no-restricted-syntax': 'off' },
-  },
   // The overlay simulator starts and ends its own processes, owns temp folders, talks to them on loopback.
   allowImports(['apps/overlay/sim/**'], fsPattern, childPattern, netPattern),
-  allowImports(['packages/game-data/build/**'], fsPattern), // S6 R14: esbuild writes the EE2 core bundle beside its key
-  allowImports(['apps/browser-ext/build/game-data/run.ts'], fsPattern), // S33 R20: the game-data step's one composition root reads the inputs and writes public/data
-  // S23 R4, S6 R14 amendment (11.12.2026): the APT and EE2 bundle steps patch their own vendor copies with git
+  allowImports(['packages/game-data/build/**'], fsPattern), // Esbuild writes the EE2 core bundle beside its key
+  allowImports(['apps/browser-ext/build/game-data/run.ts'], fsPattern), // The game-data step's one composition root reads the inputs and writes public/data
+  // The APT and EE2 bundle steps patch their own vendor copies with git
   // (patched-tree.ts), as build-vendor.mjs does for .build/; APT's step also runs APT's index writer.
   allowImports(
     ['packages/game-data/build/ensure-apt-bundle.ts', 'packages/game-data/build/patched-tree.ts'],
@@ -361,7 +355,7 @@ export default tseslint.config(
       'scripts/rebase-poe2-corpus.mjs',
       'scripts/pack-installer.mjs',
     ],
-    rules: { 'sonarjs/no-os-command-from-path': 'off' }, // S6 R1, S38: the vendor tools and the pack run the developer's git (and dotnet) from PATH
+    rules: { 'sonarjs/no-os-command-from-path': 'off' }, // The vendor tools and the pack run the developer's git (and dotnet) from PATH
   },
   {
     files: ['scripts/**'],
@@ -374,7 +368,7 @@ export default tseslint.config(
       ],
     }, // CLI output
   },
-  // S6: vendor-sync runs git on the submodules, gen-poe2-tiers reads the PoB2 tree and writes the tier files,
+  // vendor-sync runs git on the submodules, gen-poe2-tiers reads the PoB2 tree and writes the tier files,
   // gen-poe2-supplement reads EE2's tables and writes the rows they lack, gen-ext-items reads raw exports.
   allowImports(
     [
@@ -386,16 +380,16 @@ export default tseslint.config(
     fsPattern,
     childPattern,
   ),
-  // S38: the pack copies and reads the built files, runs the builds, cargo and vpk, and smokes the packed daemon on loopback.
+  // The pack copies and reads the built files, runs the builds, cargo and vpk, and smokes the packed daemon on loopback.
   allowImports(
     ['scripts/pack-installer.mjs', 'scripts/pack/**'],
     fsPattern,
     childPattern,
     netPattern,
   ),
-  // S38 R20 to R24: the user's own copy: its folders change places, the program is closed and opened, its shortcut written.
+  // The user's own copy: its folders change places, the program is closed and opened, its shortcut written.
   allowImports(['scripts/live/**'], fsPattern, childPattern),
-  // S16 R47 to R49: the builds write what they read beside their output; the tests plant small repos.
+  // The builds write what they read beside their output; the tests plant small repos.
   allowImports(
     ['scripts/build-inputs.mjs', 'scripts/{build-inputs,start-overlay,start-daemon,land}.test.ts'],
     fsPattern,
@@ -406,14 +400,14 @@ export default tseslint.config(
   allowImports(['scripts/duplication-scan.mjs'], fsPattern, childPattern),
   // The pob corpus tool reads builds and writes expected numbers, one child per build: PoB keeps its state in the process.
   allowImports(['tools/pob-corpus/src/{main,measure}.ts'], fsPattern, childPattern),
-  // S40 R1: the engine child and its Lua host read PoB's checkout and their own Lua files. The e2e tests read the corpus,
+  // The engine child and its Lua host read PoB's checkout and their own Lua files. The e2e tests read the corpus,
   // plant temp folders and watch what PoB writes.
   allowImports(['packages/pob/{src/engine/{child,lua-host{,.e2e.test}},test/**/*}.ts'], fsPattern),
   // The disk calls of the hosts of Path of Building, and what a build puts beside one.
   allowImports(['packages/pob/{src/host/disk,build/engine-files}.ts'], fsPattern),
-  // S40 R1: the one place that starts an engine.
+  // The one place that starts an engine.
   allowImports(['packages/pob/src/engine/node-process.ts'], childPattern),
-  // S39 AC16: the local grade's composition root reads the two files it is given and the built item tables.
+  // The local grade's composition root reads the two files it is given and the built item tables.
   allowImports(['tools/vision-grade/src/main.ts'], fsPattern),
   {
     files: ['**/*.js', '**/*.cjs'],

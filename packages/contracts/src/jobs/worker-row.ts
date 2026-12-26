@@ -1,4 +1,4 @@
-// WorkerRow (S10 R1): one worker's row, today's WorkerStatus members plus the job kind and the running run's progress.
+// WorkerRow: one worker's row, today's WorkerStatus members plus the job kind and the running run's progress.
 import { z } from 'zod';
 import { GameSchema, type Game } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
@@ -6,7 +6,7 @@ import type { SameType } from '../common/type-equal.ts';
 /** The last valid `progress` line of a child run: step n of m. */
 export type WorkerProgress = { readonly n: number; readonly m: number };
 
-/** Declared member by member, never on WorkerStatus: S10 step 19a makes WorkerStatus an alias of this row. */
+/** Declared member by member: WorkerStatus is an alias of this row. */
 export type WorkerRow = {
   readonly name: string;
   readonly game: Game | null;
@@ -20,7 +20,7 @@ export type WorkerRow = {
   readonly kind: 'in-process' | 'child';
   /** Always null for an in-process row, the running run's last valid line for a child row, null while none runs. */
   readonly progress: WorkerProgress | null;
-  /** A job's own warning while it holds (review W3, amendment 11.12.2026): absent = none. Additive. */
+  /** A job's own warning while it holds: absent = none. */
   readonly warning?: string;
 };
 

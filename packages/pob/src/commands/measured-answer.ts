@@ -1,4 +1,4 @@
-// What every answer about measured candidates has in common (S41 R13, R37, S40 R17): the argument that leaves the guide's item out, and a text that keeps what its numbers stand on however long its rows are.
+// What every answer about measured candidates has in common: the argument that leaves the guide's item out, and a text that keeps what its numbers stand on however long its rows are.
 import { PobRunAnswerSchema } from '@exile-workbench/contracts/pob';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -19,7 +19,7 @@ export const skipGuideArgument = (): z.ZodOptional<z.ZodString> =>
       "Leaves the guide's own item out, which is measured beside an item you give by text. Takes the reason in words, the answer prints it first",
     );
 
-/** A row without numbers refuses the whole call (R7). */
+/** A row without numbers refuses the whole call. */
 export const rowRefusal = ({ name, status, reason }: UnmeasuredRow): Refusal => {
   const what = status === 'refused' ? 'is refused' : 'was not measured';
   const said = PobRunAnswerSchema.parse({
@@ -47,7 +47,7 @@ type OnBasis = {
   readonly data: unknown;
 };
 
-/** The rows, then what they stand on. A text over R17's size loses rows, never a line of the basis (T2.1). */
+/** The rows, then what they stand on. A text over the size loses rows, never a line of the basis. */
 export const answerOnBasis = (
   rows: readonly string[],
   { basis, more, data }: OnBasis,

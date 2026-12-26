@@ -1,4 +1,4 @@
-// When two sets of outputs are the same (the corpus spec C4), and the build each new engine proves itself on (S41 R3).
+// When two sets of outputs are the same, and the build each new engine proves itself on.
 import { parseJson, type Game } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import { ordinal } from '../builds/build-id.ts';
@@ -8,7 +8,7 @@ import type { EngineAnswer, Outputs, PobValue } from './protocol.ts';
 export type Reference = { readonly xml: string; readonly outputs: Outputs };
 export type References = Readonly<Record<Game, Reference>>;
 
-/** C4: of the larger of two numbers. */
+/** Of the larger of two numbers. */
 const TOLERANCE = 1e-9;
 
 // An infinite number equals itself alone: 1e-9 of it would take in every other one.
@@ -20,13 +20,13 @@ const isSame = (a: PobValue | undefined, b: PobValue | undefined): boolean =>
     Math.abs(Number(a) - Number(b)) <=
       TOLERANCE * Math.max(Math.abs(Number(a)), Math.abs(Number(b))));
 
-/** The names of the outputs that differ beyond C4, sorted. One that only one side has differs, from a 0 too. */
+/** The names of the outputs that differ beyond the margin, sorted. One that only one side has differs, from a 0 too. */
 export const differingOutputs = (a: Outputs, b: Outputs): readonly string[] =>
   [...new Set([...a.keys(), ...b.keys()])]
     .filter((name) => !isSame(a.get(name), b.get(name)))
     .toSorted(ordinal);
 
-/** C4's "equal", the one copy in the package. */
+/** Equal within the margin, the one copy in the package. */
 export const sameOutputs = (a: Outputs, b: Outputs): boolean => differingOutputs(a, b).length === 0;
 
 /** What an engine's answer to its reference build has wrong, none = it is proven. An answer with no outputs is wrong. */

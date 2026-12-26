@@ -1,8 +1,8 @@
-// The vision program's stdout (S39 "The program's contract"): one JSON object per line, the kind of a line is the member that names it: VISION_PROGRAM_ERRORS, VisionProgramLineSchema.
+// The vision program's stdout: one JSON object per line, the kind of a line is the member that names it: VISION_PROGRAM_ERRORS, VisionProgramLineSchema.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 
-/** Why the program ended without `done`, in the spec table's order. */
+/** Why the program ended without `done`. */
 export const VISION_PROGRAM_ERRORS = [
   'not-in-front',
   'bad-picture',

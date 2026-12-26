@@ -1,4 +1,4 @@
-// The words of `check-config` (S40 R20, S41 R24, AC57): the assumptions that are measured, what holds each of them up, and the names of those that are not measured, at any moment of its run.
+// The words of `check-config`: the assumptions that are measured, what holds each of them up, and the names of those that are not measured, at any moment of its run.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

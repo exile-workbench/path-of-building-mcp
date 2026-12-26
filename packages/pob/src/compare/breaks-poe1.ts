@@ -1,4 +1,4 @@
-// What counts as broken in PoE1, as data (S41 R14). The shape and the rows both games share stand in breaks-poe2.ts.
+// What counts as broken in PoE1, as data. The shape and the rows both games share stand in breaks-poe2.ts.
 import { ailment, SHARED_WARNINGS, sharedImmunities } from './breaks-poe2.ts';
 import type { BreakTable, WarningRule } from './breaks-poe2.ts';
 

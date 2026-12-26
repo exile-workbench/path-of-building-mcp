@@ -1,4 +1,4 @@
-// The economy family of S15c: the Economy route's query and answer (R1, R2).
+// The economy family: the Economy route's query and answer.
 export { EconomyAnswerSchema, EconomyQuerySchema } from './economy.ts';
 export type {
   EconomyAnswer,

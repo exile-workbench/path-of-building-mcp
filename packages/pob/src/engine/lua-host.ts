@@ -15,7 +15,7 @@ class LuaHostRefusal extends Error {
 export type LuaHost = {
   /** Runs a Lua file's bytes and answers the bytes of its one string result. A Lua error is thrown with its traceback. */
   readonly run: (code: Uint8Array, name: string) => Buffer;
-  /** Lua strings are bytes: PoB reads a build's text as UTF-8 (S40 R9a). */
+  /** Lua strings are bytes: PoB reads a build's text as UTF-8. */
   readonly setGlobal: (name: string, value: Uint8Array) => void;
 };
 

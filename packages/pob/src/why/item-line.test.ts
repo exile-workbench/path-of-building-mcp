@@ -1,5 +1,5 @@
 // @layer unit
-// S44 "The answer as data", `lines[].text`: the line behind a modifier is told when exactly one fits.
+// The line behind a modifier is told when exactly one fits.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import type { ReadSource } from '../engine/explain-request.ts';

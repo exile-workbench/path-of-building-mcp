@@ -1,4 +1,4 @@
-// A bench with a worn ring and a trade site that answers each slot, for the commands of the market (S42 R21, R31, R41). Test code only.
+// A bench with a worn ring and a trade site that answers each slot, for the commands of the market. Test code only.
 import type { BuildFacts } from '../engine/protocol.ts';
 import { thirtyEach, worn } from '../market/upgrades.testkit.ts';
 import { bench, twoSetsWorld, type Bench, type World } from './commands.testkit.ts';

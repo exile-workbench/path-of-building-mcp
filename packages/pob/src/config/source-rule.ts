@@ -1,4 +1,4 @@
-// The shape of the source tables of both games (S40 R20, D-S40-5): what can produce a config option's state.
+// The shape of the source tables of both games: what can produce a config option's state.
 import type { PobValue } from '../engine/protocol.ts';
 
 /** A wording PoB's data uses. `example` is one of its lines: a test finds it in PoB's files and holds it against `pattern`. */
@@ -28,7 +28,7 @@ export type SourceRule = {
   readonly play?: readonly PobValue[] | 'choices';
   /** PoB reads this option only while that one is on. */
   readonly needs?: string;
-  /** It ends by itself in play. Not marked where PoB's name of the option says so, as "Recently" does (S43 R47). */
+  /** It ends by itself in play. Not marked where PoB's name of the option says so, as "Recently" does. */
   readonly temporary?: true;
 };
 

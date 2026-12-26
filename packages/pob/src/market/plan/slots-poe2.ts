@@ -1,4 +1,4 @@
-// How a PoE2 slot is searched (S42 R5): PoB's base types, the site's category and the category's key in PoB's `QueryMods.lua`. The rows both games have stand here too.
+// How a PoE2 slot is searched: PoB's base types, the site's category and the category's key in PoB's `QueryMods.lua`. The rows both games have stand here too.
 import type { AtLeastOne } from '../types.ts';
 
 /** One row of the slot table, under the name a caller asks for it by. */

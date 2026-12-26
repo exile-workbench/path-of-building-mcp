@@ -1,4 +1,4 @@
-// The command `listing` (S42 R28): a stored listing by its handle, with the item as it was fetched, its price as it was seen and the link of its search.
+// The command `listing`: a stored listing by its handle, with the item as it was fetched, its price as it was seen and the link of its search.
 import { z } from 'zod';
 import { numberText } from '../answers/value.ts';
 import { linkOf } from '../market/link.ts';

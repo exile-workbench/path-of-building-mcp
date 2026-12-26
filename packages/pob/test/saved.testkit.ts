@@ -79,7 +79,7 @@ type Rewritten = {
 
 /**
  * A crafted PoE2 build whose file an older game wrote: PoB keeps four affixes of a rare jewel, drops the fifth, and
- * makes the others again at its own rolls (E12). The change of the main skill touches no item.
+ * makes the others again at its own rolls. The change of the main skill touches no item.
  */
 export const REWRITTEN: Rewritten = {
   changed: FIREBALL,

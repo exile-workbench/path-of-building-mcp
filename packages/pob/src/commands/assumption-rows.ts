@@ -1,4 +1,4 @@
-// The words of `check-config` (S40 R20, AC18 to AC20, AC24, T6): each assumption with its source and what the main numbers are without it, what has no source first.
+// The words of `check-config`: each assumption with its source and what the main numbers are without it, what has no source first.
 import { numberText, plainText, valueOf, valueText } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import type {

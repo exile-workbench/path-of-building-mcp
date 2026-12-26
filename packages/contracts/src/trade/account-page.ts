@@ -1,4 +1,4 @@
-// accountOf (S16 R24): the session's account as GGG's /my-account page shows it, read from the first view-profile link. Pure.
+// accountOf: the session's account as GGG's /my-account page shows it, read from the first view-profile link. Pure.
 import type { Result } from '../result.ts';
 
 // The first profile link of the page, its slug up to the closing quote or a path, query or fragment mark.

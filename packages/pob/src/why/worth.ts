@@ -1,4 +1,4 @@
-// The worth of a source (S44 R17, D-S44-4): which ones are really taken off, and their measured rows in the order of what they move. Never called a part: that one is calculated.
+// The worth of a source: which ones are really taken off, and their measured rows in the order of what they move. Never called a part: that one is calculated.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { isMainSquire } from '../answers/damage.ts';

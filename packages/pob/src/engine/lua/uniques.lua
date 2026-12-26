@@ -1,4 +1,4 @@
--- The list `uniques` (S42 R17): the uniques of PoB's own database that go into a slot, each as its text reads.
+-- The list `uniques`: the uniques of PoB's own database that go into a slot, each as its text reads.
 local changes = require("ew.changes")
 local lists = require("ew.list")
 

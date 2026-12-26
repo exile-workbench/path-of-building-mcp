@@ -1,4 +1,4 @@
-// @layer unit. S41 R7, R20: what a caller may write for a change, a candidate and a list, and what a broken one is told.
+// @layer unit. What a caller may write for a change, a candidate and a list, and what a broken one is told.
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { CandidateSchema, ChangeSchema, ChangesSchema, NamedListSchema } from './change.ts';

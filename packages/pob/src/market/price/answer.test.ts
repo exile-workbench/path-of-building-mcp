@@ -1,4 +1,4 @@
-// @layer unit. S42 R35 to R37, AC16, AC17, AC50: a searched price with its source, time, league and the lines it does not count; a price from the archive; a handle; and no price, always with its reason.
+// @layer unit. A searched price with its source, time, league and the lines it does not count; a price from the archive; a handle; and no price, always with its reason.
 import { ChaosSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import type { LineMark } from '../../engine/protocol.ts';

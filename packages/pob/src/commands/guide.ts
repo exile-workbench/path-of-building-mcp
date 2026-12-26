@@ -1,4 +1,4 @@
-// The command `guide` (S43 R41): sets, shows or clears the guide of a build's line. The line keeps the guide's own text, so it stays through new imports and after the held build was removed.
+// The command `guide`: sets, shows or clears the guide of a build's line. The line keeps the guide's own text, so it stays through new imports and after the held build was removed.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

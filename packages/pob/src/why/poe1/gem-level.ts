@@ -1,4 +1,4 @@
-// The level of the main skill of PoE1 (S44 R14): `output.GemLevel` of `calcs.perform` (`P1:Modules/CalcPerform.lua`) from the lines `calcs.buildActiveSkillModList` writes for it (`P1:Modules/CalcActiveSkill.lua`).
+// The level of the main skill of PoE1: `output.GemLevel` of `calcs.perform` (`vendor/pob1/src/Modules/CalcPerform.lua`) from the lines `calcs.buildActiveSkillModList` writes for it (`vendor/pob1/src/Modules/CalcActiveSkill.lua`).
 import type { FormulaTable } from '../table.ts';
 import { ofSkill } from './passes.ts';
 import { constant, formula, group, lines } from './terms.ts';

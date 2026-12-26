@@ -6,4 +6,4 @@
 
 The old record is pretty-printed; poe.ninja serves the body compact, the form APT's splitter reads
 (`apt: renderer/src/web/background/Prices.ts:163-225`). A test that splits the body serialises this
-file compact first. Refreshed later from one pre-registered live read (spec "Live checks owed").
+file compact first.

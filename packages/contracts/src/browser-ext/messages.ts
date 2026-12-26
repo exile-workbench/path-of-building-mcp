@@ -1,10 +1,10 @@
-// S32 R9, R14, X116: the content scripts' messages to the extension's worker, one member per kind, and the worker's answer to a hello. S33 R18 adds `search` (pobb.in), `ninja-prices` and `ninja-filter` (poe.ninja).
+// The content scripts' messages to the extension's worker, one member per kind, and the worker's answer to a hello. `search` comes from pobb.in, `ninja-prices` and `ninja-filter` from poe.ninja.
 import { z } from 'zod';
 import { GameSchema, holdsNoControlCharacter, type Game } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
 import { chaosAmount, NINJA_UNITS, type StoredNinjaChoices } from './storage.ts';
 
-/** What the pobb.in click landed on: an equipped slot, a tree jewel socket or a gem, the last two by index among `count` (R1). */
+/** What the pobb.in click landed on: an equipped slot, a tree jewel socket or a gem, the last two by index among `count`. */
 type SearchTarget =
   | { readonly slot: string }
   | { readonly socketIndex: number; readonly socketCount: number }
@@ -12,7 +12,7 @@ type SearchTarget =
 
 /**
  * One loadout `<select>` of the pobb.in page: its name, the selected option's text and every option's text in page
- * order; the worker picks the select whose options match the build's set titles (R1, `pts: src/lib/search.ts:131-160`).
+ * order; the worker picks the select whose options match the build's set titles (`pts: src/lib/search.ts:131-160`).
  */
 type PageSelect = {
   readonly name: string;
@@ -41,11 +41,11 @@ export type ExtMessage =
       readonly leagueSlug: string;
       /** The ticked names of the tab, most valuable first; the worker builds the regex over the tab's whole list. */
       readonly selected: readonly string[];
-      /** The modal's choices, written to `ew.ninjaFilter` by the worker (S32 R9: no storage in a content script). */
+      /** The modal's choices, written to `ew.ninjaFilter` by the worker (no storage in a content script). */
       readonly choices: StoredNinjaChoices;
     };
 
-// Bounds (the spec names none): the tightest the old extension's real values fit. A slot is one of
+// Bounds: the tightest the old extension's real values fit. A slot is one of
 // SLOT_MAP's names (longest `Weapon 1 Swap`, 13); a tab one of its 47 lower-case slugs (longest 20); a tree has far
 // fewer than 64 jewel sockets and a skill set far fewer than 128 gems; a select's text is a set title.
 const label = (min: number, max: number): z.ZodString =>
@@ -127,8 +127,8 @@ export const ExtMessageSchema: z.ZodType<ExtMessage> = extMessageRaw satisfies S
 
 /**
  * The whole answer to a `hello`: the trade helper's one setting and, for the pobb.in page, the stored click binding
- * as its canonical string (S33 R1, R2; the page parses it) and whether a program is paired, whose bank a search then
- * waits for. R9: no token, no daemon origin.
+ * as its canonical string (the page parses it) and whether a program is paired, whose bank a search then
+ * waits for. No token, no daemon origin.
  */
 export type HelloAnswer = {
   readonly autoExpandFilters: boolean;
@@ -148,7 +148,7 @@ export const HelloAnswerSchema: z.ZodType<HelloAnswer> = helloAnswerRaw satisfie
 >;
 
 /**
- * The worker's answer to a `search` (S33 R1, R7, R9): the trade tab opened (named item, its unmatched mod lines as
+ * The worker's answer to a `search`: the trade tab opened (named item, its unmatched mod lines as
  * PoB wrote them, whether the bank counted it, null with no program paired, and what the user must know of its league), or the toast text of the failure that opened nothing.
  */
 export type SearchAnswer =
@@ -161,7 +161,7 @@ export type SearchAnswer =
     }
   | { readonly kind: 'failed'; readonly toast: string };
 
-// Bounds (the spec names none): an item name and a mod line are one PoB line; an item has far fewer than 64 mod lines.
+// Bounds: an item name and a mod line are one PoB line; an item has far fewer than 64 mod lines.
 const searchAnswerRaw = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('opened'),
@@ -202,7 +202,7 @@ type NinjaRates = {
 };
 
 /**
- * The worker's answer to `ninja-prices` (S33 R14): the tab's prices from the daemon's dense pass, the tab's names with
+ * The worker's answer to `ninja-prices`: the tab's prices from the daemon's dense pass, the tab's names with
  * no price ("no daemon price for this tab"), the two leagues when the page's is not the daemon's, or why none.
  */
 export type NinjaPricesAnswer =
@@ -265,7 +265,7 @@ type NinjaFilterPart = {
   readonly overBudget: boolean;
 };
 
-/** The worker's answer to `ninja-filter` (S33 R13): the numbered parts, the names no term separates, the inseparable pairs. */
+/** The worker's answer to `ninja-filter`: the numbered parts, the names no term separates, the inseparable pairs. */
 export type NinjaFilterAnswer =
   | {
       readonly kind: 'built';

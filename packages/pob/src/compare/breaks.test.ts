@@ -1,5 +1,5 @@
 // @layer unit
-// S41 AC6, AC32, AC52: what a change breaks, on pairs the corpus recorded; the table of each game against PoB's source and the corpus.
+// What a change breaks, on pairs the corpus recorded; the table of each game against PoB's source and the corpus.
 import { bundleReader } from '@exile-workbench/config/testing';
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
@@ -192,8 +192,8 @@ describe('what breaks', () => {
     expect(breaksIn('poe1', triedFrom(base, state('Dash', 150)))).toEqual([
       'requirement: not enough Dexterity for Dash, which asks for 150: 100 to 100',
     ]);
-    // R14: a warning the base had already is no break; the lack that grew is a loss (18.12.2026, a recorded build:
-    // every good ring stood under a worse one for an Intelligence that was short before it).
+    // A warning the base had already is no break, the lack that grew is a loss: else every good ring stands under a worse
+    // one for an Intelligence that was short before it.
     const deeper = lossesOf('poe1', triedFrom(base, state('Doom Bow', 170))).losses;
     expect(breaksIn('poe1', triedFrom(base, state('Doom Bow', 170)))).toEqual([]);
     expect(deeper.filter(({ what }) => what.startsWith('not enough'))).toEqual([

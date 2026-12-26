@@ -1,4 +1,4 @@
-// The held builds on disk (Repository, S40 R10): one JSON file per build, written by a temp file and a rename, at most 200 of his kept, and beside them the few the daemon imported by itself (S40 R31). One call at a time, so two writes never meet.
+// The held builds on disk (Repository): one JSON file per build, written by a temp file and a rename, at most 200 of his kept, and beside them the few the daemon imported by itself. One call at a time, so two writes never meet.
 import { join } from 'node:path';
 import { AGENT_BUILD_SITES, GameSchema, parseJson } from '@exile-workbench/contracts';
 import { z } from 'zod';
@@ -6,9 +6,9 @@ import { EngineChangeSchema } from '../engine/change-schema.ts';
 import type { MeasuredOutputs, PobBuild } from './build.ts';
 import { ordinal } from './build-id.ts';
 
-/** R10: how many builds are kept. */
+/** How many builds are kept. */
 export const MAX_BUILDS = 200;
-/** S40 R31: how many of the daemon's own imports are kept, two a character. */
+/** How many of the daemon's own imports are kept, two a character. */
 export const MAX_AUTO = 20;
 
 /** The disk calls of the builds folder: those the daemon's fs adapter has, and `replaceFile`, which is new to it. */
@@ -40,7 +40,7 @@ export type BuildStore = {
    * first: a stop between two leaves a child with no parent, which stands for nothing, never a parent alone.
    */
   readonly putAuto: (made: readonly NewBuild[]) => Promise<void>;
-  /** Writes what the first measurement gave, or the right one over a wrong one (S41 R3). False = the build is not held any more. */
+  /** Writes what the first measurement gave, or the right one over a wrong one. False = the build is not held any more. */
   readonly setMeasured: (id: string, measured: MeasuredOutputs) => Promise<boolean>;
   /** The build, null when it is not held. It counts as used now. */
   readonly get: (id: string) => Promise<PobBuild | null>;
@@ -57,7 +57,7 @@ export type BuildStoreDeps = {
   readonly clock: { readonly nowMs: () => number };
 };
 
-/** JSON holds no Infinity and no NaN: an output that is one stands in `words`, by S40 R14's word for it. */
+/** JSON holds no Infinity and no NaN: an output that is one stands in `words`, by the word the answers have for it. */
 const WORDS = {
   infinite: Infinity,
   'minus infinite': -Infinity,
@@ -106,7 +106,7 @@ const StoredBuildSchema: z.ZodType<PobBuild> = z.strictObject({
   xml: z.string(),
   loadedAtMs: z.number(),
   fileStamp: z.strictObject({ sizeBytes: z.number(), modifiedAtMs: z.number() }).nullable(),
-  // A file of S40 has none.
+  // An older file has none.
   measured: MeasuredSchema.nullable().default(null),
   // An import made before 25.12.2026 has none until it is measured by another checkout.
   importedWith: z.string().exactOptional(),
@@ -119,7 +119,7 @@ const StoredBuildSchema: z.ZodType<PobBuild> = z.strictObject({
     )
     .exactOptional(),
   auto: z.literal(true).exactOptional(),
-  // A file made before S45 has none, as a build of any source but a character.
+  // An older file has none, as a build of any source but a character.
   pointsAtLeast: z
     .strictObject({
       tree: z.int().nonnegative(),

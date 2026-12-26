@@ -1,4 +1,4 @@
-// S16 R24: the answer of GET /trade2/account, the session's account as name#NNNN or null.
+// The answer of GET /trade2/account, the session's account as name#NNNN or null.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

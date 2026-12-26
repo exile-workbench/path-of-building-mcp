@@ -1,4 +1,4 @@
-// Which line a build begins or meets (S43 R10): his character by PoB's hash of its name, else the file, else the build itself. No name is stored.
+// Which line a build begins or meets: his character by PoB's hash of its name, else the file, else the build itself. No name is stored.
 import { createHash } from 'node:crypto';
 import type { Game } from '@exile-workbench/contracts';
 import { elementsOf, parseBuildXml } from '../builds/build-id.ts';

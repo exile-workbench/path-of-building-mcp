@@ -1,4 +1,4 @@
-// @layer unit. S45 R1 to R4, R8, AC2, AC5, AC6: the greedy steps, the whole plan measured once, the path to a passive and the respec, on a played engine.
+// @layer unit. The greedy steps, the whole plan measured once, the path to a passive and the respec, on a played engine.
 import { describe, expect, it } from 'vitest';
 import type { Change } from '../engine/protocol.ts';
 import { planOf } from './plan.ts';

@@ -1,4 +1,4 @@
-// Where a character is weakest: the binding max hit first, then pools, layers, resistances and ailments (S43 R44 to R50, SC8).
+// Where a character is weakest: the binding max hit first, then pools, layers, resistances and ailments.
 import type { Game } from '@exile-workbench/contracts';
 import { DAMAGE_TYPES, kindsApart } from '../answers/counted.ts';
 import { poe1Headline } from '../answers/headline-poe1.ts';
@@ -288,7 +288,7 @@ const otherText = (text: string, other: string): string => {
   return label === otherLabel ? rest : other;
 };
 
-/** R47: what another state changes is printed twice, and what only one of the two has says so. */
+/** What another state changes is printed twice, and what only one of the two has says so. */
 const twice = (lines: readonly Line[], without: readonly Line[] | undefined): readonly string[] => {
   if (without === undefined) {
     return lines.map(({ text }) => text);

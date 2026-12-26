@@ -1,4 +1,4 @@
-// POST /v1/agent/item/filters (S34 R24): the strict ask (an item's mod lines by kind) and the answer (trade filters per mod).
+// POST /v1/agent/item/filters: the strict ask (an item's mod lines by kind) and the answer (trade filters per mod).
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, type Game } from '../common/ids.ts';
@@ -181,7 +181,7 @@ const LINE_REFUSALS: readonly [LineRefusal<'unmapped-lines'>, LineRefusal<'no-tr
 ] as const;
 
 /**
- * (S34 R24, amended 11.12.2026): why a line maps to no stat. `unrevealed` = a veiled mod not yet revealed
+ * Why a line maps to no stat. `unrevealed` = a veiled mod not yet revealed
  * (PoE2's `Desecrated Prefix`/`Suffix`, PoE1's `Veiled Prefix`/`Suffix`; its stat is unknown); `unmapped-lines`,
  * `no-trade-id` = the build's refusal naming the line, passed through; `not-searched` = the item read, yet no stat the
  * answer carries holds the line; `read-limit` = the door's bound on reads per ask ended before the line was read.

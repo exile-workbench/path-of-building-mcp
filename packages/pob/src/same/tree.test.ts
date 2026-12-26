@@ -1,4 +1,4 @@
-// @layer module. S43 R38, AC28: a tree that was put on another build is whole, or the missing part has a name. The level's points are held against PoB's own tables.
+// @layer module. A tree that was put on another build is whole, or the missing part has a name. The level's points are held against PoB's own tables.
 import { bundleReader } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { xmlOf } from '../../test/corpus.testkit.ts';

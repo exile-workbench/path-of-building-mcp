@@ -1,4 +1,4 @@
-// @layer unit. The comparison every e2e test of this folder stands on (the corpus spec C4): the margin, and the three numbers that have none.
+// @layer unit. The comparison every e2e test of this folder stands on: the margin, and the three numbers that have none.
 import { describe, expect, it } from 'vitest';
 import type { PobValue } from '../src/engine/protocol.ts';
 import { outputDifferences } from './corpus.testkit.ts';

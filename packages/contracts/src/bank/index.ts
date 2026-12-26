@@ -1,4 +1,4 @@
-// The bank family of S1: BankStatus with its incidents (R20), the bank route bodies, answers and refusal (R23), and S27's identities answer.
+// The bank family: BankStatus with its incidents, the bank route bodies, answers and refusal, and the identities answer.
 export { BankIdentitiesAnswerSchema } from './identities.ts';
 export type { BankIdentitiesAnswer } from './identities.ts';
 export {

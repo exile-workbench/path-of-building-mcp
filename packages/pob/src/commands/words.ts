@@ -1,4 +1,4 @@
-// Short texts every command prints the same way (S40 T1.5): a long list with how many are left, and a part that is there or not.
+// Short texts every command prints the same way: a long list with how many are left, and a part that is there or not.
 
 // "Cold Damage, Cold Ailment Duration" is the name of one passive.
 const betweenOf = (items: readonly string[]): string =>

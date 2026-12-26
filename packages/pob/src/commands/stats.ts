@@ -1,4 +1,4 @@
-// The command `stats` (S40 R18, SC2): the headline, asked outputs by PoB's name, and the figures of the game against PoB's.
+// The command `stats`: the headline, asked outputs by PoB's name, and the figures of the game against PoB's.
 import { z } from 'zod';
 import { headlineRows } from '../answers/headline.ts';
 import type { Headline } from '../answers/headline.ts';
@@ -17,7 +17,7 @@ const OFFERED = 3;
 const DAMAGE = /DPS$|Dot|Damage$/u;
 const MINION = 'Minion.';
 
-// Two kinds of R15 the headline leaves out for some skills.
+// Two kinds of damage the headline leaves out for some skills.
 const KIND_WORDS: Readonly<Record<string, string>> = {
   TotalDPS: 'hit damage per second',
   AverageDamage: 'damage of one use, hits alone',
@@ -26,7 +26,7 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
 /** What a row is read from: a build at one state. */
 type Shown = { readonly headline: Headline; readonly measured: Measurement };
 
-/** The skill and the kind behind a damage output, null for any other one (AC12). */
+/** The skill and the kind behind a damage output, null for any other one. */
 const damageLabel = (name: string, { measured }: Shown): string | null => {
   const { mainSkill } = measured.facts;
   const bare = name.startsWith(MINION) ? name.slice(MINION.length) : name;

@@ -1,4 +1,4 @@
-// @layer unit. S42 R12, R13, AC1, AC3, AC52: the cap in divine and for the site, no row above it, a currency with no rate apart, no rates and no cap.
+// @layer unit. The cap in divine and for the site, no row above it, a currency with no rate apart, no rates and no cap.
 import {
   AgentRatesPoe1AnswerSchema,
   DivineSchema,

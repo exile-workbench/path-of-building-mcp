@@ -1,4 +1,4 @@
-// The command `check-config` (S40 R19, R20, AC17, S41 R24): every assumption of a build, its source, and the main numbers with that one alone turned off, each a request of its own inside one held run.
+// The command `check-config`: every assumption of a build, its source, and the main numbers with that one alone turned off, each a request of its own inside one held run.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -24,7 +24,7 @@ import { answerOfRun, waitArgument } from './held-run.ts';
 import { movedFigures } from './moved.ts';
 import { unsourcedOf } from './unsourced.ts';
 
-const LIMIT = { ms: 180_000, from: 'start' } as const; // R19
+const LIMIT = { ms: 180_000, from: 'start' } as const;
 
 type Context = Parameters<Parameters<Runs['start']>[0]['work']>[0];
 
@@ -85,7 +85,7 @@ const notMeasured = (attempts: readonly Attempt[], reason: string): readonly Tri
     reason: 'reason' in attempt ? attempt.reason : reason,
   }));
 
-/** Measures one assumption. A failure is its own row and stops no other (T1). */
+/** Measures one assumption. A failure is its own row and stops no other. */
 const trialsOf = async (
   attempts: readonly Attempt[],
   { build, measured, headline }: Read,

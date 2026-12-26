@@ -1,4 +1,4 @@
-// parseTrade2Answer (S1 R5): the one recogniser of every trade2 answer, the error body first, then the success schema.
+// parseTrade2Answer: the one recogniser of every trade2 answer, the error body first, then the success schema.
 import type { z } from 'zod';
 import { parseWith } from '../common/parse.ts';
 import type { ContractViolation } from '../common/violation.ts';

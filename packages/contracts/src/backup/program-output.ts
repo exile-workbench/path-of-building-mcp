@@ -1,4 +1,4 @@
-// The backup program's output contract (S9 R44): `progress n/m` lines on stdout, JSON log lines on stderr, a `backup.<reason>` event on exit 2.
+// The backup program's output contract: `progress n/m` lines on stdout, JSON log lines on stderr, a `backup.<reason>` event on exit 2.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

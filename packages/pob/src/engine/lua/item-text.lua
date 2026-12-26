@@ -1,4 +1,4 @@
--- PoB writes the bases an item can have in the order of a Lua table, another one in every process (T7.2). It reads them by
+-- PoB writes the bases an item can have in the order of a Lua table, another one in every process. It reads them by
 -- their variant, so any order is the same item. Every text of an item comes out of this one method, the saved one too:
 -- here the bases stand sorted, and one item has one text.
 local Item = common.classes.Item

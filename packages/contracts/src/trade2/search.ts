@@ -1,4 +1,4 @@
-// Trade2SearchAnswer (S1 R6): the loose answer of POST /api/trade2/search, and parseTrade2Search with the error body first.
+// Trade2SearchAnswer: the loose answer of POST /api/trade2/search, and parseTrade2Search with the error body first.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { ListingIdSchema, QueryIdSchema, type ListingId, type QueryId } from '../common/ids.ts';
@@ -7,13 +7,13 @@ import type { Result } from '../result.ts';
 import type { TradeErrorBody } from './error-body.ts';
 import { parseTrade2Answer } from './error-first.ts';
 
-// trade2 answers at most 100 ids per search (recorded in probe 34 `r3.json`, 10.10.2026).
+// trade2 answers at most 100 ids per search (recorded 10.10.2026).
 const MAX_SEARCH_IDS = 100;
 
 /**
  * `result` keeps GGG's order and is empty when absent. `id` is required when `result` is not empty.
  * `total` null = unknown (absent or JSON null). `total` 10000 means at least 10000: trade2 caps it
- * (recorded 11.10.2026, probe 34 `f/summary.json`).
+ * (recorded 11.10.2026).
  */
 export type Trade2SearchAnswer = {
   readonly id?: QueryId;

@@ -1,4 +1,4 @@
-// NinjaExchangeOverview (S8 data, R7): the loose body of one poe.ninja PoE2 exchange overview, unknown members kept (S1 R2).
+// NinjaExchangeOverview: the loose body of one poe.ninja PoE2 exchange overview, unknown members kept.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

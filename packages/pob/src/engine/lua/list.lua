@@ -1,4 +1,4 @@
--- The request `list` (S41 R23): the candidates of a list by name, or the caller's own, made whole. None is measured.
+-- The request `list`: the candidates of a list by name, or the caller's own, made whole. None is measured.
 local encode = require("ew.encode")
 local changes = require("ew.changes")
 local notes = require("ew.notes")
@@ -59,7 +59,7 @@ local function lastOpen(list)
 	return 0
 end
 
--- A later change is made whole on the build the earlier ones left (S41 R8), so those are made here too.
+-- A later change is made whole on the build the earlier ones left, so those are made here too.
 local function whole(candidate, marks, onChange)
 	local place, made, last = newPlace(marks), { }, lastOpen(candidate.changes)
 	for i, change in ipairs(candidate.changes) do

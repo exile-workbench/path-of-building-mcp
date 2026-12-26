@@ -1,4 +1,4 @@
-// The measured listings of `upgrades` sorted into what they are for the build (S42 R19, R22): what gains, what gains and breaks, what does not gain, and what has no rank with the reason.
+// The measured listings of `upgrades` sorted into what they are for the build: what gains, what gains and breaks, what does not gain, and what has no rank with the reason.
 import { orderRows } from '../measure/order.ts';
 import type { MeasuredRow, Row } from '../measure/row.ts';
 import type { LookListing, MeasuredListing } from './slot-looks.ts';
@@ -10,7 +10,7 @@ type Gain = Omit<MeasuredListing, 'row'> & {
   readonly score: number;
 };
 
-/** Each part in the order of S41 R21. */
+/** Each part in their order. */
 export type SlotParts = {
   readonly clean: readonly Gain[];
   /** Gains, and loses a cap, an immunity or the means to pay a main skill. */
@@ -63,7 +63,7 @@ export const partsOf = ({ looks }: Pick<LookedSlot, 'looks'>): SlotParts => {
 export const lookedSlots = (slots: Upgrades['slots']): readonly LookedSlot[] =>
   slots.flatMap((slot) => (slot.kind === 'looked' ? [slot] : []));
 
-/** The rows an answer shows of a slot: the best `top` by the first column, whether they gain or not (R22). */
+/** The rows an answer shows of a slot: the best `top` by the first column, whether they gain or not. */
 const shownOf = (slot: Pick<LookedSlot, 'looks'>, top: number): readonly Gain[] => {
   const { clean, breaking, noGain } = partsOf(slot);
   return [...clean, ...breaking, ...noGain].slice(0, top);
@@ -71,7 +71,7 @@ const shownOf = (slot: Pick<LookedSlot, 'looks'>, top: number): readonly Gain[] 
 
 export type SlotGain = Gain & { readonly slot: string };
 
-/** Under it a gain is left out of the list by price: a cheap nothing would lead it (R19). */
+/** Under it a gain is left out of the list by price: a cheap nothing would lead it. */
 const SMALL_GAIN = 0.01;
 
 type BuildLists = {
@@ -101,7 +101,7 @@ const printedParts = (
 
 type Apart<Found> = readonly (Found & { readonly slot: string })[];
 
-/** What stands apart and has no rank, over all the slots (R22). */
+/** What stands apart and has no rank, over all the slots. */
 export type ApartRows = {
   readonly notWearable: Apart<Gain>;
   readonly notModelled: Apart<SlotParts['notModelled'][number]>;
@@ -136,7 +136,7 @@ export const buildLists = (slots: readonly LookedSlot[], top: number): BuildList
   };
 };
 
-/** The rows of the first list: those that gain, then the nearest to it, until `top` (R22). */
+/** The rows of the first list: those that gain, then the nearest to it, until `top`. */
 export const mainRows = ({
   scope,
   slots,

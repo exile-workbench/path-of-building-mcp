@@ -1,4 +1,4 @@
-// GamePresenceReport (S1 R21): the strict body of POST /game/presence, with its strict 200 and 400 answers (R27). The daemon stamps receipt time, atMs only orders reports.
+// GamePresenceReport: the strict body of POST /game/presence, with its strict 200 and 400 answers. The daemon stamps receipt time, atMs only orders reports.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, type Game } from '../common/ids.ts';

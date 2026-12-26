@@ -1,4 +1,4 @@
-// The table of PoE1 (S44 R6, D-S44-3): every output whose number is rebuilt from its lines.
+// The table of PoE1: every output whose number is rebuilt from its lines.
 import type { FormulaTable } from '../table.ts';
 import { critAndSpeedFormulas } from './crit-and-speed.ts';
 import { defenceFormulas } from './defence.ts';

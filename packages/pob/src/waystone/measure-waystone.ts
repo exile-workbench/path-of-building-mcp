@@ -1,4 +1,4 @@
-// `measureWaystone` (S41 R38): what each modifier of a PoE2 waystone costs a held build, and what the whole map does as one state. What was measured once is held.
+// `measureWaystone`: what each modifier of a PoE2 waystone costs a held build, and what the whole map does as one state. What was measured once is held.
 import type { Result } from '@exile-workbench/contracts';
 import type { PobBuild } from '../builds/build.ts';
 import type { PobDeps } from '../commands/command.ts';

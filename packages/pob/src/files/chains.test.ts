@@ -1,4 +1,4 @@
-// @layer unit. S43 R11a: one chain per key, gone when it is empty.
+// @layer unit. One chain per key, gone when it is empty.
 import { describe, expect, it } from 'vitest';
 import { createChains } from './chains.ts';
 

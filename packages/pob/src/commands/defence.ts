@@ -1,4 +1,4 @@
-// The command `defence` (S43 R44 to R50, R52a): the defence report of a held build, then what it is without each temporary source. The work is a held run, so the report as it stands is answered while the sources are still measured.
+// The command `defence`: the defence report of a held build, then what it is without each temporary source. The work is a held run, so the report as it stands is answered while the sources are still measured.
 import { z } from 'zod';
 import { withAssumptions } from '../answers/basis.ts';
 import { DAMAGE_TYPES } from '../answers/counted.ts';
@@ -25,7 +25,7 @@ import { answerOfRun, waitArgument } from './held-run.ts';
 import { headlineFigures, movedFigures } from './moved.ts';
 import type { MovedFigure } from './moved.ts';
 
-const LIMIT = { ms: 900_000, from: 'first-row' } as const; // S43 "Timers", S41 R25
+const LIMIT = { ms: 900_000, from: 'first-row' } as const;
 const ALL_OFF = 'every temporary source off at once';
 
 type Context = Parameters<Parameters<Runs['start']>[0]['work']>[0];
@@ -34,7 +34,7 @@ const PINNED: Readonly<Record<'infinite' | 'minus infinite', PobValue>> = {
   'minus infinite': -Infinity,
 } as const;
 
-/** The outputs of a row: those of the base, with every one that moved (S41 R13). */
+/** The outputs of a row: those of the base, with every one that moved. */
 const outputsOf = (base: Outputs, { moved }: MeasuredRow): Outputs => {
   const after = new Map(base);
   for (const { name, to } of moved) {

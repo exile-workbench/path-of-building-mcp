@@ -7,15 +7,11 @@
   "exports": {
     "./eslint": "./eslint/index.js",
     "./prettier": "./prettier.json",
-    "./depcruise": "./depcruise.cjs",
-    "./knip": "./knip.json",
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/package.json": "./tsconfig/package.json",
     "./tsconfig/app.json": "./tsconfig/app.json",
     "./tsconfig/vue.json": "./tsconfig/vue.json",
     "./testing": "./testing/index.ts",
-    "./testing/network-guard": "./testing/network-guard.ts",
-    "./testing/children": "./testing/children.ts",
     "./testing/game-processes": "./testing/game-processes.ts",
     "./testing/source-literals": "./testing/source-literals.ts"
   },

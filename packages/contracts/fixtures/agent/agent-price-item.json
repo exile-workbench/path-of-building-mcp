@@ -1,9 +1,9 @@
 {
-  "comment": "Wire contract of POST /v1/agent/price/item (stage (c), #336, the old PoB client FR-4). Owned by the pricer; the old PoB client copies it verbatim and scripts/check-agent-fixture.mjs diffs the copy. Header X-APT-Token (401 before the body is read). Body { item?: GGG item JSON, itemText?: Advanced Mod Descriptions, maxAgeMinutes?: int >= 0 (default 60, 0 = never replay), purpose: string, build?: string }, exactly one of item / itemText; an unknown member is a 400. `run` is the ladder's scripted outcome for that case (the route's own tests drive it); `response` is the bytes the caller reads. Every null member of an answer is written. `form` names the input form whose ladder produced the answer; a replay keeps the stored one and warns when the ask came in the other form. Errors are { ok: false, error, retryAfterSec?, spend? }; a 429 also carries the Retry-After header. `spend` is on every refusal of a run that paid for a search or a fetch, whatever its status (#479). #536: when the answering search fetched stranger asks no poe.ninja rate converts, they are left out of the band and `warnings` carries one line `<n> fetched ask(s) left out of the band, no poe.ninja rate for their currency: <currency> (<count>), ...`, currencies in ordinal order; the user's own asks are never counted.",
+  "comment": "POST /v1/agent/price/item with no `game` (PoE1). `run` is the scripted outcome of the pricing run for that case, `response` what the caller reads. `spend` stands on every refusal of a run that paid for a search or a fetch, whatever its status.",
   "league": "Allflame",
   "cases": {
     "jsonItem": {
-      "comment": "A GGG item JSON (the trade fetch's shape; the character door's { description } mods read the same). Only mod text, flags and the item fields are read. The shell's own warnings come first (#385 c5c: each mod line the mod table cannot name alone, then the F11 tier warning when one is unknown); the run's own warnings follow.",
+      "comment": "A GGG item JSON (the trade fetch's shape; the character door's { description } mods read the same). Only mod text, flags and the item fields are read. The shell's own warnings come first; the run's own warnings follow.",
       "requests": [
         {
           "item": {
@@ -87,7 +87,7 @@
       }
     },
     "eldritchItem": {
-      "comment": "#385 c5c: an eldritch item prices from JSON (D8's eldritch refusal lifted); the mod table names each line, and an eldritch item carries the tables warning while the eldritch gate pairs are under 3. #428: an influenced item prices too, refused only when an unknown line could be one of its own influence mods (errors.influenced).",
+      "comment": "An eldritch item prices from JSON; the mod table names each line, and an eldritch item carries the tables warning while the eldritch gate pairs are under 3. An influenced item prices too, refused only when an unknown line could be one of its own influence mods (errors.influenced).",
       "requests": [
         {
           "item": {
@@ -151,7 +151,7 @@
       }
     },
     "itemText": {
-      "comment": "Advanced Mod Descriptions (Ctrl+Alt+C) text; the anchor applied over 3+ stranger asks (#366 item 2: over 1-2 the door answers no price), so `basis` is `anchor`.",
+      "comment": "Advanced Mod Descriptions (Ctrl+Alt+C) text; the anchor applied over 3+ stranger asks, so `basis` is `anchor`.",
       "requests": [
         {
           "itemText": "Item Class: Boots\nRarity: Rare\nDread Stride\nTwo-Toned Boots\n--------\nQuality: +20% (augmented)\nArmour: 154 (augmented)\nEnergy Shield: 32 (augmented)\n--------\nRequirements:\nLevel: 70\nStr: 62\nDex: 62\n--------\nSockets: R-R-B-B\n--------\nItem Level: 84\n--------\n{ Implicit Modifier — Elemental, Fire, Cold, Resistance }\n+12% to Fire and Cold Resistances (implicit)\n--------\n{ Prefix Modifier \"Rotund\" (Tier: 3) — Life }\n+93 to maximum Life\n{ Suffix Modifier \"of the Magma\" (Tier: 2) — Elemental, Fire, Resistance }\n+45% to Fire Resistance\n{ Suffix Modifier \"of the Walrus\" (Tier: 4) — Elemental, Cold, Resistance }\n+31% to Cold Resistance\n{ Suffix Modifier \"of Exile\" (Tier: 2) — Chaos, Resistance }\n+29% to Chaos Resistance\n{ Suffix Modifier \"of the Cheetah\" (Tier: 2) — Speed }\n30% increased Movement Speed\n",
@@ -259,7 +259,7 @@
       }
     },
     "floor": {
-      "comment": "The identity floor: insufficient_data, so no band and price null; the floor rides in `floor`, never in `price` (D185-1).",
+      "comment": "The identity floor: insufficient_data, so no band and price null; the floor rides in `floor`, never in `price`.",
       "requests": [
         {
           "item": {
@@ -530,7 +530,7 @@
       }
     },
     "sessionRefused": {
-      "comment": "GGG refused the trade session: 503. #479: the refused search was sent, so the refusal says what the run spent - `spend` rides every refusal of a run that paid for a search or a fetch (502, 503, 400 as well as 429) and is absent at 0 spend.",
+      "comment": "GGG refused the trade session: 503. The refused search was sent, so the refusal says what the run spent - `spend` rides every refusal of a run that paid for a search or a fetch (502, 503, 400 as well as 429) and is absent at 0 spend.",
       "requests": [
         {
           "item": {

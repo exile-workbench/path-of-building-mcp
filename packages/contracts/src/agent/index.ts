@@ -1,4 +1,4 @@
-// The agent family of S1 (R28, "Later: M3"): the door requests, answers and refusals, each with its partial view.
+// The agent family: the door requests, answers and refusals, each with its partial view.
 export { withoutComment } from './partial.ts';
 export {
   AGENT_BUILD_SITES,
@@ -86,7 +86,6 @@ export {
   AgentPriceItemRequestSchema,
   AgentPriceStatusSchema,
   parseAgentPriceItemAnswer,
-  parseAgentPriceItemRequestText,
 } from './price.ts';
 export type {
   AgentPriceItemAnswer,
@@ -99,7 +98,6 @@ export {
   AgentRatesAnswerSchema,
   AgentRatesPoe1AnswerPartialSchema,
   AgentRatesPoe1AnswerSchema,
-  parseAgentRatesAnswer,
 } from './rates.ts';
 export type { AgentRatesAnswer, AgentRatesPoe1Answer, PerDivine } from './rates.ts';
 export {
@@ -107,8 +105,6 @@ export {
   AgentPriceRefusalSchema,
   AgentRefusalPartialSchema,
   AgentRefusalSchema,
-  parseAgentPriceRefusal,
-  parseAgentRefusal,
 } from './refusal.ts';
 export type { AgentPriceRefusal } from './refusal.ts';
 export {
@@ -121,7 +117,6 @@ export {
   AgentSearchRequestPartialSchema,
   AgentSearchRequestSchema,
   MAX_AGENT_SEARCH_REQUEST_BYTES,
-  parseAgentSearchAnswer,
   parseAgentSearchRequestText,
 } from './search.ts';
 export type { AgentSearchAnswer, AgentSearchListing, AgentSearchRequest } from './search.ts';

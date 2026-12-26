@@ -1,4 +1,4 @@
-// @layer unit. S41 R4a, AC65: which answers are kept, for whom, and how long, over a pool that answers from plain data.
+// @layer unit. Which answers are kept, for whom, and how long, over a pool that answers from plain data.
 import { randomBytes } from 'node:crypto';
 import { fakeClock } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
--- Loads a build, changes it the way PoB's window does and reads each change back, saves it (S40 R6, R11, E6, E7).
+-- Loads a build, changes it the way PoB's window does and reads each change back, saves it.
 -- A refusal is an error whose value is a table. With a `code` it is the answer to a change PoB's rules do not take, and the
 -- engine is sound after it. Without one PoB itself gave up: serve.lua answers 'refused-by-pob'. Any other error is a defect.
 local encode = require("ew.encode")
@@ -6,7 +6,7 @@ local held = require("ew.held")
 local changes = { marks = held.marks }
 
 local MAX_LEVEL_FRAMES = 10
--- Lua collects late: a full pass after this many requests keeps the memory of the process flat (S41 R4). As many get one load:
+-- Lua collects late: a full pass after this many requests keeps the memory of the process flat. As many get one load:
 -- the numbers of the next one say again that the engine reads the build as it did.
 local USES = 20
 
@@ -89,7 +89,7 @@ local function loadAnew(xml)
 	if build.calcsTab then
 		build.calcsTab.mainOutput, build.calcsTab.mainEnv = nil, nil
 	end
-	-- PoB 1 wipes its cache on a load, PoB 2 does not (E4).
+	-- PoB 1 wipes its cache on a load, PoB 2 does not.
 	wipeGlobalCache()
 	loadBuildFromXML(xml, "ew")
 	checkTaken()
@@ -180,7 +180,7 @@ kinds.config = {
 		checkValue(option, change.value)
 		local tab = build.configTab
 		tab.input[change.option] = change.value
-		-- Some options read their window control, not the input (E7).
+		-- Some options read their window control, not the input.
 		tab:UpdateControls()
 		tab:BuildModList()
 		return { { kind = "option", option = change.option } }
@@ -322,7 +322,7 @@ end
 -- One rebuild serves them all. One more runs before a change that has no target or the target of an earlier one, so that
 -- the earlier ones are read back while they still hold. `draft` is of notes.lua.
 function changes.apply(list, draft)
-	-- PoB moves an automatic level when passives move: fixed, so an answer shows the asked change alone (corpus C3).
+	-- PoB moves an automatic level when passives move: fixed, so an answer shows the asked change alone.
 	build.characterLevelAutoMode = false
 	local waiting, targets = { }, { }
 	local function settle()

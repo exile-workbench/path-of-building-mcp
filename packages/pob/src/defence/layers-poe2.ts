@@ -1,4 +1,4 @@
-// What the defence report of a PoE2 build shows beside the parts both games have: deflection, spirit, the stun threshold (S43 R45, R46).
+// What the defence report of a PoE2 build shows beside the parts both games have: deflection, spirit, the stun threshold.
 import { poe2Headline } from '../answers/headline-poe2.ts';
 import { numberOf, numberText } from '../answers/value.ts';
 import type { Outputs } from '../engine/protocol.ts';

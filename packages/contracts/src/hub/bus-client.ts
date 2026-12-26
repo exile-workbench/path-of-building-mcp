@@ -1,4 +1,4 @@
-// The Hub bus client's socket-agnostic core (S14 HS4, R24; moved by S21 R16): auth frame first, live after hello, equal-jitter backoff to 30000 ms, no socket while hidden, a resync on every hello and every seq jump. No Vue, DOM, Node or socket library: the Hub page and overlay main adapt their own socket to SocketLike and read the state through a callback.
+// The Hub bus client's socket-agnostic core: auth frame first, live after hello, equal-jitter backoff to 30000 ms, no socket while hidden, a resync on every hello and every seq jump. No Vue, DOM, Node or socket library: the Hub page and overlay main adapt their own socket to SocketLike and read the state through a callback.
 import { parseJsonText } from '../json.ts';
 import { BusFrameSchema, type BusFrame } from './bus.ts';
 
@@ -47,7 +47,7 @@ const each = <A>(listeners: Iterable<(arg: A) => void>, arg: A): void => {
     try {
       listener(arg);
     } catch {
-      // A screen's handler failed: the others still run (R24).
+      // A screen's handler failed: the others still run.
     }
   }
 };

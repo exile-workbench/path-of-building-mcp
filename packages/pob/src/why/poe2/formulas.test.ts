@@ -1,4 +1,4 @@
-// @layer unit. S44 R6: every PoE2 formula is whole: each step has one id, every term leads to a step that is there, and none leads back to itself.
+// @layer unit. Every PoE2 formula is whole: each step has one id, every term leads to a step that is there, and none leads back to itself.
 import { describe, expect, it } from 'vitest';
 import { groupsOf, termsOf, type Step } from '../formula.ts';
 import { asksFor, type TableFormula } from '../table.ts';

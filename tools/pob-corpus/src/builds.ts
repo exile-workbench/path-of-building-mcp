@@ -1,4 +1,4 @@
-// The corpus: which builds are measured and which one change each case makes (the corpus spec C2, C3).
+// The corpus: which builds are measured and which one change each case makes.
 import type { Change } from '@exile-workbench/pob/protocol';
 
 import { whatIfsOn, type WhatIf } from './what-ifs.ts';

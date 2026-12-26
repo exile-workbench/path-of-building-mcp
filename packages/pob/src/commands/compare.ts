@@ -1,4 +1,4 @@
-// The command `compare` (S43 R33 to R40, R51, R52a): two held builds on one ground, and what each thing the other has is worth on the first. A held run: the two columns come first, then the pieces.
+// The command `compare`: two held builds on one ground, and what each thing the other has is worth on the first. A held run: the two columns come first, then the pieces.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -35,7 +35,7 @@ import { headlineFigures, movedFigures } from './moved.ts';
 import { changesOf } from './rank-text.ts';
 import { resolveStage } from './stages.ts';
 
-const LIMIT_MS = 900_000; // S43, Timers
+const LIMIT_MS = 900_000;
 
 type Asked = {
   readonly first: PobBuild;
@@ -83,7 +83,7 @@ const sideOf = async (
   if (row.reason !== null) {
     return { ok: false, error: rowRefusal(row) };
   }
-  // A row holds what moved. The column needs the whole state, and the text as PoB saves it (R38).
+  // A row holds what moved. The column needs the whole state, and the text as PoB saves it.
   const state = await measure(build, row.changes, call);
   return state.ok
     ? { ok: true, value: { state: state.value, notes: done.value.recordNotes } }
@@ -255,7 +255,7 @@ const prepared = async (asked: Asked, call: Call): Promise<Result<Ready, Refusal
   };
 };
 
-/** The tree is put on once more for its text: what is not there after it is no row (R38). */
+/** The tree is put on once more for its text: what is not there after it is no row. */
 const checkedTree = async (
   candidate: Candidate,
   { base, mine, theirs }: Ready,

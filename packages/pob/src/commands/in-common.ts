@@ -1,4 +1,4 @@
-// What every call of a command has in common, made once for a Pob: the one way to measure, the held runs, what is read once, and the guide of a line beside what is offered to buy (S41 R37, S43 R42).
+// What every call of a command has in common, made once for a Pob: the one way to measure, the held runs, what is read once, and the guide of a line beside what is offered to buy.
 import { lossesOf } from '../compare/difference.ts';
 import { followSources } from '../compare/sources-follow.ts';
 import { whyOf } from '../compare/why-zero.ts';

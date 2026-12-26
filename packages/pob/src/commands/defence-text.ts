@@ -1,4 +1,4 @@
-// The words of `defence` (S43 R47, R52a): the report as it stands, then each source that was looked at, at any moment of the run.
+// The words of `defence`: the report as it stands, then each source that was looked at, at any moment of the run.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -217,7 +217,7 @@ export const defenceRunText = (run: HeldRun): Result<Answered, Refusal> => {
       looked,
     ),
   ];
-  // A long text loses rows, never a line of what its numbers stand on (T2.1).
+  // A long text loses rows, never a line of what its numbers stand on.
   const under = ['', ...basisRows(basis)].join('\n');
   const text = cutRows(rows, TEXT_LIMIT - under.length - 1, 'the `data` of this answer');
   return {

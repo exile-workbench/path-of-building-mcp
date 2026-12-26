@@ -1,4 +1,4 @@
-// The hits of a skill as PoB counts them in PoE1: a spell once, an attack once a hand (`passList`, `P1:Modules/CalcOffence.lua`).
+// The hits of a skill as PoB counts them in PoE1: a spell once, an attack once a hand (`passList`, `vendor/pob1/src/Modules/CalcOffence.lua`).
 import type { ConditionSet, ValueAsk } from '../../engine/explain-request.ts';
 import { held, output, outputOf } from './terms.ts';
 import type { Actor, Case, DraftStep, Part, Scope } from './terms.ts';

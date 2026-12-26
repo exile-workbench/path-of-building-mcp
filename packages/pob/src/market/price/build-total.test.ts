@@ -1,4 +1,4 @@
-// @layer unit. S42 R38, R39, AC18, AC19, AC38, AC51, AC55: the price of a whole build over the recorded market: what is summed, what is shown, what is left out and what a repeat pays.
+// @layer unit. The price of a whole build over the recorded market: what is summed, what is shown, what is left out and what a repeat pays.
 import { describe, expect, it } from 'vitest';
 import { gem, group } from '../../answers/answers.testkit.ts';
 import type { EquippedItem, Gem, SkillGroup } from '../../engine/protocol.ts';

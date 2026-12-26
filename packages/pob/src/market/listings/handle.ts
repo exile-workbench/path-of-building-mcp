@@ -1,4 +1,4 @@
-// The id of a fetched listing (S42 R27): its listing id and its item, so a new price keeps it and a changed item gets another.
+// The id of a fetched listing: its listing id and its item, so a new price keeps it and a changed item gets another.
 import { createHash } from 'node:crypto';
 import type { ListingId } from '@exile-workbench/contracts';
 import { ordinal } from '../../builds/build-id.ts';

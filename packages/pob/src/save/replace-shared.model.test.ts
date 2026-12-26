@@ -1,4 +1,4 @@
-// @layer module. S43 R29, R29b, AC41 as a model: another program writes, replaces or takes away the file before and after every single call of a replace and of the start after it.
+// @layer module. As a model: another program writes, replaces or takes away the file before and after every single call of a replace and of the start after it.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { instantsOf, nameOf, OTHERS, placesOf, Run, STOP, Sweep } from './replace-model.testkit.ts';
 

@@ -1,6 +1,6 @@
-# PoE1 trade answers (S22 R6, AC6)
+# PoE1 trade answers
 
-PoE1 answers in the shape GGG serves on `www.pathofexile.com/api/trade/` and `/api/leagues`, read by S22's contract
+PoE1 answers in the shape GGG serves on `www.pathofexile.com/api/trade/` and `/api/leagues`, read by the contract
 cases and by the trade client's tapes (`packages/trade/src/client/poe1-tapes.test.ts`). Each file is
 a tape: `method`, `path`, `requestBody`, `status`, `headers`, `body` (the answer text).
 
@@ -8,10 +8,7 @@ a tape: `method`, `path`, `requestBody`, `status`, `headers`, `body` (the answer
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `poe1-search.json`   | hand-written fake of the old pricer's contract test, not a GGG recording: `old: service-dotnet/tests/fixtures/agent-trade-search.json` member `upstream.search` (the fake GGG `AgentRoutesTests` drives; patterned ids) | as written there                                                                                                                                                                                | the trade2 search tape's (`../trade2/r3.json`): the old tape holds none |
 | `poe1-fetch.json`    | hand-written fake of the old pricer's contract test, not a GGG recording: the same file, member `upstream.fetch` (`@SellerOne`)                                                                                         | account names to `Seller<N>#<NNNN>`, `lastCharacterName` to `Seller<N>Char`, every `whisper` to `fixture whisper`, every `whisper_token` to `fixture-token` (the scrub rule of `scrub.test.ts`) | the trade2 fetch tape's (`../trade2/r5.json`)                           |
-| `poe1-exchange.json` | `"copies": "synthetic"` (D-S22-6): no PoE1 exchange recording exists                                                                                                                                                    | the shape of the trade2 twin `../trade2/r9-E2.json` with PoE1 currencies, league `Mercenaries`, realm `pc`                                                                                      | the twin's                                                              |
-| `poe1-leagues.json`  | `"copies": "synthetic"` (D-S22-6): no PoE1 `/api/leagues` recording exists                                                                                                                                              | the members APT reads (`apt: renderer/src/web/background/Leagues.ts:55-63`: `id`, `rules[].id`, `event`) plus GGG's other members as the trade2 twin `../trade2/r1.json` carries them           | the twin's                                                              |
+| `poe1-exchange.json` | `"copies": "synthetic"`: no PoE1 exchange recording exists                                                                                                                                                              | the shape of the trade2 twin `../trade2/r9-E2.json` with PoE1 currencies, league `Mercenaries`, realm `pc`                                                                                      | the twin's                                                              |
+| `poe1-leagues.json`  | `"copies": "synthetic"`: no PoE1 `/api/leagues` recording exists                                                                                                                                                        | the members APT reads (`apt: renderer/src/web/background/Leagues.ts:55-63`: `id`, `rules[].id`, `event`) plus GGG's other members as the trade2 twin `../trade2/r1.json` carries them           | the twin's                                                              |
 
-No live request was made for these files, and none of the four is a GGG recording. The two fakes are
-replaced by real recordings at S22's live check L4; the synthetic two are proven by S22's live checks: L4
-(`M3a-README.md:258`, the league list APT shows) and Q1's one PoE1 bulk exchange, whose answer
-replaces `poe1-exchange.json`.
+None of the four is a GGG recording.

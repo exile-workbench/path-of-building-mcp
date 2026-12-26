@@ -1,4 +1,4 @@
-// The pages' numbers, units and missing value (S15a R4, S15b R11, S15c R25; moved from the Hub's shared/text.ts 23.12.2026, S15b R27): digits grouped by `,` and one mark for a value there is none of. Pure.
+// The pages' numbers, units and missing value: digits grouped by `,` and one mark for a value there is none of. Pure.
 
 /** The one mark of a missing value. */
 export const MISSING = '—';
@@ -15,7 +15,7 @@ export const numberText = (v: number, places: number): string => {
   return `${v < 0 ? MINUS : ''}${format.format(Math.abs(v))}`;
 };
 
-/** S15c R25: one decimal at 10 or more and at 0, three significant digits under 10, whole at 100 or more. */
+/** One decimal at 10 or more and at 0, three significant digits under 10, whole at 100 or more. */
 export const placesOf = (v: number): number => {
   if (v >= 100) {
     return 0;
@@ -23,7 +23,7 @@ export const placesOf = (v: number): number => {
   return v >= 10 || v === 0 ? 1 : Math.min(8, 2 - Math.floor(Math.log10(v)));
 };
 
-/** S15c R25's number. */
+/** The number as text. */
 export const groupedAmount = (v: number): string => numberText(v, placesOf(Math.abs(v)));
 
 /** An asked or paid price as its owner typed it: hundredths kept, a smaller one by its first digits. */

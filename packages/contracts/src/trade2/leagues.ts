@@ -1,4 +1,4 @@
-// Trade2LeaguesAnswer (S1 R9): the loose answer of GET /api/trade2/data/leagues, and parseTrade2Leagues with the error body first.
+// Trade2LeaguesAnswer: the loose answer of GET /api/trade2/data/leagues, and parseTrade2Leagues with the error body first.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { LeagueIdSchema, type LeagueId } from '../common/ids.ts';

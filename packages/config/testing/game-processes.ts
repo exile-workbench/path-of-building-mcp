@@ -1,4 +1,4 @@
-// The game probe (S7 R16, R18): the one tasklist read, the game images in it, and the refusal line the budget guard prints, for the budget tests and the gate's budget leg alike.
+// The game probe: the one tasklist read, the game images in it, and the refusal line the budget guard prints, for the budget tests and the gate's budget leg alike.
 const GAME_IMAGE = /^PathOfExile/iu;
 const FIRST_CSV_FIELD = /^"([^"]+)"/u;
 
@@ -31,7 +31,7 @@ export const gameProcesses = (tasklistCsv: string): readonly string[] =>
 
 /**
  * Runs tasklist through the caller's runner (the gate's leg runner, a test's tracked spawn). A failed run
- * and a listing with no process at all are failed probes (decision 28.11.2026: the budget guard reads an
+ * and a listing with no process at all are failed probes (the budget guard reads an
  * empty listing as the gate does, never as a closed game).
  */
 export const probeGame = async (

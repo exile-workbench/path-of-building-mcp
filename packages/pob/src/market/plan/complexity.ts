@@ -1,4 +1,4 @@
-// What a query costs against the trade site's limit, counted as PoB counts it (S42 R7, `P2:Classes/TradeQueryGenerator.lua:1024-1149`).
+// What a query costs against the trade site's limit, counted as PoB counts it (`vendor/pob2/src/Classes/TradeQueryGenerator.lua:1024-1149`).
 import type { TradeQuery } from '../types.ts';
 
 /** PoB's number for the site's limit. Not tried live. */

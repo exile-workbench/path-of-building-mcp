@@ -1,4 +1,4 @@
-// The formula as the rows a model reads (S44 R21): the folded lines in words, the nearest to the number first. The data keeps every step.
+// The formula as the rows a model reads: the folded lines in words, the nearest to the number first. The data keeps every step.
 import { numberText } from '../answers/value.ts';
 import { after as behind } from '../commands/words.ts';
 import type { RowNumber } from '../measure/row.ts';

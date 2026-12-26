@@ -1,4 +1,4 @@
-// @layer unit. S42 R22 to R25, R29, R30, AC5, AC7, AC10, AC15, AC28, AC29, AC43, AC44: the answer of `upgrades` over the fake market and the real ranking.
+// @layer unit. The answer of `upgrades` over the fake market and the real ranking.
 import { DivineSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import type { EquippedItem, ItemLine } from '../engine/protocol.ts';

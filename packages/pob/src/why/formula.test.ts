@@ -1,4 +1,4 @@
-// @layer unit. S44 R6: a formula is calculated from the lines as PoB adds, multiplies and rounds. The formulas here are made by hand and know no game.
+// @layer unit. A formula is calculated from the lines as PoB adds, multiplies and rounds. The formulas here are made by hand and know no game.
 import { describe, expect, it } from 'vitest';
 import type { GroupAsk, ReadLine } from '../engine/explain-request.ts';
 import { evaluate, totalOf } from './formula.ts';

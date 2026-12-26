@@ -1,4 +1,4 @@
-// @layer module. S40 R9: the served versions out of both vendored checkouts, and a named error when a line of them changed its shape.
+// @layer module. The served versions out of both vendored checkouts, and a named error when a line of them changed its shape.
 import { bundleReader } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { readPobVersions, type PobVersionTexts } from './pob-versions.ts';

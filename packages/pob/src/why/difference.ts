@@ -1,4 +1,4 @@
-// What moved between two ends of one number (S44 R19): the lines that came, went or changed, by source, and the terms of the formula. A line that stayed is never told.
+// What moved between two ends of one number: the lines that came, went or changed, by source, and the terms of the formula. A line that stayed is never told.
 import { numberText, valueText } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import type { ReadSource, ReadValues } from '../engine/explain-request.ts';
@@ -31,7 +31,7 @@ export type WhyEnd = Pick<Explanation, 'label' | 'value' | 'proof' | 'settled' |
 
 export type Difference = Pick<Moved, 'came' | 'gone' | 'changed' | 'terms'>;
 
-/** C4's "equal". Null = it is not there. */
+/** Equal within the margin. Null = it is not there. */
 export const isSameFigure = (a: PobValue | null, b: PobValue | null): boolean => {
   const held = (figure: PobValue | null): Measurement['outputs'] =>
     new Map(figure === null ? [] : [['figure', figure]]);

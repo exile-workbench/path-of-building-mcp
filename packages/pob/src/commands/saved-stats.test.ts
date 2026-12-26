@@ -1,4 +1,4 @@
-// @layer unit. S40 R11b, AC56: what PoB counted when it saved the file against what it counts now, told by `load` alone.
+// @layer unit. What PoB counted when it saved the file against what it counts now, told by `load` alone.
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import type { BuildFacts } from '../engine/protocol.ts';

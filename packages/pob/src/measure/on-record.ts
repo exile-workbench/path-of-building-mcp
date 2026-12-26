@@ -1,4 +1,4 @@
-// `measure` with its base held against the record of the build (S41 R3): the outputs of its first measurement. An engine that reads another base is asked no more, and a second one decides which of the two was right.
+// `measure` with its base held against the record of the build: the outputs of its first measurement. An engine that reads another base is asked no more, and a second one decides which of the two was right.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { BuildStore } from '../builds/build-store.ts';

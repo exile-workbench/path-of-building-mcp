@@ -1,4 +1,4 @@
-// Says for every assumption of a build what on the character can produce it (S40 R20, AC18 to AC20, AC24, T6), by the source table of its game.
+// Says for every assumption of a build what on the character can produce it, by the source table of its game.
 import type { Game } from '@exile-workbench/contracts';
 import { isHisSlot } from '../answers/squire.ts';
 import { listOf } from '../commands/words.ts';
@@ -45,7 +45,7 @@ export type FoundSource = {
   readonly certainty: 'gives' | 'maybe';
 };
 
-/** A flask or charm is switched by its slot, every other assumption by its option (E11). */
+/** A flask or charm is switched by its slot, every other assumption by its option. */
 export type AssumptionSubject =
   | { readonly kind: 'config'; readonly option: string }
   | { readonly kind: 'flask'; readonly slot: string };
@@ -55,7 +55,7 @@ export type AssumptionState =
   | 'source'
   /** On, and the table knows the option, but nothing on the character gives it, or `forbiddenBy` takes it away. */
   | 'no-source'
-  /** On, and the table does not know the option, or `sources` holds only things that may give it (D-S40-5). Never read as "no source". */
+  /** On, and the table does not know the option, or `sources` holds only things that may give it. Never read as "no source". */
   | 'not-checked'
   /** On, and everything that gives it is off now: each of `sources` says why. */
   | 'switched-off'
@@ -77,7 +77,7 @@ export type Assumption = {
   readonly sources: readonly FoundSource[];
   /** The line that takes the state away from the character. */
   readonly forbiddenBy: FoundSource | null;
-  /** Its numbers are a forecast (T2.4) and belong at each of these values. Empty when the build itself decides. */
+  /** Its numbers are a forecast and belong at each of these values. Empty when the build itself decides. */
   readonly forecastAt: readonly PobValue[];
 };
 
@@ -106,7 +106,7 @@ const groupOff = (facts: BuildFacts, group: SkillGroup): SourceOff | null => {
     : null;
 };
 
-// By its skills, never by its position: that one moves (T5.3).
+// By its skills, never by its position: that one moves.
 const groupName = ({ skills, label }: SkillGroup): string => {
   if (skills.length > 0) {
     return listOf(skills);

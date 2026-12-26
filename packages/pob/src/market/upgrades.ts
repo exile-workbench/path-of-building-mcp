@@ -1,4 +1,4 @@
-// The run of `upgrades` (S42 R18 to R21): one slot whole, or a whole build. It answers what was ready whenever the run ends.
+// The run of `upgrades`: one slot whole, or a whole build. It answers what was ready whenever the run ends.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { searchSlot } from './looks.ts';
@@ -52,7 +52,7 @@ const oneSlot = async (opened: Opened, row: SlotRow): Promise<Result<Upgrades, R
 };
 
 export type UpgradesRun = {
-  /** `type` names the kind of item for an empty slot that takes several (R6a). */
+  /** `type` names the kind of item for an empty slot that takes several. */
   readonly slot: (
     ask: UpgradeAsk & { readonly slot: string; readonly type: string | null },
     run: UpgradeRun,

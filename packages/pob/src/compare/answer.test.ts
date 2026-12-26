@@ -1,4 +1,4 @@
-// @layer unit. S43 AC43, R34, R37, R51, T13: the words of a comparison: does it function, what content, how far, apart from each other. The numbers are a pair of the corpus.
+// @layer unit. The words of a comparison: does it function, what content, how far, apart from each other. The numbers are a pair of the corpus.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import { headlineOf } from '../answers/headline.ts';

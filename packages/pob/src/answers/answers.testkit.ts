@@ -63,7 +63,7 @@ export const CORPUS = {
   poe2: ['p2-flameblast', 'p2-made-two-sets'],
 } as const;
 
-// The corpus writes what JSON cannot hold as a text (C1).
+// The corpus writes what JSON cannot hold as a text.
 const SPECIAL = { inf: Infinity, '-inf': -Infinity, nan: Number.NaN } as const;
 const pobValue = (value: PobValue): PobValue =>
   value === 'inf' || value === '-inf' || value === 'nan' ? SPECIAL[value] : value;

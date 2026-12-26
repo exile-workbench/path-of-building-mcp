@@ -1,4 +1,4 @@
-// GGG's JSON made into the object PoB's own import reads (S43 R1, R4, R5): which game it is of, what it must hold, and an empty list where PoB would stop at a missing one.
+// GGG's JSON made into the object PoB's own import reads: which game it is of, what it must hold, and an empty list where PoB would stop at a missing one.
 import { itemHash, parseJsonText, parseWith } from '@exile-workbench/contracts';
 import type {
   AgentCharacterAnswer,
@@ -70,7 +70,7 @@ const gameOfRealm = (realm: unknown): Game | null => {
   }
 };
 
-/** R1: a game is never guessed. `own` is what the character says of itself, `asked` what the call names. */
+/** A game is never guessed. `own` is what the character says of itself, `asked` what the call names. */
 const agreedGame = (own: Game | null, asked: Game | null): Result<Game, Refusal> => {
   if (own !== null && asked !== null && own !== asked) {
     return refuse(
@@ -214,7 +214,7 @@ const prepared = (came: JsonObject, asked: Game | null): Result<Prepared, Refusa
   }
   const game = agreed.value;
   const { name, league, passives } = value;
-  // AC3: without these the build would be a bare one that looks whole. An empty list is a character with nothing on.
+  // Without these the build would be a bare one that looks whole. An empty list is a character with nothing on.
   const absent = ['equipment', 'passives', ...(game === 'poe2' ? ['skills'] : [])].filter((key) =>
     isAbsent(value[key]),
   );

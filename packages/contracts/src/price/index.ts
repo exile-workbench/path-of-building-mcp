@@ -1,4 +1,4 @@
-// The price family of S1: PriceRequest, PriceRefusal, the shared members and their rules, PriceRun, PriceAnswer and toPriceAnswer.
+// The price family: PriceRequest, PriceRefusal, the shared members and their rules, PriceRun, PriceAnswer and toPriceAnswer.
 export { parsePriceAnswer, PriceAnswerSchema } from './answer.ts';
 export { DaemonDownSchema, DaemonUnavailableSchema } from './daemon-down.ts';
 export type { DaemonDown, DaemonUnavailable } from './daemon-down.ts';

@@ -1,4 +1,4 @@
-// The price of an anoint (S42 R23): the sum of its recipe's goods by poe.ninja, or the word that fits no good or several.
+// The price of an anoint: the sum of its recipe's goods by poe.ninja, or the word that fits no good or several.
 import { DivineSchema } from '@exile-workbench/contracts';
 import type { ItemName } from '../port.ts';
 import type { ItemPrice, KnownPrice, NotPriced } from '../types.ts';

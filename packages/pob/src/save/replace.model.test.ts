@@ -1,4 +1,4 @@
-// @layer module. S43 R29, R29b, AC36, AC61 as a model: the disk stops or fails before and after every single call of a replace and of the start after it.
+// @layer module. As a model: the disk stops or fails before and after every single call of a replace and of the start after it.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { instantsOf, nameOf, placesOf, Run, STOP, Sweep } from './replace-model.testkit.ts';
 

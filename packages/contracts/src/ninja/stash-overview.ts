@@ -1,4 +1,4 @@
-// NinjaStashOverview (S17 data, R2): the loose body of one poe.ninja PoE2 unique stash item overview, unknown members kept (S1 R2).
+// NinjaStashOverview: the loose body of one poe.ninja PoE2 unique stash item overview, unknown members kept.
 // A line's `id` is a number on this feed, so it is not read.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';

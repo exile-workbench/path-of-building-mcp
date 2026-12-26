@@ -1,4 +1,4 @@
-// Test kit of the Squire (S40 R16a): the build of the pull request that brought him, the same build with him changed, and his gear in GGG's JSON.
+// Test kit of the Squire: the build of the pull request that brought him, the same build with him changed, and his gear in GGG's JSON.
 // Test code only: nothing in the package imports it.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -72,7 +72,7 @@ export const playersSetXml = (named: 'in use' | 'first'): string =>
         ['skillMinionItemSet="2"', 'skillMinionItemSet="1"'],
       );
 
-/** What PoB itself counts on this pin, read off its own pass (the engine-facts spec, E16). */
+/** What PoB itself counts on this pin, read off its own pass. */
 export const HIS = {
   'Squire.TotalDPS': 2_575_937.363_263_48,
   'Squire.CombinedDPS': 2_628_818.384_854_26,

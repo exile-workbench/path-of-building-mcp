@@ -1,4 +1,4 @@
-// What the old item gave beside its numbers and the new one lacks (S41 R14, SC4.4): granted skills, jewels in its sockets, runes, an anoint, avoidance, reservation efficiency.
+// What the old item gave beside its numbers and the new one lacks: granted skills, jewels in its sockets, runes, an anoint, avoidance, reservation efficiency.
 import type { AnswerValue } from '../answers/value.ts';
 import { numberText } from '../answers/value.ts';
 import type { BuildFacts, EquippedItem, Gem, SkillGroup } from '../engine/protocol.ts';

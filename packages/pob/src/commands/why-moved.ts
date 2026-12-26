@@ -1,4 +1,4 @@
-// What moved a number between two states of a build (S44 R19, R20): the same build after changes, or another held one.
+// What moved a number between two states of a build: the same build after changes, or another held one.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -48,7 +48,7 @@ const bothEnds = (
 
 type SecondEnd = { readonly output: string; readonly page: number | undefined };
 
-/** `against_id`: the other build is the first end, two requests (R19). */
+/** `against_id`: the other build is the first end, two requests. */
 export const againstBuild = async (
   builds: { readonly before: PobBuild; readonly after: PobBuild },
   { output, page }: SecondEnd,
@@ -82,7 +82,7 @@ export const againstBuild = async (
 
 type Changed = Extract<Explained<Measurement>, { readonly notes: unknown }>;
 
-/** S41's row of the changes, from the two ends that are read already. Null = this build has no figure to rule by. */
+/** The pob module's row of the changes, from the two ends that are read already. Null = this build has no figure to rule by. */
 const rowOfChanges = (
   game: Game,
   { name, followed }: { readonly name: string; readonly followed: Followed },
@@ -106,7 +106,7 @@ type AskedChanges = SecondEnd & {
   readonly changes: readonly AskedChange[];
 };
 
-/** `changes`: both ends of one request (R19). */
+/** `changes`: both ends of one request. */
 export const withChanges = async (
   { id, changes, output, page }: AskedChanges,
   call: Call,

@@ -1,4 +1,4 @@
-// @layer unit. S48 R24 / AC18: S40's command list holds the built-in commands, then the ones added at start; a name already listed is refused.
+// @layer unit. The pob module's command list holds the built-in commands, then the ones added at start; a name already listed is refused.
 import { describe, expect, it } from 'vitest';
 import { createCommandRegistry, POB_COMMANDS, type AddedCommand } from './registry.ts';
 

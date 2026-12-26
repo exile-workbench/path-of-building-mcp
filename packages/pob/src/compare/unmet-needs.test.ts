@@ -1,5 +1,5 @@
 // @layer unit
-// S43 R14a: what is worn without the attributes for it, found on 23.12.2026: new boots took the Intelligence the worn body armour asks for, and only a warning far below said so.
+// What is worn without the attributes for it, for example new boots that take the Intelligence the worn body armour asks for.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';

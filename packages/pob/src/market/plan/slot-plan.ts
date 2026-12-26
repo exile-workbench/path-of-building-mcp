@@ -1,4 +1,4 @@
-// The plan of one slot made from the build (S42 R5 to R11): the blank item, the needs, the weights, the worn item's own sum and what the character can wear.
+// The plan of one slot made from the build: the blank item, the needs, the weights, the worn item's own sum and what the character can wear.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../../answers/answer.ts';
 import type { AnswerValue } from '../../answers/value.ts';
@@ -43,12 +43,12 @@ type Asked = { readonly caller: MarketCaller; readonly signal: AbortSignal };
 
 const MUST_NOT_READ = 'The must lines were not read: ';
 
-/** A slot's refusal for its must lines (R9). */
+/** A slot's refusal for its must lines. */
 export const isMustRefusal = ({ code, message }: Refusal): boolean =>
   code === 'line-not-mapped' || message.startsWith(MUST_NOT_READ);
 
 /**
- * The must lines as the trade site's filters on the slot's base (R9): no parser reads an item with no base. The first
+ * The must lines as the trade site's filters on the slot's base: no parser reads an item with no base. The first
  * line it cannot be asked for refuses the slot before its search.
  */
 const mustLines = async (
@@ -115,7 +115,7 @@ export const rowFor = (
   );
 };
 
-/** The worn base with no line on it, to be measured once by the real way (R8). Null for an empty slot: the build is it. */
+/** The worn base with no line on it, to be measured once by the real way. Null for an empty slot: the build is it. */
 export const blankOf = (worn: EquippedItem | null): Candidate | null =>
   worn === null
     ? null
@@ -183,7 +183,7 @@ const linksIn = (worn: EquippedItem, { facts }: Measurement): number | null => {
   return sizes.size === 0 ? null : Math.min(gems, Math.max(...sizes.values()));
 };
 
-/** Not the item's own: they can be put on another one (R10). */
+/** Not the item's own: they can be put on another one. */
 const isOwnLine = ({ section, text }: EquippedItem['lines'][number]): boolean =>
   section !== 'rune' && !/^allocates /iu.test(text);
 

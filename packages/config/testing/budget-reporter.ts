@@ -1,4 +1,4 @@
-// The test-file time budget (S7 R19): a vitest reporter that names a file over the budget of its `@layer` header and fails one with no header, and the one run-all trigger list (ADR-0008) vitest and the gate both read.
+// The test-file time budget: a vitest reporter that names a file over the budget of its `@layer` header and fails one with no header, and the one run-all trigger list (ADR-0008) vitest and the gate both read.
 // eslint-disable-next-line no-restricted-imports -- the reporter reads each test file's header comment for its @layer line, outside any test
 import { readFileSync } from 'node:fs';
 import type { Reporter, TestModule } from 'vitest/node';

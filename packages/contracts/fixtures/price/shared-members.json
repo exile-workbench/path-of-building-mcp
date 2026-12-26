@@ -1,5 +1,5 @@
 {
-  "comment": "Hand-written values of the S1 price building blocks no recording holds (R25). itemHash is itemHash('Item Class: Rings').",
+  "comment": "Hand-written values of the price building blocks no recording holds. itemHash is itemHash('Item Class: Rings').",
   "floor": {
     "low": 0.42,
     "high": 0.56,

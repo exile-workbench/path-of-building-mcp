@@ -1,4 +1,4 @@
-// Whether a formula makes PoB's number (S44 R7 to R9, R11): the lines against PoB's totals, every divided term against PoB's text, every step against PoB's output.
+// Whether a formula makes PoB's number: the lines against PoB's totals, every divided term against PoB's text, every step against PoB's output.
 import { numberText, valueOf, valueText } from '../answers/value.ts';
 import type { ModifierType, ReadGroup } from '../engine/explain-request.ts';
 import type { PobValue } from '../engine/protocol.ts';
@@ -27,7 +27,7 @@ export type Proven = {
 
 type Why = Extract<Proof, { readonly kind: 'listed' }>['why'];
 
-/** PoB's types of a modifier in the words of S44. */
+/** PoB's types of a modifier in the words of an answer. */
 export const KINDS: Readonly<Record<ModifierType, LineKind>> = {
   BASE: 'flat',
   INC: 'increased',
@@ -36,7 +36,7 @@ export const KINDS: Readonly<Record<ModifierType, LineKind>> = {
   FLAG: 'fixed',
 } as const;
 
-/** C4's "equal" for two numbers. */
+/** Equal within the margin. */
 const isSame = (a: number, b: number): boolean =>
   sameOutputs(new Map([['number', a]]), new Map([['number', b]]));
 
@@ -70,7 +70,7 @@ const unequal = (text: string): Why => ({ code: 'does-not-add-up', text });
 const linesText = (made: string, total: string, label: string): string =>
   `the lines of "${label}" make ${made}, Path of Building says ${total}`;
 
-/** Why the lines of a group are not all it is made of (R7). */
+/** Why the lines of a group are not all it is made of. */
 const groupFault = (ask: Ask, { end }: Question): Why | null => {
   const group = end.read.groups.find(({ id }) => id === ask.id);
   if (group === undefined) {
@@ -120,7 +120,7 @@ const printedOf = ({ printed }: Divided, { end }: Question): string | null => {
   return text.map((line) => printed.line.exec(line)?.[1]).find((each) => each !== undefined) ?? '';
 };
 
-/** Equal to the decimals that are printed, and to C4 where PoB's silence says the figure. */
+/** Equal to the decimals that are printed, and to the margin of equal outputs where PoB's silence says the figure. */
 const isPrinted = (quotient: number, text: string | null, silent: number | null): boolean => {
   if (text === null || (text === '' && silent === null)) {
     return false;
@@ -132,7 +132,7 @@ const isPrinted = (quotient: number, text: string | null, silent: number | null)
   return Math.abs(quotient - Number(text)) <= unit / 2 + Math.abs(quotient) * 1e-9;
 };
 
-/** A quotient makes every formula right, so PoB's own text has to show the same figure (R9). */
+/** A quotient makes every formula right, so PoB's own text has to show the same figure. */
 const dividedFault = (question: Question, { steps, quotients }: Calculation): Why | null => {
   const all = [...steps.values()].flatMap(({ step }) =>
     step.terms.flatMap((term) => (term.from === 'divided' ? [{ step, term }] : [])),
@@ -150,7 +150,7 @@ const dividedFault = (question: Question, { steps, quotients }: Calculation): Wh
   return null;
 };
 
-/** The asked output first, then each step PoB shows a number for (R8). */
+/** The asked output first, then each step PoB shows a number for. */
 const stepFault = ({ end }: Question, { steps }: Calculation): Why | null => {
   for (const { step, value } of steps.values()) {
     const held = shownOf(end, step);
@@ -263,7 +263,7 @@ const explainedStep = (question: Question, calculated: Calculated): ExplainedSte
   };
 };
 
-/** The steps that lead to nothing but a 0 of a sum. No text prints them, and a line that came can stand in one (R20). */
+/** The steps that lead to nothing but a 0 of a sum. No text prints them, and a line that came can stand in one. */
 export const silentSteps = (question: Question): readonly ExplainedStep[] => {
   const calculation = evaluate(question);
   const told = new Set(toldSteps(calculation));

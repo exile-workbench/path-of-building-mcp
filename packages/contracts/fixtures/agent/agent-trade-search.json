@@ -797,7 +797,7 @@
     "build": "Character2"
   },
   "nearResponse": {
-    "comment": "NEAR REPLAY (FR-7): `nearRequest` after `weightedRequest` was answered. Not the same bytes — one marginal id swapped (2 of the allowed 4 differing ids) and two weights moved under 1 % — but the same shape: everything outside the weighted-sum group's filter list (type/status filters, `armour_filters` such as the ES builds' `es.min`, sort, the group's `value.min` floor) is identical. It is answered from `weightedRequest`'s archived search at no spend and never meets the bank; `match` says `near` (`exact` on a byte-identical replay) and `replayOf` names the archived row. Everything else is the anchor's, carried forward. `build` / `purpose` take no part in the match.",
+    "comment": "NEAR REPLAY: `nearRequest` after `weightedRequest` was answered. Not the same bytes — one marginal id swapped (2 of the allowed 4 differing ids) and two weights moved under 1 % — but the same shape: everything outside the weighted-sum group's filter list (type/status filters, `armour_filters` such as the ES builds' `es.min`, sort, the group's `value.min` floor) is identical. It is answered from `weightedRequest`'s archived search at no spend and never meets the bank; `match` says `near` (`exact` on a byte-identical replay) and `replayOf` names the archived row. Everything else is the anchor's, carried forward. `build` / `purpose` take no part in the match.",
     "ok": true,
     "league": "Allflame",
     "queryId": "Qm4rXk7bT",
@@ -1503,7 +1503,7 @@
       }
     },
     "budget": {
-      "comment": "The bank refused the search (a 429 gate, or a wait past 30 s). Nothing reached GGG. The door's one pacing refusal since FR-6 (the `agent cap` body is retired); a replay never meets it. Also sent as the Retry-After header.",
+      "comment": "The bank refused the search (a 429 gate, or a wait past 30 s). Nothing reached GGG. The door's one pacing refusal; a replay never meets it. Also sent as the Retry-After header.",
       "status": 429,
       "body": {
         "ok": false,

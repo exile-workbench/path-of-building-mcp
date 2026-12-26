@@ -14,7 +14,7 @@ import {
   type StepOf,
 } from './parts-of-formula.ts';
 
-/** `passList` of `calcs.offence` (P2:Modules/CalcOffence.lua): a spell is counted once in the plain outputs, an attack once a hand in the hand's own. */
+/** `passList` of `calcs.offence` (vendor/pob2/src/Modules/CalcOffence.lua): a spell is counted once in the plain outputs, an attack once a hand in the hand's own. */
 export type Pass = 'skill' | Hand;
 type Hand = 'main-hand' | 'off-hand';
 /** One pass, or an attack with two weapons: a pass a hand, put together after it (`combineStat`). */

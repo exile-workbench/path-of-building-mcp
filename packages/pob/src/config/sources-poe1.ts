@@ -1,4 +1,4 @@
-// What can produce a config option's state in PoE1, as data (S40 R20, D-S40-5). The wordings both games share stand in sources-poe2.ts.
+// What can produce a config option's state in PoE1, as data. The wordings both games share stand in sources-poe2.ts.
 import type { LinePattern, SourceRule, SourceTable } from './source-rule.ts';
 import {
   ADDED_COLD,

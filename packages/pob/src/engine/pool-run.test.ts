@@ -1,4 +1,4 @@
-// @layer unit. S41 R3, R28 to R32 and its invariants: random runs of the pool, each named by its seed.
+// @layer unit. Random runs of the pool, each named by its seed.
 import { describe, expect, it } from 'vitest';
 import { randomPoolRun } from './pool-run.testkit.ts';
 

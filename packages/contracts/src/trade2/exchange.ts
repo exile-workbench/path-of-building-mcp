@@ -1,4 +1,4 @@
-// Trade2ExchangeAnswer (S1 R9): the loose answer of POST /api/trade2/exchange, and parseTrade2Exchange with the error body first.
+// Trade2ExchangeAnswer: the loose answer of POST /api/trade2/exchange, and parseTrade2Exchange with the error body first.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { CurrencyIdSchema, QueryIdSchema, type CurrencyId, type QueryId } from '../common/ids.ts';

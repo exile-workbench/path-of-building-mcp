@@ -1,4 +1,4 @@
-// The end of a held run in the words of an answer (S42 R21).
+// The end of a held run in the words of an answer.
 import { isReasonOf } from '../measure/measure.ts';
 
 /** The run's own end in words, null when `error` is a fault. */

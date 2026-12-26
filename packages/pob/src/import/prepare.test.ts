@@ -1,5 +1,5 @@
 // @layer unit
-// GGG's JSON made ready for PoB's import (S43 R1, R4, R5, AC3, AC11). PoE1 stands on the recorded answer. PoE2 stands on made ones, in the shape PoB 2's importer and its tests read (`vendor/pob2/spec/System/TestImportReimport_spec.lua`): no answer of GGG has proven it.
+// GGG's JSON made ready for PoB's import. PoE1 stands on the recorded answer. PoE2 stands on made ones, in the shape PoB 2's importer and its tests read (`vendor/pob2/spec/System/TestImportReimport_spec.lua`): no answer of GGG has proven it.
 import {
   AgentCharacterAnswerSchema,
   AgentCharacterPoe2AnswerSchema,

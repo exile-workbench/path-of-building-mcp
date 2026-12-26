@@ -1,4 +1,4 @@
-// The status meanings (S1 R15) and cross-member rules (R16) over the members PriceRun and PriceAnswer share, run in a superRefine.
+// The status meanings and cross-member rules over the members PriceRun and PriceAnswer share, run in a superRefine.
 import type { z } from 'zod';
 import type { SharedPriceMembers } from './shared.ts';
 
@@ -75,7 +75,7 @@ const checkNoMarket = (ctx: Ctx, value: SharedPriceMembers): void => {
   needsWarning(ctx, value);
 };
 
-/** R15: each status means one thing. Adds an issue at the offending member. */
+/** Each status means one thing. Adds an issue at the offending member. */
 export const checkStatusMeaning = (value: SharedPriceMembers, ctx: Ctx): void => {
   switch (value.status) {
     case 'ok':
@@ -90,7 +90,7 @@ export const checkStatusMeaning = (value: SharedPriceMembers, ctx: Ctx): void =>
   }
 };
 
-/** R16, the `low <= high` rule for one range at `path` (band, floor, info, shown.band, shown.info). */
+/** The `low <= high` rule for one range at `path` (band, floor, info, shown.band, shown.info). */
 export const checkOrderedRange = (
   range: { readonly low: number; readonly high: number } | null,
   path: Path,
@@ -101,7 +101,7 @@ export const checkOrderedRange = (
   }
 };
 
-/** R16 over the shared members: thin and stack imply basis exchange, uniqueCandidates implies no-market, ordered band and floor. */
+/** The rules over the shared members: thin and stack imply basis exchange, uniqueCandidates implies no-market, ordered band and floor. */
 export const checkSharedCrossMembers = (value: SharedPriceMembers, ctx: Ctx): void => {
   if (value.thin !== undefined && value.basis !== 'exchange') {
     issue(ctx, ['thin'], 'thin is set only on basis exchange');
@@ -123,7 +123,7 @@ const checkRatesOfGame = (value: SharedPriceMembers, ctx: Ctx): void => {
   }
 };
 
-/** Every shared R15 and R16 rule: the one call PriceRun and PriceAnswer make in their superRefine. */
+/** Every shared rule: the one call PriceRun and PriceAnswer make in their superRefine. */
 export const checkSharedPriceRules = (value: SharedPriceMembers, ctx: Ctx): void => {
   checkStatusMeaning(value, ctx);
   checkSharedCrossMembers(value, ctx);

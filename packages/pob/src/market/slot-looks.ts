@@ -1,4 +1,4 @@
-// What the looks of a slot take and give (S42 R14 to R18).
+// What the looks of a slot take and give.
 import type { Result, Spend } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { ChangeRefusal } from '../engine/try-notes.ts';
@@ -41,7 +41,7 @@ export type SlotSearchParts = {
   readonly uniques: (signal: AbortSignal) => Promise<Result<BestUniques, Refusal>>;
   /** A must line is on no item of the slot's kind but a unique. */
   readonly onlyUniques: boolean;
-  /** How many rows the answer shows. A look goes on while its pages put a row among them (R15). */
+  /** How many rows the answer shows. A look goes on while its pages put a row among them. */
   readonly top: number;
   readonly signal: AbortSignal;
   /** Told after each page and each step, so that a cut run has what was ready. */
@@ -70,7 +70,7 @@ export type SlotLooks = {
   /** In the order they were sent, the pages of each as one. */
   readonly looks: readonly LookResult[];
   readonly rows: readonly MeasuredListing[];
-  /** No rate for its currency: not measured and told apart (R13). */
+  /** No rate for its currency: not measured and told apart. */
   readonly notComparable: readonly LookListing[];
   readonly aboveCap: number;
   /** Null until they were measured. */
@@ -92,7 +92,7 @@ export type Pages = { readonly bestSum: number; readonly cheapest: number };
 
 /** The searching of a slot by its halves. Each ends at a limit, a refusal or the run's end, and says so in `result`. */
 export type SlotSearch = {
-  /** Look 1 down to `pages`. A whole build takes 1 page of every slot first (R19). */
+  /** Look 1 down to `pages`. A whole build takes 1 page of every slot first. */
   readonly firstLook: (pages: number) => Promise<void>;
   /** The further pages of look 1, then look 2. */
   readonly deeper: (pages: Pages) => Promise<void>;

@@ -1,4 +1,4 @@
-// @layer unit. S43 R42, R43, AC33, AC34, AC63: the guide's items of a slot, from the line's own file through S41's `registerGuide` into the real `measure`.
+// @layer unit. The guide's items of a slot, from the line's own file through `registerGuide` into the real `measure`.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import { measure as ask } from '../commands/ask-engine.ts';

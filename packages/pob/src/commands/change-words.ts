@@ -1,4 +1,4 @@
-// What a candidate is called when its caller gave it no name (S41 R20): by what it changes, in the caller's own words.
+// What a candidate is called when its caller gave it no name: by what it changes, in the caller's own words.
 import { plainText } from '../answers/value.ts';
 import type { AskedChange, Candidate } from '../changes/change.ts';
 import type { BuildFacts } from '../engine/protocol.ts';

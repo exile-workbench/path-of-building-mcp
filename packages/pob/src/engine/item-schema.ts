@@ -1,4 +1,4 @@
-// The shape facts.lua gives an item, worn or not (S41 "An item as data"), checked on its way out of the engine.
+// The shape facts.lua gives an item, worn or not, checked on its way out of the engine.
 import { z } from 'zod';
 import { itemIdOf } from '../items/item-id.ts';
 import type { EquippedItem, SpareItem } from './protocol.ts';

@@ -1,4 +1,4 @@
--- The lists `runes` and `items` (S41 "The named lists"): what PoB's item window offers for a slot of the loaded build.
+-- The lists `runes` and `items`: what PoB's item window offers for a slot of the loaded build.
 local changes = require("ew.changes")
 local lists = require("ew.list")
 local squire = require("ew.squire")
@@ -23,7 +23,7 @@ local function noSocket(item, ask)
 	end
 end
 
--- PoB's `None` stands first in its own list: it is the row that shows the worth of what is in the socket (R22).
+-- PoB's `None` stands first in its own list: it is the row that shows the worth of what is in the socket.
 lists.named.runes = {
 	read = function(ask)
 		local item = build.itemsTab.items[slotNamed(ask.slot).selItemId]

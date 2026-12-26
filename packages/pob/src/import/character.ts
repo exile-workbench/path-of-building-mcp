@@ -1,4 +1,4 @@
-// One of his characters by its name (S43 R1, R2): the answer of the daemon's character door, when GGG gave it, and why there is none. The name stands in no source of a build.
+// One of his characters by its name: the answer of the daemon's character door, when GGG gave it, and why there is none. The name stands in no source of a build.
 import type {
   AgentCharacterAnswer,
   AgentCharacterPoe2Answer,

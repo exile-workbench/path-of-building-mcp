@@ -1,5 +1,5 @@
 // @layer unit
-// The build behind a link (S43 R2, R15, R19, R20): its source, what its reader has to know, and the door's refusals.
+// The build behind a link: its source, what its reader has to know, and the door's refusals.
 import {
   AgentBuildSiteAnswerSchema,
   AgentBuildSiteRefusalSchema,

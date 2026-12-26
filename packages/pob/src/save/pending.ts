@@ -1,4 +1,4 @@
-// How a replace ends, after its last step, after a failure and after a stop (S43 R29 step 7, R29b): the captured old file gets its name back, or its bytes go into `copies\`, and only then does it go.
+// How a replace ends, after its last step, after a failure and after a stop: the captured old file gets its name back, or its bytes go into `copies\`, and only then does it go.
 import { randomUUID } from 'node:crypto';
 import { win32 } from 'node:path';
 import { codeOf, reasonOf, removeIfPossible } from '../files/json-file.ts';
@@ -86,7 +86,7 @@ export const linkIfFree = async (files: SaveFiles, from: string, to: string): Pr
   }
 };
 
-/** A name no save used before, for a file that is not whole yet. PoB lists `*.xml` only (R27). */
+/** A name no save used before, for a file that is not whole yet. PoB lists `*.xml` only. */
 export const tempName = (): string => `ew-${randomUUID()}.tmp`;
 
 // 20261214T052200Z: a colon stands in no file name.
@@ -97,7 +97,7 @@ const isOpen = (record: SaveRecord): record is OpenRecord => record.pending !== 
 
 /**
  * Puts the bytes of an old file into `<dataDir>\pob\copies` as `<target's name>.<UTC stamp>[.n].xml`, a name that is free.
- * The module's own saves and S46's renewal of PoB2's pass (the daemon hands it in as a port) keep their copies here.
+ * Besides the module's own saves, the daemon's renewal of the login in PoB 2's settings file keeps its copies here.
  */
 export const keepCopyIn = async (
   deps: Pick<SaveDeps, 'files' | 'dataDir' | 'clock'>,
@@ -176,7 +176,7 @@ const copyOrder = (stem: string, name: string): readonly [string, number] | null
 };
 
 /**
- * S46 R7: keeps the newest `keep` copies of `target` in `<dataDir>\pob\copies`, by the stamp and counter in their names,
+ * Keeps the newest `keep` copies of `target` in `<dataDir>\pob\copies`, by the stamp and counter in their names,
  * the spare always among them, and removes the older ones. Never throws: what fails is answered and stays.
  */
 export const pruneCopiesIn = async (

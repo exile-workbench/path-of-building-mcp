@@ -12,7 +12,7 @@ print = function(...)
 		parts[i] = tostring((select(i, ...)))
 	end
 	local line = table.concat(parts, "\t")
-	-- The parent keeps these lines too: the list dies with the process (S40 R4).
+	-- The parent keeps these lines too: the list dies with the process.
 	io.stderr:write(line, "\n")
 	io.stderr:flush()
 	EW_LOG[#EW_LOG + 1] = line

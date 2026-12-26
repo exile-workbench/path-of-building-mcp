@@ -1,4 +1,4 @@
-// @layer unit. S42 R17, R25, AC62 to AC65: must lines a unique has, over the fake market: the one search for such uniques, and what is said when nothing was searched by a line or no item has it.
+// @layer unit. Must lines a unique has, over the fake market: the one search for such uniques, and what is said when nothing was searched by a line or no item has it.
 import { DivineSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import type { ListRow } from '../engine/protocol.ts';

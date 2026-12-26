@@ -1,5 +1,4 @@
-// @layer unit. S43 R29b, AC61: what the next start does with a replace that stopped, over a folder in memory; S46 D-S46-3: the
-// copy naming another caller takes, and R7: the prune of its old copies.
+// @layer unit. What the next start does with a replace that stopped, over a folder in memory, the copy naming another caller takes, and the prune of its old copies.
 import { describe, expect, it } from 'vitest';
 import { COPIES, DATA, MemoryDisk, RECORDS, saverOver } from './disk.testkit.ts';
 import { keepCopyIn, pruneCopiesIn } from './pending.ts';
@@ -128,7 +127,7 @@ describe('a record that names a file it has no right to', () => {
   });
 });
 
-describe('keepCopyIn (S46 D-S46-3)', () => {
+describe('keepCopyIn', () => {
   it('puts the bytes into copies as <name>.<UTC stamp>.xml, .2 when that name is taken, and leaves no temp file', async () => {
     const taken = `${COPIES}\\Settings.20261214T052207Z.xml`;
     const disk = new MemoryDisk({ [taken]: 'an older copy' });

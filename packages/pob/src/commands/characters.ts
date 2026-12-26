@@ -1,4 +1,4 @@
-// The command `characters` (S43 R3): his characters of one game as GGG lists them. The account stands in no answer.
+// The command `characters`: his characters of one game as GGG lists them. The account stands in no answer.
 import { GameSchema } from '@exile-workbench/contracts';
 import type { Game, Result } from '@exile-workbench/contracts';
 import { z } from 'zod';

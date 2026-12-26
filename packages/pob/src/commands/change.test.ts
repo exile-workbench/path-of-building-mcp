@@ -1,4 +1,4 @@
-// @layer unit. S40 R11, R21, R21a, AC22, AC23, AC46, T2.2, T4.2, T5.2, T12.1: a list of changes made whole or not at all, resolved one after another, read back, and what moved.
+// @layer unit. A list of changes made whole or not at all, resolved one after another, read back, and what moved.
 import { parseJson } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';

@@ -1,4 +1,4 @@
-// The `plugins` settings section (S48 D-S48-7): the enabled names with the version each was enabled at, the safe start a crash set, and each plugin a crash note named, kept until its Enable (R17, R21).
+// The `plugins` settings section: the enabled names with the version each was enabled at, the safe start a crash set, and each plugin a crash note named, kept until its Enable.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { PLUGIN_NAME } from './manifest.ts';

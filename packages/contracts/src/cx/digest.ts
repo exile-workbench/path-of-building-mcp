@@ -1,4 +1,4 @@
-// CxDigest (S37 R2-R4): the loose body of GGG's hourly currency-exchange digest, unknown members kept (S1 R2).
+// CxDigest: the loose body of GGG's hourly currency-exchange digest, unknown members kept.
 // GGG's snake_case wire names are kept as they arrive; SameType holds the written type to the schema.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';

@@ -1,4 +1,4 @@
-// The sources of a number as the rows a model reads (S44 R21, D-S44-4): what the formula gives them and what was measured without them stand in two blocks, never in one line.
+// The sources of a number as the rows a model reads: what the formula gives them and what was measured without them stand in two blocks, never in one line.
 import { numberText, rowText } from '../answers/value.ts';
 import { ordinal } from '../builds/build-id.ts';
 import { movedText } from '../commands/moved.ts';
@@ -112,7 +112,7 @@ type Rows = {
   readonly rest: readonly string[];
 };
 
-/** The first ones, then how many are left with the sum of their lines by kind (R21). */
+/** The first ones, then how many are left with the sum of their lines by kind. */
 const limited = (
   sources: readonly Source[],
   groups: Groups,
@@ -199,7 +199,7 @@ const groupTitle = ({ kind, label, total }: ExplainedGroup): string => {
   return `Lines of ${kind} ${label}${said}`;
 };
 
-/** The lines of a number no formula makes, by group (R8): no amount is told of any source. */
+/** The lines of a number no formula makes, by group: no amount is told of any source. */
 const listedRows = ({ sources, groups }: Explanation): Rows => {
   const all = groups.map((group) => {
     const held = sources.flatMap((source) => {

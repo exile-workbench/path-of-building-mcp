@@ -1,4 +1,4 @@
-// @layer unit. S43 R27, R29 to R30, AC36, AC41: a new file and a replace over a folder in memory, each step failing and another program writing. The whole sweep over every call is replace.model.test.ts.
+// @layer unit. A new file and a replace over a folder in memory, each step failing and another program writing. The whole sweep over every call is replace.model.test.ts.
 import { parseJson } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';

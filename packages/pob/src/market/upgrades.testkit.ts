@@ -1,4 +1,4 @@
-// `upgrades` over the fake market for its tests (S42 R18 to R31): a worn build, a trade site that answers by slot, and every part of the run. Test code only.
+// `upgrades` over the fake market for its tests: a worn build, a trade site that answers by slot, and every part of the run. Test code only.
 import type { AgentSearchAnswer } from '@exile-workbench/contracts';
 import { buildOf } from '../answers/answers.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';

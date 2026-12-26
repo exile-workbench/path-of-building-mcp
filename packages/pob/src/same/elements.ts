@@ -1,4 +1,4 @@
-// Elements of two builds held against each other by the id's own canonical form, so nothing here calls equal what moves the id (S43 R34, S40 R8).
+// Elements of two builds held against each other by the id's own canonical form, so nothing here calls equal what moves the id.
 import { elementsOf, idOf, ordinal, type XmlElement } from '../builds/build-id.ts';
 
 /** An element with no text. */

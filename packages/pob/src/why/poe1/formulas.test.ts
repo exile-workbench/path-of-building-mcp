@@ -1,4 +1,4 @@
-// @layer unit. S44 R6: a step of a PoE1 formula is told by its label, so no formula has one label on two steps.
+// @layer unit. A step of a PoE1 formula is told by its label, so no formula has one label on two steps.
 import { describe, expect, it } from 'vitest';
 import type { TableFormula } from '../table.ts';
 import { poe1Formulas } from './formulas.ts';

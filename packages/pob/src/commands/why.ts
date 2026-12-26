@@ -1,4 +1,4 @@
-// The command `why` (S44 R18 to R25): what makes one number of a held build, or what moved it between two states. The explanation is single requests, the worth of its sources a held run behind it.
+// The command `why`: what makes one number of a held build, or what moved it between two states. The explanation is single requests, the worth of its sources a held run behind it.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -27,7 +27,7 @@ import { headOf, readingOf, refusedOutput } from './why-reading.ts';
 import { notMeasured, whyAnswer, whyRunText } from './why-text.ts';
 import type { WhyHead, WorthEnd } from './why-text.ts';
 
-const LIMIT = { ms: WORTH_RUN_MS, from: 'first-row' } as const; // R18
+const LIMIT = { ms: WORTH_RUN_MS, from: 'first-row' } as const;
 
 /** Why no difference of this number can be told in percent, null when one can. */
 const unmeasurable = ({ label, value }: ExplainedEnd): string | null =>
@@ -79,7 +79,7 @@ const runArgs = ({ build, output, count }: Alone): Readonly<Record<string, unkno
   measure_top: count,
 });
 
-/** A later page of a run that is done is read off it: measured again, its rows could stand in another order (R22). */
+/** A later page of a run that is done is read off it: measured again, its rows could stand in another order. */
 const doneRun = async (asked: Alone, { runs, signal }: Call): Promise<HeldRun | null> => {
   const { page = 1, count } = asked;
   const key = JSON.stringify(runArgs(asked));
@@ -95,7 +95,7 @@ const doneRun = async (asked: Alone, { runs, signal }: Call): Promise<HeldRun | 
   return null;
 };
 
-/** The worth of the picked sources behind the explanation, which is there whatever the run does (R18). */
+/** The worth of the picked sources behind the explanation, which is there whatever the run does. */
 const withWorth = async (
   asked: Alone,
   ready: Picked,

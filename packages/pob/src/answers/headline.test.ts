@@ -1,5 +1,5 @@
 // @layer unit
-// The headline on the corpus builds: damage by skill and kind, the pool that leads, max hits, the names of the tables, four whole texts (R14 to R16).
+// The headline on the corpus builds: damage by skill and kind, the pool that leads, max hits, the names of the tables, four whole texts.
 import { describe, expect, it } from 'vitest';
 import type { BuildFacts, Outputs, PobValue } from '../engine/protocol.ts';
 import { CORPUS, buildOf, corpusState, gem, group, mainSkill } from './answers.testkit.ts';

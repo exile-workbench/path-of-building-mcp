@@ -1,4 +1,4 @@
-// One row as the lines a model reads (S41 R13, R14, AC7): what breaks, what is lost, what is gained, why nothing moved, and what stands outside all of it.
+// One row as the lines a model reads: what breaks, what is lost, what is gained, why nothing moved, and what stands outside all of it.
 import { valueText } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import { movedText } from '../commands/moved.ts';
@@ -8,7 +8,7 @@ import { isShown } from './difference.ts';
 
 type Ends = Pick<Loss, 'what' | 'from' | 'to'>;
 
-/** Both ends and the difference (T2.2). `what` with "(%)" in it is a figure in percent. */
+/** Both ends and the difference. `what` with "(%)" in it is a figure in percent. */
 const endsText = ({ what, from, to }: Ends): string => {
   if (from === null) {
     return `${what}${behind(': now ', to === null ? '' : valueText(to))}`;
@@ -134,7 +134,7 @@ const unmeasuredLines = ({ name, status, reason }: UnmeasuredRow): readonly stri
   `${name}: ${status === 'refused' ? 'refused' : 'not measured'}, ${reason.message} (${reason.code})${behind('. ', reason.hint ?? '')}`,
 ];
 
-/** A row for the text of `try` and `change`. The caller cuts it to size between lines (T1.5). */
+/** A row for the text of `try` and `change`. The caller cuts it to size between lines. */
 export const rowLines = (row: Row): readonly string[] => {
   switch (row.status) {
     case 'measured':

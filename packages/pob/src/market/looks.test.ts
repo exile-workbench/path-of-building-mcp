@@ -1,4 +1,4 @@
-// @layer unit. S42 R14 to R18, AC2, AC8, AC9, AC25, AC27, AC46: the looks of one slot over the fake market, the real asker and the real measuring.
+// @layer unit. The looks of one slot over the fake market, the real asker and the real measuring.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { createSlotSearch } from './looks.ts';
@@ -30,7 +30,7 @@ describe('a first page above the cap', () => {
 
     const result = await looked(partsOf(world, { top: 10 }));
 
-    // Look 1 reads its 3 pages: a page all above the cap ends it not (R15, amendment of 19.12.2026).
+    // Look 1 reads its 3 pages: a page all above the cap ends it not.
     expect(callsOf(world)).toEqual([
       ...['sum floor 10 needs cap at 0', 'sum floor 10 needs cap at 10'],
       ...['sum floor 10 needs cap at 20', 'price floor 10 needs cap at 0'],
@@ -193,7 +193,7 @@ describe('the next page', () => {
   });
 
   it('of look 1 is asked for after a page with nothing within the cap, up to its 3 pages', async () => {
-    // S42 R15, amendment of 19.12.2026: a page all above the cap measured nothing, so it ends no look 1.
+    // A page all above the cap measured nothing, so it ends no look 1.
     const world = slotWorld();
     world.market.search.standing(({ offset = 0 }) =>
       page('dear', { total: 100, offset, divine: offset < 20 ? 9 : 1 }),

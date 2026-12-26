@@ -1,4 +1,4 @@
-// The price members PriceRun and PriceAnswer share (S1 R12, R13): status, basis, price, band, floor, spend, rates, listing rows.
+// The price members PriceRun and PriceAnswer share: status, basis, price, band, floor, spend, rates, listing rows.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { ChaosSchema, type Chaos, type Divine } from '../common/amounts.ts';
@@ -54,7 +54,7 @@ const bandRaw = z.strictObject({
 });
 export const BandSchema: z.ZodType<Band> = bandRaw satisfies SameType<Band, typeof bandRaw>;
 
-/** One identical stranger ask of a thin anchor (S4 R32, D-173): its own amount and currency, and in chaos. */
+/** One identical stranger ask of a thin anchor: its own amount and currency, and in chaos. */
 export type InfoAsk = {
   readonly chaos: Chaos;
   readonly amount: number;
@@ -68,8 +68,8 @@ const infoAskRaw = z.strictObject({
 });
 
 /**
- * A band the run holds as information only, with its reason (PriceRun `info`). On a thin anchor (D-173) the band is
- * the similar items' market (R31's relaxed band) and `asks` the identical stranger asks, cheapest first.
+ * A band the run holds as information only, with its reason (PriceRun `info`). On a thin anchor the band is
+ * the similar items' market (the relaxed band) and `asks` the identical stranger asks, cheapest first.
  */
 export type InfoBand = Band & {
   readonly reason: string;
@@ -150,14 +150,14 @@ export type Spend = {
 };
 
 const spendRaw = z.strictObject({
-  // S4's largest run: 10 identity searches, the held rolls' retry, 2 currency sweeps and one asked ahead in vain (S4 R11, R13, R48, R49).
+  // The largest run: 10 identity searches, the held rolls' retry, 2 currency sweeps and one asked ahead in vain.
   searches: z.int().min(0).max(14),
   fetches: z.int().min(0),
 });
 export const SpendSchema: z.ZodType<Spend> = spendRaw satisfies SameType<Spend, typeof spendRaw>;
 
 /**
- * Chaos per unit of the currencies the run converted through (R13). Member names are S8's. `exalted` is absent on a
+ * Chaos per unit of the currencies the run converted through. `exalted` is absent on a
  * PoE1 run whose pass has no exalted rate: PoE1 prices read none; a PoE2 run always holds it (rules.ts).
  */
 export type Rates = {
@@ -173,7 +173,7 @@ export const RatesSchema: z.ZodType<Rates> = ratesRaw satisfies SameType<Rates, 
 
 /**
  * Where the rates came from, as `page-price-item-poe2.json` records it: `archived` (an archived pass, `overviewId` its row)
- * or `held` (a pass still downloading, no `overviewId`). Member names are S8's. S37 R6, R9: `cx-digest` (GGG's hourly
+ * or `held` (a pass still downloading, no `overviewId`). `cx-digest` (GGG's hourly
  * exchange digest, `downloadedMs` the hour's end) or `trade-exchange` (live bulk-exchange offers) when poe.ninja has none.
  */
 export type RatesFrom = {
@@ -211,7 +211,7 @@ const uniqueCandidatesRaw = z.array(z.string()).min(1).max(20);
 export const UniqueCandidatesSchema: z.ZodType<readonly string[]> =
   uniqueCandidatesRaw satisfies SameType<readonly string[], typeof uniqueCandidatesRaw>;
 
-/** S4 R13: a line whose small whole roll the answering search asked for lower than the item has; `min` null = any roll. */
+/** A line whose small whole roll the answering search asked for lower than the item has; `min` null = any roll. */
 export type LowerRoll = { readonly text: string; readonly min: number | null };
 
 const lowerRollsRaw = z
@@ -230,7 +230,7 @@ export type ShownRange = {
 };
 
 /**
- * `asks`: a thin anchor's identical asks in the shown unit, cheapest first (D-173); `unit`, present with them only,
+ * `asks`: a thin anchor's identical asks in the shown unit, cheapest first; `unit`, present with them only,
  * the unit of `low` and `high` (the similar items' band), picked by its own low.
  */
 export type ShownInfo = ShownRange & {
@@ -239,18 +239,18 @@ export type ShownInfo = ShownRange & {
   readonly asks?: readonly number[];
 };
 
-/** The answer's numbers in the shown unit (PriceAnswer `shown`, computed by S4's showPrice). */
+/** The answer's numbers in the shown unit (PriceAnswer `shown`, computed by showPrice). */
 export type Shown = {
   readonly unit: ShownUnit;
   readonly price: number | null;
-  /** S21 R39: `price` is the smallest step shown, the real one lies under it. */
+  /** `price` is the smallest step shown, the real one lies under it. */
   readonly priceUnder?: true;
   readonly band: ShownRange | null;
   readonly info: ShownInfo | null;
   readonly stack?: { readonly size: number; readonly total: number };
-  /** S21 R6: the headline in the other unit, present when `price` is non-null and the value is at least 0.1 (Q8). */
+  /** The headline in the other unit, present when `price` is non-null and the value is at least 0.1. */
   readonly alt?: ShownAlt;
-  /** S21 R6: the market strip, present when the run's comparables are above 0; `asks` in `unit`. */
+  /** The market strip, present when the run's comparables are above 0; `asks` in `unit`. */
   readonly market?: ShownMarket;
 };
 
@@ -292,10 +292,10 @@ const shownRaw = z.strictObject({
 });
 export const ShownSchema: z.ZodType<Shown> = shownRaw satisfies SameType<Shown, typeof shownRaw>;
 
-/** S21 R8: a provisional price is Shown with `info` null, so every member of a progress frame is bounded. */
+/** A provisional price is Shown with `info` null, so every member of a progress frame is bounded. */
 export type ProvisionalShown = Omit<Shown, 'info'> & {
   readonly info: null;
-  /** S20 R33: what `shown` was made from, as an answer carries it, so the card converts both alike. */
+  /** What `shown` was made from, as an answer carries it, so the card converts both alike. */
   readonly chaos?: ProvisionalChaos;
 };
 type ProvisionalChaos = {
@@ -343,7 +343,7 @@ export const PriceListingSchema: z.ZodType<PriceListing> = priceListingRaw satis
 >;
 
 /**
- * The members PriceRun and PriceAnswer both hold, the subject of the R15 and R16 rules in rules.ts.
+ * The members PriceRun and PriceAnswer both hold, the subject of the rules in rules.ts.
  * `floor` is the answer's cut: a PriceRun floor carries more and still fits.
  */
 export type SharedPriceMembers = {

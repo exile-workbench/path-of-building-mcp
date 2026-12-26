@@ -1,4 +1,4 @@
-// The parts of an item as data that only an item holds (S41 "An item as data"): its sockets, its states, a weapon's own numbers.
+// The parts of an item as data that only an item holds: its sockets, its states, a weapon's own numbers.
 
 /** A PoE2 socket. `rune` is PoB's name of what is in it, null = empty. */
 export type RuneSocket = { readonly rune: string | null };

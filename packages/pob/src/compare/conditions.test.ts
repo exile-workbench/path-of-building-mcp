@@ -1,5 +1,5 @@
 // @layer unit
-// S41 AC23: a gain and the condition it stands behind, on the pairs of the corpus that gain something.
+// A gain and the condition it stands behind, on the pairs of the corpus that gain something.
 import { describe, expect, it } from 'vitest';
 import type { ConditionalLine } from '../engine/try-notes.ts';
 import { backFrom, triedCase } from './compare.testkit.ts';

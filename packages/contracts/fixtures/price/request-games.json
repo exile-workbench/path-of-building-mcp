@@ -1,5 +1,5 @@
 {
-  "comment": "S25 R10, AC6: POST /price bodies per game. `parse` holds the bodies PriceRequestSchema accepts, `violations` each refused body with the path its one issue names.",
+  "comment": "POST /price bodies per game. `parse` holds the bodies PriceRequestSchema accepts, `violations` each refused body with the path its one issue names.",
   "parse": {
     "poe2Exalted": { "game": "poe2", "itemText": "Item Class: Rings", "unit": "exalted" },
     "poe2Chaos": { "game": "poe2", "itemText": "Item Class: Rings", "unit": "chaos" },

@@ -1,4 +1,4 @@
-// @layer unit. S42 R8, AC31: what a query must not lose. The outputs carry PoB's names (`P2:Modules/CalcDefence.lua:948-969`).
+// @layer unit. What a query must not lose. The outputs carry PoB's names (`vendor/pob2/src/Modules/CalcDefence.lua:948-969`).
 import { describe, expect, it } from 'vitest';
 import type { Outputs, PobValue } from '../../engine/protocol.ts';
 import { needsOf, type MainSkillSide, type WornSide } from './needs.ts';

@@ -1,20 +1,20 @@
-# The four recorded pobb.in builds (S33 Task 1, R5)
+# The four recorded pobb.in builds
 
 provenance: copied on 09.12.2026 from the old extension's recorded fixtures, see apps/browser-ext/test/fixtures/golden/CAPTURE.md
 
-The source: `pts:` = the checkout of the old extension, which is not public. No request to pobb.in or any other site was made. The golden files in
+The source files are those of the predecessor of this extension, which is not public. The golden files in
 `../golden/` were captured from these four files.
 
 Each file has two lines: line 1 is the Path of Building share code (URL-safe base64, zlib), line 2 is a provenance
-line, because the extension's fixture rule (`packages/config/fitness/browser-ext.ts`, S32 R18) wants a source and a
+line, because the extension's fixture rule (`packages/config/fitness/browser-ext.ts`) wants a source and a
 date in every fixture file. A reader takes line 1 only.
 
-| File             | Source                                            | sha256 of the source = of line 1                                   | sha256 of line 1 when changed                                      | Line 1 changed                               |
-| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------- |
-| `build1.pob.txt` | `pts: test/fixtures/build.pob.txt` (46924 bytes)  | `f127f78a8b14e17a38e6bfb7f2dced37269215a1cee18e8fbaf4ebacbdbd29b4` | `ab755fe769d1f9b5a6fdd58409d7b6b43e8cd7e708ba6ce43f092b7301953e3a` | an account name replaced, re-encoded (below) |
-| `build2.pob.txt` | `pts: test/fixtures/build2.pob.txt` (83900 bytes) | `34c2ce5e3fae2634e8a8b14229f8b324b6c390703f6ebe8cfc84f7efd61dbb08` | -                                                                  | nothing: a byte copy                         |
-| `build3.pob.txt` | `pts: test/fixtures/build3.pob.txt` (50120 bytes) | `4b7ca140394b893b81dd706c4c6383f02a4b16f4c8b15c03c5960b6dcf5bac86` | -                                                                  | nothing: a byte copy                         |
-| `build4.pob.txt` | `pts: test/fixtures/build4.pob.txt` (11248 bytes) | `90ce8a445286ac5b27820d8515e71e3f2f30e6c982c21c1003f8cf38fdc0d836` | -                                                                  | nothing: a byte copy                         |
+| File             | Source                         | sha256 of the source = of line 1                                   | sha256 of line 1 when changed                                      | Line 1 changed                               |
+| ---------------- | ------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------- |
+| `build1.pob.txt` | `build.pob.txt` (46924 bytes)  | `f127f78a8b14e17a38e6bfb7f2dced37269215a1cee18e8fbaf4ebacbdbd29b4` | `ab755fe769d1f9b5a6fdd58409d7b6b43e8cd7e708ba6ce43f092b7301953e3a` | an account name replaced, re-encoded (below) |
+| `build2.pob.txt` | `build2.pob.txt` (83900 bytes) | `34c2ce5e3fae2634e8a8b14229f8b324b6c390703f6ebe8cfc84f7efd61dbb08` | -                                                                  | nothing: a byte copy                         |
+| `build3.pob.txt` | `build3.pob.txt` (50120 bytes) | `4b7ca140394b893b81dd706c4c6383f02a4b16f4c8b15c03c5960b6dcf5bac86` | -                                                                  | nothing: a byte copy                         |
+| `build4.pob.txt` | `build4.pob.txt` (11248 bytes) | `90ce8a445286ac5b27820d8515e71e3f2f30e6c982c21c1003f8cf38fdc0d836` | -                                                                  | nothing: a byte copy                         |
 
 ## The replacement in `build1.pob.txt`
 
@@ -32,9 +32,9 @@ Nothing outside `<Notes>` changed; the golden output captured from the original 
 PoB import hashes, not names) in builds 1-4, the `importLink` pobb.in ids of builds 1 and 2, and the public guide,
 video and wiki links in the notes. No build carries a character name.
 
-## The pobb.in build page (S33 Task 9, R1, AC1, A-S33-1)
+## The pobb.in build page
 
-provenance: recorded on the tenth of December 2026 from `https://pobb.in/7vZ0sp0OUsV-` (A-S33-1), one navigation, read
+provenance: recorded on the tenth of December 2026 from `https://pobb.in/7vZ0sp0OUsV-`, one navigation, read
 with `evaluate_script` in the separate automation Chrome (not the user's profile); nothing was clicked, typed or
 saved on the site, and `/raw` was not fetched.
 
@@ -61,14 +61,14 @@ Read live on 13.12.2026 in Playwright's headless Chromium (`https://pobb.in/c0Xi
 the gear in the same `div.inventory`, and each of their 11, 12 and 7 sockets opened the search of the jewel its `alt`
 names.
 
-What the recording shows (and the old selectors' fit):
+What the recording shows:
 
 - equipped items: `img.item.<slot class>` confirmed for `weapon1`, `helmet`, `body_armour`, `gloves`, `boots`,
   `amulet`, `ring1`, `ring2`, `belt`, `flask1`..`flask5` (flasks inside `div.flasks`); this build's set holds a
   two-handed weapon, so `weapon2`, swap weapons and abyss sockets were not on the page; no identity attribute but
   `data-hk` (a render key);
 - tree jewels: NONE on the page. The selected loadout ("Lvl 01-30") holds no jewel, and switching it would be a click;
-  `img.item.socket` and the socket order stay unconfirmed, and the tests add three sockets in the old shape by hand;
+  `img.item.socket` and the socket order stay unconfirmed, and the tests add three sockets by hand;
 - gems: every rendered gem row is a `div[data-gem-id]` (with `data-gem-level`, `data-gem-quality`, classes `truncate`,
   a colour class, `gem-middle` / `gem-last` for supports) inside one `div.columns-2xs`, 13 rows, one wrapper on the
   page; label rows (`div.truncate[title]`) sit between the groups. No tooltip copy was in the DOM at rest (it appears on

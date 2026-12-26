@@ -75,16 +75,16 @@ module.exports = {
     ),
     rule(
       'pricing-imports-contracts-and-config-only',
-      'packages/pricing imports only packages/contracts and packages/config (S4). Fix: take the data through deps from the module.',
+      'packages/pricing imports only packages/contracts and packages/config. Fix: take the data through deps from the module.',
       {
         from: { path: '^packages/pricing/' },
         to: { path: '^packages/', pathNot: '^packages/(pricing|contracts|config)/' },
       },
     ),
-    // S40: the pob package takes the clock, the files and the process start through deps.
+    // The pob package takes the clock, the files and the process start through deps.
     rule(
       'pob-imports-contracts-and-config-only',
-      'packages/pob imports only packages/contracts and packages/config (S40). Fix: take it through deps from the daemon module.',
+      'packages/pob imports only packages/contracts and packages/config. Fix: take it through deps from the daemon module.',
       {
         from: { path: '^packages/pob/' },
         to: { path: '^packages/', pathNot: '^packages/(pob|contracts|config)/' },
@@ -92,16 +92,16 @@ module.exports = {
     ),
     rule(
       'own-transport-only-through-barrel',
-      'A second transport sends past the bank: compose.ts builds the one of each host (S3 R24). Fix: import createOwnTransport from @exile-workbench/trade in compose.ts only.',
+      'A second transport sends past the bank: compose.ts builds the one of each host. Fix: import createOwnTransport from @exile-workbench/trade in compose.ts only.',
       {
         from: { pathNot: ['^packages/trade/src/index\\.ts$', '^packages/trade/src/http/'] },
         to: { path: '^packages/trade/src/http/(own|ninja)\\.ts$' },
       },
     ),
-    // S32 R1: the extension's source runs in the browser and bundles only contracts, WXT and its own files.
+    // The extension's source runs in the browser and bundles only contracts, WXT and its own files.
     rule(
       'browser-ext-imports-contracts-and-wxt-only',
-      'The browser extension imports only @exile-workbench/contracts, wxt and its own files (S32 R1). Fix: move the code into contracts or the extension, or take it from the worker by a message.',
+      'The browser extension imports only @exile-workbench/contracts, wxt and its own files. Fix: move the code into contracts or the extension, or take it from the worker by a message.',
       {
         from: { path: '^apps/browser-ext/src/', pathNot: '\\.test\\.ts$' },
         to: {
@@ -116,16 +116,16 @@ module.exports = {
     ),
     rule(
       'browser-ext-no-node-builtin',
-      'The browser extension runs in Chrome, where no Node built-in exists (S32 R1). Fix: use the web platform API.',
+      'The browser extension runs in Chrome, where no Node built-in exists. Fix: use the web platform API.',
       {
         from: { path: '^apps/browser-ext/src/', pathNot: '\\.test\\.ts$' },
         to: { dependencyTypes: ['core'] },
       },
     ),
-    // S24 R19, R22 (24.12.2026): the poll runs every 5 s while he plays, and one verbose tasklist took 5 to 28 s.
+    // The poll runs every 5 s while the user plays, and one verbose tasklist took 5 to 28 s.
     rule(
       'auto-switch-starts-no-process',
-      'The auto-switch poll starts no process, not even through a file it imports (S24 R22). Fix: read Windows in process (apps/overlay/src/adapters/open-windows.ts).',
+      'The auto-switch poll starts no process, not even through a file it imports. Fix: read Windows in process (apps/overlay/src/adapters/open-windows.ts).',
       {
         from: {
           path: '^apps/overlay/src/(main/game-choice/auto-switch|adapters/open-windows)\\.ts$',
@@ -137,16 +137,7 @@ module.exports = {
       from: { pathNot: '^packages/store/' },
       to: { path: '(^|/)node_modules/(kysely|better-sqlite3)/|^(node:)?sqlite$' },
     }),
-    // S11 R3: the PostgreSQL driver only behind the export tool's PG port. `^pg$` catches an import pnpm leaves unresolved outside tools/export-pg.
-    rule(
-      'pg-only-in-export-pg',
-      'The PostgreSQL driver lives in tools/export-pg/src/pg only. Fix: go through its PG port.',
-      {
-        from: { pathNot: '^tools/export-pg/src/pg/' },
-        to: { path: '(^|/)node_modules/(pg|pg-[a-z-]+|pgpass)/|^pg$' },
-      },
-    ),
-    // S18 R28: DuckDB only behind the store's open.ts folder, the grading code only in the grading child, and no network there.
+    // DuckDB only behind the store's open.ts folder, the grading code only in the grading child, and no network there.
     // `^@duckdb/node-api$` and `^@exile-workbench/store/duckdb$` catch an import left unresolved (the fitness fixtures).
     rule(
       'duckdb-only-in-store-duckdb',
@@ -160,7 +151,7 @@ module.exports = {
       'grading-store-only-in-grading-worker',
       'The DuckDB and Parquet store code runs only in the grading child, never on a live path. Fix: import @exile-workbench/store/duckdb from apps/daemon/src/modules/grading/worker only.',
       {
-        // R28: the store's own grading folders reach each other, never its barrel src/index.ts.
+        // The store's own grading folders reach each other, never its barrel src/index.ts.
         from: {
           pathNot: [
             '^apps/daemon/src/modules/grading/worker/',
@@ -172,7 +163,7 @@ module.exports = {
     ),
     rule(
       'grading-no-network',
-      'Grading sends no request (S18 CR9). Fix: read the archive and the snapshot only.',
+      'Grading sends no request. Fix: read the archive and the snapshot only.',
       {
         from: {
           path: '^(apps/daemon/src/modules/grading/|packages/store/src/(duckdb|parquet)/|packages/pricing/src/grading/)',
@@ -196,7 +187,7 @@ module.exports = {
         to: { path: '(^|/)node_modules/kysely/' },
       },
     ),
-    // S12b AC25 (E5): market-watch reads another module's rows through that module's API, never its store folder.
+    // market-watch reads another module's rows through that module's API, never its store folder.
     rule(
       'store-folder-own-module',
       'The market-watch store folder reads no other module store folder. Fix: take the rows through that module store API in the daemon.',
@@ -275,8 +266,8 @@ module.exports = {
     // it), its own imports are not followed. Anchored, so a dependency's node_modules/<pkg>/dist/ stays.
     doNotFollow: { path: ['node_modules', '^(apps|packages)/[^/]+/dist/'] },
     // The fitness tests' planted trees break rules on purpose. They are cruised on their own.
-    // vendor/ and .build/ are the upstream trees and their patched copies, apps/overlay/dist/ their build (S6 R1).
-    // apps/daemon/hub/dist/ is the Hub's Vite build (S14 R29), which the vitest globalSetup's daemon build writes:
+    // vendor/ and .build/ are the upstream trees and their patched copies, apps/overlay/dist/ their build.
+    // apps/daemon/hub/dist/ is the Hub's Vite build, which the vitest globalSetup's daemon build writes:
     // its code-split chunks import each other by relative path, generated output with no source rule to judge.
     // .git/ and native/target/ (git's store, cargo's build) hold no TS or JS: walking them in a main checkout only costs time.
     exclude: {
@@ -284,11 +275,11 @@ module.exports = {
         '^packages/config/fitness/fixtures/',
         '^vendor/',
         '^\\.build/',
-        // S23 R4: the APT bundle's own patched copy of vendor/apt, an upstream tree like vendor/.
+        // The APT bundle's own patched copy of vendor/apt, an upstream tree like vendor/.
         '^packages/game-data/generated/',
         '^apps/overlay/dist/',
         '^apps/daemon/hub/dist/',
-        // WXT's build output and generated types (S32 R5): the gate's parallel extension build deletes and rewrites
+        // WXT's build output and generated types: the gate's parallel extension build deletes and rewrites
         // them while the cruise walks the tree, so a walk that reads them answers ENOENT (did-not-run).
         '^apps/browser-ext/\\.output/',
         '^apps/browser-ext/\\.wxt/',

@@ -1,4 +1,4 @@
-// Where passive points go (S45 R1 to R5, R8, D-S45-1 to 5): `planOf` spends `points` greedily or takes the path `to` one passive, with a respec only when `swap` asks for one, and measures the plan once as one state against the build as it was. The data of S45 "outputs"; the command's held run calls it.
+// Where passive points go: `planOf` spends `points` greedily or takes the path `to` one passive, with a respec only when `swap` asks for one, and measures the plan once as one state against the build as it was. The command's held run calls it.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -21,7 +21,7 @@ export type PlanAsked = {
   readonly points?: number;
   /** Reach this passive, by its name or id. */
   readonly to?: PassiveWord;
-  /** How many points may be given back, 0 to 15. Absent = 0 (D4). */
+  /** How many points may be given back, 0 to 15. Absent = 0. */
   readonly swap?: number;
   readonly by?: By;
   readonly weaponSet?: 1 | 2;
@@ -34,19 +34,19 @@ export type PlanContext = {
   readonly call: Call;
   /** The held build as it was: every whole measurement stands on it. */
   readonly build: PobBuild;
-  /** The points the character spends where the build records them (S45 R6). Absent = PoB's estimate alone. */
+  /** The points the character spends where the build records them. Absent = PoB's estimate alone. */
   readonly spends?: number;
-  /** A step done, for the held run (S41 `startRun`'s `step`). */
+  /** A step done, for the held run (`startRun`'s `step`). */
   readonly step?: (text: string) => void;
 };
 
-/** The points of a plan (R5). Counts, never a measurement. */
+/** The points of a plan. Counts, never a measurement. */
 export type PlanPoints = {
   /** The points the plan's steps or path take. */
   readonly spent: number;
   /** What the character has after the plan as PoB's row reads it, below 0 = over. Null when no row told it. */
   readonly left: number | null;
-  /** What `left` rests on (D-S45-4). */
+  /** What `left` rests on. */
   readonly restsOn:
     { readonly kind: 'estimate' } | { readonly kind: 'spends'; readonly spends: number };
 };

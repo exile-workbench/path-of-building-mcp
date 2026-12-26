@@ -1,4 +1,4 @@
-// The command `rank` (S41 R7, R20 to R25): many candidates or a list by name, each measured by itself on one base and put in order. The work is a held run, so a list of minutes outlives the call that asked for it.
+// The command `rank`: many candidates or a list by name, each measured by itself on one base and put in order. The work is a held run, so a list of minutes outlives the call that asked for it.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -25,8 +25,8 @@ import { skipGuideArgument } from './measured-answer.ts';
 import { changesOf, rankText } from './rank-text.ts';
 import type { RankEnd, RankHead } from './rank-text.ts';
 
-const LIMIT_MS = 900_000; // R25
-const MAX_CANDIDATES = 1500; // R20
+const LIMIT_MS = 900_000;
+const MAX_CANDIDATES = 1500;
 
 type Asked = {
   readonly what: readonly AskedCandidate[] | AskedList;

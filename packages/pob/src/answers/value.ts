@@ -1,7 +1,7 @@
-// What PoB answered for one name, in words a reader cannot mistake (S40 R14, T1.2, T11), and such a value with its label.
+// What PoB answered for one name, in words a reader cannot mistake, and such a value with its label.
 import type { Outputs, PobValue } from '../engine/protocol.ts';
 
-/** R14's five. The words are the same in the text and in the data, so JSON never meets an Infinity or a null. */
+/** The five. The words are the same in the text and in the data, so JSON never meets an Infinity or a null. */
 export type AnswerValue =
   | { readonly kind: 'computed'; readonly value: PobValue }
   | { readonly kind: 'infinite' }
@@ -50,7 +50,7 @@ const roundingOf = (size: number): Intl.NumberFormatOptions => {
   return size < SMALL_BELOW ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 2 };
 };
 
-/** Rounded for reading only (T11.3). A figure that is not 0 never reads 0. */
+/** Rounded for reading only. A figure that is not 0 never reads 0. */
 export const numberText = (value: number): string =>
   value === 0 ? '0' : new Intl.NumberFormat('en-US', roundingOf(Math.abs(value))).format(value);
 
@@ -111,7 +111,7 @@ export type HeadlineCost = HeadlineCell & {
   readonly against?: { readonly name: string; readonly words: string; readonly pays: boolean };
 };
 
-/** What the headline of one game shows beside the parts both games have (R16). */
+/** What the headline of one game shows beside the parts both games have. */
 export type HeadlineTable = {
   /** Over `layers` and `always`. */
   readonly title: string;

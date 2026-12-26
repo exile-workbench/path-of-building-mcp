@@ -1,4 +1,4 @@
-// ItemSummary and itemSummaryOf (S15b R2): the label, dim type line and mod lines the Sell screens show for a trade2 item, read from an unknown value without throwing.
+// ItemSummary and itemSummaryOf: the label, dim type line and mod lines the Sell screens show for a trade2 item, read from an unknown value without throwing.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

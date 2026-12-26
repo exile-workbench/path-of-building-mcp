@@ -1,4 +1,4 @@
-// @layer unit. S40 R9, R9a, R9b, R12, AC4, AC5, AC41, AC44: what is refused before PoB sees a build, a file by its path before any disk call, and whether the file changed since.
+// @layer unit. What is refused before PoB sees a build, a file by its path before any disk call, and whether the file changed since.
 import { deflateSync, inflateSync } from 'node:zlib';
 import { readFixture } from '@exile-workbench/config/testing';
 import type { Result } from '@exile-workbench/contracts';

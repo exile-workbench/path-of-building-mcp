@@ -1,18 +1,13 @@
-# Source of the PoE1 listing rows (S28 R4a)
+# Source of the PoE1 listing rows
 
-Captured on 30.11.2026 (about 17:00 to 17:40 UTC) by one run through the Exile Workbench daemon's `/trade/search` and
-`/trade/fetch` routes (so through the bank), league `Covens`, the game closed: one search per class and rarity, one fetch of up
-to 10 rows each, 676 distinct rows in 68 files. The classes `card`, `currency.fragment`, `currency.scarab`, `sentinel`,
-`memoryline`, `split` and `flask` rare answered empty or were refused. The capture stays private; the rows below are cut out
-of it, one per class of outcome.
+Rows of the trade site's fetch answers recorded on 30.11.2026 in the league `Covens`, one per class of outcome out of 676.
 
-A row's `item.extended.text` is base64 of the PLAIN copy (no `{ ... }` header in any of the 676), and its mod objects carry
+A row's `item.extended.text` is base64 of the PLAIN copy (no `{ ... }` header), and its mod objects carry
 the affix name, tier letter, level and roll ranges. No Ctrl+Alt+C copy of these items exists: the rebuilt headers are checked
 against PoB1's tables (`data/poe1/mod-affixes.json`) and by the round trip, not against the game.
 
-Rows marked 13.12.2026: cut out of 120 rows (ten each of 12 classes) taken the same way from the same league, trimmed at the capture to
-the id, the price and the item, so no seller was in them; `original sha256` is of that trimmed row, and the account and stash tab
-names are written by the scrub's form.
+Rows marked 13.12.2026 were trimmed at the capture to the id, the price and the item: `original sha256` is of that trimmed row,
+and the account and stash tab names are written by the scrub's form.
 
 ## Scrub
 

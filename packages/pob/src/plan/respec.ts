@@ -1,4 +1,4 @@
-// The respec of a plan (S45 R8, D-S45-5): each allocated passive that is not an ascendancy passive taken out with what hangs on it (S41's `remove`), the least loss per point first, while their points fit in `swap`; a removal that breaks something is skipped and said.
+// The respec of a plan: each allocated passive that is not an ascendancy passive taken out with what hangs on it (`remove`), the least loss per point first, while their points fit in `swap`; a removal that breaks something is skipped and said.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { measure } from '../commands/ask-engine.ts';
@@ -10,7 +10,7 @@ import type { By } from '../measure/score.ts';
 import { rowsOn, stateAfter } from './steps.ts';
 import type { State } from './steps.ts';
 
-/** PoB's starts are no points (R6), nor is what a quest gave. */
+/** PoB's starts are no points, nor is what a quest gave. */
 const NO_POINT = ['ClassStart', 'AscendClassStart'] as const;
 
 type Removal = {

@@ -1,4 +1,4 @@
-// BankIdentitiesAnswer (S27 R12): the strict answer of GET /bank/identities, the local modules' rows and each bank identity with its last verdict and its own BankStatus.
+// BankIdentitiesAnswer: the strict answer of GET /bank/identities, the local modules' rows and each bank identity with its last verdict and its own BankStatus.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { BankStatusSchema, type BankStatus } from './status.ts';

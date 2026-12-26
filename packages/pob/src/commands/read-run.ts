@@ -1,4 +1,4 @@
-// The command `run` (S41 R24, R26): a held run read again by its id, in the words of the command that started it, or ended for all who read it.
+// The command `run`: a held run read again by its id, in the words of the command that started it, or ended for all who read it.
 import { z } from 'zod';
 import { checkConfigText } from './check-config-text.ts';
 import { compareText } from './compare-text.ts';

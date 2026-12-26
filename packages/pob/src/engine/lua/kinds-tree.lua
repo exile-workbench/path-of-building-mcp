@@ -1,4 +1,4 @@
--- The kind `passive` (S41 R10, R11): a passive is taken with one fixed path or given back with all that hangs on it.
+-- The kind `passive`: a passive is taken with one fixed path or given back with all that hangs on it.
 -- The path is found here and not taken from PoB: among paths of one length PoB keeps the one `pairs` came to first.
 local changes = require("ew.changes")
 local refuse = changes.refuse
@@ -25,7 +25,7 @@ local function nodeOf(id)
 	return node
 end
 
--- Keystones, jewel sockets and ascendancy passives count for both weapon sets (P2:Classes/PassiveSpec.lua:1139), a
+-- Keystones, jewel sockets and ascendancy passives count for both weapon sets (vendor/pob2/src/Classes/PassiveSpec.lua:1139), a
 -- quest reward does in the game.
 local function isGlobal(node)
 	return (node.ascendancyName or node.isQuestReward or node.type == "Keystone" or node.type == "Socket" or node.containJewelSocket) and true or false
@@ -48,7 +48,7 @@ end
 -- change from one weapon set to both, then the fewest steps.
 local POINT, PROMOTED, HELD = 1000000, 1000, 1
 
--- Nil where this way may not go (P2:Classes/PassiveSpec.lua:984-1000, :1050, :1075-1093).
+-- Nil where this way may not go (vendor/pob2/src/Classes/PassiveSpec.lua:984-1000, :1050, :1075-1093).
 local function weightOf(node, way)
 	if node.isFreeAllocate then
 		return nil
@@ -81,7 +81,7 @@ local function lockedBy(node)
 	end
 end
 
--- PoB's rule of a step (P1:Classes/PassiveSpec.lua:1683-1690, P2: :1567-1569). Only a root has the cost 0.
+-- PoB's rule of a step (vendor/pob1/src/Classes/PassiveSpec.lua:1683-1690, pob2 :1567-1569). Only a root has the cost 0.
 local function canStep(from, to, way)
 	return from.type ~= "Mastery"
 		and to.type ~= "ClassStart"
@@ -125,7 +125,7 @@ function tree.pointsTo(node, way)
 	return way.cost[node] and math.floor(way.cost[node] / POINT)
 end
 
--- The neighbour one step nearer, of several the one with the lowest id (S41 R10).
+-- The neighbour one step nearer, of several the one with the lowest id.
 local function nearer(node, way)
 	local before, best = way.cost[node] - weightOf(node, way), nil
 	for _, from in ipairs(node.linked) do
@@ -147,7 +147,7 @@ local function noWay(node)
 	refuse("does-not-fit", "PoB finds no path to " .. nameOf(node))
 end
 
--- The passives to take from the tree on, the target last. A quest reward stands alone and takes no path (P2:Classes/PassiveSpec.lua:2258).
+-- The passives to take from the tree on, the target last. A quest reward stands alone and takes no path (vendor/pob2/src/Classes/PassiveSpec.lua:2258).
 local function pathTo(target, way)
 	if (isLeapt(target) or target.isQuestReward) and target.path then
 		return { target }
@@ -168,7 +168,7 @@ local function pathTo(target, way)
 	return path
 end
 
--- The attribute most passives of the build give, of equals the first of Strength, Dexterity, Intelligence (S41 R11).
+-- The attribute most passives of the build give, of equals the first of Strength, Dexterity, Intelligence.
 local function usualAttribute()
 	local count = { str = 0, dex = 0, int = 0 }
 	for _, node in pairs(build.spec.allocNodes) do
@@ -220,7 +220,7 @@ local function choiceOf(node, asked)
 	return pickNamed(optionsOf(node), asked == nil and node.alloc and held and held.variantEffectId or asked, node, "choice").name
 end
 
--- PoB's window does not offer an effect another mastery holds (P1:Classes/TreeTab.lua:1041). Set by hand it would count twice.
+-- PoB's window does not offer an effect another mastery holds (vendor/pob1/src/Classes/TreeTab.lua:1041). Set by hand it would count twice.
 local function checkIsFree(node, effect)
 	for id, held in pairs(build.spec.masterySelections) do
 		if held == effect.id and id ~= node.id and build.spec.allocNodes[id] then
@@ -246,7 +246,7 @@ local function effectOf(node, asked)
 	return effectNamed(node, asked)
 end
 
--- Which passives PoB opens its window for (P1:Classes/PassiveTreeView.lua:528-533).
+-- Which passives PoB opens its window for (vendor/pob1/src/Classes/PassiveTreeView.lua:528-533).
 local function takesTattoo(treeNode)
 	local line = treeNode.sd[1] or ""
 	return treeNode.type == "Keystone"
@@ -254,7 +254,7 @@ local function takesTattoo(treeNode)
 		or treeNode.type == "Notable" and (line:match("%+30 to Dexterity") or line:match("%+30 to Strength") or line:match("%+30 to Intelligence"))
 end
 
--- And which tattoos that window offers (P1:Classes/TreeTab.lua:868-875).
+-- And which tattoos that window offers (vendor/pob1/src/Classes/TreeTab.lua:868-875).
 local function fitsTattoo(tattoo, treeNode, links)
 	local kind = tattoo.targetType
 	local isFor = treeNode.dn:match((kind:gsub("^Small ", "")))
@@ -488,12 +488,12 @@ function tree.actOf(level)
 	return act
 end
 
--- PoB's own limit of an ascendancy (P1:Modules/Build.lua:1070, P2: :1038).
+-- PoB's own limit of an ascendancy (vendor/pob1/src/Modules/Build.lua:1070, pob2 :1038).
 local ASCENDANCY_POINTS = 8
 
--- PoB's estimate of the level turned round (P1:Modules/Build.lua:1066-1077, P2: :1025-1060): the points a character of
+-- PoB's estimate of the level turned round (vendor/pob1/src/Modules/Build.lua:1066-1077, pob2 :1025-1060): the points a character of
 -- this level has, its quests done, less the spent ones. `atLeast` (PointsAtLeast of protocol.ts) is what a character
--- spent at its import: it has never fewer points than those, whatever the estimate says (S45 D-S45-4).
+-- spent at its import: it has never fewer points than those, whatever the estimate says.
 local function pointsSpare(target, weaponSet, atLeast)
 	local spec, output = build.spec, build.calcsTab.mainOutput
 	local used, ascendancy, secondary, _, set1, set2, set3 = spec:CountAllocNodes()

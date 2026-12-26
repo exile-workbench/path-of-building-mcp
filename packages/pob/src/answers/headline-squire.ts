@@ -1,4 +1,4 @@
-// The Squire's section of the headline (S40 R16a): his damage and his pool, apart from the character's.
+// The Squire's section of the headline: his damage and his pool, apart from the character's.
 import type { BuildFacts, Outputs } from '../engine/protocol.ts';
 import type { SquireFacts } from '../engine/squire-facts.ts';
 import { isMainSquire, squireDamageRows } from './damage.ts';

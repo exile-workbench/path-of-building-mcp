@@ -1,4 +1,4 @@
-// @layer unit. S42 R18, R19, R21, AC45: `upgrades` for a whole build over the fake market: which slots, in which order, how deep, and both lists.
+// @layer unit. `upgrades` for a whole build over the fake market: which slots, in which order, how deep, and both lists.
 import type { AgentItemFiltersAnswer } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { RunEnd } from '../runs/runs.ts';
@@ -168,7 +168,7 @@ describe('a whole build', () => {
   });
 });
 
-// S42 R9 (amended 19.12.2026): each slot reads the must lines on its own base, and one that cannot refuses that slot.
+// Each slot reads the must lines on its own base, and one that cannot refuses that slot.
 describe('a whole build with a must line', () => {
   const life = '+60 to maximum Life';
   const filters = [{ id: 'explicit.stat_3299347043', value: { min: 60 } }];

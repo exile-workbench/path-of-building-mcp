@@ -1,4 +1,4 @@
-// @layer unit. S40 SC1, AC8, AC44, R21a: what `load` says and leaves out, what it refuses before PoB and after it, a stage taken with the load.
+// @layer unit. What `load` says and leaves out, what it refuses before PoB and after it, a stage taken with the load.
 import { deflateSync } from 'node:zlib';
 import { parseJson } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';

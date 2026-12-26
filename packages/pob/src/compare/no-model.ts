@@ -1,4 +1,4 @@
-// Lines with which PoB's answer is not the game's (S41 R16, T4.3), as data per game: effects it has no model for, and lines that look unread and are not.
+// Lines with which PoB's answer is not the game's, as data per game: effects it has no model for, and lines that look unread and are not.
 import type { Game } from '@exile-workbench/contracts';
 import { OVERKILL } from '../answers/not-counted.ts';
 
@@ -55,7 +55,7 @@ type HandledLine = Pick<UnmodelledEffect, 'pattern' | 'example'> & {
 };
 
 const SHARED_HANDLED = [
-  // Though the line itself reads as unknown (E11).
+  // Though the line itself reads as unknown.
   {
     pattern: /^reflects opposite ring\b/i,
     example: 'Reflects opposite Ring',

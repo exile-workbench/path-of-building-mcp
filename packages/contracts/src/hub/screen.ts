@@ -1,4 +1,4 @@
-// HubScreen (S14 HS1, R8): a screen a module registers for the Hub's nav, and GET /hub/screens' answer.
+// HubScreen: a screen a module registers for the Hub's nav, and GET /hub/screens' answer.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

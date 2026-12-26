@@ -1,4 +1,4 @@
-// How the commands keep the lines of builds (S43 R10, R11): each new build joins its line, each named one counts as used. A line that cannot be kept stops no command: it is logged, and a command that needs the line says so itself.
+// How the commands keep the lines of builds: each new build joins its line, each named one counts as used. A line that cannot be kept stops no command: it is logged, and a command that needs the line says so itself.
 import type { BuildSource, PobBuild } from '../builds/build.ts';
 import { reasonOf } from '../files/json-file.ts';
 import type { JoinedBy } from '../lines/earlier.ts';
@@ -7,7 +7,7 @@ import type { LineBuild, LineStore } from '../lines/line-store.ts';
 type Joined = Awaited<ReturnType<LineStore['join']>>;
 
 export type History = {
-  /** A build came in this way. Its own `source` can be an older one: the first is kept (S40 R8). */
+  /** A build came in this way. Its own `source` can be an older one: the first is kept. */
   readonly joined: (build: PobBuild, source: BuildSource) => Promise<void>;
   /** A command named this build. */
   readonly named: (build: PobBuild) => Promise<void>;

@@ -1,4 +1,4 @@
-// The order of measured rows and the table they make (S41 R21, T7.4): it follows from the rows alone, never from the order they came in.
+// The order of measured rows and the table they make: it follows from the rows alone, never from the order they came in.
 import { numberText, valueText } from '../answers/value.ts';
 import { ordinal } from '../builds/build-id.ts';
 import { firstOf } from '../commands/words.ts';
@@ -83,7 +83,7 @@ const sameNumber = (a: Placed, b: Placed): boolean => {
 };
 
 /**
- * The rows in the order of R21: what breaks nothing, what breaks something, each by the score before rounding and by
+ * The rows in their order: what breaks nothing, what breaks something, each by the score before rounding and by
  * name where two print the same; then what has no rank. `per: 'point'` = by the score per passive point.
  */
 export const orderRows = (
@@ -159,7 +159,7 @@ export const columnText = ({ label, from, to, relative, baseIsZero }: Column): s
   return baseIsZero ? `${ends} (no share of a base of 0)` : ends;
 };
 
-// What breaks stands before every number that rose (T12.1).
+// What breaks stands before every number that rose.
 const breaksText = ({ losses }: MeasuredRow): readonly string[] =>
   losses
     .filter(({ breaks }) => breaks)

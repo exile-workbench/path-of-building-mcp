@@ -1,4 +1,4 @@
-// @layer unit. S42 R23, R32, R33, R40, AC14, AC20: prices by name at no search, what each match is worth, and the price of an anoint.
+// @layer unit. Prices by name at no search, what each match is worth, and the price of an anoint.
 import { AgentNinjaPricesAnswerSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { refusal, type FakeMarket } from '../market.testkit.ts';

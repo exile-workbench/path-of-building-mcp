@@ -1,9 +1,9 @@
-// A held build, an immutable snapshot with an id (S40 R8, R11, D-S40-3), and the versions a PoB serves (R9).
+// A held build, an immutable snapshot with an id, and the versions a PoB serves.
 import type { AgentBuildSiteAnswer, Game } from '@exile-workbench/contracts';
 import type { Change, Lost, Outputs } from '../engine/protocol.ts';
 import type { PointsAtLeast } from '../import/points.ts';
 
-/** What one PoB checkout is and which files it takes, read once at the start (R2, R9). */
+/** What one PoB checkout is and which files it takes, read once at the start. */
 export type PobVersions = {
   readonly game: Game;
   readonly pobVersion: string;
@@ -15,7 +15,7 @@ export type PobVersions = {
   readonly treeVersions: readonly string[];
 };
 
-/** Where a build came from. A changed build names its parent, which stays as it was (R11). */
+/** Where a build came from. A changed build names its parent, which stays as it was. */
 export type BuildSource =
   /** An absolute path, as the caller gave it. */
   | { readonly kind: 'file'; readonly path: string }
@@ -23,7 +23,7 @@ export type BuildSource =
   | { readonly kind: 'xml' }
   | { readonly kind: 'change'; readonly parent: string; readonly changes: readonly Change[] }
   /**
-   * A character, from GGG's JSON. Its name stands nowhere here (S43 R6). `given` = the caller brought the JSON, so it can be
+   * A character, from GGG's JSON. Its name stands nowhere here. `given` = the caller brought the JSON, so it can be
    * anybody's; absent = his account gave it, or it was imported before 24.12.2026.
    */
   | { readonly kind: 'import'; readonly given?: 'json' }
@@ -32,7 +32,7 @@ export type BuildSource =
   /** A build of the daemon's ladder archive, as of the row's date. */
   | { readonly kind: 'ladder'; readonly asOf: string };
 
-/** The file as it was at the load: another size or time later means it changed on disk (R12). */
+/** The file as it was at the load: another size or time later means it changed on disk. */
 export type FileStamp = { readonly sizeBytes: number; readonly modifiedAtMs: number };
 
 /** Whether a file is still the one that was read or written. */
@@ -45,21 +45,21 @@ export type FileState =
 
 /** The file a build came from, through its parents too, and the files it was saved to. */
 export type FileNote = FileState & {
-  /** The files whose last save was of this build and that hold something else now, or cannot be read (S43 R31). Absent = none. */
+  /** The files whose last save was of this build and that hold something else now, or cannot be read. Absent = none. */
   readonly saved?: readonly Exclude<
     FileState,
     { readonly state: 'no-file' | 'same' | 'parent-gone' }
   >[];
 };
 
-/** The outputs of a build's first measurement, and the checkout that gave them (S41 R3). */
+/** The outputs of a build's first measurement, and the checkout that gave them. */
 export type MeasuredOutputs = {
   /** The full hash of PoB's checkout, `PobVersions.commit`. */
   readonly pin: string;
   readonly outputs: Outputs;
 };
 
-/** An item an ancestor of the build named and PoB did not take: PoB's save drops it, so the build's own text says nothing of it (R11a). */
+/** An item an ancestor of the build named and PoB did not take: PoB's save drops it, so the build's own text says nothing of it. */
 export type LostSince = Lost['items'][number] & {
   /** The item set it stood in, the passive tree for a jewel of the tree, by PoB's id. */
   readonly set: number;
@@ -68,7 +68,7 @@ export type LostSince = Lost['items'][number] & {
 };
 
 export type PobBuild = {
-  /** `b` and the first 12 hex digits of the SHA-256 over the canonical form of `xml` (R8). */
+  /** `b` and the first 12 hex digits of the SHA-256 over the canonical form of `xml`. */
   readonly id: string;
   readonly game: Game;
   /** What a list shows, kept byte for byte. PoB never gets it. */
@@ -86,8 +86,8 @@ export type PobBuild = {
   readonly measured: MeasuredOutputs | null;
   /** Absent = nothing is known to be lost. */
   readonly lost?: readonly LostSince[];
-  /** The daemon imported this character by itself, or made this build of such an import (S40 R31): the next one takes its place. */
+  /** The daemon imported this character by itself, or made this build of such an import: the next one takes its place. */
   readonly auto?: true;
-  /** A character's build and those made of it by a change: the points it spent at the import (S45 R6). Absent for any other. */
+  /** A character's build and those made of it by a change: the points it spent at the import. Absent for any other. */
   readonly pointsAtLeast?: PointsAtLeast;
 };

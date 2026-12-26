@@ -1,4 +1,4 @@
-// The kinds of a change that are resolved and proven here (registered handlers, S40 R21, R21a): one row a kind, how it becomes the engine's change, and how the result proves it. The kinds of S41 are made whole and proven by the engine, so `change.ts` has them of there.
+// The kinds of a change that are resolved and proven here (registered handlers): one row a kind, how it becomes the engine's change, and how the result proves it. The other kinds are made whole and proven by the engine, so `change.ts` has them of there.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { plainText, valueOf, valueText } from '../answers/value.ts';
@@ -26,7 +26,7 @@ export type ResolvedChange = {
   readonly label: string;
   /** What stood there before, null when that says nothing. */
   readonly was: string | null;
-  /** Null when the measured build holds the change, else what it holds instead (T5.2). */
+  /** Null when the measured build holds the change, else what it holds instead. */
   readonly missing: (facts: BuildFacts) => string | null;
 };
 

@@ -1,4 +1,4 @@
--- Writes a Lua value as bytes that keep its kind: infinity, not-a-number, booleans and nothing stay what they are (S40 T11.1).
+-- Writes a Lua value as bytes that keep its kind: infinity, not-a-number, booleans and nothing stay what they are.
 -- The reader is decode.ts. The marks: s<bytes>:text, r<bytes>:text that may hold broken UTF-8, n<number>;, T, F, Z (null),
 -- [<count>: a list, {<count>: a record, M<count>: a map. A record and a map hold key, value pairs in the order of their keys.
 local encode = { }

@@ -1,4 +1,4 @@
-// The steps of a formula as a reader needs them (S44 R21): one line for what the data holds in many. All of it goes by the form of the steps, never by their names: a factor of 1, a step that only passes a number on, the half of a least and a most, a step made like an earlier one.
+// The steps of a formula as a reader needs them: one line for what the data holds in many. All of it goes by the form of the steps, never by their names: a factor of 1, a step that only passes a number on, the half of a least and a most, a step made like an earlier one.
 import type { RowNumber } from '../measure/row.ts';
 import { isSameFigure } from './difference.ts';
 import type { ExplainedStep, ExplainedTerm } from './explanation.ts';

@@ -1,4 +1,4 @@
-// @layer unit. S42 R18 to R21: what ends the looks of a slot early (a long wait, an engine that fails, a plan with no query, a cancel at each call), and their halves as a whole build takes them.
+// @layer unit. What ends the looks of a slot early (a long wait, an engine that fails, a plan with no query, a cancel at each call), and their halves as a whole build takes them.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { RunEnd } from '../runs/runs.ts';

@@ -1,4 +1,4 @@
-// The part of a source (S44 R10, D-S44-4): the formula calculated once more without all its lines. Calculated, never called a worth: that one is measured.
+// The part of a source: the formula calculated once more without all its lines. Calculated, never called a worth: that one is measured.
 import type { ReadLine } from '../engine/explain-request.ts';
 import type { SourcePart, SourceWithLines } from './explanation.ts';
 import { evaluate, groupsOf } from './formula.ts';

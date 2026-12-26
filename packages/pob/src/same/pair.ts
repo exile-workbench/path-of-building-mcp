@@ -1,4 +1,4 @@
-// Which skill groups of two builds belong together: by the active skill, never by position (S43 R36, SC9.2).
+// Which skill groups of two builds belong together: by the active skill, never by position.
 
 /** What pairing needs of a group. */
 export type PairedGroup = {

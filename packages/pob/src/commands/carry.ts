@@ -1,4 +1,4 @@
-// The command `carry` (S43 R12, R13): a held build with the config, main skill, weapon sets, flasks and skill choices of an earlier one, as a new build beside both.
+// The command `carry`: a held build with the config, main skill, weapon sets, flasks and skill choices of an earlier one, as a new build beside both.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

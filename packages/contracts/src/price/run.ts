@@ -1,4 +1,4 @@
-// PriceRun (S1 R12): S4's whole result and S5's stored row, strict, version 1, with the R15 and R16 rules applied.
+// PriceRun: the whole result and the stored row, strict, version 1, with the shared rules applied.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { ChaosSchema, DivineSchema, type Chaos, type Divine } from '../common/amounts.ts';
@@ -68,7 +68,7 @@ export type CountOracle = {
   readonly spent?: number;
 };
 
-/** S13 R35: the count oracle's vote over its fetched page (the spec's `CountOracleObservation` is `CountOracle | CountVote`). */
+/** The count oracle's vote over its fetched page. */
 export type CountVote = {
   readonly guess: string;
   readonly spent: number;
@@ -107,11 +107,11 @@ export type PriceStep = {
   readonly softened: readonly string[] | null;
   readonly factor: number | null;
   readonly verdict: string | null;
-  /** S13 R37: the oracle row's fill count and the stat text it named. */
+  /** The oracle row's fill count and the stat text it named. */
   readonly oracle?: { readonly fill: number; readonly named: string | null };
-  /** S13 R36: the drop the oracle named. */
+  /** The drop the oracle named. */
   readonly byOracle?: true;
-  /** S4 R48: the one currency a `currency-sweep` row asked for. */
+  /** The one currency a `currency-sweep` row asked for. */
   readonly currency?: CurrencyId;
 };
 
@@ -179,11 +179,11 @@ export type PriceRun = {
   readonly thin?: true;
   readonly unidentified?: true;
   readonly uniqueCandidates?: readonly string[];
-  /** Absent when the answering search kept every small whole roll (S4 R13), and on a run stored before 25.12.2026. */
+  /** Absent when the answering search kept every small whole roll, and on a run stored before 25.12.2026. */
   readonly lowerRolls?: readonly LowerRoll[];
 };
 
-// R16: every number finite and >= 0 (zod's number refuses Infinity and NaN), except strictAnchor.rung and modVector.min (a roll can be negative).
+// Every number finite and >= 0 (zod's number refuses Infinity and NaN), except strictAnchor.rung and modVector.min (a roll can be negative).
 const count = z.int().min(0);
 const amount = z.number().min(0);
 
@@ -242,7 +242,7 @@ const stepSchema = z.strictObject({
   currency: CurrencyIdSchema.exactOptional(),
 });
 
-/** S21 R5: one ladder step, as the answer's `steps` carries it. */
+/** One ladder step, as the answer's `steps` carries it. */
 export const PriceStepSchema: z.ZodType<PriceStep> = stepSchema satisfies SameType<
   PriceStep,
   typeof stepSchema
@@ -256,7 +256,7 @@ const rungSchema = z.strictObject({
   droppedKey: z.string().exactOptional(),
 });
 
-/** S13 R11: one stored rung, as the learner reads `answer.rungs` alone. */
+/** One stored rung, as the learner reads `answer.rungs` alone. */
 export const PriceRungSchema: z.ZodType<PriceRung> = rungSchema satisfies SameType<
   PriceRung,
   typeof rungSchema
@@ -267,7 +267,7 @@ const dropOrderEntrySchema = z.strictObject({ text: z.string(), key: amount, sou
 const priceRunRaw = z
   .strictObject({
     v: z.literal(PRICE_RUN_VERSION),
-    // 16 bytes of the injected rng as lower-case hex (S4 fills it).
+    // 16 bytes of the injected rng as lower-case hex.
     runId: z.string().regex(/^[0-9a-f]{32}$/),
     game: GameSchema,
     league: LeagueIdSchema,

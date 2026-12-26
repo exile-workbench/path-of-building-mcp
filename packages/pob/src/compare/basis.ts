@@ -1,4 +1,4 @@
-// One ground for two builds (S43 R35, R40, SC9.1): what puts a build on the config, the enemy and the flasks of the other one, and which config values differ in effect.
+// One ground for two builds: what puts a build on the config, the enemy and the flasks of the other one, and which config values differ in effect.
 import { isRead, SKILLS_USED } from '../answers/squire.ts';
 import { offValue } from '../config/off-value.ts';
 import type { QuestReward } from '../engine/quest-rewards.ts';

@@ -1,4 +1,4 @@
-// The forms `load` takes a build in (S40 R9, S43 R1): a file, a code, a text, a link, a ladder character, one of the user's characters, the JSON of one. Exactly one a call. What GGG or a build site is asked for is a held run (S43 R52a).
+// The forms `load` takes a build in: a file, a code, a text, a link, a ladder character, one of the user's characters, the JSON of one. Exactly one a call. What GGG or a build site is asked for is a held run.
 import { win32 } from 'node:path';
 import type { Game, Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
@@ -164,7 +164,7 @@ export const readInput = async (forms: LoadArgs, call: Call): Promise<Result<Inp
     : read;
 };
 
-/** The door's longest wait, and the longest an engine has for the build and again for its stage (S43 "Timers"). */
+/** The door's longest wait, and the longest an engine has for the build and again for its stage. */
 const LIMIT = { ms: 205_000, from: 'start' } as const;
 
 /** What a load tells while it runs. */

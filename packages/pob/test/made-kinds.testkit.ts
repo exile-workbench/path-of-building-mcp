@@ -1,4 +1,4 @@
-// Test kit of S41 AC5: a build `change` made, loaded by a fresh engine, against what `try` said of the same changes.
+// Test kit: a build `change` made, loaded by a fresh engine, against what `try` said of the same changes.
 // Test code only: nothing in the package imports it.
 import { z } from 'zod';
 import type { Outputs } from '../src/engine/protocol.ts';

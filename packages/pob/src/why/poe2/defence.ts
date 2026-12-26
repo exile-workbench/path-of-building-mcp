@@ -1,4 +1,4 @@
-// The formulas of PoE2 for resistances, armour, evasion, energy shield, ward, movement speed and the effective pool (S44 "The formulas"), as PoB counts them.
+// The formulas of PoE2 for resistances, armour, evasion, energy shield, ward, movement speed and the effective pool, as PoB counts them.
 import type { ModifierType } from '../../engine/explain-request.ts';
 import type { FormulaTable, TableFormula } from '../table.ts';
 import {
@@ -21,7 +21,7 @@ import {
 const lines = (type: ModifierType, label: string, ...names: readonly string[]) =>
   linesOf(CHARACTER, type, { label, names });
 
-/** `calcs.resistances` (P2:Modules/CalcDefence.lua). `<type>ResistTotal` is the sum cut to a whole number. */
+/** `calcs.resistances` (vendor/pob2/src/Modules/CalcDefence.lua). `<type>ResistTotal` is the sum cut to a whole number. */
 const resistance = (type: 'Fire' | 'Cold' | 'Lightning' | 'Chaos'): TableFormula => {
   const word = `${type.toLowerCase()} resistance`;
   const names = [`${type}Resist`, ...(type === 'Chaos' ? [] : ['ElementalResist'])];
@@ -72,7 +72,7 @@ const WORDS = {
   ...{ Life: 'life', Mana: 'mana' },
 } as const satisfies Readonly<Record<Resource, string>>;
 
-// PoB's order of the names, `resourceList` of P2:Modules/CalcDefence.lua: the rounding of "more" follows it.
+// PoB's order of the names, `resourceList` of vendor/pob2/src/Modules/CalcDefence.lua: the rounding of "more" follows it.
 const NAMES = {
   Armour: ['Armour', 'ArmourAndEvasion', 'Defences'],
   Evasion: ['Evasion', 'ArmourAndEvasion', 'Defences'],
@@ -277,7 +277,7 @@ const uniqueSteps = (steps: readonly StepOf[]): readonly StepOf[] => [
   ...new Map(steps.map((each) => [each.id, each])).values(),
 ];
 
-/** "Primary defences" of `calcs.defence` (P2:Modules/CalcDefence.lua): each piece and what stands on no piece, each with its own increases. */
+/** "Primary defences" of `calcs.defence` (vendor/pob2/src/Modules/CalcDefence.lua): each piece and what stands on no piece, each with its own increases. */
 const defenceFormula = (rules: Rules, when: readonly Case[] = []): TableFormula => {
   const { defence } = rules;
   const { turns, from, pools } = FLOWS[defence];
@@ -340,7 +340,7 @@ const wardFormulas = (): FormulaTable => {
   );
 };
 
-/** "Miscellaneous: move speed" of `calcs.defence` (P2:Modules/CalcDefence.lua). */
+/** "Miscellaneous: move speed" of `calcs.defence` (vendor/pob2/src/Modules/CalcDefence.lua). */
 const movement = (): TableFormula => {
   const word = 'movement speed';
   const digits = { how: 'nearest', digits: 3 } as const;
@@ -377,7 +377,7 @@ const movement = (): TableFormula => {
   });
 };
 
-/** "effective hit pool" of `calcs.buildDefenceEstimations` (P2:Modules/CalcDefence.lua): the number of hits is asked by its own name. */
+/** "effective hit pool" of `calcs.buildDefenceEstimations` (vendor/pob2/src/Modules/CalcDefence.lua): the number of hits is asked by its own name. */
 const effectivePool = (): TableFormula =>
   formulaOf({
     outputs: ['TotalEHP'],

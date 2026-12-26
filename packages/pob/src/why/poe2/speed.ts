@@ -1,4 +1,4 @@
-// The formulas of PoE2 for the uses per second and the level of the gem (S44 "The formulas"), as PoB counts them.
+// The formulas of PoE2 for the uses per second and the level of the gem, as PoB counts them.
 import type { FormulaTable, TableFormula } from '../table.ts';
 import {
   formulaOf,
@@ -147,7 +147,7 @@ const byTheCooldown = (): StepOf => ({
   terms: [repeats(), value(valueOf('outputs', 'Cooldown'), 'cooldown', { ask: 'Cooldown' })],
 });
 
-/** "Calculate attack/cast speed" of `calcs.offence` (P2:Modules/CalcOffence.lua), its last branch. */
+/** "Calculate attack/cast speed" of `calcs.offence` (vendor/pob2/src/Modules/CalcOffence.lua), its last branch. */
 const speedSteps = ({ pass, isTimeSet, isCooling, user, isReloaded }: Uses): readonly StepOf[] => {
   const pace = pass === 'skill' ? 'cast speed' : 'attack speed';
   const lines = passLines(pass);
@@ -284,7 +284,7 @@ const ownSpeeds = (): FormulaTable => {
   });
 };
 
-/** The lines that make the level of the main skill, the gem's own level first: `output.GemLevel` of `calcs.perform` (P2:Modules/CalcPerform.lua). */
+/** The lines that make the level of the main skill, the gem's own level first: `output.GemLevel` of `calcs.perform` (vendor/pob2/src/Modules/CalcPerform.lua). */
 export const levelLines = (): readonly Lines[] => {
   const lines = passLines('skill');
   return [

@@ -1,4 +1,4 @@
-// @layer unit. S41 R38, AC61: what a state costs in hits, damage and recovery, and when there is no number to say it.
+// @layer unit. What a state costs in hits, damage and recovery, and when there is no number to say it.
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import type { MainSkill, Measurement, Outputs, PobValue } from '../engine/protocol.ts';

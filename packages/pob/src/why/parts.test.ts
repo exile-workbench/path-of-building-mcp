@@ -1,4 +1,4 @@
-// @layer unit. S44 R10: the part of a source is the fall of the formula without all its lines at once, and a part of 0 says why.
+// @layer unit. The part of a source is the fall of the formula without all its lines at once, and a part of 0 says why.
 import { describe, expect, it } from 'vitest';
 import type { ReadLine } from '../engine/explain-request.ts';
 import type { FoundSource, SourceWithLines } from './explanation.ts';

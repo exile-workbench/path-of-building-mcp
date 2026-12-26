@@ -1,4 +1,4 @@
-// What a name of PoB can mean, ready to look up (S41 R6): the passives, notables, gems and runes of one answer of `names`, each by its id and by its name in any case.
+// What a name of PoB can mean, ready to look up: the passives, notables, gems and runes of one answer of `names`, each by its id and by its name in any case.
 import type { Names } from '../engine/protocol.ts';
 import type { PassiveWord } from './change.ts';
 

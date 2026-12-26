@@ -1,4 +1,4 @@
-// The pob family of S40: GET /pob/commands' list, POST /pob/run's request and answer, and GET /pob/status' answer.
+// The pob family: GET /pob/commands' list, POST /pob/run's request and answer, and GET /pob/status' answer.
 export type { GameCharacter, LoadedCharacter } from './game-character.ts';
 export type { LoadedBuild } from './loaded-build.ts';
 export { PobStatusSchema } from './pob-status.ts';

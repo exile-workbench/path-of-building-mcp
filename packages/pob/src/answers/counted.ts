@@ -1,4 +1,4 @@
-// What one figure of PoB hides: a chance that differs by kind of hit, a pool of the max hits larger than the whole one (S40 R16, S43 R46).
+// What one figure of PoB hides: a chance that differs by kind of hit, a pool of the max hits larger than the whole one.
 import type { Outputs } from '../engine/protocol.ts';
 import { numberOf, numberText } from './value.ts';
 import type { HitKind } from './value.ts';

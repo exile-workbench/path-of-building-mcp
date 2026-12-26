@@ -1,4 +1,4 @@
-// The lines of builds on disk (Repository, S43 R10 to R11a): one JSON file per line with the builds that joined it and the texts of its earlier state and its guide, written by a temp file and a rename, at most 200 kept.
+// The lines of builds on disk (Repository): one JSON file per line with the builds that joined it and the texts of its earlier state and its guide, written by a temp file and a rename, at most 200 kept.
 import { win32 } from 'node:path';
 import { GameSchema, type Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
@@ -9,7 +9,7 @@ import { readJsonFile, reasonOf, removeIfPossible, type JsonFile } from '../file
 import { earlierOf, JOINED_BY, type Joined, type JoinedBy } from './earlier.ts';
 import { lineIdOf } from './line-id.ts';
 
-/** R11a: how many line files are kept. */
+/** How many line files are kept. */
 export const MAX_LINES = 200;
 /** How many joinings a line remembers: as many as builds are held. */
 const MAX_JOINED = 200;
@@ -108,7 +108,7 @@ const LineSchema: z.ZodType<Line> = z.strictObject({
 const JSON_END = '.json';
 const TEMP_END = '.json.tmp';
 const fileOf = (line: string): string => `${line}${JSON_END}`;
-/** R10: these get a file only with a guide or a second build. */
+/** These get a file only with a guide or a second build. */
 const LOOSE: readonly JoinedBy[] = ['code', 'link', 'ladder'] as const;
 
 const isLoose = ({ builds, guide }: Line): boolean =>

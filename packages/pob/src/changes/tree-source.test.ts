@@ -1,4 +1,4 @@
-// @layer unit. S43 R6, R38: what a build keeps of the tree it took from another one.
+// @layer unit. What a build keeps of the tree it took from another one.
 import { describe, expect, it } from 'vitest';
 import { parseBuildXml } from '../builds/build-id.ts';
 import { treeSource } from './tree-source.ts';

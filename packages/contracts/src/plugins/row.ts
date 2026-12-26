@@ -1,17 +1,17 @@
-// PluginRow (S48 R11, R2, R22): one found plugin as GET /v1/plugins lists it, in load order, behind the token.
+// PluginRow: one found plugin as GET /v1/plugins lists it, in load order, behind the token.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { HUB_SECTIONS, type HubGame, type HubSection } from '../hub/screen.ts';
 import { PLUGIN_NAME } from './manifest.ts';
 import { PLUGIN_SLOTS, type PluginSlot } from './slots.ts';
 
-/** R1: the most plugin folders read at start. */
+/** The most plugin folders read at start. */
 export const MAX_PLUGINS = 16;
 
 /** A row's state: as a module row's, without `starting` (rows are read after the start). */
 export type PluginState = 'ready' | 'failed' | 'off';
 
-/** R33: one view of a plugin, per game. */
+/** One view of a plugin, per game. */
 export type PluginSlotRow = {
   readonly slot: PluginSlot;
   readonly game: HubGame;
@@ -30,20 +30,20 @@ export type PluginRow = {
   readonly state: PluginState;
   /** Why `failed` or `off` (`not enabled`, `safe start`, `api 2 not served (serves 1)`), null when ready. */
   readonly error: string | null;
-  /** R2, D7: `version changed: <old> -> <new>` until the user confirms it, else null. */
+  /** `version changed: <old> -> <new>` until the user confirms it, else null. */
   readonly notice: string | null;
-  /** R13: `page` is the hashed URL the Hub imports, null while its files were not served. */
+  /** `page` is the hashed URL the Hub imports, null while its files were not served. */
   readonly hub: {
     readonly title: string;
     readonly section: HubSection;
     readonly page: string | null;
   } | null;
   readonly overlay: { readonly title: string; readonly games: readonly HubGame[] } | null;
-  /** D-S48-10: the plugin's data folder `<dataDir>\plugin-data\<name>\`. */
+  /** The plugin's data folder `<dataDir>\plugin-data\<name>\`. */
   readonly dataDir: string;
-  /** R22: the writes this run made to the public stores through the plugin's context. */
+  /** The writes this run made to the public stores through the plugin's context. */
   readonly writes: number;
-  /** R33: its views in slots of built-in screens. Absent = its manifest declares none. */
+  /** Its views in slots of built-in screens. Absent = its manifest declares none. */
   readonly slots?: readonly PluginSlotRow[];
 };
 

@@ -1,4 +1,4 @@
--- The request `try` (S41 R1, R2): the build as loaded, the base, the changes, one rebuild, the state after them. Nothing is saved.
+-- The request `try`: the build as loaded, the base, the changes, one rebuild, the state after them. Nothing is saved.
 local encode = require("ew.encode")
 local changes = require("ew.changes")
 local facts = require("ew.facts")

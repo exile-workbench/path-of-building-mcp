@@ -1,4 +1,4 @@
-// Test kit of the engine's e2e tests: an engine process, the corpus builds with their expected files, and the corpus's own comparison (the corpus spec C4).
+// Test kit of the engine's e2e tests: an engine process, the corpus builds with their expected files, and the corpus's own comparison.
 // Test code only: nothing in the package imports it.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -41,7 +41,7 @@ export type WithEngine = <T>(vendor: Vendor, use: Use<T>, added?: readonly strin
 type Use<T> = (ask: Ask, askRaw: AskRaw, engine: EngineProcess) => Promise<T>;
 
 type Engine = {
-  /** False while a test uses it, and for good once PoB refused something or a test failed on it: nobody knows its state then (S40 R6). */
+  /** False while a test uses it, and for good once PoB refused something or a test failed on it: nobody knows its state then. */
   readonly isFree: () => boolean;
   readonly lend: <T>(use: Use<T>) => Promise<T>;
   readonly end: () => Promise<void>;
@@ -186,12 +186,12 @@ export const sharedEngine = (on: On = 'recorded'): WithEngine => {
 export const plainBuilds = (vendor: Vendor): readonly CorpusBuild[] =>
   corpusBuilds().filter((build) => build.vendor === vendor && build.whatIfOf === undefined);
 
-/** One change of the kinds S41 adds. `build` goes to `xmlOf` and, with the case's id, to `expectedOutputs`. */
+/** One change of the kinds that carry a state over. `build` goes to `xmlOf` and, with the case's id, to `expectedOutputs`. */
 type WhatIfCase = { readonly build: string; readonly wanted: Case };
 
 /**
  * Every what-if case of one game, as data.
- * @public The tests of S41's kinds read it.
+ * @public The tests of the kinds read it.
  */
 export const whatIfCases = (vendor: Vendor): readonly WhatIfCase[] =>
   corpusBuilds()
@@ -334,7 +334,7 @@ const isEqual = (a: PobValue | undefined, b: PobValue | undefined): boolean =>
   Object.is(a, b) ||
   (hasSize(a) && hasSize(b) && Math.abs(a - b) <= TOLERANCE * Math.max(Math.abs(a), Math.abs(b)));
 
-/** The outputs that differ by C4. A missing one and a 0 are different. */
+/** The outputs that differ beyond the margin. A missing one and a 0 are different. */
 export const differentNames = (a: Outputs, b: Outputs): readonly string[] =>
   [...new Set([...a.keys(), ...b.keys()])].filter((name) => !isEqual(a.get(name), b.get(name)));
 
@@ -363,7 +363,7 @@ const identityDifferences = (want: Expected['identity'], facts: BuildFacts): rea
     .filter(([, expected, got]) => expected !== got)
     .map(([name, expected, got]) => `${name}: expected ${expected}, got ${got}`);
 
-// Gems of old PoE1 builds whose names this PoB's `Gems.lua` does not hold: it drops them (S40 R11a). Any other loss is a false alarm.
+// Gems of old PoE1 builds whose names this PoB's `Gems.lua` does not hold: it drops them. Any other loss is a false alarm.
 const GONE_GEMS = [
   { id: 'p1-cospri-coc', gems: ['Blood Magic'] },
   { id: 'p1-perforate', gems: ['Vaal Ancestral Warchief', 'Increased Duration'] },
@@ -418,7 +418,7 @@ export const changesOf = (
     }
     case 'sets':
       return [wanted];
-    // The engine has no such change yet (S41), a refused file is a test of its own.
+    // The engine has no such change yet, a refused file is a test of its own.
     case 'empty-slot':
     case 'equip-text':
     case 'remove-passive':

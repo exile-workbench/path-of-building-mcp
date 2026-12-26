@@ -1,4 +1,4 @@
-// The stages of a build and its single sets by title (S40 R21a, AC9, AC51): the four ids are resolved here, PoB is only told which ones to take.
+// The stages of a build and its single sets by title: the four ids are resolved here, PoB is only told which ones to take.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { mixesStages } from '../answers/basis.ts';
@@ -158,7 +158,7 @@ const activeRow = (sets: Sets): string => {
   return `Active: none of the stages, the build stands on ${on.join(', ')}`;
 };
 
-/** What is said of the stages beside the numbers. Nothing when every list holds one set (AC9). */
+/** What is said of the stages beside the numbers. Nothing when every list holds one set. */
 export const stageRows = (sets: Sets): readonly string[] => {
   if (!holdsMany(sets)) {
     return [];
@@ -193,7 +193,7 @@ const listsWithout = (sets: Sets, { items, skills, config }: Candidate): readonl
 const listed = (sets: Sets, name: ListName): string =>
   `the ${LIST_WORDS[name]} (${quoted(sets[name].all.map(titleOf))})`;
 
-/** The four ids of a stage by its title, or a refusal that names the lists that do not hold it (AC51). */
+/** The four ids of a stage by its title, or a refusal that names the lists that do not hold it. */
 export const resolveStage = (sets: Sets, title: string): Result<Stage, Refusal> => {
   const asked = plainText(title);
   const hits = candidatesOf(sets).filter(

@@ -1,4 +1,4 @@
-// @layer unit. S43 R12, R37, R38: the caller's words for the kinds that carry a build's state, as the engine's changes.
+// @layer unit. The caller's words for the kinds that carry a build's state, as the engine's changes.
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, sets } from '../answers/answers.testkit.ts';
 import { createBuildStore } from '../builds/build-store.ts';

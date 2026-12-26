@@ -1,4 +1,4 @@
-// itemHash (S1 R3): the lower-case hex sha1 of an item text's UTF-8 bytes, synchronous and free of node: imports so a renderer can bundle it.
+// itemHash: the lower-case hex sha1 of an item text's UTF-8 bytes, synchronous and free of node: imports so a renderer can bundle it.
 import { ItemHashSchema, type ItemHash } from './ids.ts';
 
 const ROUND_CONSTANTS = [0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6] as const;

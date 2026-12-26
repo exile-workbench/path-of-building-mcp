@@ -1,4 +1,4 @@
-// @layer unit. S40 R13: what a worn line does in the game and no number of PoB holds stands in the basis, for a worn item in use alone.
+// @layer unit. What a worn line does in the game and no number of PoB holds stands in the basis, for a worn item in use alone.
 import { expect, it } from 'vitest';
 import { itemWithLines } from '../engine/equipped-item.testkit.ts';
 import { buildOf, corpusState } from './answers.testkit.ts';

@@ -1,4 +1,4 @@
-// @layer unit. S45 R5, R9, R10, D-S45-1: the command `plan` as a held run: its arguments, its text with the basis last, the points it rests on, what a call past its wait answers, and `cancel` that measures the steps done as one state.
+// @layer unit. The command `plan` as a held run: its arguments, its text with the basis last, the points it rests on, what a call past its wait answers, and `cancel` that measures the steps done as one state.
 import { flush } from '@exile-workbench/config/testing';
 import { parseJsonText } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
@@ -58,7 +58,7 @@ const callOf = (t: Bench): Call => ({
 });
 
 describe('plan', () => {
-  // S45 AC12, D3: the faces themselves live in the daemon, which this package does not import.
+  // The faces themselves live in the daemon, which this package does not import.
   it('answers the same text for the JSON text ew-pob sends and the object an MCP tool call holds', async () => {
     const t = bench({ world: planWorld() });
     const args = { build_id: await t.load(), points: 1 };

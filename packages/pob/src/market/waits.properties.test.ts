@@ -1,4 +1,4 @@
-// @layer unit. S42 D-S42-5, R12, R13, R20: a command that asks anything in any order of a site that does anything, on the fake clock and the fixed seed fast-check prints on failure.
+// @layer unit. A command that asks anything in any order of a site that does anything, on the fake clock and the fixed seed fast-check prints on failure.
 import { fakeClock, flush } from '@exile-workbench/config/testing';
 import { DivineSchema, type Spend } from '@exile-workbench/contracts';
 import fc from 'fast-check';
@@ -110,7 +110,7 @@ const run = async (plan: Plan, { rates, like }: World): Promise<Ran> => {
   };
   const done = all();
 
-  // Cancelled in the middle, or at the end of every run (R21), which most plans never reach.
+  // Cancelled in the middle, or at the end of every run, which most plans never reach.
   await time.advance(plan.cancelAtMs ?? RUN_LIMIT_MS);
   const { calls } = site;
   caller.abort(new Error('cancelled'));

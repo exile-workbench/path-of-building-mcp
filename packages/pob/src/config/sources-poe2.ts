@@ -1,4 +1,4 @@
-// What can produce a config option's state in PoE2, as data (S40 R20, D-S40-5).
+// What can produce a config option's state in PoE2, as data.
 // Names and lines come from PoB's own files at the pinned commit. The table grows by rows: an option without a row is answered 'not-checked'.
 import type { LinePattern, SourceRule, SourceTable } from './source-rule.ts';
 

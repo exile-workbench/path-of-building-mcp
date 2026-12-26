@@ -1,11 +1,11 @@
-// The job routes' contracts (S10 R20, R21, R22): the run row, the job view and answer, the runs query and answer,
+// The job routes' contracts: the run row, the job view and answer, the runs query and answer,
 // the run body and the run and stop answers.
 import { z } from 'zod';
 import { GameSchema, type Game } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
 import { WorkerRowSchema, type WorkerProgress, type WorkerRow } from './worker-row.ts';
 
-/** One ended child run, the `job_runs` columns in camelCase (S10 data). */
+/** One ended child run, the `job_runs` columns in camelCase. */
 export type JobRunRow = {
   readonly id: number;
   readonly job: string;

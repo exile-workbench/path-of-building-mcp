@@ -1,4 +1,4 @@
-// The trade2 family of S1: GGG's answers, the error body recogniser, the M1 search body and its status option.
+// The trade2 family: GGG's answers, the error body recogniser, the search body and its status option.
 export { parseTrade2Data, Trade2DataAnswerSchema } from './data.ts';
 export type { Trade2DataAnswer } from './data.ts';
 export { parseTradeErrorBody, TradeErrorBodySchema } from './error-body.ts';

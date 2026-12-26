@@ -1,4 +1,4 @@
-// @layer unit. S42 R27, AC36: a handle follows the item and not its price, what is kept and for how long, and what a file that went wrong answers.
+// @layer unit. A handle follows the item and not its price, what is kept and for how long, and what a file that went wrong answers.
 import { ListingIdSchema, MoneySchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../../answers/answers.testkit.ts';

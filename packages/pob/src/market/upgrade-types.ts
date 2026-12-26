@@ -1,4 +1,4 @@
-// What a run of `upgrades` takes and gives (S42 R18 to R25): its parts as functions, its ask, and its result as plain facts with no words.
+// What a run of `upgrades` takes and gives: its parts as functions, its ask, and its result as plain facts with no words.
 import type { Divine, Result, Spend } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -21,7 +21,7 @@ export type UpgradeBuild = Pick<PobBuild, 'id' | 'game' | 'xml'>;
 
 type MeasureAsk = Omit<Parameters<Measure>[0], 'options'>;
 
-/** S41's `measure` with the config options of the build's game filled in. */
+/** `measure` with the config options of the build's game filled in. */
 export type MeasureBuild = (ask: MeasureAsk) => ReturnType<Measure>;
 
 export type UpgradeParts = {
@@ -67,14 +67,14 @@ export type UpgradeAsk = {
   readonly skipGuide?: string;
 };
 
-/** What a held run gives its work (S41). */
+/** What a held run gives its work. */
 export type UpgradeRun = {
   readonly signal: AbortSignal;
   /** All that is ready so far, in place of what was told before. */
   readonly report: (soFar: Upgrades) => void;
   /** What the run stands at, in words. */
   readonly step: (text: string) => void;
-  /** A wait for the bank that starts, null when it is over (R20). */
+  /** A wait for the bank that starts, null when it is over. */
   readonly wait: (wait: MarketWait | null) => void;
 };
 
@@ -100,7 +100,7 @@ export type SlotOutcome = { readonly slot: string; readonly worn: EquippedItem |
       readonly notes: PlanNotes;
       readonly looks: SlotLooks;
     }
-  /** The run ended while its lines were weighed: there is no query from half a list (R6). */
+  /** The run ended while its lines were weighed: there is no query from half a list. */
   | { readonly kind: 'not-weighed'; readonly weighed: number }
   | { readonly kind: 'refused'; readonly refusal: Refusal }
   /** Left out by the rules of a whole build, or the run ended before it. */
@@ -111,7 +111,7 @@ export type LookedSlot = Extract<SlotOutcome, { readonly kind: 'looked' }>;
 
 export type PartPrice = { readonly what: string; readonly price: ItemPrice };
 
-/** A shown row with the worn runes and anoint on it (R23). */
+/** A shown row with the worn runes and anoint on it. */
 export type SecondColumn =
   | {
       readonly kind: 'measured';

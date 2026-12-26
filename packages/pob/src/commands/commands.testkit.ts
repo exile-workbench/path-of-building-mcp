@@ -281,7 +281,7 @@ export type Bench = {
   /** The requests the engine got, in order. */
   readonly requests: readonly EngineRequest[];
   readonly logged: readonly object[];
-  /** S48 R29, R36: the characters `load` handed on, in order. */
+  /** The characters `load` handed on, in order. */
   readonly loaded: readonly Loaded[];
   /** The run each of them belongs to, undefined = a single one. */
   readonly runIds: readonly (string | undefined)[];

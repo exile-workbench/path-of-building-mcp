@@ -1,4 +1,4 @@
-// @layer unit. S41 R21, AC20, AC22, AC13 and AC52 (the order's half): the table of measured rows, weighed by the real ruler.
+// @layer unit. The table of measured rows, weighed by the real ruler.
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import type { Measurement, PobValue } from '../engine/protocol.ts';

@@ -1,4 +1,4 @@
-// The trade site with books of its own (S42 D-S42-5, R20): it answers, refuses and fails by a random plan, archives what it searched and never shows its books to the asker. With the plans and the queries they ask. Test code only.
+// The trade site with books of its own: it answers, refuses and fails by a random plan, archives what it searched and never shows its books to the asker. With the plans and the queries they ask. Test code only.
 import type { FakeClock } from '@exile-workbench/config/testing';
 import {
   MoneySchema,
@@ -202,7 +202,7 @@ export class RandomSite {
   }
 
   /**
-   * The dearest item there is: it takes all it may and the retry beside them (S4 R13), and a refusal comes
+   * The dearest item there is: it takes all it may and the retry beside them, and a refusal comes
    * when a part is paid.
    */
   private price({ maxSearches, form }: PriceAsk): MarketAnswer<PriceDoorAnswer> {

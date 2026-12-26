@@ -1,4 +1,4 @@
-// @layer unit. S41 R5, R5a, AC40, AC49, AC53: the item texts over a folder in memory: one id for one text, an id from the build, from an earlier call and from another source, and what is removed.
+// @layer unit. The item texts over a folder in memory: one id for one text, an id from the build, from an earlier call and from another source, and what is removed.
 import { basename } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';

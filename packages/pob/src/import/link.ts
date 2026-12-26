@@ -1,4 +1,4 @@
-// The build behind a link of a build site (S43 R2, R15, R19, R20): the daemon's door reads it, here it gets its source and what the reader has to know.
+// The build behind a link of a build site: the daemon's door reads it, here it gets its source and what the reader has to know.
 import { AgentBuildSiteQuerySchema } from '@exile-workbench/contracts';
 import type { AgentBuildSiteAnswer, Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';

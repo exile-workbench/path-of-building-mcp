@@ -1,4 +1,4 @@
--- The request `explain` (S44 R1, R2, R5): what PoB's main pass made its numbers of, before the changes and after them. It
+-- The request `explain`: what PoB's main pass made its numbers of, before the changes and after them. It
 -- only asks PoB's lists of modifiers and writes nothing into them. The shapes are in explain-request.ts.
 local encode = require("ew.encode")
 local changes = require("ew.changes")
@@ -368,7 +368,7 @@ local function flagsOf(skill)
 	return isPoe2 and skill.activeEffect.statSet.skillFlags or skill.skillFlags
 end
 
--- PoB 1 makes a table for each hand, PoB 2 one for the skill (P1:Modules/CalcOffence.lua:77, P2: :149).
+-- PoB 1 makes a table for each hand, PoB 2 one for the skill (vendor/pob1/src/Modules/CalcOffence.lua:77, pob2 :149).
 local function handConversion(skill, name)
 	return skill[name] and (skill[name].conversionTable or skill.conversionTable)
 end
@@ -448,7 +448,7 @@ local function hasAll(flags, wanted, isThere)
 end
 
 -- What PoB's sidebar says of a number: the names of modifiers to show under it and the headings to leave out. The sidebar
--- hands them to its window (P1:Modules/Build.lua:1539, P2: :1506).
+-- hands them to its window (vendor/pob1/src/Modules/Build.lua:1539, pob2 :1506).
 local function sidebarLine(name, actor, isMinion)
 	local flags = flagsOf(actor.mainSkill)
 	for _, stat in ipairs(isMinion and build.minionDisplayStats or build.displayStats) do

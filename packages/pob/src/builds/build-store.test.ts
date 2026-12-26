@@ -1,4 +1,4 @@
-// @layer unit. S40 R10, R12, AC37, AC52, S41 R3: the builds folder over files in memory: the newest file of an id held, broken files named and left, the longest unused removed, writes in turn.
+// @layer unit. The builds folder over files in memory: the newest file of an id held, broken files named and left, the longest unused removed, writes in turn.
 import { describe, expect, it } from 'vitest';
 import type { PobValue } from '../engine/protocol.ts';
 import type { PobBuild } from './build.ts';

@@ -1,5 +1,5 @@
 {
-  "comment": "#491 item 2: POST /v1/agent/ninja/prices with game poe2. The archived pass is Poe2Exchange.Archive(league, the ninja/poe2-* fixtures), stamped overviewTs; lines are in divine, chaos and exalted come from the pass's own perDivine rates. AgentPoe2PricesTests pins the response bytes. #560: `listingCount` is the unique line's own count (null where the line carries none: exchange lines, a missing line); an uncut gem is asked by its level-less name and its `level`, and matches only the UncutGems line of that level (`Uncut Skill Gem (Level 20)`), never another level: a name that names another level than `level` is `none` with a `warning` naming both (absent on every other entry). A candidate carries its own `listingCount` too.",
+  "comment": "POST /v1/agent/ninja/prices with game poe2, over the poe.ninja fixtures of packages/pricing stamped `overviewTs`. `listingCount` is null where the line carries none. An uncut gem matches only the line of its own level; a name that names another level than `level` is `none` with a `warning` naming both.",
   "league": "Forbidden Rites",
   "overviewTs": 1786000000000,
   "request": {

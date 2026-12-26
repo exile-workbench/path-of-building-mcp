@@ -1,4 +1,4 @@
-// @layer unit. S40 R3: how many requests of one game may wait, on a fake clock and fake processes.
+// @layer unit. How many requests of one game may wait, on a fake clock and fake processes.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { got, lost, rig, WAITS } from './fake-process.testkit.ts';

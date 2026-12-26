@@ -1,4 +1,4 @@
-// @layer unit. S43 R2: the fake doors give the recorded answer of the game asked or a test's own in order, keep what was asked, and leave a caller nobody answers waiting until he goes.
+// @layer unit. The fake doors give the recorded answer of the game asked or a test's own in order, keep what was asked, and leave a caller nobody answers waiting until he goes.
 import { describe, expect, it } from 'vitest';
 import { fakeDoors, nobodyLeaves } from './doors.testkit.ts';
 

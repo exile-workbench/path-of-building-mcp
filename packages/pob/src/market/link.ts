@@ -1,7 +1,7 @@
-// The links to the trade site's own searches (S42 R26): each listing has the search that found it first, and a search that found nothing has no link.
+// The links to the trade site's own searches. One that found nothing has no link.
 import type { Game } from '@exile-workbench/contracts';
 import { agoText } from '../answers/age.ts';
-import type { FoundListing, LookResult, StoredListing } from './types.ts';
+import type { LookResult, StoredListing } from './types.ts';
 
 const MINUTE_MS = 60_000;
 
@@ -24,19 +24,4 @@ export const lookLinkText = (site: string, game: Game, look: LookResult): string
   return total === 0 || idsAvailable === 0
     ? null
     : `${linkOf(site, { game, league, queryId })}, searched ${agoText(ageMinutes * MINUTE_MS)}`;
-};
-
-type ListingOfLook = { readonly listing: FoundListing; readonly look: LookResult };
-
-/** Every listing once, with the look that found it first. `looks` in the order they were sent. */
-export const rowsWithLook = (looks: readonly LookResult[]): readonly ListingOfLook[] => {
-  const first = new Map<string, ListingOfLook>();
-  for (const look of looks) {
-    for (const listing of look.listings) {
-      if (!first.has(listing.id)) {
-        first.set(listing.id, { listing, look });
-      }
-    }
-  }
-  return [...first.values()];
 };

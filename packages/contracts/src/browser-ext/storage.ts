@@ -1,4 +1,4 @@
-// S32 data, R7, R8, S33 R10: the extension's stored shapes, read back from chrome.storage through these schemas: the pairing (`ew.pairing`), the pending pairing (`ew.pairing.pending`), the last leagues read from /status (`ew.leagues`), an unpaired extension's league picks and the trade site's lists (`ew.leaguePicks`, `ew.leagueLists`) and the user's settings (`ew.settings`, one table of 14 rows and the schema derived from it).
+// The extension's stored shapes, read back from chrome.storage through these schemas: the pairing (`ew.pairing`), the pending pairing (`ew.pairing.pending`), the last leagues read from /status (`ew.leagues`), an unpaired extension's league picks and the trade site's lists (`ew.leaguePicks`, `ew.leagueLists`) and the user's settings (`ew.settings`, one table of 14 rows and the schema derived from it).
 import { z } from 'zod';
 import { DaemonOriginSchema, DaemonTokenSchema } from '../common/daemon.ts';
 import { LeagueIdSchema } from '../common/ids.ts';
@@ -10,7 +10,7 @@ export type StoredPairing = { readonly origin: string; readonly token: string };
 /** A pairing the Hub proposed, waiting for the user's Confirm in the popup until `expiresAt` (wall-clock ms). */
 export type StoredPendingPairing = StoredPairing & { readonly expiresAt: number };
 
-/** One league name per game, `''` when not set: the last ones read from /status (X114), or an unpaired user's picks. */
+/** One league name per game, `''` when not set: the last ones read from /status, or an unpaired user's picks. */
 export type StoredLeagues = { readonly poe1: string; readonly poe2: string };
 
 /** The trade site's league names in its own order, empty for a game whose list was never read, and when both were last asked (wall-clock ms). */
@@ -51,7 +51,7 @@ export const StoredLeagueListsSchema: z.ZodType<StoredLeagueLists> =
   storedLeagueListsRaw satisfies SameType<StoredLeagueLists, typeof storedLeagueListsRaw>;
 
 /**
- * The 14 settings of `ew.settings` in the popup's order (S33 R10, `pts: src/lib/settings.ts:8-105`): kind, default and
+ * The 14 settings of `ew.settings` in the popup's order (`pts: src/lib/settings.ts:8-105`): kind, default and
  * the select options; the user-facing labels live with the popup (`apps/browser-ext/src/lib/settings/settings.ts`).
  * `clickBind` holds a canonical binding string whose grammar and conflicts are the extension's `bind.ts`.
  */
@@ -75,7 +75,7 @@ export const STORED_SETTINGS = {
   minLinks: { kind: 'toggle', default: true },
   minItemLevel: { kind: 'toggle', default: false },
   minQuality: { kind: 'toggle', default: false },
-  // S32's trade-page helper switch (S32 R16), same meaning: on unless stored as false.
+  // The trade-page helper switch, same meaning: on unless stored as false.
   autoExpandFilters: { kind: 'toggle', default: true },
 } as const;
 
@@ -97,7 +97,7 @@ const selectMember = <V extends string>(row: {
 }) => z.literal(row.options).catch(row.default);
 const bindMember = (row: { readonly default: string }) => z.string().catch(row.default);
 
-// Plain z.object, not strict: S33 R10 reads an unknown key (one an older build wrote) as dropped, never as a refusal.
+// Plain z.object, not strict: an unknown key (one an older build wrote) reads as dropped, never as a refusal.
 const storedSettingsRaw = z.object({
   clickBind: bindMember(STORED_SETTINGS.clickBind),
   listingMode: selectMember(STORED_SETTINGS.listingMode),
@@ -120,12 +120,12 @@ export const StoredSettingsSchema: z.ZodType<StoredSettings> = storedSettingsRaw
   typeof storedSettingsRaw
 >;
 
-/** The poe.ninja modal's price units: chaos and the three dense rates (S33 R13). */
+/** The poe.ninja modal's price units: chaos and the three dense rates. */
 export const NINJA_UNITS = ['chaos', 'divine', 'exalted', 'mirror'] as const;
 export type NinjaUnit = (typeof NINJA_UNITS)[number];
 
 /**
- * `ew.ninjaFilter`, the poe.ninja modal's remembered choices (S33 R13, `pts: src/lib/ninja.ts:13-36`): the price range
+ * `ew.ninjaFilter`, the poe.ninja modal's remembered choices (`pts: src/lib/ninja.ts:13-36`): the price range
  * in chaos (`maxChaos` null = no ceiling), the unit it is shown in and the avoid scope.
  */
 export type StoredNinjaChoices = {

@@ -1,5 +1,5 @@
 {
-  "comment": "GET /v1/agent/build-site (S43 R15, R19, R20), written by hand: no site was asked, the ids are made up, each code is an empty build of its game in the export form.",
+  "comment": "GET /v1/agent/build-site, written by hand: no site was asked, the ids are made up, each code is an empty build of its game in the export form.",
   "request": { "link": "https://pobb.in/Example_Id-1" },
   "response": {
     "ok": true,

@@ -1,4 +1,4 @@
-// How a PoE1 slot is searched (S42 R5): PoB's base types, the site's category and the category's key in PoB's `QueryMods.lua`.
+// How a PoE1 slot is searched: PoB's base types, the site's category and the category's key in PoB's `QueryMods.lua`.
 import { meleeRows, NO_LINES, ROWS_OF_BOTH, type SlotTable } from './slots-poe2.ts';
 
 export const slotsPoe1 = (): SlotTable => ({

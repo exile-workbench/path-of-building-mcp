@@ -1,5 +1,5 @@
--- The kind `gem` (S41 R8): one gem of a skill group put in, taken out, replaced or set, and the lines of the changed gems
--- for the notes. Line numbers are those of the pins in engine-facts.md.
+-- The kind `gem`: one gem of a skill group put in, taken out, replaced or set, and the lines of the changed gems
+-- for the notes. Line numbers are those of the pinned checkouts.
 local changes = require("ew.changes")
 local notes = require("ew.notes")
 local refuse = changes.refuse
@@ -9,10 +9,10 @@ local gems = { }
 
 local isPoe2 = build.itemsTab.GetWeaponSetCount ~= nil
 
--- PoB 2 warns above it (P2:Modules/CalcSetup.lua:2696). PoB 1 never warns of a group no item holds.
+-- PoB 2 warns above it (vendor/pob2/src/Modules/CalcSetup.lua:2696). PoB 1 never warns of a group no item holds.
 local MOST_SUPPORTS = 5
 local MOST_WITHOUT_ITEM = 6
--- PoB's field takes two digits (P1:Classes/SkillsTab.lua:850, P2: :896).
+-- PoB's field takes two digits (vendor/pob1/src/Classes/SkillsTab.lua:850, pob2 :896).
 local MOST_QUALITY = 99
 
 -- Two gems can share a name in PoE2: a skill and a support are both `Unleash`.
@@ -116,7 +116,7 @@ function gems.placeOf(group, id)
 end
 
 --- Refuses a change of a granted gem, and any gem beside one that takes none. `place` is nil for one more gem.
--- PoB makes the first gem of a granted group anew in every pass, PoB 1 the whole group (P1:Modules/CalcSetup.lua:1560).
+-- PoB makes the first gem of a granted group anew in every pass, PoB 1 the whole group (vendor/pob1/src/Modules/CalcSetup.lua:1560).
 function gems.checkTakes(group, place)
 	local from = grantedBy(group)
 	if not from then
@@ -131,7 +131,7 @@ function gems.checkTakes(group, place)
 	end
 end
 
---- Whether PoB's window offers the gem for a group (P1:Classes/GemSelectControl.lua:124, P2: :109).
+--- Whether PoB's window offers the gem for a group (vendor/pob1/src/Classes/GemSelectControl.lua:124, pob2 :109).
 function gems.isOffered(gemData)
 	local effect = gemData.grantedEffect
 	if effect.hideFromGemList or effect.imbuedOnly or gemData.uniqueTriggered then
@@ -140,7 +140,7 @@ function gems.isOffered(gemData)
 	return not (isPoe2 and (effect.fromItem or effect.fromTree))
 end
 
--- As the window makes one (P1:Classes/SkillsTab.lua:795, P2: :840). One in the place of another is new too: what was
+-- As the window makes one (vendor/pob1/src/Classes/SkillsTab.lua:795, pob2 :840). One in the place of another is new too: what was
 -- picked for the old gem, its corruption and its part, is not said of the new one.
 function gems.newGem(id, state)
 	return {
@@ -414,7 +414,7 @@ local function typeWords(expression)
 	return table.concat(stack, " or ")
 end
 
--- Which rule of `canGrantedEffectSupportActiveSkill` refuses the skill (P1:Modules/CalcTools.lua:86, P2: :108).
+-- Which rule of `canGrantedEffectSupportActiveSkill` refuses the skill (vendor/pob1/src/Modules/CalcTools.lua:86, pob2 :108).
 local function whyNot(effect, skill)
 	local from = skill.summonSkill or skill
 	local minionTypes = not effect.ignoreMinionTypes and from.minionSkillTypes or nil
@@ -441,7 +441,7 @@ local function sharesFamily(a, b)
 	return false
 end
 
--- PoB counts one of two such supports (`addBestSupport`, P1 and P2:Modules/CalcSetup.lua).
+-- PoB counts one of two such supports (`addBestSupport`, Modules/CalcSetup.lua of both).
 local function areRivals(a, b)
 	return a.id == b.id or a.plusVersionOf == b.id or b.plusVersionOf == a.id or sharesFamily(a, b)
 end
@@ -509,7 +509,7 @@ local function addLines(lines, stats, set)
 	end
 end
 
--- The lines of a gem as PoB's window shows them (P1:Classes/GemTooltip.lua:178, P2: :241).
+-- The lines of a gem as PoB's window shows them (vendor/pob1/src/Classes/GemTooltip.lua:178, pob2 :241).
 local function linesOf(gem)
 	local lines, held = { }, gem.displayEffect or gem
 	local otherQuality = isPoe2 and build.calcsTab.mainEnv.modDB:Flag(nil, "GemlingQuality")

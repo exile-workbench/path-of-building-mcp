@@ -1,4 +1,4 @@
-// @layer unit. S43 R10 to R11a, AC45, AC46, AC62, AC66: the lines folder over files in memory.
+// @layer unit. The lines folder over files in memory.
 import { win32 } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createChains } from '../files/chains.ts';

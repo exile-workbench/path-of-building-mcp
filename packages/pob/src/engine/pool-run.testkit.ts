@@ -1,4 +1,4 @@
-// A random run of the pool (S41 "invariants"): callers, processes, clock and machine moved by one seed, every invariant looked at inside each event. Test code only.
+// A random run of the pool: callers, processes, clock and machine moved by one seed, every invariant looked at inside each event. Test code only.
 import { fakeClock, flush } from '@exile-workbench/config/testing';
 import type { Game } from '@exile-workbench/contracts';
 import type { EngineReply, NotAccepted } from './ask.ts';
@@ -55,7 +55,7 @@ class Run {
     });
   }
 
-  /** R29, written out anew: the code under test is not its source. */
+  /** The order of the requests, written out anew: the code under test is not its source. */
   #cap(): number {
     const { game, freeGb, max } = this.#world;
     const held = this.#living().reduce((sum, p) => sum + (p.bytes ?? 1.5 * GB), 0);
@@ -122,7 +122,7 @@ class Run {
       this.broken.push(`"${name}" was sent ${String(fate.sent)} times, or after its end`);
     }
     this.#checkSeat(process, name);
-    // R32: no row of a run goes to an engine while a single request of the game has not had one.
+    // No row of a run goes to an engine while a single request of the game has not had one.
     const passed = this.#callers.find(
       (c) => c.game === caller.game && c.runId === null && this.#isUntouched(c),
     );
@@ -131,7 +131,7 @@ class Run {
     }
   }
 
-  /** R32: a game with requests, no engine and no seat to come gets one after a row for a single request, after 10 for a run. */
+  /** A game with requests, no engine and no seat to come gets one after a row for a single request, after 10 for a run. */
   #checkSeat(process: Process, name: string): void {
     const living = this.#living();
     const starved = this.#callers.find(

@@ -1,4 +1,4 @@
-// What counts as broken in PoE2, as data (S41 R14), the shape of that table for both games and the rows both share.
+// What counts as broken in PoE2, as data, the shape of that table for both games and the rows both share.
 // Each output name stands in an expected file of tools/pob-corpus or, like each warning, in PoB's source at the named line.
 import type { Loss } from '../measure/row.ts';
 
@@ -25,7 +25,7 @@ export type WarningRule = {
   readonly ends?: string;
   /** The output with what one use of the main skill takes of that pool. */
   readonly cost?: string;
-  /** The output with the biggest need, for an attribute (E10). */
+  /** The output with the biggest need, for an attribute. */
   readonly need?: string;
   /** With an added passive it is no break: the row says how many points are spare. */
   readonly exceptAddedPassive?: true;

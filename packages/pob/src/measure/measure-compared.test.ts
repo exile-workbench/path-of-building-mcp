@@ -1,4 +1,4 @@
-// @layer unit. S41 R3, R14: `measure` joined with the real comparing, so a row is judged by the changes it was measured with.
+// @layer unit. `measure` joined with the real comparing, so a row is judged by the changes it was measured with.
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';
 import { groupWith, notesWith, withSide } from '../compare/compare.testkit.ts';

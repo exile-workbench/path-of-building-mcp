@@ -1,5 +1,5 @@
--- Where a modifier comes from: PoB's source text taken apart (S44 R3), and the lines of things in use that PoB did not
--- understand whole (S44 R16). The shapes are `ReadSource` and `LineReadInPart` (explain-request.ts).
+-- Where a modifier comes from: PoB's source text taken apart, and the lines of things in use that PoB did not
+-- understand whole. The shapes are `ReadSource` and `LineReadInPart` (explain-request.ts).
 local encode = require("ew.encode")
 local facts = require("ew.facts")
 local rewards = require("ew.quest-rewards")
@@ -43,7 +43,7 @@ local function isCopy(item, mod)
 end
 
 -- PoB makes these of the lines that raise the gems: the line holds another modifier with the number inside
--- (`calcs.buildActiveSkillModList`, P1:Modules/CalcActiveSkill.lua, P2: the same).
+-- (`calcs.buildActiveSkillModList`, vendor/pob1/src/Modules/CalcActiveSkill.lua, pob2 the same).
 local RAISES = { GemItemLevel = "GemProperty", GemGlobalLevel = "GemProperty", GemSupportLevel = "SupportedGemProperty" }
 
 local function raises(made, mod)
@@ -99,7 +99,7 @@ local function fromItem(id, name, mod)
 	}
 end
 
--- Whether a modifier of an item allocates the passive, as PoB finds it (P1:Modules/CalcSetup.lua:1430-1452, P2: :1827-1846).
+-- Whether a modifier of an item allocates the passive, as PoB finds it (vendor/pob1/src/Modules/CalcSetup.lua:1430-1452, pob2 :1827-1846).
 local function allocates(mod, id)
 	local spec, node = build.spec, nil
 	if mod.name == "GrantedAscendancyNode" then
@@ -141,7 +141,7 @@ local function anointOf(item, id)
 	end
 end
 
--- What a jewel does to its radius carries the id of the socket it sits in (P1:Modules/CalcSetup.lua:278, P2: :416), and a
+-- What a jewel does to its radius carries the id of the socket it sits in (vendor/pob1/src/Modules/CalcSetup.lua:278, pob2 :416), and a
 -- socket has no modifier of its own: the jewel gives it.
 local function giverOf(id)
 	local giver = slotsWhere(function(item, slot)

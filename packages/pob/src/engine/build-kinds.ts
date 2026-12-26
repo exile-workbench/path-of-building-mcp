@@ -1,4 +1,4 @@
-// The kinds of a change that carry the state of one build over to another (S43, "What S43 adds to S41's lists"): the whole tree, weapon sets, what is chosen for a skill, a new group, a block of custom modifiers.
+// The kinds of a change that carry the state of one build over to another: the whole tree, weapon sets, what is chosen for a skill, a new group, a block of custom modifiers.
 import type { QuestReward } from './quest-rewards.ts';
 
 export type GemState = {
@@ -12,7 +12,7 @@ export type PlacedGem = { readonly place: number; readonly gem: string };
 /** PoE2: the weapon sets a skill runs on. */
 export type SkillWeaponSets = readonly [1] | readonly [2] | readonly [1, 2];
 
-/** Which skill of a build, and what is chosen for it. Absent = it stays. Names are PoB's (S43 R12). */
+/** Which skill of a build, and what is chosen for it. Absent = it stays. Names are PoB's. */
 type SkillChoices = {
   readonly kind: 'skill-choices';
   /** A `SkillGroup.position`. */
@@ -33,7 +33,7 @@ type SkillChoices = {
 /** Whole, as in `Change`. */
 export type BuildKind =
   /**
-   * The whole tree of another build of this game, with the jewels in its sockets (S43 R38). `xml` is that build cut to
+   * The whole tree of another build of this game, with the jewels in its sockets. `xml` is that build cut to
    * what the kind reads, with no `Import` and no `Notes`: a build keeps its changes, and those two can name a player.
    * `tree` is the place of the tree in its list, from 1.
    */

@@ -1,4 +1,4 @@
-// @layer unit. S43 R12, R13, AC8: what an earlier state hands on to a newer build of its line, and what stays behind by name.
+// @layer unit. What an earlier state hands on to a newer build of its line, and what stays behind by name.
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, mainSkill } from '../answers/answers.testkit.ts';
 import { equippedItem, itemWithLines } from '../engine/equipped-item.testkit.ts';

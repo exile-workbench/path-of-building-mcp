@@ -1,4 +1,4 @@
-// A formula as data and its calculation from what was read off PoB (S44 R6): it knows no game and proves nothing, proof.ts holds the number against PoB's.
+// A formula as data and its calculation from what was read off PoB: it knows no game and proves nothing, proof.ts holds the number against PoB's.
 import type {
   GroupAsk,
   ModifierType,
@@ -35,7 +35,7 @@ export type Term = { readonly label: string } & (
   /** A constant of PoB's own formula. */
   | { readonly from: 'number'; readonly number: number }
   /**
-   * PoB's number of the step over our product of its other terms (R9), so it stands only in a product with an `output`.
+   * PoB's number of the step over our product of its other terms, so it stands only in a product with an `output`.
    * `printed` is where PoB's text shows the same figure: the first group of `line`. `silent` = what it is when PoB
    * prints the breakdown and no such line, null = that proves nothing.
    */
@@ -92,7 +92,7 @@ export type Formula = {
     readonly groups: readonly (GroupAsk & { readonly label: string })[];
   };
   readonly steps: readonly Step[];
-  /** Groups that stand in no step and change an output that does, for example the levels of the gem (R14). */
+  /** Groups that stand in no step and change an output that does, for example the levels of the gem. */
   readonly feeds: readonly { readonly group: string; readonly output: string }[];
 };
 
@@ -130,7 +130,7 @@ export type Calculation = {
   readonly quotients: ReadonlyMap<string, number>;
 };
 
-/** What is left out, and the quotients that stay as they were (R10). */
+/** What is left out, and the quotients that stay as they were. */
 export type Without = {
   readonly lines: ReadonlySet<ReadLine>;
   readonly quotients: ReadonlyMap<string, number>;
@@ -170,7 +170,7 @@ const PERCENT = { how: 'nearest', digits: 2 } as const satisfies Rounding;
 
 /**
  * The product of one list of modifiers: rounded to 2 decimals a name, and from the first name of PoB's exceptions on cut
- * to its decimals (`MoreInternalMulti`, `P2:Classes/ModDB.lua:251-295`, `P1:` `:164-200`). An exception counts for the
+ * to its decimals (`MoreInternalMulti`, `vendor/pob2/src/Classes/ModDB.lua:251-295`, pob1 `:164-200`). An exception counts for the
  * names after it too, those with no line included.
  */
 const moreOf = (names: readonly string[], lines: readonly ReadLine[]): number => {

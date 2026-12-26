@@ -1,5 +1,5 @@
 // @layer unit
-// S44 R19, AC17: what moved between two ends is told and what stayed is not.
+// What moved between two ends is told and what stayed is not.
 import { describe, expect, it } from 'vitest';
 import type { ReadLine } from '../engine/explain-request.ts';
 import { differenceOf } from './difference.ts';

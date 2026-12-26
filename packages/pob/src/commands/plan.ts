@@ -1,4 +1,4 @@
-// The command `plan` (S45 R1 to R10, D-S45-1): where passive points go, or the path to one passive, as a held run of S41. `cancel` ends the steps and the steps done are measured as one state (R9).
+// The command `plan`: where passive points go, or the path to one passive, as a held run. `cancel` ends the steps and the steps done are measured as one state.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -27,8 +27,8 @@ import {
 import type { RunText } from './held-run.ts';
 import { answerOnBasis } from './measured-answer.ts';
 
-const LIMIT = { ms: 900_000, from: 'start' } as const; // S41 R25
-const MOST_POINTS = 15; // S41's list `passives` reaches no farther
+const LIMIT = { ms: 900_000, from: 'start' } as const;
+const MOST_POINTS = 15; // The pob module's list `passives` reaches no farther
 
 /** What the work of a plan ends with: the plan, and what its numbers stand on. */
 type PlanEnd = { readonly plan: Plan; readonly basis: Basis; readonly file: FileNote };
@@ -45,7 +45,7 @@ const CANCELLED = {
 } as const satisfies Refusal;
 
 /**
- * S41's `measure` that stops the steps at a cancel (R9): from then on a list of candidates is refused, and one state, the
+ * `measure` that stops the steps at a cancel: from then on a list of candidates is refused, and one state, the
  * whole of the steps done, is still measured to its end.
  */
 const stopsAtCancel = (

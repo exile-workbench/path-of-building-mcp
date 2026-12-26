@@ -1,4 +1,4 @@
-// What an answer says of the Squire, PoE2's companion with gear of his own (S40 R16a): whose slot is his, the conditions his numbers take from the config, and what they leave out.
+// What an answer says of the Squire, PoE2's companion with gear of his own: whose slot is his, the conditions his numbers take from the config, and what they leave out.
 import type { BuildFacts, Change, ConfigFacts, PobValue } from '../engine/protocol.ts';
 import type { SquireFacts } from '../engine/squire-facts.ts';
 import { numberText, valueOf, valueText } from './value.ts';

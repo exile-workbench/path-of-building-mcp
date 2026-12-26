@@ -1,4 +1,4 @@
-// @layer unit. S40 R14, R15, R17, R18, AC11 to AC13, AC15, AC16: asked outputs by name, unknown ones beside them, the figures of the game, the sum over skills.
+// @layer unit. Asked outputs by name, unknown ones beside them, the figures of the game, the sum over skills.
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, mainSkill } from '../answers/answers.testkit.ts';
 import { TEXT_LIMIT } from '../answers/cut.ts';

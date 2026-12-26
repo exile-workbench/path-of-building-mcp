@@ -1,4 +1,4 @@
-// @layer unit. S40 R19, R20, AC49, T1, T6: every assumption with its source and its worth, one request each, the time of one call, a caller that is gone, an engine that fails on one.
+// @layer unit. Every assumption with its source and its worth, one request each, the time of one call, a caller that is gone, an engine that fails on one.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import type { BuildFacts, EngineRequest, PobValue } from '../engine/protocol.ts';

@@ -1,4 +1,4 @@
-// The words of `rank` (S41 R13, R16, R17, R21, T12.1): which candidate is best, the table in its order, and under each row what its numbers alone would hide.
+// The words of `rank`: which candidate is best, the table in its order, and under each row what its numbers alone would hide.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -24,7 +24,7 @@ export type RankHead = {
   readonly basis: Basis;
   readonly file: FileNote;
   readonly ruler: RulerWords;
-  /** 'point' = the score per passive point orders the rows (R21). */
+  /** 'point' = the score per passive point orders the rows. */
   readonly per: 'row' | 'point';
   /** The guide's lines that stand before anything else. */
   readonly first: readonly string[];
@@ -121,7 +121,7 @@ const replacedAnoint = (rows: readonly Row[]): string | null => {
 
 type Shared = { readonly lines: ReadonlySet<string>; readonly told: readonly string[] };
 
-/** The details every measured row has, told once above the table (T12.1). The build as it is has none of its own. */
+/** The details every measured row has, told once above the table. The build as it is has none of its own. */
 const sharedDetails = (rows: readonly Row[], idOf: ItemStore['idOf']): Shared => {
   const measured = rows.filter(
     ({ reason, zero }) => reason === null && zero?.code !== 'same-as-now',
@@ -206,7 +206,7 @@ const toldTable = ({ run, head, end, show, idOf }: Told): Result<Answered, Refus
       ...fileNoteRows(file),
       '',
       ...guideItemRows(GUIDE_TITLE, end?.guide ?? []),
-      // One text a row with all that belongs to it, so a cut never goes through one (T1.5).
+      // One text a row with all that belongs to it, so a cut never goes through one.
       ...table.map((line, at) => {
         const row = shown[at]?.row;
         const details = row === undefined ? [] : detailLines(row, idOf);

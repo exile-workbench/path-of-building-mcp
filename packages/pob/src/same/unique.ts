@@ -1,4 +1,4 @@
-// Two copies of one unique, line by line after PoB's own cleaning on both sides (S43 R39, SC9.4, T11.2).
+// Two copies of one unique, line by line after PoB's own cleaning on both sides.
 import type { Game } from '@exile-workbench/contracts';
 import { effectiveDifferences, itemNameOf, type LineDifference } from './item-lines.ts';
 

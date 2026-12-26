@@ -1,7 +1,7 @@
-// What every command answers (S40 R22, R23): a text for a model with the same facts as data, or a refusal that names the right value.
+// What every command answers: a text for a model with the same facts as data, or a refusal that names the right value.
 import type { PobRefusalCode, PobRunAnswer } from '@exile-workbench/contracts/pob';
 
-/** R22's whole list, as the wire holds it. */
+/** The whole list, as the wire holds it. */
 export type RefusalCode = PobRefusalCode;
 
 export type Refusal = {
@@ -12,5 +12,5 @@ export type Refusal = {
   readonly hint?: string;
 };
 
-/** The run route's own answer. `data` is plain JSON: an infinite or missing value is a word of R14 there, never Infinity or null. */
+/** The run route's own answer. `data` is plain JSON: an infinite or missing value stands there as a word, never Infinity or null. */
 export type CommandAnswer = PobRunAnswer;

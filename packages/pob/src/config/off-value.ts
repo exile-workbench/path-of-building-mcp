@@ -1,4 +1,4 @@
-// The value that turns a config option off, for the trial without it and for an assumption that lost its source (S40 R19, S41 R18).
+// The value that turns a config option off, for the trial without it and for an assumption that lost its source.
 import type { ConfigOption, PobValue } from '../engine/protocol.ts';
 
 const NOTHING = {
@@ -11,7 +11,7 @@ const NOTHING = {
   float: 0,
 } as const satisfies Readonly<Record<ConfigOption['type'], PobValue>>;
 
-/** The way PoB's window does it: a list and a number go to their default, never away (E7). */
+/** The way PoB's window does it: a list and a number go to their default, never away. */
 export const offValue = ({
   type,
   defaultValue,

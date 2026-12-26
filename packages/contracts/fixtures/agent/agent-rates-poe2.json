@@ -1,5 +1,5 @@
 {
-  "comment": "#491 item 2: GET /v1/agent/rates?game=poe2. The archived pass is Poe2Exchange.Archive(league, the ninja/poe2-* fixtures), stamped overviewTs, row id overviewId; every rate is chaos per one unit of the trade2 id, perDivine is the Currency overview's own two numbers. AgentPoe2PricesTests pins the response bytes.",
+  "comment": "GET /v1/agent/rates?game=poe2. The archived pass is Poe2Exchange.Archive(league, the ninja/poe2-* fixtures), stamped overviewTs, row id overviewId; every rate is chaos per one unit of the trade2 id, perDivine is the Currency overview's own two numbers. AgentPoe2PricesTests pins the response bytes.",
   "league": "Forbidden Rites",
   "overviewTs": 1786000000000,
   "overviewId": 7,

@@ -1,4 +1,4 @@
-// What PoB counted when it saved the text of a build against what it counts now (S40 R11b). The saved figures are told by `load` and used for nothing else.
+// What PoB counted when it saved the text of a build against what it counts now. The saved figures are told by `load` and used for nothing else.
 import { damageRows } from '../answers/damage.ts';
 import { numberOf, valueOf, valueText } from '../answers/value.ts';
 import { elementsOf, parseBuildXml } from '../builds/build-id.ts';

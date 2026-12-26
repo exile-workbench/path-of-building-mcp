@@ -1,4 +1,4 @@
-// The pool behind a guard (Decorator, S40 R2): a game whose checkout moved answers `off`, the other one works on. Asked each time, since a new engine reads the files of that moment.
+// The pool behind a guard (Decorator): a game whose checkout moved answers `off`, the other one works on. Asked each time, since a new engine reads the files of that moment.
 import type { Game } from '@exile-workbench/contracts';
 import type { EngineReply, NotAccepted, Submitted, Unchecked } from './ask.ts';
 import type { Pool } from './pool.ts';

@@ -1,4 +1,4 @@
-// The looks of one slot (S42 R14 to R18): the searches in the order of their spend, each page measured while the next one is fetched, and what cut them short.
+// The looks of one slot: the searches in the order of their spend, each page measured while the next one is fetched, and what cut them short.
 import type { ListingId, Result } from '@exile-workbench/contracts';
 import { isReasonOf, type Candidate } from '../measure/measure.ts';
 import { orderRows } from '../measure/order.ts';
@@ -44,7 +44,7 @@ import type {
 import { mustUniqueLookAsk, uniqueLookAsk, type BestUniques } from './uniques.ts';
 import type { LookAsk } from './waits.ts';
 
-/** R15, R18: 3 + 2 + 2 + 1 + 1 fetches at the most. */
+/** 3 + 2 + 2 + 1 + 1 fetches at the most. */
 const SLOT_PAGES = { bestSum: 3, cheapest: 2, repair: 2, unique: 1 } as const;
 
 class SlotLooksReader implements SlotSearch {
@@ -82,7 +82,7 @@ class SlotLooksReader implements SlotSearch {
     if (this.#goesOn('best-sum', bestSum)) {
       await this.#step('best-sum', async () => this.#readOn('best-sum', null, bestSum));
     }
-    // It would give the same listings again (R14).
+    // It would give the same listings again.
     if (!hasAll(this.#looks.get('best-sum'))) {
       await this.#step('cheapest', async () =>
         this.#search(this.#ask('cheapest', this.#plan), cheapest),
@@ -297,12 +297,12 @@ class SlotLooksReader implements SlotSearch {
     await this.#readOn(look, answer, pages);
   }
 
-  /** Measures `page` while the next one is fetched, and so on one page ahead. Every fetched page is measured (R15). */
+  /** Measures `page` while the next one is fetched, and so on one page ahead. Every fetched page is measured. */
   async #readOn(look: LookId, page: LookResult | null, pages: number): Promise<void> {
     let now = page;
     do {
       const fresh = now === null ? [] : this.#take(look, now);
-      // Look 1 is judged by measured rows only: a page with none within the cap ends it not (R15, 19.12.2026).
+      // Look 1 is judged by measured rows only: a page with none within the cap ends it not.
       const judged = look !== 'best-sum' || fresh.length > 0;
       // Any other page with nothing to measure is judged at once, so no fetch is spent on the next one.
       if (now !== null && fresh.length === 0 && judged) {
@@ -444,7 +444,7 @@ export const createSlotSearch = (parts: SlotSearchParts): Result<SlotSearch, Pla
     : { ok: false, error: refusal };
 };
 
-/** All the steps of one slot in the order of their spend (R18). */
+/** All the steps of one slot in the order of their spend. */
 export const searchSlot = async (slot: SlotSearch): Promise<void> => {
   await slot.firstLook(SLOT_PAGES.bestSum);
   await slot.deeper(SLOT_PAGES);

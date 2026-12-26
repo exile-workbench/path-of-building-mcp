@@ -1,4 +1,4 @@
-// What both runs of `upgrades` are made of (S42 R18 to R21): the opening with the rates, the must lines and the base, and a slot weighed and ready to be searched.
+// What both runs of `upgrades` are made of: the opening with the rates, the must lines and the base, and a slot weighed and ready to be searched.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { numberText } from '../answers/value.ts';

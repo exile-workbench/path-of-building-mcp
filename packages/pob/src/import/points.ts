@@ -1,4 +1,4 @@
-// The points a character spends, read from what PoB holds after its import (S45 D-S45-4, R6): the game took every one of them, so it has at least these.
+// The points a character spends, read from what PoB holds after its import: the game took every one of them, so it has at least these.
 import type { Game } from '@exile-workbench/contracts';
 
 /** What `pointsSpare` in kinds-tree.lua counts the points of a build against when PoB's estimate is lower. */

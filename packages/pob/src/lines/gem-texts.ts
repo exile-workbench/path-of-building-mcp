@@ -1,4 +1,4 @@
-// What the texts of two builds say of one gem both have (S43 R12): its stages, its part, its minion and its second effect, which the facts name of the main skill alone.
+// What the texts of two builds say of one gem both have: its stages, its part, its minion and its second effect, which the facts name of the main skill alone.
 import { parseBuildXml, type XmlElement } from '../builds/build-id.ts';
 import type { BuildFacts, Gem, SkillGroup } from '../engine/protocol.ts';
 import { attribute, childNamed, childrenNamed } from '../same/elements.ts';

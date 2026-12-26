@@ -1,4 +1,4 @@
-// The whole rolls a search must not round down (S6 R18, S4 R13, amendments of 25.12.2026): game-data keeps such a roll in
+// The whole rolls a search must not round down: game-data keeps such a roll in
 // the first search, pricing says so when a later one lowers it. Pure. Exports isCoarseRoll, lowerRollsText.
 import type { LowerRoll } from './shared.ts';
 

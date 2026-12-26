@@ -1,4 +1,4 @@
-// One look of a slot with the pages it was read to (S42 R15), and those pages as one result.
+// One look of a slot with the pages it was read to, and those pages as one result.
 import type { KeptOut, LookId, LookResult, MustCount } from './types.ts';
 import type { LookAsk } from './waits.ts';
 

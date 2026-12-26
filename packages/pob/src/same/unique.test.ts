@@ -1,4 +1,4 @@
-// @layer module. S43 R39, AC29, SC9.4: two copies of one unique are compared line by line after PoB's own cleaning on both sides.
+// @layer module. Two copies of one unique are compared line by line after PoB's own cleaning on both sides.
 import { describe, expect, it } from 'vitest';
 import { xmlOf } from '../../test/corpus.testkit.ts';
 import { effectiveLines } from './item-lines.ts';

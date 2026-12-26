@@ -1,4 +1,4 @@
-// The second column of `upgrades` (S42 R23): a shown listing with the worn runes and anoint on it, where it has a place for them, and what these cost. It moves no row.
+// The second column of `upgrades`: a shown listing with the worn runes and anoint on it, where it has a place for them, and what these cost. It moves no row.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { EquippedItem } from '../engine/protocol.ts';

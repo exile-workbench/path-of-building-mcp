@@ -1,4 +1,4 @@
--- The request `read-listing` (S42): a listing of the trade site, or an item text, as PoB reads it. Nothing is sent and the
+-- The request `read-listing`: a listing of the trade site, or an item text, as PoB reads it. Nothing is sent and the
 -- build's numbers are not touched.
 local dkjson = require("dkjson")
 local encode = require("ew.encode")
@@ -57,7 +57,7 @@ local function spokenLines(item)
 end
 
 -- PoB's reader writes lines of its own it then does not read: "Sockets:" for a listing with none, the kind of a jewel
--- ("Abyss"). The listing says neither as a line, so neither stays in the text.
+--. The listing says neither as a line, so neither stays in the text.
 local function withoutOwnLines(text, spoken)
 	local said, own, kept = table.concat(spoken, "\n"), { }, { }
 	for _, held in ipairs(facts.modLines(new("Item"):Item(text))) do

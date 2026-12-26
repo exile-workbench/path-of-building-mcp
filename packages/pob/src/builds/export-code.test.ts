@@ -1,4 +1,4 @@
-// @layer unit. S40 R9, R9b: an export code gives back its bytes, and every broken one is refused by name, a small code that grows past the limit at that limit.
+// @layer unit. An export code gives back its bytes, and every broken one is refused by name, a small code that grows past the limit at that limit.
 import { deflateRawSync, deflateSync, gzipSync } from 'node:zlib';
 import { readFixture } from '@exile-workbench/config/testing';
 import fc from 'fast-check';

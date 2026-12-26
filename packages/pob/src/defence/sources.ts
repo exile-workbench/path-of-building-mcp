@@ -1,4 +1,4 @@
-// What a defence stands on that can end in play, or that nothing on the character proves (S43 R47, T6.1): each source with the change that takes it away.
+// What a defence stands on that can end in play, or that nothing on the character proves: each source with the change that takes it away.
 import type { Game } from '@exile-workbench/contracts';
 import type { UnsourcedAssumptions } from '../answers/basis.ts';
 import { numberText, plainText } from '../answers/value.ts';

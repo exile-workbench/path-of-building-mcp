@@ -1,4 +1,4 @@
-// What was chosen for the skills of an earlier build goes over to a newer one of the line (S43 R12, R13, D-S43-2): the main skill, weapon sets, part, stages, minion, second effect, what is switched off. A group is found by its active skill, never by its place.
+// What was chosen for the skills of an earlier build goes over to a newer one of the line: the main skill, weapon sets, part, stages, minion, second effect, what is switched off. A group is found by its active skill, never by its place.
 import type { Game } from '@exile-workbench/contracts';
 import type { AskedChange } from '../changes/change.ts';
 import { skillId } from '../commands/skills.ts';
@@ -257,7 +257,7 @@ const groupSwitch = ({ mine, theirs }: Pair): readonly CarriedItem[] => {
       ];
 };
 
-/** R13: the skills whose choices found no place. The main one has a sentence of its own. */
+/** The skills whose choices found no place. The main one has a sentence of its own. */
 const goneSkills = ({ earlier, now }: SkillsAsk, main: MainFound): Carry => {
   const held = new Set(now.facts.skillGroups.flatMap(namesOf));
   const told = main.kind === 'gone' ? earlier.facts.mainSkill?.name : undefined;

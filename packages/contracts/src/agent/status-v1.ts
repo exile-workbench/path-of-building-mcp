@@ -1,4 +1,4 @@
-// GET /v1/status (S34 R10): the same Status as GET /status plus config.league (PoE1's, '' when unset) and the agent counters required.
+// GET /v1/status: the same Status as GET /status plus config.league (PoE1's, '' when unset) and the agent counters required.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { statusAgentRaw, statusShape, type Status, type StatusAgent } from '../status/status.ts';

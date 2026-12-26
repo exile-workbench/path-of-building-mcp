@@ -1,4 +1,4 @@
-// The fake doors (S43 R2): the port over the contract's recorded answers, or over a test's own answers in order. A test reads what each door was asked. Test code only.
+// The fake doors: the port over the contract's recorded answers, or over a test's own answers in order. A test reads what each door was asked. Test code only.
 import { readFixture } from '@exile-workbench/config/testing';
 import {
   AgentBuildsAnswerSchema,

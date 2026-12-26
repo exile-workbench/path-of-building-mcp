@@ -1,4 +1,4 @@
-// The lines that name a modifier of the formula and give nothing now, each with its reason (S44 R15).
+// The lines that name a modifier of the formula and give nothing now, each with its reason.
 import { ordinal } from '../builds/build-id.ts';
 import type { OffLine, ReadValues } from '../engine/explain-request.ts';
 import type { LineOff } from './explanation.ts';

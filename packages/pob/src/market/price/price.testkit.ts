@@ -1,4 +1,4 @@
-// An item of a build and a desk over the fake market for the price tests (S42 R32 to R40). Test code only.
+// An item of a build and a desk over the fake market for the price tests. Test code only.
 import { fakeClock } from '@exile-workbench/config/testing';
 import {
   AgentNinjaPricesPoe2AnswerSchema,

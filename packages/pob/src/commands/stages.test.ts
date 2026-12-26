@@ -1,4 +1,4 @@
-// @layer unit. S40 R21a, AC9, AC51: stages by plain titles, by a link mark and by the only set of a list, trees of an older game version, single sets by title and id.
+// @layer unit. Stages by plain titles, by a link mark and by the only set of a list, trees of an older game version, single sets by title and id.
 import { describe, expect, it } from 'vitest';
 import { sets } from '../answers/answers.testkit.ts';
 import { spectreSets } from '../answers/golden.testkit.ts';

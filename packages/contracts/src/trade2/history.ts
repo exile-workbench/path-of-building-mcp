@@ -1,4 +1,4 @@
-// Trade2HistoryAnswer (S12c R1): the answer of GET /api/trade2/history/<league>, the merchant's sales, and parseTrade2History with the error body first.
+// Trade2HistoryAnswer: the answer of GET /api/trade2/history/<league>, the merchant's sales, and parseTrade2History with the error body first.
 // The PoE1 shape, verified live 2026-09-01 (`old: docs/pricing-mastery/research/sales-ledger/2026-09-01-history-Allflame.json`).
 // A record member the schema does not name is dropped, never refused, and `item` passes through whole (GGG's data).
 import { z } from 'zod';

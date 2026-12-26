@@ -1,4 +1,4 @@
-// What "better" means in one run (S41 R20a, R20b): the stats of `by` read once off the base, then every row weighed by that one ruler, as relative changes.
+// What "better" means in one run: the stats of `by` read once off the base, then every row weighed by that one ruler, as relative changes.
 import type { Game, Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -69,7 +69,7 @@ export type RulerWords = {
   readonly stats: readonly RulerStat[];
   /** What was asked for and cannot be weighed on this base, with the reason. */
   readonly leftOut: readonly (RulerStat & { readonly reason: string })[];
-  /** What a change of the Squire's gear is scored by, in a run that has others too (S41 R20c). */
+  /** What a change of the Squire's gear is scored by, in a run that has others too. */
   readonly squire?: Omit<RulerWords, 'squire'>;
 };
 
@@ -89,7 +89,7 @@ type Figure = {
   readonly value: AnswerValue;
 };
 
-// The minion first, as `damageRows` gives them. Its label ends in the kind of S40 R15, and no kind holds a comma.
+// The minion first, as `damageRows` gives them. Its label ends in the kind of damage, and no kind holds a comma.
 const damageFigure = ({ outputs, facts }: Measurement): Figure => {
   const [row] = damageRows(outputs, facts);
   if (row === undefined) {
@@ -287,7 +287,7 @@ export const rulerOf = (
 };
 
 /**
- * The ruler of a change of the Squire's gear where the caller named none (S41 R20c): his damage and his pool, with the
+ * The ruler of a change of the Squire's gear where the caller named none: his damage and his pool, with the
  * character's own beside them, which count only when the change is of the character too. Null = the change is not of him.
  */
 export const squireRulers = (

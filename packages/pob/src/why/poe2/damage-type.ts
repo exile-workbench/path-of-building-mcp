@@ -1,8 +1,8 @@
-// The formulas of PoE2 for one damage type of the main skill (S44 "The formulas"): its base, conversions and gains, its increases, its mean and what the enemy lets through.
+// The formulas of PoE2 for one damage type of the main skill: its base, conversions and gains, its increases, its mean and what the enemy lets through.
 import { group, number, step, value, valueOf, type Part, type StepOf } from './parts-of-formula.ts';
 import { enemyLines, passLines, passNumber, shownIn, sourceOf, type Pass } from './skill.ts';
 
-// PoB's order, `dmgTypeList` of P2:Modules/CalcOffence.lua.
+// PoB's order, `dmgTypeList` of vendor/pob2/src/Modules/CalcOffence.lua.
 export const TYPES = ['Physical', 'Lightning', 'Cold', 'Fire', 'Chaos'] as const;
 type Type = (typeof TYPES)[number];
 const ENDS = ['Min', 'Max'] as const;
@@ -164,7 +164,7 @@ const summedSteps = (pass: Pass, type: Type, end: End): readonly StepOf[] => {
   ];
 };
 
-/** `calcDamage` of P2:Modules/CalcOffence.lua: both ends with the increases of the type, for a critical hit or another. */
+/** `calcDamage` of vendor/pob2/src/Modules/CalcOffence.lua: both ends with the increases of the type, for a critical hit or another. */
 const raisedSteps = (pass: Pass, type: Type, kind: Kind): readonly StepOf[] => {
   const word = wordOf(type);
   const lines = passLines(pass, kind === 'Crit' ? 'critical' : 'not-critical');

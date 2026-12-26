@@ -1,4 +1,4 @@
-// The query of a slot's plan (S42 R7, R9 to R12): the weighted lines, the needs and the must lines in the trade site's own words.
+// The query of a slot's plan: the weighted lines, the needs and the must lines in the trade site's own words.
 import type { AgentItemFiltersAnswer, AgentItemStat, Game } from '@exile-workbench/contracts';
 import type {
   CompleteWeights,
@@ -23,8 +23,8 @@ const TOTAL = 'pseudo.pseudo_total_';
 
 /**
  * PoE1: the site's totals a line counts for, by the line's number in its trade id. A line of one total is weighed as that
- * total, one of several is in them already (`P1:Classes/TradeQueryGenerator.lua:995-1027`). PoE2 has no such table: its
- * totals count runes (`P2:` `:1027-1030`).
+ * total, one of several is in them already (`vendor/pob1/src/Classes/TradeQueryGenerator.lua:995-1027`). PoE2 has no such table: its
+ * totals count runes (pob2 `:1027-1030`).
  */
 const TOTALS_POE1 = {
   '3372524247': ['fire_resistance'],
@@ -110,7 +110,7 @@ const gearFilters = (game: Game, need: Need): Partial<QueryFilters> => {
 
 type Head = Pick<TradeQuery['query'], 'status' | 'filters'>;
 
-/** What every query carries (R11): instant buyout, no mirrored item, what can be worn, the cap. */
+/** What every query carries: instant buyout, no mirrored item, what can be worn, the cap. */
 const headOf = (
   { limits, cap }: Pick<SlotPlan, 'limits' | 'cap'>,
   type: QueryFilters['type_filters'],
@@ -167,7 +167,7 @@ const build = (plan: SlotPlan, weighted: readonly WeightFilter[], sort: TradeQue
 
 const CHEAPEST = { price: 'asc' } as const;
 
-/** The weighted lines of the query: the biggest gains, as many as the site's limit leaves room for (R7). */
+/** The weighted lines of the query: the biggest gains, as many as the site's limit leaves room for. */
 const weightFilters = (plan: SlotPlan): readonly WeightFilter[] => {
   const room = Math.floor((MAX_COMPLEXITY - complexityOf(build(plan, [], CHEAPEST))) / LINE);
   return sendable(plan)
@@ -209,7 +209,7 @@ export const queryOf = (plan: SlotPlan, look: Exclude<LookId, UniqueLook>): Trad
   );
 };
 
-/** A unique by the game's own name and base, the cheapest first (R17). */
+/** A unique by the game's own name and base, the cheapest first. */
 export const uniqueQueryOf = (
   plan: Pick<SlotPlan, 'limits' | 'cap'>,
   { name, base }: { readonly name: string; readonly base: string },
@@ -231,11 +231,11 @@ const mustQueryOf = (
   sort: CHEAPEST,
 });
 
-/** Every unique of the slot's kind with the must lines, the cheapest first (R17). A unique owes the slot no needs: its lines are its own. */
+/** Every unique of the slot's kind with the must lines, the cheapest first. A unique owes the slot no needs: its lines are its own. */
 export const mustUniqueQueryOf = (plan: MustPlan): TradeQuery =>
   mustQueryOf(plan, { rarity: { option: 'unique' } });
 
-/** Every item of the slot's kind with the must lines, of any rarity and weight and at any price: for a count (R16). */
+/** Every item of the slot's kind with the must lines, of any rarity and weight and at any price: for a count. */
 export const mustAnyQueryOf = (plan: MustPlan): TradeQuery => mustQueryOf({ ...plan, cap: null });
 
 /** A line of the worn item, its runes and its anoint left out. */
@@ -245,7 +245,7 @@ export type WornLine = {
   readonly value: number;
 };
 
-/** The worn item's own sum over the lines this plan's query sends (R10). */
+/** The worn item's own sum over the lines this plan's query sends. */
 export const wornSum = (plan: SlotPlan, worn: readonly WornLine[]): number => {
   const weights = new Map(weightFilters(plan).map(({ id, value }) => [id, value.weight]));
   const sum = worn.reduce((total, { ids, value }) => {
@@ -300,7 +300,7 @@ const sumOfOthers = (id: string): boolean =>
 const isTotal = ({ filters }: AgentItemStat): boolean =>
   filters.some(({ id }) => id.startsWith('pseudo.'));
 
-/** The must lines as the filters door mapped them (R9). One line it did not map refuses them all. */
+/** The must lines as the filters door mapped them. One line it did not map refuses them all. */
 export const mustOf = (
   asked: readonly string[],
   answer: AgentItemFiltersAnswer,

@@ -1,9 +1,9 @@
--- The lists `passives` and `anoints` (S41 "The named lists", R15).
+-- The lists `passives` and `anoints`.
 local changes = require("ew.changes")
 local lists = require("ew.list")
 local tree = require("ew.tree")
 
--- As PoB's power report: a passive PoB has no modifier for is left out (P1:Classes/CalcsTab.lua:568, P2: :605).
+-- As PoB's power report: a passive PoB has no modifier for is left out (vendor/pob1/src/Classes/CalcsTab.lua:568, pob2 :605).
 local function isOffered(node, all)
 	local isType = node.type == "Notable" or node.type == "Keystone" or all and node.type == "Normal"
 	return isType and not node.ascendancyName and node.modKey ~= "" and not node.alloc
@@ -27,7 +27,7 @@ local function passives(ask)
 end
 lists.named.passives = { read = passives, narrower = "`within`" }
 
--- PoB's own rule of its anoint window (P1:Classes/NotableDBControl.lua:17, P2: :19).
+-- PoB's own rule of its anoint window (vendor/pob1/src/Classes/NotableDBControl.lua:17, pob2 :19).
 local function hasRecipe(node)
 	return node.recipe ~= nil and #node.recipe >= 1
 end
@@ -105,7 +105,7 @@ local function anoints(ask)
 		addRow(id, StripEscapes(node.dn), id, marks)
 	end
 	if worn then
-		-- What the worn one is worth (S41 R22).
+		-- What the worn one is worth.
 		addRow(0, "without the anoint", "none", { "worn now: " .. worn })
 	end
 	return rows, note

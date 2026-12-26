@@ -1,4 +1,4 @@
-// How much one `why` measures and prints (S44 R17, R18, R21): the one copy of these numbers.
+// How much one `why` measures and prints: the one copy of these numbers.
 
 /** The sources whose worth is measured when the caller does not say. */
 export const MEASURED_BY_DEFAULT = 8;

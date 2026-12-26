@@ -1,4 +1,4 @@
-// POST /v1/agent/trade/search (S1 "Later: M3"): the strict AgentSearchRequest and AgentSearchAnswer with its listing rows.
+// POST /v1/agent/trade/search: the strict AgentSearchRequest and AgentSearchAnswer with its listing rows.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { MoneySchema, type Money } from '../common/amounts.ts';
@@ -13,7 +13,7 @@ import {
   type ListingId,
   type QueryId,
 } from '../common/ids.ts';
-import { parseJson, parseWith } from '../common/parse.ts';
+import { parseJson } from '../common/parse.ts';
 import type { ContractViolation } from '../common/violation.ts';
 import { SpendSchema, type Spend } from '../price/shared.ts';
 import type { Result } from '../result.ts';
@@ -34,7 +34,7 @@ export const AgentPurposeSchema: z.ZodType<string> = agentPurposeRaw satisfies S
 
 /**
  * A caller's label (an account, a name, a filter word): at most `max` characters, no control character. With
- * `requiredText`, an absent or empty label is refused in those words (S35 AC1, fixture errors.badRequest).
+ * `requiredText`, an absent or empty label is refused in those words (fixture errors.badRequest).
  */
 export const agentLabel = (max: number, requiredText?: string): z.ZodString => {
   const base =
@@ -61,7 +61,7 @@ export const AgentBuildSchema: z.ZodType<string | null> = agentBuildRaw satisfie
  * Parses a door body of at most `maxBytes` UTF-8 bytes: a larger one is refused before any JSON parse,
  * as `request body larger than <n> bytes`.
  */
-export const parseCappedJson = <T>(
+const parseCappedJson = <T>(
   body: string,
   door: { readonly maxBytes: number; readonly schema: z.ZodType<T>; readonly schemaName: string },
 ): Result<T, ContractViolation> => {
@@ -232,8 +232,3 @@ export const AgentSearchAnswerPartialSchema: z.ZodType<AgentSearchAnswerPartial>
     AgentSearchAnswerPartial,
     typeof agentSearchAnswerPartialRaw
   >;
-
-export const parseAgentSearchAnswer = (
-  raw: unknown,
-): Result<AgentSearchAnswer, ContractViolation> =>
-  parseWith(AgentSearchAnswerSchema, 'AgentSearchAnswer', raw);

@@ -1,4 +1,4 @@
-// The shape of a command (Command pattern, S40 R22, R23): one schema, one purpose and one run each, so both faces and the checks read the same object.
+// The shape of a command (Command pattern): one schema, one purpose and one run each, so both faces and the checks read the same object.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { LoadedCharacter, PobCommand } from '@exile-workbench/contracts/pob';
 import { z } from 'zod';
@@ -33,7 +33,7 @@ export type PobDeps = {
   /** The daemon's way to characters, links and ladder builds. */
   readonly doors: DoorsPort;
   /**
-   * S48 R29, R36: called once by each `load` with `character` whose build is held; the answered function is told that build,
+   * Called once by each `load` with `character` whose build is held; the answered function is told that build,
    * then its proposal's. Neither throws.
    */
   readonly characterLoading: (game: Game) => (character: LoadedCharacter) => void;
@@ -48,11 +48,11 @@ export type PobDeps = {
   readonly files: BuildFileReader;
   /** The daemon's log. */
   readonly log: { readonly info: (fields: object) => void };
-  /** The id of a held run, never the same twice, over restarts too (S41 R26). */
+  /** The id of a held run, never the same twice, over restarts too. */
   readonly newRunId: () => string;
   /** The arguments this host leaves out of what it shows, by command: no refusal offers them. */
   readonly hiddenArguments?: Readonly<Record<string, readonly string[]>> | undefined;
-  /** The trade site and its prices, by the daemon's doors (S42). */
+  /** The trade site and its prices, by the daemon's doors. */
   readonly market: MarketDeps;
 };
 
@@ -64,14 +64,14 @@ export type Call = PobDeps & {
   readonly optionsHeld: Map<Game, readonly ConfigOption[]>;
   /** What a name means, by game and tree version: both change with the checkout alone. */
   readonly namesHeld: Map<string, NameIndex>;
-  /** The one way a candidate is measured (S41 R3). */
+  /** The one way a candidate is measured. */
   readonly measure: MeasureOnRecord;
-  /** The worth of the lines of a slot, held over the calls (S42 R6). */
+  /** The worth of the lines of a slot, held over the calls. */
   readonly weightsOf: ReturnType<typeof createWeights>['weightsOf'];
   readonly runs: Runs;
   readonly guide: Pick<Guide, 'planOf'>;
   readonly logRun: (run: EndedRun) => void;
-  /** The held run this work belongs to: its requests wait behind single ones (S41 R32). Absent = a single call. */
+  /** The held run this work belongs to: its requests wait behind single ones. Absent = a single call. */
   readonly runId?: string;
 };
 
@@ -161,7 +161,7 @@ export const refuse = (code: RefusalCode, message: string, hint?: string): Refus
   error: { code, message, ...(hint === undefined ? {} : { hint }) },
 });
 
-/** An answer whose text keeps R17's size. `more` says which argument shows what was cut. */
+/** An answer whose text keeps the size. `more` says which argument shows what was cut. */
 export const answer = (
   rows: readonly string[],
   more: string,

@@ -1,9 +1,9 @@
-// SalesRow and SalesAnswer (S15b R1, D-S15b-1): the answer of S12c's GET /sales, moved here from the sales-watch module so the Hub reads it through a contracts type.
+// SalesRow and SalesAnswer: the answer of GET /sales, moved here from the sales-watch module so the Hub reads it through a contracts type.
 import { z } from 'zod';
 import { LeagueIdSchema, ListingIdSchema, type LeagueId, type ListingId } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
 
-/** The newest own ask of a sold listing shop-watch knew, its members as S12a's OwnAsk holds them. */
+/** The newest own ask of a sold listing shop-watch knew, its members as OwnAsk holds them. */
 type SalesAsk = {
   readonly amount: number | null;
   readonly currency: string | null;
@@ -11,7 +11,7 @@ type SalesAsk = {
   readonly indexedAtMs: number | null;
 };
 
-/** One merchant ledger row: the sale's price before the last-seen ask (S12c R18). */
+/** One merchant ledger row: the sale's price before the last-seen ask. */
 export type SalesRow = {
   readonly listingId: ListingId;
   readonly soldAt: number;
@@ -28,7 +28,7 @@ export type SalesAnswer = {
   readonly ok: true;
   readonly league: LeagueId;
   readonly rows: readonly SalesRow[];
-  /** The cursor `<soldAt>:<listingId>` of the last row, null on the last page (D-S12cP-5). */
+  /** The cursor `<soldAt>:<listingId>` of the last row, null on the last page. */
   readonly next: string | null;
 };
 

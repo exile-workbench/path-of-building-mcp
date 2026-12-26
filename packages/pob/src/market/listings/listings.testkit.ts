@@ -1,4 +1,4 @@
-// The listings folder in memory, a clock moved by hand and recorded listings to store in it (S42 R27, R28). Test code only.
+// The listings folder in memory, a clock moved by hand and recorded listings to store in it. Test code only.
 import { basename } from 'node:path';
 import { LeagueIdSchema, type Game } from '@exile-workbench/contracts';
 import type { BuildFiles } from '../../builds/build-store.ts';

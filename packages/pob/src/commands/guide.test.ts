@@ -1,4 +1,4 @@
-// @layer unit. S43 R41: the command `guide` sets, shows and clears the guide of a line, at a stage, and says what it refuses.
+// @layer unit. The command `guide` sets, shows and clears the guide of a line, at a stage, and says what it refuses.
 import { PobRunAnswerSchema } from '@exile-workbench/contracts/pob';
 import { describe, expect, it } from 'vitest';
 import { sets } from '../answers/answers.testkit.ts';

@@ -1,4 +1,4 @@
-// What a PoE2 waystone takes from the player's build: POST /pob/waystone (S40 R29), a copied one in, each of its modifiers out, and GET /pob/waystone/dangers (S40 R30), every modifier one can have.
+// What a PoE2 waystone takes from the player's build: POST /pob/waystone, a copied one in, each of its modifiers out, and GET /pob/waystone/dangers, every modifier one can have.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { boundedItemText } from '../price/request.ts';
@@ -50,14 +50,14 @@ type MeasuredBuild = {
   /** ISO, of the character's import. */
   readonly importedAt: string;
   /**
-   * S40 R31. `running` = this character is being imported or measured anew: another ask later is answered on that.
-   * `another` = so is another character, the one he plays. The rest say why this build is old and stays so until he helps in
+   * `running` = this character is being imported or measured anew: another ask later is answered on that.
+   * `another` = so is another character, the one the user plays. The rest say why this build is old and stays so until the user helps in
    * PoB2: by a login to GGG, by a login that can be read, by Import pressed once. `older-pob` = an older Path of Building
    * imported it, and no fresh import came yet. Absent = none of it.
    */
   readonly refresh?:
     'running' | 'another' | 'login-ended' | 'login-unread' | 'press-import' | 'older-pob';
-  /** In percent, below zero. GGG does not say the act a character is in, so the import estimates it. Absent = he set it himself. */
+  /** In percent, below zero. GGG does not say the act a character is in, so the import estimates it. Absent = the user set it. */
   readonly penaltyEstimate?: number;
 };
 
@@ -83,7 +83,7 @@ type WorstModifier = AtLeast & {
   readonly hitsLostPct: number;
 };
 
-/** GET /pob/waystone/dangers (S40 R30): what each modifier a waystone can have costs the build, measured in the background. */
+/** GET /pob/waystone/dangers: what each modifier a waystone can have costs the build, measured in the background. */
 export type WaystoneDangers =
   | {
       readonly status: 'ok';

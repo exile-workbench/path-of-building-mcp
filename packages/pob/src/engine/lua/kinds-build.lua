@@ -1,4 +1,4 @@
--- The kinds `weapon-sets`, `skill-choices`, `skill-group` and `custom-mods` (S43 R12, R37): what a build chose for its
+-- The kinds `weapon-sets`, `skill-choices`, `skill-group` and `custom-mods`: what a build chose for its
 -- skills, a group it has not, and its custom modifiers, as PoB's window sets them.
 local changes = require("ew.changes")
 local notes = require("ew.notes")
@@ -65,8 +65,8 @@ local function runsNowhere(group)
 	return not tab:IsSocketGroupWeaponSetValid(group, 1) and not tab:IsSocketGroupWeaponSetValid(group, 2)
 end
 
--- PoB takes a group off a set its main skill cannot run in, and gives one that reserves in every set both back (E15).
--- One that can run in neither gets both back too (P2:Classes/SkillsTab.lua, `ApplySocketGroupWeaponSetValidity`).
+-- PoB takes a group off a set its main skill cannot run in, and gives one that reserves in every set both back.
+-- One that can run in neither gets both back too (vendor/pob2/src/Classes/SkillsTab.lua, `ApplySocketGroupWeaponSetValidity`).
 local function checkSets(group, sets)
 	local skill = skillsOf(group)[group.mainActiveSkill or 1]
 	local name, other = skill and nameOf(skill) or "the group", { true, true }
@@ -189,7 +189,7 @@ local function chooseMinion(skill, wanted)
 	return ids[place]
 end
 
--- PoB asks the switch only of an effect that counts for the whole character (P1:Modules/CalcSetup.lua:1846, P2: :2337).
+-- PoB asks the switch only of an effect that counts for the whole character (vendor/pob1/src/Modules/CalcSetup.lua:1846, pob2 :2337).
 local function chooseSecond(skill, on)
 	local gem = skill.activeEffect.srcInstance
 	local second = gem.gemData and gem.gemData.grantedEffectList[2]
@@ -449,7 +449,7 @@ kinds["custom-mods"] = {
 	end,
 }
 
--- PoB reads a block line by line, without the spaces around one (P1:Classes/ConfigTab.lua:1168-1186).
+-- PoB reads a block line by line, without the spaces around one (vendor/pob1/src/Classes/ConfigTab.lua:1168-1186).
 local function readBlock(block, said)
 	for line in block.text:gmatch("[^\n]+") do
 		local text = trimmed(plain(line))

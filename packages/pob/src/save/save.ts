@@ -1,4 +1,4 @@
-// Saves a held build into a file (S43 R24 to R26, R28, R31): whose file stands there and whether it may go, whether the text still gives the numbers of the build, the write itself, and the build's new name.
+// Saves a held build into a file: whose file stands there and whether it may go, whether the text still gives the numbers of the build, the write itself, and the build's new name.
 import { win32 } from 'node:path';
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
@@ -50,7 +50,7 @@ const comparedWithOrigin = async (
   return { kind: 'compared', lines: rewrittenLines(at.xml, build.xml, touched) };
 };
 
-/** R26: the lines PoB rewrote in the items no change touched. A build that is no change holds its text as it came. */
+/** The lines PoB rewrote in the items no change touched. A build that is no change holds its text as it came. */
 export const rewrittenOf = async (
   build: PobBuild,
   builds: Pick<BuildStore, 'get'>,
@@ -207,7 +207,7 @@ const stateUnknown = (path: string, error: unknown): FileState => ({
   reason: reasonOf(error),
 });
 
-/** The bytes the decision of R28 was made on, null when there was no file. */
+/** The bytes the decision to replace was made on, null when there was no file. */
 type Seen = Uint8Array | null;
 
 class FolderBuildSaves implements BuildSaves {
@@ -312,7 +312,7 @@ class FolderBuildSaves implements BuildSaves {
     }
   }
 
-  // R28. The bytes it is decided on are the ones the replace has to find.
+  // The bytes it is decided on are the ones the replace has to find.
   async #mayGo(
     path: string,
     { build, replace, ownerWords }: SaveAsk,

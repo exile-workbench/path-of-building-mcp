@@ -1,4 +1,4 @@
-// MyMarketItemsAnswer (S15b R3, D-S15b-2): the answer of GET /hub/data/my-market/items, one item summary per own listing, null when its archive line is unreadable.
+// MyMarketItemsAnswer: the answer of GET /hub/data/my-market/items, one item summary per own listing, null when its archive line is unreadable.
 import { z } from 'zod';
 import { LeagueIdSchema, ListingIdSchema, type LeagueId, type ListingId } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';

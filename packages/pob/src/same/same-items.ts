@@ -1,4 +1,4 @@
-// What differs in the items of two builds: each place of each set and tree by the item it holds, and the items nothing wears (S43 R34).
+// What differs in the items of two builds: each place of each set and tree by the item it holds, and the items nothing wears.
 import type { Game } from '@exile-workbench/contracts';
 import { HIS_SLOT } from '../answers/squire.ts';
 import { elementsOf, type XmlElement } from '../builds/build-id.ts';

@@ -1,4 +1,4 @@
-// Which files a PoB checkout takes, read from the texts of its own GameVersions.lua and manifest.xml (S40 R9).
+// Which files a PoB checkout takes, read from the texts of its own GameVersions.lua and manifest.xml.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { PobVersions } from './build.ts';
 import { elementsOf, parseBuildXml } from './build-id.ts';
@@ -8,7 +8,7 @@ export type PobVersionTexts = {
   readonly commit: string;
   /** `src/GameVersions.lua`. */
   readonly gameVersions: string;
-  /** `manifest.xml`, where PoB reads its own version number (`P1:Launch.lua:57-62`). */
+  /** `manifest.xml`, where PoB reads its own version number (`vendor/pob1/src/Launch.lua:57-62`). */
   readonly manifest: string;
 };
 

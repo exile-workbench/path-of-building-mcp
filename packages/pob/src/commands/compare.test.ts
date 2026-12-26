@@ -1,4 +1,4 @@
-// @layer unit. S43 AC51, R33 to R40, R52a: which two builds are compared, on what ground, and that the columns stand before the pieces.
+// @layer unit. Which two builds are compared, on what ground, and that the columns stand before the pieces.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { PobRunAnswerSchema } from '@exile-workbench/contracts/pob';

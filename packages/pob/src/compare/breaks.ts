@@ -1,4 +1,4 @@
-// What a change breaks (S41 R14, R19): a need no longer met, a cost no longer paid, a limit passed, a cap or an immunity lost, a main skill that moved.
+// What a change breaks: a need no longer met, a cost no longer paid, a limit passed, a cap or an immunity lost, a main skill that moved.
 import type { Game } from '@exile-workbench/contracts';
 import { isHisSlot } from '../answers/squire.ts';
 import { numberOf, numberText, plainText, valueOf, valueText } from '../answers/value.ts';
@@ -110,7 +110,7 @@ const missingOf = (item: EquippedItem, { outputs, facts }: Measurement): readonl
   ];
 };
 
-/** Whether the character can wear today what the changes put on (T12.3). Null when they put nothing on. */
+/** Whether the character can wear today what the changes put on. Null when they put nothing on. */
 export const wearableOf = (tried: Tried): Wearable | null => {
   const came = itemsThatCame(tried);
   const missing = came.flatMap((item) => missingOf(item, tried.after));
@@ -180,7 +180,7 @@ const holds = ({ items, skillGroups }: BuildFacts, name: string): boolean =>
 /**
  * PoB names only the biggest need of an attribute. So a new name can be an old lack that stood behind a bigger one:
  * it is a break when the lack grew, or when the thing is new on the character. A name PoB warned of before the change
- * is no break (R14): a lack of it that grew is a loss.
+ * is no break: a lack of it that grew is a loss.
  */
 const needBreaks = (rule: WarningRule, tried: Tried): readonly Break[] => {
   const { base, after } = tried;
@@ -339,7 +339,7 @@ const groupOf = ({ skillGroups }: BuildFacts, { group }: MainSkill): string | nu
   const found = skillGroups.find(({ position }) => position === group);
   return found === undefined ? null : groupKey(found);
 };
-// A position moves with the groups PoB adds (E9), so a group is known by what it holds.
+// A position moves with the groups PoB adds, so a group is known by what it holds.
 const groupKey = ({ slot, label, grantedBy, gems }: SkillGroup): string =>
   JSON.stringify([slot, label, grantedBy, gems.map(({ name }) => name)]);
 
@@ -441,7 +441,7 @@ const skillBreaks = (tried: Tried): readonly Break[] => {
 
 const KIND_ORDER = ['requirement', 'cost', 'limit'] as const;
 
-/** What breaks, in the order of R14, then the notes, which break nothing. */
+/** What breaks, in their order, then the notes, which break nothing. */
 export const breaksOf = (game: Game, tried: Tried): readonly Break[] => {
   const table = game === 'poe1' ? poe1Breaks() : poe2Breaks();
   const warned = [

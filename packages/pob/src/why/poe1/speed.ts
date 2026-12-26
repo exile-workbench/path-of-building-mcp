@@ -1,4 +1,4 @@
-// The uses per second of a skill of PoE1 (S44 "The formulas"), read under "Calculate how often you hit" of `P1:Modules/CalcOffence.lua` at the pin.
+// The uses per second of a skill of PoE1, read under "Calculate how often you hit" of `vendor/pob1/src/Modules/CalcOffence.lua` at the pin.
 import {
   dataOf,
   flagOf,

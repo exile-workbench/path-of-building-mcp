@@ -1,4 +1,4 @@
-// The weights of a slot (S42 R6, R6a): the engine's lines page by page, held in memory, so a run that ended early goes on where it stopped.
+// The weights of a slot: the engine's lines page by page, held in memory, so a run that ended early goes on where it stopped.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../../answers/answer.ts';
 import type { PobBuild } from '../../builds/build.ts';
@@ -48,7 +48,7 @@ export type WeightsAsk = {
   readonly by?: By;
   /** The run's. When it falls, the answer is what was weighed until then. */
   readonly signal: AbortSignal;
-  /** The held run the weighing belongs to (S41 R32). */
+  /** The held run the weighing belongs to. */
   readonly runId?: string;
 };
 
@@ -75,7 +75,7 @@ const NOTHING_WEIGHED: UnfinishedWeights = {
   after: null,
 } as const;
 
-/** The subtypes another row of the slot table searches for, or none does: a type alone does not stand for them (R6a). */
+/** The subtypes another row of the slot table searches for, or none does: a type alone does not stand for them. */
 const apartFrom = (game: Game, types: readonly string[]): readonly string[] => {
   const { rows, refused } = game === 'poe1' ? slotsPoe1() : slotsPoe2();
   const all = Object.entries(rows).flatMap(([name, row]) => row.types ?? [name]);
@@ -107,13 +107,13 @@ const statsOf = (
   };
 };
 
-/** A line that raises the score, with its weight. Any other one is not sent (R6). */
+/** A line that raises the score, with its weight. Any other one is not sent. */
 const weightedLine = (line: LineGain): readonly WeightedLine[] => {
   const weight = Number((line.gain / line.value).toPrecision(3));
   return line.gain > 0 && Number.isFinite(weight) ? [{ ...line, weight }] : [];
 };
 
-/** Whether its gain says what the line is worth: a score that is no number is no zero (T1), nor is a line PoB does not read. */
+/** Whether its gain says what the line is worth: a score that is no number is no zero, nor is a line PoB does not read. */
 const canBeWeighed = ({ gain, value, understood }: LineGain): boolean =>
   understood && Number.isFinite(gain) && (gain <= 0 || value !== 0);
 

@@ -8,7 +8,7 @@ import type { Disk } from './disk.ts';
 
 /**
  * Written beside the program by a build of the repository, which names its checkouts, and by the user's own copy,
- * whose folders are named from the program's. The installer writes none (D-S40-6).
+ * whose folders are named from the program's. The installer writes none.
  */
 export const POB_PLACE_FILE = 'pob-place.json';
 

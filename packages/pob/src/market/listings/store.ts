@@ -1,4 +1,4 @@
-// The stored listings (Repository, S42 R27, R28): one JSON file per handle, written by a temp file and a rename, 7 days after it was last seen and at most 2,000 of them.
+// The stored listings (Repository): one JSON file per handle, written by a temp file and a rename, 7 days after it was last seen and at most 2,000 of them.
 import { join } from 'node:path';
 import {
   GameSchema,
@@ -19,7 +19,7 @@ import { whenText } from '../price/answer.ts';
 import type { ListingHandle, StoredListing } from '../types.ts';
 import { handleOf, isHandle } from './handle.ts';
 
-/** R27: how many listings are kept. */
+/** How many listings are kept. */
 export const MAX_LISTINGS = 2000;
 const KEPT_DAYS = 7;
 const KEPT_MS = KEPT_DAYS * 24 * 60 * 60 * 1000;
@@ -218,7 +218,7 @@ export const createListingStore = (deps: ListingStoreDeps): ListingStore =>
 const KEPT = 'a listing is kept 7 days after it was last seen, at most 2,000 of them';
 const AGAIN = 'a new search of the same slot gives its listings new handles';
 
-/** Why a handle gives no listing, and which of the ways it is (R28). */
+/** Why a handle gives no listing, and which of the ways it is. */
 export const lookupRefusal = (
   handle: string,
   lookup: Exclude<ListingLookup, { readonly kind: 'listing' }>,
@@ -248,7 +248,7 @@ export const lookupRefusal = (
   }
 };
 
-/** The source of the item ids that begin with `L` (R27, S41 R5a). `textOf` gives PoB's own text of the item, or why it reads none. */
+/** The source of the item ids that begin with `L`. `textOf` gives PoB's own text of the item, or why it reads none. */
 export const listingSource =
   (
     {

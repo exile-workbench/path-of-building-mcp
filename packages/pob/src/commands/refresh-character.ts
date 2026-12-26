@@ -1,4 +1,4 @@
-// The daemon's own import of the character he plays (S40 R31): `load`'s import with the main skill and the config of the earlier state, held as `auto` outside his 200 builds once all of it is made, and which older ones of the same character it stands for.
+// The daemon's own import of the character he plays: `load`'s import with the main skill and the config of the earlier state, held as `auto` outside his 200 builds once all of it is made, and which older ones of the same character it stands for.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { MeasuredOutputs, PobBuild } from '../builds/build.ts';

@@ -1,4 +1,4 @@
-// The build of a ladder character (S43 R1, R2, R23): the newest row of the daemon's archive for exactly that account and name. The archive ended with the old harvest, so what it lacks says nothing about a player.
+// The build of a ladder character: the newest row of the daemon's archive for exactly that account and name. The archive ended with the old harvest, so what it lacks says nothing about a player.
 import type { AgentBuildsQuery, AgentBuildsRow, Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { BuildSource } from '../builds/build.ts';

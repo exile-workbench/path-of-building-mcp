@@ -1,11 +1,11 @@
--- The list `supports` (S41 R23): every support gem that fits a skill of a group, as PoB's own gem window finds them.
--- Line numbers are those of the pins in engine-facts.md.
+-- The list `supports`: every support gem that fits a skill of a group, as PoB's own gem window finds them.
+-- Line numbers are those of the pinned checkouts.
 local changes = require("ew.changes")
 local gems = require("ew.gems")
 local lists = require("ew.list")
 
 -- PoE1: a support also counts for a skill an item grants in the same slot. PoB's window looks there when the group has no
--- skill of its own (P1:Classes/GemSelectControl.lua:318).
+-- skill of its own (vendor/pob1/src/Classes/GemSelectControl.lua:318).
 local function skillsFor(group)
 	local skills = gems.skillsOf(group)
 	if skills[1] or not group.slot or group.source then

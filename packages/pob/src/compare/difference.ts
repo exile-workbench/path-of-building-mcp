@@ -1,4 +1,4 @@
-// What a change moves (S41 R13, R14): the figures a row shows in the order of SC4, the losses with what breaks first, and every output that moved.
+// What a change moves: the figures a row shows in their order, the losses with what breaks first, and every output that moved.
 import type { Game } from '@exile-workbench/contracts';
 import { headlineOf } from '../answers/headline.ts';
 import { valueOf, valueText } from '../answers/value.ts';
@@ -13,7 +13,7 @@ import { carriedOf } from './carried.ts';
 
 type ExtraCell = Pick<Figure, 'name' | 'unit'> & { readonly label: string };
 
-/** What SC4 asks for and the headline leaves out. */
+/** What a row shows and the headline leaves out. */
 const EXTRA = [
   { name: 'StunAvoidChance', label: 'Chance to avoid stun', unit: '%' },
   { name: 'FreezeAvoidChance', label: 'Chance to avoid freeze', unit: '%' },
@@ -38,7 +38,7 @@ const EXTRA = [
   { name: 'EffectiveMovementSpeedMod', label: 'Movement speed, times the normal', unit: '' },
 ] as const satisfies readonly ExtraCell[];
 
-/** SC4's order: damage, pools, max hits, resistances, avoidance, recovery, cost against the pool, movement. */
+/** The order: damage, pools, max hits, resistances, avoidance, recovery, cost against the pool, movement. */
 const ORDER = [
   /^(?:Minion\.|Squire\.)?(?:CombinedDPS|TotalDPS|TotalDotDPS|FullDPS)$/,
   /^(?:(?:Physical|Chaos)TotalPool|(?:Squire\.)?(?:TotalEHP|Life|EnergyShield|Ward)|Mana|Squire\.Toughness)$/,
@@ -114,7 +114,7 @@ const extraFigures = ({ base, after }: Tried): readonly Figure[] => {
   });
 };
 
-/** The shown figures that moved, in the order of SC4. Both the losses and the gains of a row come from here. */
+/** The shown figures that moved, in their order. Both the losses and the gains of a row come from here. */
 export const figuresOf = (game: Game, tried: Tried): readonly MovedFigure[] => {
   const side = ({ outputs, facts }: Tried['base']): Parameters<typeof headlineFigures>[0] => ({
     headline: headlineOf(game, outputs, facts),

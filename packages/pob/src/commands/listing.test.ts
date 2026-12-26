@@ -1,4 +1,4 @@
-// @layer unit. S42 R28, AC48: a stored listing in words, how old its price is, and why a handle gives none.
+// @layer unit. A stored listing in words, how old its price is, and why a handle gives none.
 import { LeagueIdSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { DAY_MS, seenListing, stored } from '../market/listings/listings.testkit.ts';

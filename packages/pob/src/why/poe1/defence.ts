@@ -1,4 +1,4 @@
-// The defences of PoE1 (S44 "The formulas"), read in `P1:Modules/CalcDefence.lua` at the pin.
+// The defences of PoE1, read in `vendor/pob1/src/Modules/CalcDefence.lua` at the pin.
 import type { FormulaTable, TableFormula } from '../table.ts';
 import {
   constant,

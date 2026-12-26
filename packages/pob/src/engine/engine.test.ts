@@ -1,4 +1,4 @@
-// @layer unit. S40 R3 to R6, AC30, AC31, AC42, AC43: the life of the engines on a fake clock and fake processes.
+// @layer unit. The life of the engines on a fake clock and fake processes.
 import { flush } from '@exile-workbench/config/testing';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-// A build file gets its name in one step or not at all, and an old file is never lost (S43 R27, R29 to R30): captured under another name, copied, and only then gone. The record says at every moment what a start has to finish.
+// A build file gets its name in one step or not at all, and an old file is never lost: captured under another name, copied, and only then gone. The record says at every moment what a start has to finish.
 import { win32 } from 'node:path';
 import { MAX_BUILD_BYTES } from '../builds/read-build.ts';
 import { codeOf, reasonOf, removeIfPossible } from '../files/json-file.ts';
@@ -58,7 +58,7 @@ export type SaveOutcome =
 
 type NewText = { readonly bytes: Uint8Array; readonly for: WrittenFor };
 
-/** `seenHash`: of the bytes the file had when it was decided that it may go (R28). */
+/** `seenHash`: of the bytes the file had when it was decided that it may go. */
 export type ReplacingText = NewText & { readonly seenHash: string };
 
 /** Its calls take their turn per file by themselves, so a caller never asks for that turn around them. */
@@ -68,7 +68,7 @@ export type Saver = {
   /** Replaces a file that still holds the bytes it was judged by. */
   readonly replace: (target: string, text: ReplacingText) => Promise<SaveOutcome>;
   readonly finishPending: () => Promise<Finished>;
-  /** Whose a file with these bytes is (R30). */
+  /** Whose a file with these bytes is. */
   readonly ownerOf: (path: string, bytes: Uint8Array) => Promise<'module' | 'owner'>;
 };
 
@@ -238,7 +238,7 @@ class FolderSaver implements Saver {
     return record;
   }
 
-  // Steps 2 to 7 of R29.
+  // The whole replace, its ends included.
   async #replaceBy(temp: string, record: OpenRecord, swap: Swap): Promise<SaveOutcome> {
     const end = await this.#swap(temp, record, swap);
     let copy = swap.kept;
@@ -262,7 +262,7 @@ class FolderSaver implements Saver {
       : { ...end, ...old };
   }
 
-  // Steps 3 to 6 of R29. What it leaves behind is ended by its caller, whatever it answers.
+  // The steps from the temp file to the new name. What it leaves behind is ended by its caller, whatever it answers.
   async #swap(temp: string, { path, pending }: OpenRecord, swap: Swap): Promise<SwapEnd> {
     const { files, wait } = this.#deps;
     try {

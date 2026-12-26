@@ -1,4 +1,4 @@
-// How a price's amount is rounded wherever it is shown (S4 R35): pricing fills `shown` with it, the card its amounts in
+// How a price's amount is rounded wherever it is shown: pricing fills `shown` with it, the card its amounts in
 // brackets. Pure. Exports MINIMUM_STEP, isUnderStep, shownAmount.
 import type { ShownUnit } from './shared.ts';
 
@@ -13,7 +13,7 @@ const roundAway = (value: number): number => {
 
 const roundTenths = (value: number): number => roundAway(value * 10) / 10;
 
-/** An amount that rounds to nothing in a unit: shown as the smallest step, and marked so on the price (S21 R39). */
+/** An amount that rounds to nothing in a unit: shown as the smallest step, and marked so on the price. */
 export const isUnderStep = (scaled: number): boolean => scaled > 0 && roundTenths(scaled) === 0;
 
 /** An amount of `unit` as shown: divine one decimal, any other unit one decimal under 10 and an integer from 10. */

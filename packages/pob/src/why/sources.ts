@@ -1,4 +1,4 @@
-// The lines of a number put together by the thing they come from (S44 R13, R14, D-S44-5): one source is one thing a person can take off.
+// The lines of a number put together by the thing they come from: one source is one thing a person can take off.
 import { plainText, valueOf, valueText } from '../answers/value.ts';
 import { ordinal } from '../builds/build-id.ts';
 import type { ReadGroup, ReadLine, ReadSource, ReadValues } from '../engine/explain-request.ts';
@@ -10,7 +10,7 @@ import { takenOff } from './taken-off.ts';
 import type { SourceFacts } from './taken-off.ts';
 
 type SourcesAbout = SourceFacts & {
-  /** The groups that change an output of the formula and stand in no step of it, as `Formula.feeds` names them (R14). */
+  /** The groups that change an output of the formula and stand in no step of it, as `Formula.feeds` names them. */
   readonly feeding?: readonly { readonly group: string; readonly output: string }[];
 };
 
@@ -51,7 +51,7 @@ const passiveNamed = ({ id, name, allocated, givenBy }: Of<'passive'>): Named =>
 const skillOf = ({ skills, mainActiveSkill, gems }: SkillGroup): string =>
   skills[mainActiveSkill - 1] ?? gems[0]?.name ?? 'no skill';
 
-/** The place of a group moves with a change (T5.3), so it is told only where two groups have one name. */
+/** The place of a group moves with a change, so it is told only where two groups have one name. */
 const groupWords = (group: SkillGroup, { skillGroups }: BuildFacts): string => {
   const name = skillOf(group);
   const isShared = skillGroups.filter((each) => skillOf(each) === name).length > 1;
@@ -158,7 +158,7 @@ const placedLines = (groups: readonly ReadGroup[], { facts }: SourceFacts): read
 
 const sizeOf = ({ read: { value } }: Placed): number => Math.abs(Number(value));
 
-// PoB walks its tables in an order that differs per process, so none of it may show in the answer (T7.2).
+// PoB walks its tables in an order that differs per process, so none of it may show in the answer.
 const byPlace = (a: Placed, b: Placed): number => {
   if (a.at !== b.at) {
     return a.at - b.at;

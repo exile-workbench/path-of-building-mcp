@@ -1,4 +1,4 @@
-// @layer unit. S43 R32, AC57, AC72: the command `export` over a disk in memory. That PoB's own import reads the code is test/export.e2e.test.ts.
+// @layer unit. The command `export` over a disk in memory. That PoB's own import reads the code is test/export.e2e.test.ts.
 import { describe, expect, it } from 'vitest';
 import { decodeExportCode } from '../builds/export-code.ts';
 import { exportCommand } from '../commands/export.ts';

@@ -1,4 +1,4 @@
-// The sets two builds do not share, in a line or two (S43 R34): a guide has a tree, an item, a skill and a config set for each of its stages, and each of them by itself is a row of the data.
+// The sets two builds do not share, in a line or two: a guide has a tree, an item, a skill and a config set for each of its stages, and each of them by itself is a row of the data.
 import { plainText } from '../answers/value.ts';
 import type { Difference } from '../same/difference.ts';
 import { SQUIRE_PLACE } from '../same/sets.ts';
@@ -18,7 +18,7 @@ const isOneTitle = ({ mine, theirs }: Difference): boolean =>
 // The id behind the title is another one in each kind of set.
 const inUse = (set: string | null): string => titleOf(set).replace(/ \(\d+\)$/u, '');
 
-// The Squire's set is his gear, no stage (S40 R16a).
+// The Squire's set is his gear, no stage.
 const squireRows = (named: readonly Difference[]): readonly string[] =>
   named.map((each) => {
     const { what, mine, theirs } = each;

@@ -1,4 +1,4 @@
-// parseWith and parseJson (S1 R1, TS-DATA-1): the one generic parser of an outside value and of JSON text, never throwing.
+// parseWith and parseJson (TS-DATA-1): the one generic parser of an outside value and of JSON text, never throwing.
 import type { z } from 'zod';
 import { parseJsonText } from '../json.ts';
 import type { Result } from '../result.ts';

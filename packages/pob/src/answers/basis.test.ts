@@ -1,5 +1,5 @@
 // @layer unit
-// The basis block: every part of T2, mixed stages, assumptions with no source, and no numbers without it (R13, AC11).
+// The basis block: mixed stages, assumptions with no source, and no numbers without it.
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { BuildFacts } from '../engine/protocol.ts';
 import { buildOf, corpusState, mainSkill, sets } from './answers.testkit.ts';

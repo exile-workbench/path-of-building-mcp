@@ -1,4 +1,4 @@
-// @layer unit. S43 R12, R38: the tree of another held build reaches the engine as PoB saves that build, and the words for the kinds that carry a state.
+// @layer unit. The tree of another held build reaches the engine as PoB saves that build, and the words for the kinds that carry a state.
 import { describe, expect, it } from 'vitest';
 import type { AskedChange } from '../changes/change.ts';
 import { bench, twoSetsWorld } from './commands.testkit.ts';

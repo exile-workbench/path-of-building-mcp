@@ -1,4 +1,4 @@
-// @layer unit. S45 R6, R7: the points a character spends, counted from what PoB holds after its import, and sent with every row measured on its build.
+// @layer unit. The points a character spends, counted from what PoB holds after its import, and sent with every row measured on its build.
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';
 import type { BuildFacts, EngineRequest, Passive, Tried } from '../engine/protocol.ts';

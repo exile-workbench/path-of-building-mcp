@@ -1,4 +1,4 @@
-// What a state with modifiers of a waystone costs against the build as it is (S41 R38): hits survived, damage and recovery, or why there is no such number.
+// What a state with modifiers of a waystone costs against the build as it is: hits survived, damage and recovery, or why there is no such number.
 import { damageRows } from '../answers/damage.ts';
 import { numberOf } from '../answers/value.ts';
 import type { Measurement, Outputs } from '../engine/protocol.ts';

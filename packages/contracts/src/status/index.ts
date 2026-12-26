@@ -1,4 +1,4 @@
-// The status family of S1: Status with its store part (R19), and the presence report (R21).
+// The status family: Status with its store part, and the presence report.
 export { GGG_SCHEMA_NAMES } from './ggg-schema-name.ts';
 export type { GggSchemaName } from './ggg-schema-name.ts';
 export {

@@ -1,4 +1,4 @@
-// The one way the market part asks the trade site (S42 R4, R20, D-S42-5): one call at a time, a short refusal waited out, a long one the end of the searching, every call held against the spend limit.
+// The one way the market part asks the trade site: one call at a time, a short refusal waited out, a long one the end of the searching, every call held against the spend limit.
 import type { AgentSearchAnswer, AgentSearchListing, Spend } from '@exile-workbench/contracts';
 import { listingPriceOf } from './cap.ts';
 import type {
@@ -52,7 +52,7 @@ export type Asker = {
     page: { readonly after: LookResult; readonly offset: number },
     signal: AbortSignal,
   ) => Promise<LookResult | SearchEnd>;
-  /** Starts an item only while the command can pay the most one item takes (R38). */
+  /** Starts an item only while the command can pay the most one item takes. */
   readonly price: (ask: ItemPriceAsk, signal: AbortSignal) => Promise<PriceDoorAnswer | SearchEnd>;
   /** What the answers so far say was paid. A call that was cancelled in flight says nothing, so it is not in it. */
   readonly spend: () => Spend;
@@ -72,19 +72,19 @@ export type AskerDeps = {
   readonly report: (wait: MarketWait | null) => void;
 };
 
-/** R20: a longer wait ends the searching. */
+/** A longer wait ends the searching. */
 const LONGEST_WAIT_S = 60;
-/** The life of a run (R21): the first page of a look can be this much older when a later one is asked for. */
+/** The life of a run: the first page of a look can be this much older when a later one is asked for. */
 const RUN_MINUTES = 15;
 const PAGE_SIZE = 10;
-/** Under 100 listings no id stands here, so the search is a count with no fetch (R16). */
+/** Under 100 listings no id stands here, so the search is a count with no fetch. */
 const COUNT_OFFSET = 99;
 const COUNT_LOOK: LookId = 'without-cap';
 const ITEM_SEARCHES = SPEND_LIMITS.item.searches - HELD_RETRY;
 
 const LIMIT: SearchEnd = { kind: 'limit' } as const;
 
-/** What a run says of its state while it waits (R20). */
+/** What a run says of its state while it waits. */
 export const waitText = ({ untilMonoMs }: MarketWait, nowMonoMs: number): string => {
   const left = Math.max(0, Math.ceil((untilMonoMs - nowMonoMs) / 1000));
   return `waiting for the trade bank, ${String(left)} s left`;
@@ -96,7 +96,7 @@ const refusesAll = ({ kind, retryAfterS }: MarketRefusal): boolean =>
 
 const FETCH_WAIT = /^Retry after (?<seconds>\d+) seconds$/u;
 
-/** A paid search whose fetch failed, as the refusal it is (D6). */
+/** A paid search whose fetch failed, as the refusal it is. */
 const failedFetch = ({
   fetchError = 'the fetch failed',
   spend,
@@ -243,7 +243,7 @@ class MarketAsker {
     }
   }
 
-  /** D6: the same page once more, its search paid, or the end. */
+  /** The same page once more, its search paid, or the end. */
   private async afterFailedFetch(
     page: Page,
     answer: AgentSearchAnswer,

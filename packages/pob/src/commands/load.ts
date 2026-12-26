@@ -1,4 +1,4 @@
-// The command `load` (S40 SC1, AC8): reads a build, lets PoB measure it, holds it, and says what the load left out.
+// The command `load`: reads a build, lets PoB measure it, holds it, and says what the load left out.
 import { GameSchema, type Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -102,7 +102,7 @@ const heldLoad = async (
   return readOf(build.value, measured, call);
 };
 
-// A stage is a change of the build as it was read: both are held, so the file stays the source of the first (R11, R12).
+// A stage is a change of the build as it was read: both are held, so the file stays the source of the first.
 const heldStage = async (
   loaded: Loaded,
   change: Change,

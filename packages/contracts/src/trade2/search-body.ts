@@ -1,11 +1,11 @@
-// Trade2SearchBody (S1 R7): the strict search body M1 sends, status securable and sort price asc only.
+// Trade2SearchBody: the strict search body the client sends, status securable and sort price asc only.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import type { TradeStatusOption } from './status-option.ts';
 
 /**
  * `securable` = instant buyout (verified live 11.10.2026): another option neither compiles nor parses.
- * `stats` and `filters` are passed as GGG reads them. S3 builds them.
+ * `stats` and `filters` are passed as GGG reads them.
  */
 export type Trade2SearchBody = {
   readonly query: {

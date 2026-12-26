@@ -1,4 +1,4 @@
-// The engines of both games over one cap (S41 R28 to R32): a scheduler over the places of place.ts. It alone knows who waits, whose turn it is and how many may live; the life of one process is the place's.
+// The engines of both games over one cap: a scheduler over the places of place.ts. It alone knows who waits, whose turn it is and how many may live; the life of one process is the place's.
 import type { Game } from '@exile-workbench/contracts';
 import {
   DEADLINE_MS,
@@ -18,7 +18,7 @@ import type { References } from './reference.ts';
 import { Waiting } from './waiting.ts';
 
 const GAMES = ['poe1', 'poe2'] as const satisfies readonly Game[];
-/** R3: so many new engines in a row that read their reference build wrong put their game off. */
+/** So many new engines in a row that read their reference build wrong put their game off. */
 const UNPROVEN_IN_A_ROW = 2;
 const NAMES_SHOWN = 20;
 
@@ -80,7 +80,7 @@ class EnginePool {
     this.#move();
   }
 
-  // A sent one stays with its engine (S40 R3), an unsent one is taken off its engine by the round.
+  // A sent one stays with its engine, an unsent one is taken off its engine by the round.
   leave(game: Game, ask: Ask): void {
     this.#games[game].waiting.remove(ask);
     this.#move();
@@ -246,7 +246,7 @@ class EnginePool {
     return places.toSorted((a, b) => this.#worth(a) - this.#worth(b));
   }
 
-  /** Ends what is too fat and what is above the cap, never inside a request (R4, R30). One engine always stays (AC35). */
+  /** Ends what is too fat and what is above the cap, never inside a request. One engine always stays. */
   #shrink(cap: number): void {
     for (const place of this.#places) {
       if (place.kind === 'free' && (place.workingSetBytes ?? 0) > POOL_LIMITS.engineBytes) {
@@ -262,7 +262,7 @@ class EnginePool {
     }
   }
 
-  /** A game with requests and no engine gets the seat of the other one at the end of its turn (R32). */
+  /** A game with requests and no engine gets the seat of the other one at the end of its turn. */
   #yieldSeat(cap: number): void {
     const taken = this.#usable().length + this.#stuck();
     const [starved] = this.#starved();
@@ -321,7 +321,7 @@ class EnginePool {
     place.end();
   }
 
-  /** The game the next engine is for: one that has none, or one with more waiting than its engines are for (R31). */
+  /** The game the next engine is for: one that has none, or one with more waiting than its engines are for. */
   #gameToStart(): Game | undefined {
     const wantsMore = (game: Game): boolean => {
       const { waiting, growthHeld } = this.#games[game];
@@ -366,7 +366,7 @@ class EnginePool {
     return place;
   }
 
-  /** Processes that do not go hold every seat: no engine can come for these requests (S40 R4). */
+  /** Processes that do not go hold every seat: no engine can come for these requests. */
   #refuseHopeless(cap: number): void {
     if (this.#stuck() < cap) {
       return;

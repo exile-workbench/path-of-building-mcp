@@ -1,4 +1,4 @@
-// The line of an item or a passive that made a modifier of PoB (S44 "The answer as data"): told when exactly one fits, never guessed.
+// The line of an item or a passive that made a modifier of PoB: told when exactly one fits, never guessed.
 import { plainText } from '../answers/value.ts';
 import type { OffLine, ReadLine } from '../engine/explain-request.ts';
 import type { BuildFacts } from '../engine/protocol.ts';

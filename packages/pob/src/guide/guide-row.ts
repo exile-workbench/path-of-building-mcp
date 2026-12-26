@@ -1,4 +1,4 @@
-// The guide's items of a slot as candidates beside those a player would buy (S43 R42, AC33, AC63): read from the text the line keeps, so a guide whose build was removed still counts.
+// The guide's items of a slot as candidates beside those a player would buy: read from the text the line keeps, so a guide whose build was removed still counts.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { plainText } from '../answers/value.ts';
@@ -34,7 +34,7 @@ const candidate = (item: EquippedItem, slot: string): Candidate => ({
   marks: [item.slot === slot ? itemName(item) : `${itemName(item)}, in ${item.slot} of the guide`],
 });
 
-/** For S41's `registerGuide`. One request reads a guide once for all slots of a call and for the next calls. */
+/** For `registerGuide`. One request reads a guide once for all slots of a call and for the next calls. */
 export const createGuideRows = ({ lines, factsOf }: GuideRowsDeps): GuideRows => {
   let last: { readonly xml: string; readonly facts: ReturnType<typeof factsOf> } | null = null;
   const readOnce = async (build: Parameters<typeof factsOf>[0]): ReturnType<typeof factsOf> => {

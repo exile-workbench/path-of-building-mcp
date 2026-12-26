@@ -1,4 +1,4 @@
-// The pools and the attributes of PoE1 (S44 "The formulas"), read in `P1:Modules/CalcPerform.lua` at the pin.
+// The pools and the attributes of PoE1, read in `vendor/pob1/src/Modules/CalcPerform.lua` at the pin.
 import type { FormulaTable, TableFormula } from '../table.ts';
 import {
   constant,

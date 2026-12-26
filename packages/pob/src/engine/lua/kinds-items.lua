@@ -1,6 +1,6 @@
--- The kinds `item`, `empty`, `anoint` and `rune` (S41 R8, R9): what PoB's item window does to a worn item. A new item is
+-- The kinds `item`, `empty`, `anoint` and `rune`: what PoB's item window does to a worn item. A new item is
 -- measured as its text reads: what the worn one had beside it is named, and placed only when `carry` asks for it.
--- PoB's own CopyAnointsAndAugments is never called: it copies a corruption's enchant and adds sockets (R9).
+-- PoB's own CopyAnointsAndAugments is never called: it copies a corruption's enchant and adds sockets.
 local changes = require("ew.changes")
 local facts = require("ew.facts")
 local squire = require("ew.squire")
@@ -95,7 +95,7 @@ local function checkOffHand(slot)
 	end
 end
 
--- PoB's `isAnointable`, which its window keeps for itself (P1:Classes/ItemsTab.lua:91, P2: :1920).
+-- PoB's `isAnointable`, which its window keeps for itself (vendor/pob1/src/Classes/ItemsTab.lua:91, pob2 :1920).
 local function isAnointable(item)
 	local base = item.base
 	if not isPoe2 and (base.cannotBeAnointed or base.subType == "Talisman") then
@@ -272,7 +272,7 @@ end
 local ELDRITCH_TYPES = { Helmet = true, ["Body Armour"] = true, Gloves = true, Boots = true }
 local ELDRITCH_RARITIES = { NORMAL = true, MAGIC = true, RARE = true }
 
--- The conditions of P1:Classes/ItemsTab.lua:2050-2066.
+-- The conditions of vendor/pob1/src/Classes/ItemsTab.lua:2050-2066.
 function carries.implicits(item, from)
 	if isPoe2 or not isEldritch(from) or not canChange(item) or #item.implicitModLines > 0 then
 		return
@@ -410,7 +410,7 @@ local function tellRemoved(before, draft)
 	end
 end
 
--- The sockets inside an item go with it, and in PoB 1 a gem gains quality in a socket of its own colour (E11).
+-- The sockets inside an item go with it, and in PoB 1 a gem gains quality in a socket of its own colour.
 local function itemsChanged(slot)
 	slot:Populate()
 	if build.skillsTab.UpdateSocketGroups then

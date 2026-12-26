@@ -1,4 +1,4 @@
-// The command `change` (S40 R11, AC23): a list of changes on a held build, all or none, as a new build beside the old one, with what moved.
+// The command `change`: a list of changes on a held build, all or none, as a new build beside the old one, with what moved.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -95,7 +95,7 @@ const stepsOf = async (
   return { ok: true, value: steps };
 };
 
-/** The whole list made whole by the engine and tried once: it refuses in PoB's words what PoB does not take or does not hold (T5). */
+/** The whole list made whole by the engine and tried once: it refuses in PoB's words what PoB does not take or does not hold. */
 const madeWhole = async (
   read: Read,
   asked: readonly AskedChange[],
@@ -143,7 +143,7 @@ const planOf = async (
   return changes.ok ? { ok: true, value: { steps: steps.value, changes: changes.value } } : changes;
 };
 
-/** The first change the measured build does not hold (T5.2). A switch of sets that a later one replaces is not asked. */
+/** The first change the measured build does not hold. A switch of sets that a later one replaces is not asked. */
 const notHeld = ({ steps }: Plan, facts: BuildFacts): string | null => {
   const lastSwitch = steps.findLastIndex(({ asked }) => switchesSets(asked));
   for (const [at, { asked, to }] of steps.entries()) {
@@ -193,7 +193,7 @@ const planned = async (before: Read, plan: Plan, call: Call): ReturnType<MakeCha
   const source = { kind: 'change', parent: build.id, changes } as const;
   const label = labelOf(before, plan, measured.value.facts);
   const lost = lostAfter(build, measured.value.facts, changes);
-  // A passive tried on a character takes none of the points it has (S45 R6).
+  // A passive tried on a character takes none of the points it has.
   const { pointsAtLeast } = build;
   const kept = pointsAtLeast === undefined ? {} : { pointsAtLeast };
   const saved = { ...read.value, label, source, fileStamp: null, lost, ...kept };

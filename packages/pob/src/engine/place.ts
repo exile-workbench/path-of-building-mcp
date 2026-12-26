@@ -1,4 +1,4 @@
-// One seat for one Path of Building process (S40 R3 to R6, S41 R28): a State machine over its start, its proof, its one request with the deadline, and its ends. Its owner holds the queue: engine.ts or pool.ts.
+// One seat for one Path of Building process: a State machine over its start, its proof, its one request with the deadline, and its ends. Its owner holds the queue: engine.ts or pool.ts.
 import type { Game } from '@exile-workbench/contracts';
 import type { Ask } from './ask.ts';
 import type { EngineAnswer, EngineRequest, FromEngine, ToEngine } from './protocol.ts';
@@ -34,12 +34,12 @@ export type PlaceDeps = {
   readonly log: { readonly warn: (fields: Readonly<Record<string, unknown>>) => void };
   /** The PoB checkout of each game. */
   readonly dirs: Readonly<Record<Game, string>>;
-  /** The build each new engine proves itself on (S41 R3). Absent = it takes requests from its boot on. */
+  /** The build each new engine proves itself on. Absent = it takes requests from its boot on. */
   readonly references?: References;
 };
 
-const EXIT_WAIT_MS = 10_000; // R4
-const PRINTED_LINES = 200; // R1
+const EXIT_WAIT_MS = 10_000;
+const PRINTED_LINES = 200;
 
 export const STOPPING = 'the program is stopping';
 
@@ -78,7 +78,7 @@ export type PlaceOwner = {
   readonly onChange: () => void;
   /** An engine ended that nobody asked to end. */
   readonly onDeath: (game: Game, reason: string) => void;
-  /** Takes a request that goes once more to another engine, before the waiting ones (R4). */
+  /** Takes a request that goes once more to another engine, before the waiting ones. */
   readonly onReturned: (ask: Ask, from: Returned) => void;
   /** Offers a request whose engine failed before it got it. True = whoever owns this place took it, and that engine is no try of it. */
   readonly onUnsent: (ask: Ask, game: Game) => boolean;
@@ -170,7 +170,7 @@ export class Place {
 
   /**
    * Gives a request to a free engine, or to a starting one in place of its unsent one. The deadline runs from here, so
-   * a process that never gets ready ends too (R3).
+   * a process that never gets ready ends too.
    */
   hold(ask: Ask): void {
     const phase = this.#phase;
@@ -212,7 +212,7 @@ export class Place {
     this.end();
   }
 
-  /** Kills a live process. The next one starts from its exit (R4). */
+  /** Kills a live process. The next one starts from its exit. */
   end(): void {
     const phase = this.#phase;
     if (phase.kind !== 'alive') {
@@ -288,7 +288,7 @@ export class Place {
     this.#phase = { ...phase, held: null, freeSince: this.#deps.clock.monoMs() };
     if (!answer.ok) {
       ask.answer(answer);
-      // Refused by PoB or failed in our own code: nobody knows what state PoB is in (R6).
+      // Refused by PoB or failed in our own code: nobody knows what state PoB is in.
       this.end();
     } else if (ask.accepts(answer.value)) {
       ask.answer(answer);
@@ -316,7 +316,7 @@ export class Place {
     phase.process.send({ id: proofId, request });
   }
 
-  // S41 R3: an engine that reads its reference build wrong takes no request.
+  // An engine that reads its reference build wrong takes no request.
   #onProof(phase: Alive, answer: EngineAnswer): void {
     const differing = proofDifferences(this.#deps.references?.[this.#game], answer);
     this.#owner.onProof(this.#game, differing);
@@ -374,7 +374,7 @@ export class Place {
     this.#again(held.ask, 'died', reason);
   }
 
-  /** The request goes once more to another engine (R4, S41 R3). The second time it is answered with `reason`. */
+  /** The request goes once more to another engine. The second time it is answered with `reason`. */
   #again(ask: Ask, cause: 'died' | 'not-accepted', reason: string): void {
     const spent = ask.spend(cause);
     if (spent.length === 1) {

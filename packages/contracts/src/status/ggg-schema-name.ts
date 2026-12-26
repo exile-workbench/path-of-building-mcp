@@ -1,4 +1,4 @@
-// GggSchemaName (S1 R26): the exported GGG answer schemas, the only keys of status.contracts.violations.
+// GggSchemaName: the exported GGG answer schemas, the only keys of status.contracts.violations.
 
 export type GggSchemaName =
   | 'Trade2SearchAnswer'

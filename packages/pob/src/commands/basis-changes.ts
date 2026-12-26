@@ -1,4 +1,4 @@
-// What the numbers of two builds stand on and where it differs (S40 T2.1, T4): a switch of sets moves the level, the enemy and the config with it, and a loss beside them is no loss of the set.
+// What the numbers of two builds stand on and where it differs: a switch of sets moves the level, the enemy and the config with it, and a loss beside them is no loss of the set.
 import { basisRows } from '../answers/basis.ts';
 import type { Basis } from '../answers/basis.ts';
 import { ordinal } from '../builds/build-id.ts';

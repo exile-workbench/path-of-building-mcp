@@ -1,4 +1,4 @@
-// The one way a candidate is measured (S41 R3, R22, R25, D-S41-4): a control row, then one `try` a row, each held to the base of the control. It knows no pool and no command: both come in as functions.
+// The one way a candidate is measured: a control row, then one `try` a row, each held to the base of the control. It knows no pool and no command: both come in as functions.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal, RefusalCode } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -57,9 +57,9 @@ export type MeasureDeps = {
     request: Extract<EngineRequest, { readonly op: 'try' }>,
     options: AskOptions,
   ) => Promise<EngineAnswer | Unanswered>;
-  /** The names of the outputs that differ beyond C4. */
+  /** The names of the outputs that differ beyond the margin. */
   readonly differing: (a: Outputs, b: Outputs) => readonly string[];
-  /** What has to change with the candidate, and that it did, in words (R18). */
+  /** What has to change with the candidate, and that it did, in words. */
   readonly prepare: (
     base: {
       readonly game: Game;
@@ -76,7 +76,7 @@ export type MeasureAsk = {
   /** PoB's config options of the build's game. */
   readonly options: readonly ConfigOption[];
   readonly candidates: readonly Candidate[];
-  /** The guide's, measured on the same base and told apart from the others (R37). */
+  /** The guide's, measured on the same base and told apart from the others. */
   readonly guide?: readonly Candidate[];
   readonly by?: By;
   readonly signal: AbortSignal;
@@ -122,7 +122,7 @@ const lastLine = (printed: readonly string[]): string => {
     : `the last line it printed: ${line}`;
 };
 
-/** Why a request gave no numbers, in R25's words. `other` = the outputs of a base that read otherwise. */
+/** Why a request gave no numbers, in the words. `other` = the outputs of a base that read otherwise. */
 const reasonOf = (
   { code, message, printed }: Extract<EngineAnswer | Unanswered, { readonly ok: false }>,
   other: readonly string[] = [],
@@ -178,7 +178,7 @@ const without = (
   reason: UnmeasuredRow['reason'],
 ): UnmeasuredRow => ({ ...NO_NUMBERS, name, changes, marks, status, reason });
 
-// What failed beside the change: nothing was measured, and nothing was wrong with its words (R2).
+// What failed beside the change: nothing was measured, and nothing was wrong with its words.
 const NO_FAULT_OF_ITS_OWN: readonly RefusalCode[] = [
   'not-applied',
   'engine-died',

@@ -1,6 +1,6 @@
-// Keeps a text answer under its size by leaving out whole rows and saying how many (S40 R17, T1.5).
+// Keeps a text answer under its size by leaving out whole rows and saying how many.
 
-/** R17: the most characters a text answer holds. */
+/** The most characters a text answer holds. */
 export const TEXT_LIMIT = 12_000;
 
 /**

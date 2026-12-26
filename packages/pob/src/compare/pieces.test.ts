@@ -1,4 +1,4 @@
-// @layer unit. S43 R36 to R39: what the other build has and the first one has not, each as a list of changes of its own.
+// @layer unit. What the other build has and the first one has not, each as a list of changes of its own.
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';
 import type {

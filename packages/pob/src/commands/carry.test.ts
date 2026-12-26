@@ -1,4 +1,4 @@
-// @layer unit. S43 R11 to R13: the command `carry`, where it takes the state from, what it refuses, and the line its build joins.
+// @layer unit. The command `carry`, where it takes the state from, what it refuses, and the line its build joins.
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { gem, group, mainSkill } from '../answers/answers.testkit.ts';

@@ -1,4 +1,4 @@
-// The words a caller writes for a change, a candidate and a named list (S41 D-S41-1, R7, R20): a type and a zod schema a kind and a list, each an open table. A new kind is a new member, its schema and one entry.
+// The words a caller writes for a change, a candidate and a named list: a type and a zod schema a kind and a list, each an open table. A new kind is a new member, its schema and one entry.
 import { z } from 'zod';
 import type { CarryPart, PobValue, SlotList } from '../engine/protocol.ts';
 import type { Attribute } from '../engine/taken-passive.ts';
@@ -13,7 +13,7 @@ import type { AskedBuildKind } from './build-words.ts';
 import { gemState, given, MAX_CONFIG_TEXT, skill, word } from './words.ts';
 import type { GemStateWords } from './words.ts';
 
-/** S41 R5: the longest item text, in characters. Its bytes are counted where it is stored. */
+/** The longest item text, in characters. Its bytes are counted where it is stored. */
 const MAX_ITEM_TEXT = 16_384;
 const MAX_CHANGES = 50;
 
@@ -334,7 +334,7 @@ export const CandidateSchema: z.ZodType<Candidate> = z.strictObject({
   changes: ChangesSchema,
 });
 
-/** A list by name with its arguments: its rows come out of PoB's own data (S41 R23). */
+/** A list by name with its arguments: its rows come out of PoB's own data. */
 export type AskedList =
   | { readonly list: 'anoints'; readonly slot?: string; readonly line?: number }
   | { readonly list: 'supports'; readonly skill: string; readonly replace?: string }

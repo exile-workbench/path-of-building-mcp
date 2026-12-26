@@ -1,4 +1,4 @@
-// @layer module. S43 R34: each attribute, each element and each line of text of two corpus builds is changed, one at a time, and never called the same build without a reason the id has.
+// @layer module. Each attribute, each element and each line of text of two corpus builds is changed, one at a time, and never called the same build without a reason the id has.
 // `fixtures/one-change.txt` holds how each kind of change is told, one line a kind: read a difference there as a question whether the new answer is the right name.
 import { bundleReader } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
@@ -117,7 +117,7 @@ const toldOf = (build: string): readonly Told[] => {
   });
 };
 
-/** What S40's id leaves out on purpose, and a list of masteries that names none before and after. */
+/** What the id of a build leaves out on purpose, and a list of masteries that names none before and after. */
 const LEFT_OUT =
   /^(?:Build\/(?:PlayerStat|Buffs)|Notes|Import|TreeView|Calcs\/Section)(?:@\w+| gone| text)$|^Build@viewMode$|^Tree\/Spec@masteryEffects$/u;
 

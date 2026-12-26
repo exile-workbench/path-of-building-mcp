@@ -1,4 +1,4 @@
-// Engines over both games (S40 R3 to R6): what callers see of them, and `createEngines`, one place per game with its queue in order. The daemon's own is the pool (pool.ts).
+// Engines over both games: what callers see of them, and `createEngines`, one place per game with its queue in order. The daemon's own is the pool (pool.ts).
 import type { Game } from '@exile-workbench/contracts';
 import { submit, WAITING_MAX, type Ask, type AskOptions, type EngineReply } from './ask.ts';
 import type { PoolCap } from './cap.ts';
@@ -14,7 +14,7 @@ export type EnginesState = {
     readonly game: Game;
     readonly reason: string;
   } | null;
-  /** The pool's limit now (S41 R29, R34). Absent where one engine per game runs. */
+  /** The pool's limit now. Absent where one engine per game runs. */
   readonly cap?: PoolCap;
 };
 
@@ -25,7 +25,7 @@ export type Engines = {
   readonly stop: () => Promise<void>;
 };
 
-export const IDLE_MS = 600_000; // R5
+export const IDLE_MS = 600_000;
 
 /** One place for one game, with its queue in order. */
 class GameEngine {
@@ -63,7 +63,7 @@ class GameEngine {
     this.#next();
   }
 
-  // A sent request stays with its engine: PoB cannot be interrupted, and a kill would cost the next caller a start (R3).
+  // A sent request stays with its engine: PoB cannot be interrupted, and a kill would cost the next caller a start.
   leave(ask: Ask): void {
     this.#queue = this.#queue.filter((waiting) => waiting !== ask);
     if (this.#place.unsent === ask) {

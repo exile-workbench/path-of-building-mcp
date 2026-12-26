@@ -1,4 +1,4 @@
-// @layer unit. S45 R5, R10, AC4, AC10, T12.1: the words of a plan: its points and what they rest on, the weapon set of a passive of one set.
+// @layer unit. The words of a plan: its points and what they rest on, the weapon set of a passive of one set.
 import { describe, expect, it } from 'vitest';
 import { planText } from './plan-text.ts';
 import { planOf } from './plan.ts';

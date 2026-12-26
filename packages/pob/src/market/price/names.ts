@@ -1,4 +1,4 @@
-// A name as PoB wrote it, turned into the daemon's own (S42 R32, T11.2): both sides pass PoB's cleaning, so `Mjolner` finds `Mjölner`.
+// A name as PoB wrote it, turned into the daemon's own: both sides pass PoB's cleaning, so `Mjolner` finds `Mjölner`.
 import type { Game } from '@exile-workbench/contracts';
 import type { ItemName, MarketPort } from '../port.ts';
 
@@ -20,7 +20,7 @@ const LETTERS_AND_REST: Cleaning = [
   [/[\x80-\xff]/gu, '?'],
 ] as const;
 
-/** `sanitiseText` of each pin, in its order: `P1:Modules/Common.lua:306`, `P2:Modules/Common.lua:321`. */
+/** `sanitiseText` of each pin, in its order: `vendor/pob1/src/Modules/Common.lua:306`, `vendor/pob2/src/Modules/Common.lua:321`. */
 const CLEANING: Readonly<Record<Game, Cleaning>> = {
   poe1: [...TAGS_AND_DASHES, [/\xe2\x80\x8b/gu, ''], ...LETTERS_AND_REST],
   poe2: [
@@ -49,7 +49,7 @@ export type Called = {
   readonly linesVary?: true;
 };
 
-/** PoB splits a PoE1 base with several implicits: `Two-Stone Ring (Fire/Cold)` (`P1:Data/Bases/ring.lua`). The game has one name. */
+/** PoB splits a PoE1 base with several implicits: `Two-Stone Ring (Fire/Cold)` (`vendor/pob1/src/Data/Bases/ring.lua`). The game has one name. */
 const BASE_VARIANT = / \([^()]+\)$/u;
 
 /** The name in the daemon's words. One its table does not hold stays as PoB wrote it. */

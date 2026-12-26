@@ -1,4 +1,4 @@
-// @layer unit. S42 R33, AC66 (25.12.2026): a price the door says stands on lower rolls is a guess that names the lines, never sure.
+// @layer unit. A price the door says stands on lower rolls is a guess that names the lines, never sure.
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { recordedPrice } from '../market.testkit.ts';

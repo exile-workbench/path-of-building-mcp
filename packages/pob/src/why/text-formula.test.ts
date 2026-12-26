@@ -1,5 +1,5 @@
 // @layer unit
-// S44 R21: the formula as a model reads it. What says nothing is folded by the form of the steps, and the data keeps it.
+// The formula as a model reads it. What says nothing is folded by the form of the steps, and the data keeps it.
 import { describe, expect, it } from 'vitest';
 import { answerOf, endOf, step, term } from './ends.testkit.ts';
 import type { ExplainedStep } from './explanation.ts';

@@ -1,4 +1,4 @@
-// What a worn line of PoE2 does in the game and no number of PoB holds, though PoB reads the line (S40 R13): one text a kind of line.
+// What a worn line of PoE2 does in the game and no number of PoB holds, though PoB reads the line: one text a kind of line.
 import type { EquippedItem } from '../engine/protocol.ts';
 import { plainText } from './value.ts';
 

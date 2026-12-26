@@ -1,4 +1,4 @@
-// @layer unit. S41 R3, R22, R25, AC17, AC18: the one way a candidate is measured, over a pool the test plays.
+// @layer unit. The one way a candidate is measured, over a pool the test plays.
 import { fakeClock, flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';

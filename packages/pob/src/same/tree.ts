@@ -1,4 +1,4 @@
-// A passive tree as one piece: its parts, which of them are missing after it was put on another build, and the points it needs beyond a level (S43 R38, AC28).
+// A passive tree as one piece: its parts, which of them are missing after it was put on another build, and the points it needs beyond a level.
 import type { Game } from '@exile-workbench/contracts';
 import { ordinal, parseBuildXml, type XmlElement } from '../builds/build-id.ts';
 import type { BuildFacts, Outputs } from '../engine/protocol.ts';
@@ -45,14 +45,14 @@ export type TreeParts = {
   readonly tattoos: Picks;
   /** The name of the jewel in each socket: its id is the build's own and changes. */
   readonly jewels: Picks;
-  /** The file keeps the passives of cluster jewels under ids PoB gives anew at the load (`P1:Classes/PassiveSpec.lua`, `clusterHashFormatVersion`). */
+  /** The file keeps the passives of cluster jewels under ids PoB gives anew at the load (`vendor/pob1/src/Classes/PassiveSpec.lua`, `clusterHashFormatVersion`). */
   readonly oldClusterIds: 'yes' | 'no';
 };
 
-// The ids from here on are those of a cluster jewel's passives (`P1:Classes/PassiveSpec.lua:574`).
+// The ids from here on are those of a cluster jewel's passives (`vendor/pob1/src/Classes/PassiveSpec.lua:574`).
 const FIRST_CLUSTER_ID = 65_536;
 
-// PoB 2 numbered the classes anew after these trees: the place is the old id (`P2:Classes/PassiveSpec.lua:19-23`).
+// PoB 2 numbered the classes anew after these trees: the place is the old id (`vendor/pob2/src/Classes/PassiveSpec.lua:19-23`).
 const NEW_CLASS_IDS = {
   '0_1': ['2', '6', '9', '1', '7', '10'],
   '0_2': ['2', '8', '6', '9', '1', '7', '10'],
@@ -181,7 +181,7 @@ export const missingParts = (asked: TreeParts, readBack: TreeParts): readonly Tr
   ];
 };
 
-// The points quests have given by a level (`P1:Modules/Build.lua`, `acts`; `P2:Modules/Build.lua:83`).
+// The points quests have given by a level (`vendor/pob1/src/Modules/Build.lua`, `acts`; `vendor/pob2/src/Modules/Build.lua:83`).
 const QUEST_POINTS = {
   poe1: [
     [1, 0],
@@ -237,7 +237,7 @@ export const pointsOver = (
     facts.passives.allocated.filter(({ weaponSet }) => weaponSet === set).length;
   const sets = [usedIn(1), usedIn(2), usedIn(3)] as const;
   const ofSet = quests + given('PassivePointsToWeaponSetPoints');
-  // A point of a weapon set is spent once in every set, so only the fullest set costs points (`P2:Modules/Build.lua`, EstimatePlayerProgress).
+  // A point of a weapon set is spent once in every set, so only the fullest set costs points (`vendor/pob2/src/Modules/Build.lua`, EstimatePlayerProgress).
   const shared = sets[0] + sets[1] + sets[2] - Math.max(...sets);
   const spent: readonly PointsOver[] = [
     {

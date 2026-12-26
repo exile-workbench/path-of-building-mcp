@@ -40,7 +40,7 @@ const setsAsked = ({ tree, items, skills, config }: SetsCase): AskedChange => ({
   ...(config === undefined ? {} : { config: `#${String(config)}` }),
 });
 
-/** A corpus case as a caller writes it, the target of a path alone. Null for a kind that is no change of S41. */
+/** A corpus case as a caller writes it, the target of a path alone. Null for a kind no command takes here. */
 const askedOf = (wanted: Case, chosenIn: ChosenIn): readonly AskedChange[] | null => {
   switch (wanted.kind) {
     case 'empty-slot':
@@ -78,7 +78,7 @@ const askedOf = (wanted: Case, chosenIn: ChosenIn): readonly AskedChange[] | nul
     case 'stage':
     case 'sets':
       return [setsAsked(wanted)];
-    // `custom-mods` is S43's, and a refused file becomes no build (S40).
+    // `custom-mods` is tested in change-kinds-s43.e2e.test.ts, and a refused file becomes no build.
     case 'custom-mods':
     case 'refused':
       return null;

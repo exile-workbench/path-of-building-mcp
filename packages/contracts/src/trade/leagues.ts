@@ -1,4 +1,4 @@
-// PoeLeaguesAnswer (S22 R6): GGG's PoE1 `GET /api/leagues?type=main&realm=pc` list, strict on what APT reads, every other member kept.
+// PoeLeaguesAnswer: GGG's PoE1 `GET /api/leagues?type=main&realm=pc` list, strict on what APT reads, every other member kept.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import type { ContractViolation } from '../common/violation.ts';

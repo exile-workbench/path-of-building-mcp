@@ -1,4 +1,4 @@
-// @layer unit. S42 R6, R6a, AC42: the weights of a slot over an engine the test plays, by the real ruler.
+// @layer unit. The weights of a slot over an engine the test plays, by the real ruler.
 import type { Result } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import type { Refusal } from '../../answers/answer.ts';

@@ -1,4 +1,4 @@
-// The fake market (S42 R1): the port over the recorded answers of the doors. A test reads what was asked, plays its own answers, refuses, or holds a door until it lets go. Test code only.
+// The fake market: the port over the recorded answers of the doors. A test reads what was asked, plays its own answers, refuses, or holds a door until it lets go. Test code only.
 import { isDeepStrictEqual } from 'node:util';
 import { readFixture } from '@exile-workbench/config/testing';
 import {
@@ -192,7 +192,7 @@ const NAMES = {
 
 type RefusalFields = { readonly retryAfterS?: number; readonly spend?: Spend };
 
-/** A refusal of the kind in R4's words. A bank with no wait named takes the recorded one, 120 s. */
+/** A refusal of the kind in the words. A bank with no wait named takes the recorded one, 120 s. */
 export const refusal = (
   kind: MarketRefusal['kind'],
   { retryAfterS, spend = FREE }: RefusalFields = {},

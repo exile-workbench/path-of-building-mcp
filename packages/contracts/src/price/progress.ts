@@ -1,4 +1,4 @@
-// PriceProgress (S21 R8): the bounded telemetry frame of a paid ask's progress, its ask id, its bus kind and the renderer event name.
+// PriceProgress: the bounded telemetry frame of a paid ask's progress, its ask id, its bus kind and the renderer event name.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { ProvisionalShownSchema, type ProvisionalShown } from './shared.ts';
@@ -23,7 +23,7 @@ export type PriceProgress = {
   readonly partial?: true;
 };
 
-// S4's largest run: 10 identity searches, the held rolls' retry and its 2 currency sweeps (R11, R13, R48).
+// The largest run: 10 identity searches, the held rolls' retry and its 2 currency sweeps.
 const searchN = z.int().min(1).max(13);
 
 const priceProgressRaw = z.strictObject({

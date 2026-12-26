@@ -1,4 +1,4 @@
-// @layer unit. S42 R20, R21, AC54: `upgrades` and `price` as held runs: what a call past its wait answers, the rest by the run's id, an equal call that joins, and the end after 900 s.
+// @layer unit. `upgrades` and `price` as held runs: what a call past its wait answers, the rest by the run's id, an equal call that joins, and the end after 900 s.
 import { describe, expect, it } from 'vitest';
 import { marketCommands } from '../commands/upgrades.testkit.ts';
 import { refusal } from './market.testkit.ts';

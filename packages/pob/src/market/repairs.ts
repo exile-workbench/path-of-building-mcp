@@ -1,9 +1,9 @@
-// What a slot is searched for once more (S42 R16): a higher floor when the site sorted only a part, a looser query when it found too few.
+// What a slot is searched for once more: a higher floor when the site sorted only a part, a looser query when it found too few.
 import { z } from 'zod';
 import { withFloor, withoutCap, withoutNeeds } from './plan/query.ts';
 import type { FoundListing, LookId, SearchEnd, SlotPlan } from './types.ts';
 
-/** From this count on the site sorted a part of what it found, so the best may be missing (`P2:Classes/TradeQueryRequests.lua:102-112`). */
+/** From this count on the site sorted a part of what it found, so the best may be missing (`vendor/pob2/src/Classes/TradeQueryRequests.lua:102-112`). */
 const CLIPPED = 10_000;
 /** Fewer are too few to choose from. */
 const ENOUGH = 10;
@@ -12,13 +12,13 @@ export const tooFew = (found: number): boolean => found < ENOUGH;
 
 const SUM = /^Sum: (?<sum>\d+(?:\.\d+)?)/u;
 
-/** PoE1 writes a line as text, PoE2 as an object with its text in it (`P2:Classes/TradeQueryRequests.lua:449-450`). */
+/** PoE1 writes a line as text, PoE2 as an object with its text in it (`vendor/pob2/src/Classes/TradeQueryRequests.lua:449-450`). */
 const LineSchema = z.union([
   z.string(),
   z.object({ description: z.string() }).transform((line) => line.description),
 ]);
 
-/** The weighted sum the site writes on each listing of a look sorted by it (`P2:Classes/TradeQueryRequests.lua:458`). */
+/** The weighted sum the site writes on each listing of a look sorted by it (`vendor/pob2/src/Classes/TradeQueryRequests.lua:458`). */
 const sumOf = ({ item }: FoundListing): readonly number[] => {
   const lines: unknown = item['pseudoMods'];
   return (Array.isArray(lines) ? lines : []).flatMap((line: unknown) => {

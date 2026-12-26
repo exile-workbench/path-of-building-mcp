@@ -1,9 +1,9 @@
-// S16 R3, R4: the answers of GET /settings and PUT /settings/:section, strict both ways.
+// The answers of GET /settings and PUT /settings/:section, strict both ways.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import type { JsonObject } from '../hub/bus.ts';
 
-/** The daemon's port when neither --port nor settings.daemon.port names one (S7 X42); the extension's popup looks there while unpaired (S32 R16). */
+/** The daemon's port when neither --port nor settings.daemon.port names one; the extension's popup looks there while unpaired. */
 export const DEFAULT_DAEMON_PORT = 17860;
 
 export type SettingsSection = {

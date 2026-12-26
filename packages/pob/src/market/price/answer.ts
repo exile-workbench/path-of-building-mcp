@@ -1,4 +1,4 @@
-// The price door's answer as the price of an item, and a price in words (S42 R33, R37, R40, T2.3): the amount never stands without its source, time, league and the lines it does not count.
+// The price door's answer as the price of an item, and a price in words: the amount never stands without its source, time, league and the lines it does not count.
 import { DivineSchema, MoneySchema, type Divine } from '@exile-workbench/contracts';
 import { lowerRollsText } from '@exile-workbench/contracts/coarse-roll';
 import { agoText } from '../../answers/age.ts';
@@ -85,7 +85,7 @@ const noPrice = ({ status, spend }: PriceDoorAnswer, { notSearched }: AskedItem)
   return { kind: 'not-priced', code, text: `${text}${lines}` };
 };
 
-/** S4 R13: a price of copies with lower rolls is a guess, whatever else is known of the item. */
+/** A price of copies with lower rolls is a guess, whatever else is known of the item. */
 const certaintyOf = ({ lowerRolls }: PriceDoorAnswer, asked: PriceCertainty): PriceCertainty => {
   if (lowerRolls === undefined) {
     return asked;
@@ -128,7 +128,7 @@ export const itemPriceOf = (
 export const whenText = (atMs: number, nowMs: number): string =>
   `${new Date(atMs).toISOString().slice(0, 16).replace('T', ' ')} UTC, ${agoText(nowMs - atMs)}`;
 
-/** When a listing was seen, and that it may be gone since (R28). */
+/** When a listing was seen, and that it may be gone since. */
 export const seenText = (seenAtMs: number, nowMs: number): string => {
   const sold =
     Math.floor((nowMs - seenAtMs) / MINUTE_MS) > LOOK_MAX_AGE_MINUTES ? ', may be sold' : '';
@@ -197,7 +197,7 @@ export const askedText = (price: ListingPrice): string => {
   return price.asked.currency === 'divine' ? asked : `${asked}, ${numberText(price.divine)} divine`;
 };
 
-/** The seller's own price and the price of the others, each on its line (R28, R36). */
+/** The seller's own price and the price of the others, each on its line. */
 export const handleText = ({ seller, others }: HandlePrice, nowMs: number): string =>
   [
     `asked by its seller: ${askedText(seller.price)}, ${seenText(seller.seenAtMs, nowMs)}`,

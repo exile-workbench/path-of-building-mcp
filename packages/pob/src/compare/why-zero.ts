@@ -1,4 +1,4 @@
-// Why a row reads as it does (S41 R16, T4): the first reason that fits when no output moved, and the parts of a row that explain its numbers.
+// Why a row reads as it does: the first reason that fits when no output moved, and the parts of a row that explain its numbers.
 import type { Game } from '@exile-workbench/contracts';
 import { numberOf, numberText } from '../answers/value.ts';
 import { otherMoved } from '../commands/moved.ts';
@@ -281,7 +281,7 @@ const saidByEngine: Reason = ({ notes }) => {
 };
 
 /**
- * T4's order, with one step before it: a build that did not change explains its zero for certain, whatever its lines say.
+ * The first that fits is told. A build that did not change stands first: it explains its zero for certain, whatever its lines say.
  */
 const REASONS: readonly (readonly [Zero['code'], Reason])[] = [
   ['same-as-now', sameAsNow],
@@ -308,7 +308,7 @@ const harmlessWords = (game: Game, tried: Tried): string => {
 /** What PoB 2 keeps for its warning of an empty charm slot: no number of the build, a charm that is off moves it too (10783419a). */
 const EMPTY_CHARMS = 'EmptyCharms';
 
-/** Null when an output moved, a shown one or not (T4.2). */
+/** Null when an output moved, a shown one or not. */
 export const zeroOf = (game: Game, tried: Tried): Zero | null => {
   const moved = otherMoved(tried.base.outputs, tried.after.outputs, []);
   if (moved.some((name) => name !== EMPTY_CHARMS)) {
@@ -326,7 +326,7 @@ export const zeroOf = (game: Game, tried: Tried): Zero | null => {
   };
 };
 
-/** What `gains`, `notRead`, `zero` and `assumed` of a row hold. A row with anything in `notRead` is "not modelled" (R16). */
+/** What `gains`, `notRead`, `zero` and `assumed` of a row hold. A row with anything in `notRead` is "not modelled". */
 export const whyOf = (game: Game, tried: Tried): WhyParts => {
   const { notes } = tried;
   const { unread, effects, noModel: without } = unreadOf(game, tried);

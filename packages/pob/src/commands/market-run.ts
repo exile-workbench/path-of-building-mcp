@@ -1,4 +1,4 @@
-// How the held runs of the market are told (S42 R20, R21, R41): what a run stands at while it goes on, and a market that refused as the refusal of the command.
+// How the held runs of the market are told: what a run stands at while it goes on, and a market that refused as the refusal of the command.
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
 import type { MarketRefusal } from '../market/port.ts';
@@ -10,7 +10,7 @@ import { emptyAnswer, isOwn } from './held-run.ts';
 type Ask = Parameters<Runs['start']>[0];
 export type Context = Parameters<Ask['work']>[0];
 
-/** R21: from the start, the waits for the bank and the weighing included. */
+/** From the start, the waits for the bank and the weighing included. */
 export const MARKET_LIMIT: Ask['limit'] = { ms: 900_000, from: 'start' } as const;
 
 type MarketHead<Ready> = {

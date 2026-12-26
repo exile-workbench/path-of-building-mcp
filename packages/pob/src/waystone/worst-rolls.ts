@@ -1,4 +1,4 @@
-// Every modifier of a PoE2 waystone PoB counts against a build, at its highest roll, with the words the game's stash search finds it by (S41 R39): WORST_ROLLS, DANGERS_WITHOUT_NUMBER.
+// Every modifier of a PoE2 waystone PoB counts against a build, at its highest roll, with the words the game's stash search finds it by: WORST_ROLLS, DANGERS_WITHOUT_NUMBER.
 // The rolls are the ends of the ranges of PoE2 1.0.0.5.3 as poe2.re's data has them, read on 24.12.2026:
 // data.poe.re/generated/poe2/1.0.0.5.3/waystone/Generated.Waystone.ENGLISH.json. `deal no damage` is not in it: EE2's data
 // has it, with fixed numbers. A test holds the list against the table, so a modifier the table counts and this list lacks

@@ -1,4 +1,4 @@
-// What the numbers of an answer stand on (S40 R13, T2): one block, the same in every answer that holds a number.
+// What the numbers of an answer stand on: one block, the same in every answer that holds a number.
 import type { Game } from '@exile-workbench/contracts';
 import type { BuildSource, PobBuild, PobVersions } from '../builds/build.ts';
 import type {
@@ -18,11 +18,11 @@ import { numberText, plainText } from './value.ts';
 /** A config option and the value PoB counts it at. */
 type SetOption = { readonly option: string; readonly value: PobValue };
 
-/** The assumptions of the config whose source the character does not show (T6.1). */
+/** The assumptions of the config whose source the character does not show. */
 export type UnsourcedAssumptions = {
   /** Looked for on the character and not found. */
   readonly noSource: readonly SetOption[];
-  /** The source table does not know them, so nothing was looked for (D-S40-5). */
+  /** The source table does not know them, so nothing was looked for. */
   readonly notChecked: readonly SetOption[];
 };
 
@@ -46,7 +46,7 @@ export type Basis = {
     readonly skills: ActiveSet;
     readonly config: ActiveSet;
   };
-  /** The four active sets are no stage of the build (R21a). */
+  /** The four active sets are no stage of the build. */
   readonly mixesStages: boolean;
   readonly questRewards: BuildFacts['passives']['questRewards'];
   readonly mainSkill: MainSkill | null;
@@ -65,7 +65,7 @@ export type Basis = {
   readonly squire?: SquireBasis;
 };
 
-/** Every answer with a number is one of these: the numbers never travel without what they stand on (T2.1). */
+/** Every answer with a number is one of these: the numbers never travel without what they stand on. */
 export type WithBasis<Numbers> = { readonly basis: Basis; readonly numbers: Numbers };
 
 // PoB's own name of a set with no title (`vendor/pob2/src/Modules/Build.lua:904`).
@@ -80,7 +80,7 @@ const linksOf = (title: string): readonly string[] =>
   /\{([0-9A-Za-z,]+)\}/u.exec(title)?.[1]?.split(',') ?? [];
 
 /**
- * R21a: the active sets are one stage when the other lists hold the tree's title or share one `{link}` mark with it. A
+ * The active sets are one stage when the other lists hold the tree's title or share one `{link}` mark with it. A
  * list of one set belongs to every stage, but the tree has to match, as in PoB's GetLoadoutByName.
  */
 export const mixesStages = ({ trees, items, skills, config }: BuildFacts['sets']): boolean => {

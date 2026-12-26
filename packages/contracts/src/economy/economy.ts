@@ -1,4 +1,4 @@
-// The Economy route's contracts (S15c R1, R2): the querystring of GET /hub/data/economy/lines and its answer.
+// The Economy route's contracts: the querystring of GET /hub/data/economy/lines and its answer.
 import { z } from 'zod';
 import { GameSchema, LeagueIdSchema, type Game, type LeagueId } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
@@ -7,7 +7,7 @@ export type EconomySort = 'name' | 'category' | 'chaos' | 'last7';
 
 /** The parsed querystring: `category` absent or `all` = every block. */
 export type EconomyQuery = {
-  /** Absent = `poe2` (S31 R9). */
+  /** Absent = `poe2`. */
   readonly game?: Game;
   readonly category?: string;
   readonly q?: string;
@@ -44,7 +44,7 @@ export type EconomyAnswer = {
   readonly pass: { readonly id: number; readonly ts: number; readonly downloadedMs: number } | null;
   /** Null exactly when `state` is not `ready`. */
   readonly divineChaos: number | null;
-  /** Null while not `ready`, and always for PoE1, whose pass holds no exalted rate (S31 D-S31P-6). */
+  /** Null while not `ready`, and always for PoE1, whose pass holds no exalted rate. */
   readonly exaltedChaos: number | null;
   readonly categories: readonly EconomyCategory[];
   readonly matched: number;

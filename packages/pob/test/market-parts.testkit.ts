@@ -1,4 +1,4 @@
-// Test kit of `upgrades` on a real PoB (S42 AC6, AC30): a market that finds items of recorded listings, and what `try` and `change` say of each printed row. Test code only.
+// Test kit of `upgrades` on a real PoB: a market that finds items of recorded listings, and what `try` and `change` say of each printed row. Test code only.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadScaledMs, readFixture } from '@exile-workbench/config/testing';

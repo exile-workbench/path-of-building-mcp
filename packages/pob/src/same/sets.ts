@@ -1,4 +1,4 @@
-// The sets of one kind of two builds, trees included: which belong together, which one build lacks, which is in use (S43 R34).
+// The sets of one kind of two builds, trees included: which belong together, which one build lacks, which is in use.
 import type { XmlElement } from '../builds/build-id.ts';
 import {
   inOtherOrder,
@@ -13,7 +13,7 @@ import {
 } from './difference.ts';
 import { attribute, bare, childNamed, childrenNamed } from './elements.ts';
 
-/** Marks the item set the Squire of PoE2 wears: gear, no stage of the build (S40 R16a). `differencesOf` puts it there, PoB writes none. */
+/** Marks the item set the Squire of PoE2 wears: gear, no stage of the build. `differencesOf` puts it there, PoB writes none. */
 export const SQUIRES = 'squires';
 /** The `place` of a difference of that set as a whole. */
 export const SQUIRE_PLACE = 'squire';

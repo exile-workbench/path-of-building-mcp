@@ -1,4 +1,4 @@
-// Test kit of S41 AC29 and AC47: names every file node writes and counts every socket it makes, in the process that calls it.
+// Test kit of what a run may not reach: names every file node writes and counts every socket it makes, in the process that calls it.
 // Test code only: nothing in the package imports it.
 import { subscribe, unsubscribe } from 'node:diagnostics_channel';
 import fs from 'node:fs';

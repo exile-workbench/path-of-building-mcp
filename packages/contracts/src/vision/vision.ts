@@ -1,4 +1,4 @@
-// POST /vision/read (S39 R13-R21): the cursor in client pixels in, a priced item, a priced list or a "not sure" with its reason out.
+// POST /vision/read: the cursor in client pixels in, a priced item, a priced list or a "not sure" with its reason out.
 import { z } from 'zod';
 import { ChaosSchema, DivineSchema, type Chaos, type Divine } from '../common/amounts.ts';
 import { GameSchema, type Game } from '../common/ids.ts';
@@ -22,7 +22,7 @@ export const VisionRequestSchema: z.ZodType<VisionRequest> = visionRequestRaw sa
   typeof visionRequestRaw
 >;
 
-/** Why nothing is priced: what the rule refused (R11-R14), what the program refused (R5, R7, R8), then the module's own. */
+/** Why nothing is priced: what the rule refused, what the program refused, then the module's own. */
 const NOT_SURE_REASONS = [
   'no-card',
   'two-cards',
@@ -51,20 +51,20 @@ export type VisionPrice = {
   readonly stack?: Stack;
 };
 
-/** A name the rule accepted. `why` is set exactly when there is no price and none is waited for (R17), `score` the match's 0-100. */
+/** A name the rule accepted. `why` is set exactly when there is no price and none is waited for, `score` the match's 0-100. */
 export type VisionNamed = {
   readonly name: string;
   readonly score: number;
   readonly price: VisionPrice | null;
   readonly why: string | null;
   readonly warnings: readonly string[];
-  /** R26: the item text `POST /price` prices it by, only while that price is waited for. */
+  /** The item text `POST /price` prices it by, only while that price is waited for. */
   readonly ask?: string;
-  /** R26: a skill gem whose level the screen did not say: its trade price is the least over all levels. */
+  /** A skill gem whose level the screen did not say: its trade price is the least over all levels. */
   readonly floor?: true;
 };
 
-/** One row of the list where it stands on the screen; `item` null = `?`, its name or its count is not certain (R13). */
+/** One row of the list where it stands on the screen; `item` null = `?`, its name or its count is not certain. */
 export type VisionRow = {
   readonly text: string;
   readonly box: VisionBox;
@@ -73,7 +73,7 @@ export type VisionRow = {
   readonly item: VisionNamed | null;
 };
 
-/** The dearest priced row (R18); with a `?` in the list it is only the best of the rows read. */
+/** The dearest priced row; with a `?` in the list it is only the best of the rows read. */
 type VisionBest = {
   readonly row: number;
   readonly mark: 'best' | 'best of the rows read';
@@ -85,7 +85,7 @@ export type VisionAnswer =
       readonly kind: 'list';
       readonly game: Game;
       readonly rows: readonly VisionRow[];
-      /** R18: false when a place between the rows was not read, or the panel may be scrolled; absent = nobody says, so not whole. */
+      /** False when a place between the rows was not read, or the panel may be scrolled; absent = nobody says, so not whole. */
       readonly isWhole?: boolean;
       readonly best: VisionBest | null;
       /** How many rows have no price, the `?` rows included. */
@@ -96,7 +96,7 @@ export type VisionAnswer =
       readonly game: Game;
       readonly reason: VisionNotSureReason;
       readonly text: string;
-      /** The text read in the name's place ("read, not known", R10), null when there is none. */
+      /** The text read in the name's place ("read, not known"), null when there is none. */
       readonly read: string | null;
     };
 

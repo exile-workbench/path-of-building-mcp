@@ -1,4 +1,4 @@
-// Checks a config change against PoB's own option list before an engine sees it (S40 R22, AC22, T5.1): a wrong name or value is refused and the right one named.
+// Checks a config change against PoB's own option list before an engine sees it: a wrong name or value is refused and the right one named.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { Change, ConfigOption, PobValue } from '../engine/protocol.ts';

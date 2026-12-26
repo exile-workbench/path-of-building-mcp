@@ -1,4 +1,4 @@
-// The names nearest to a misspelt one (S40 R18, T5.1): what a refusal offers.
+// The names nearest to a misspelt one: what a refusal offers.
 
 // Case, spaces and signs are no difference to a reader: 'enemy shocked' is meant for 'conditionEnemyShocked'.
 const plain = (text: string): readonly string[] =>
@@ -28,7 +28,7 @@ const distance = (asked: readonly string[], name: string): number => {
 
 const ordinal = (a: string, b: string): number => (a < b ? -1 : 1);
 
-/** The `count` names nearest to `name`, the nearest first and equal ones by their letters (T7.4). Each name once. */
+/** The `count` names nearest to `name`, the nearest first and equal ones by their letters. Each name once. */
 export const closest = (
   name: string,
   names: readonly string[],

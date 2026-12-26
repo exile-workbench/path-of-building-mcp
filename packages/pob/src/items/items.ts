@@ -1,4 +1,4 @@
-// The held item texts (Repository, S41 R5, R5a): one file per text under the hash of its content, at most 2,000 kept, and the door of every other kind of item id. One disk call at a time, so two writes never meet.
+// The held item texts (Repository): one file per text under the hash of its content, at most 2,000 kept, and the door of every other kind of item id. One disk call at a time, so two writes never meet.
 import { join } from 'node:path';
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
@@ -10,9 +10,9 @@ import { closest } from '../config/closest.ts';
 import type { BuildFacts } from '../engine/protocol.ts';
 import { itemIdOf } from './item-id.ts';
 
-/** R5: how many texts are kept. More only while live runs pin more. */
+/** How many texts are kept. More only while live runs pin more. */
 export const MAX_ITEMS = 2000;
-/** R5: the longest text, in bytes of UTF-8. */
+/** The longest text, in bytes of UTF-8. */
 const MAX_ITEM_BYTES = 16_384;
 
 const OFFERED = 3;

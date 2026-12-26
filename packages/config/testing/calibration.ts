@@ -167,8 +167,8 @@ export const gateText = (
  * A test's wall-time bound (a real-process wait, a hang guard) times the gate's load factor, so a loaded
  * machine stretches the tolerance with vitest's own timeouts. Outside the gate, or with an unusable
  * factor, the bound stays as written (x1); never shrunk, never past TIMEOUT_FACTOR_CAP nor LOAD_BOUND_MAX_MS. The gate sets the
- * factor and the calibration together: a factor alone (a stray shell variable) is x1. Never a spec's bound:
- * a spec number is asserted unscaled.
+ * factor and the calibration together: a factor alone (a stray shell variable) is x1. Never a promised bound:
+ * such a number is asserted unscaled.
  */
 export const loadScaledMs = (
   ms: number,

@@ -9,7 +9,7 @@
       "project": ["scripts/**/*.{mjs,ts}"]
     },
     "apps/daemon": {
-      "entry": ["src/main.ts", "src/modules/grading/worker/main.ts", "scripts/*.ts"],
+      "entry": ["scripts/*.ts"],
       "project": ["src/**/*.{ts,vue}", "scripts/**/*.ts"]
     },
     "apps/overlay": {
@@ -54,7 +54,6 @@
         "tailwindcss-v4",
         "tippy.js",
         "uiohook-napi",
-        "vue-i18n",
         "vue3-apexcharts",
         "vuedraggable",
         "@vitejs/plugin-vue",
@@ -62,8 +61,7 @@
         "@wokwi/bmp-ts",
         "comlink",
         "electron-updater",
-        "ini",
-        "ws"
+        "ini"
       ]
     },
     "apps/browser-ext": {
@@ -76,25 +74,16 @@
       "ignoreDependencies": ["tailwindcss", "vue-tsc"]
     },
     "packages/price-panel": {
-      "entry": [
-        "src/adapter.ts",
-        "src/PriceCheck.vue",
-        "src/QuickPrice.vue",
-        "src/limits.ts",
-        "src/panel-style.ts",
-        "src/auto-copy.ts"
-      ],
       "project": ["src/**/*.{ts,vue}"],
       "ignoreDependencies": ["vue-tsc"]
     },
     "packages/ui": {
-      "entry": ["src/components/*/index.ts", "src/lib/*.ts", "src/recipes.ts"],
+      "entry": ["src/components/*/index.ts", "src/lib/*.ts"],
       "project": ["src/**/*.{ts,vue}"],
       "ignoreDependencies": ["vue-tsc"]
     },
     "packages/game-data": {
       "entry": [
-        "src/index.ts",
         "build/bundle-ee2-core.ts",
         "build/bundle-apt-core.ts",
         "build/inject-globals.ts",
@@ -115,16 +104,11 @@
         "vue-i18n"
       ]
     },
-    "apps/*": {
-      "entry": ["src/main.ts", "scripts/*.ts"],
-      "project": ["src/**/*.{ts,vue}", "scripts/**/*.ts"]
-    },
+    "apps/*": { "project": ["src/**/*.ts"] },
     "packages/pob": {
       "entry": [
-        "src/index.ts",
         "src/engine/{child,lua-host,lua-literal}.ts",
         "src/host/{disk,index,settings}.ts",
-        "build/index.ts",
         "test/watched-engine.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "build/**/*.ts"]
@@ -137,24 +121,18 @@
       "project": ["**/*.{ts,js,cjs}", "!fitness/fixtures/**"]
     },
     "packages/store": {
-      "entry": [
-        "src/index.ts",
-        "testing/fixtures/typecheck/*.mts",
-        "src/read-worker/worker.ts",
-        "bench/put-durable-full.ts"
-      ],
+      "entry": ["testing/fixtures/typecheck/*.mts", "bench/put-durable-full.ts"],
       "project": ["src/**/*.ts"]
     },
-    "packages/*": { "entry": ["src/index.ts"], "project": ["src/**/*.ts"] },
+    "packages/*": { "project": ["src/**/*.ts"] },
     "tools/refusal-count": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
     "tools/pob-corpus": { "entry": ["src/{main,measure}.ts"], "project": ["src/**/*.ts"] },
-    "tools/vision-grade": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
-    "tools/export-pg": { "entry": ["src/main.ts"], "project": ["src/**/*.ts", "test/**/*.ts"] }
+    "tools/vision-grade": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] }
   },
   "ignore": ["vendor/**"],
   "includeEntryExports": true,
   "ignoreExportsUsedInFile": false,
-  "ignoreDependencies": ["fast-check", "jscpd", "kysely", "kysely-codegen"],
+  "ignoreDependencies": ["jscpd", "kysely", "kysely-codegen"],
   "ignoreIssues": {
     "apps/browser-ext/src/entrypoints/**": ["exports"],
     "apps/browser-ext/wxt.config.ts": ["exports"],

@@ -1,4 +1,4 @@
-// The bank route schemas (S1 R23, S2 R21): strict request bodies with the old record defaults (TS-DATA-3), strict answers and refusal.
+// The bank route schemas: strict request bodies with the old record defaults (TS-DATA-3), strict answers and refusal.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { FamilySchema, type Family } from '../common/ids.ts';
@@ -6,7 +6,7 @@ import { parseWith } from '../common/parse.ts';
 import type { ContractViolation } from '../common/violation.ts';
 import type { Result } from '../result.ts';
 
-/** A grant's priority word, lower-cased. `interactive` is the old name of `click` (S2 Q8). */
+/** A grant's priority word, lower-cased. `interactive` is the old name of `click`. */
 export type BankGrantPriority = 'click' | 'interactive' | 'background';
 
 export type BankObserveRequest = {
@@ -40,7 +40,7 @@ export type BankRouteRefusal = {
     | 'unknown priority'
     | 'headers must be an object'
     | 'body too large'
-    /** Review S2: a grant asked under an origin the background reserve keeps (shop-watch's). */
+    /** A grant asked under an origin the background reserve keeps (shop-watch's). */
     | 'reserved origin';
 };
 

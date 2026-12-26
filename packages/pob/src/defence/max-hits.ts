@@ -1,4 +1,4 @@
-// The biggest single hits survived: the binding one first, then the next, equal types together (S43 R44, R49).
+// The biggest single hits survived: the binding one first, then the next, equal types together.
 import { DAMAGE_TYPES, countedNotes, extraPoolNotes } from '../answers/counted.ts';
 import type { DamageType } from '../answers/counted.ts';
 import { numberOf, numberText, valueOf, valueText } from '../answers/value.ts';
@@ -108,7 +108,7 @@ const besideText = ({ type, amount }: Hit, max: number | null): string => {
   return amount === max ? `equal to ${named}, ${alone}` : `below ${named}${by}, ${alone}`;
 };
 
-/** R49: the hit beside the max hit of its type, and what the two do not say. */
+/** The hit beside the max hit of its type, and what the two do not say. */
 export const hitLines = (outputs: Outputs, hit: Hit): readonly Line[] => {
   const type = DAMAGE_TYPES.find(({ word }) => word === hit.type);
   const max = type === undefined ? null : maxHitOf(outputs, type);

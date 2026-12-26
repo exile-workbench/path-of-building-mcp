@@ -1,5 +1,5 @@
 // @layer unit
-// S41 R13, R14: which figures of a change are losses, in which order, and what is left out because it says nothing of the build.
+// Which figures of a change are losses, in which order, and what is left out because it says nothing of the build.
 import { describe, expect, it } from 'vitest';
 import { corpusState, CORPUS } from '../answers/answers.testkit.ts';
 import { headlineOf } from '../answers/headline.ts';

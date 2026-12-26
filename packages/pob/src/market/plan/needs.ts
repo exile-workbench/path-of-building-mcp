@@ -1,4 +1,4 @@
-// What the build would lose with the slot blank and the worn item gives today (S42 R8): the minimums of a query.
+// What the build would lose with the slot blank and the worn item gives today: the minimums of a query.
 import type { Outputs } from '../../engine/protocol.ts';
 import type { Need } from '../types.ts';
 

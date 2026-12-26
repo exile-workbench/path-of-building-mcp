@@ -1,4 +1,4 @@
-// The items a changed build lacks since the load of its parent (S40 R11a): PoB's save drops an item it could not read, so the record of the build carries them on.
+// The items a changed build lacks since the load of its parent: PoB's save drops an item it could not read, so the record of the build carries them on.
 import { lostItemText } from '../answers/headline.ts';
 import { plainText } from '../answers/value.ts';
 import type { LostSince, PobBuild } from '../builds/build.ts';

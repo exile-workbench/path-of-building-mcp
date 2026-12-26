@@ -1,4 +1,4 @@
-// @layer unit. S40 AC18, AC19, AC20, AC24: what the assumptions of a build rest on. The tables themselves are held against PoB in source-rule.test.ts.
+// @layer unit. What the assumptions of a build rest on. The tables themselves are held against PoB in source-rule.test.ts.
 // The Lightning Arrow and Flameblast groups, Assassin's Mark, Disciple of the Forbidden and Mob Mentality are cut out of the facts the engine answered for the corpus builds p2-made-two-sets, p2-flameblast, p1-cospri-coc and p1-perforate. The rest, and which options are on, is written by hand with lines of PoB's data.
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';

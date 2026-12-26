@@ -1,4 +1,4 @@
-// What a command asks an engine about one build, and an engine's failure in words that name the build (S40 R4, R6, R22).
+// What a command asks an engine about one build, and an engine's failure in words that name the build.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -41,7 +41,7 @@ const firstLine = (text: string): string => text.split('\n', 1)[0] ?? '';
 
 type Failed = Extract<EngineReply, { readonly ok: false }>;
 
-// The engine itself knows no id (R4).
+// The engine itself knows no id.
 const engineRefusal = (
   id: string,
   request: EngineRequest,
@@ -172,7 +172,7 @@ export const probe = async (
   return { ok: true, value: reply.value };
 };
 
-/** The build and what makes its numbers, with `changes` a second time after them. Nothing is saved (S44 R1). */
+/** The build and what makes its numbers, with `changes` a second time after them. Nothing is saved. */
 export const explain = async (
   build: AskedBuild,
   asked: Pick<ExplainRequest<Change>, 'changes' | 'read'>,
@@ -204,7 +204,7 @@ export const list = async (
   return { ok: true, value: reply.value };
 };
 
-/** The worth of the next lines of a category on a blank item (S42 R6). */
+/** The worth of the next lines of a category on a blank item. */
 export const weigh = async (
   build: AskedBuild,
   page: Omit<WeightsRequest, 'op' | 'xml'>,

@@ -1,4 +1,4 @@
-// @layer unit. S41 R37, AC54: the guide's own item beside the ones that are tried, through the real `measure` over an engine the test plays.
+// @layer unit. The guide's own item beside the ones that are tried, through the real `measure` over an engine the test plays.
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';
 import { notesWith } from '../compare/compare.testkit.ts';

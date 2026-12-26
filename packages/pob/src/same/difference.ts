@@ -1,4 +1,4 @@
-// What two builds differ in: a difference with a name, or the element no rule here names (S43 R34).
+// What two builds differ in: a difference with a name, or the element no rule here names.
 import type { XmlElement } from '../builds/build-id.ts';
 import {
   countedChildren,

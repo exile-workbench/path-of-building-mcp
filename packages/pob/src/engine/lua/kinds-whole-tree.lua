@@ -1,5 +1,5 @@
--- The kind `tree` (S43 R38): the whole passive tree of another build as one more tree of this one, with the jewels in its
--- sockets. PoB's own copy between builds leaves the jewels out (P2:Classes/CompareTab.lua:1394), so it is not used.
+-- The kind `tree`: the whole passive tree of another build as one more tree of this one, with the jewels in its
+-- sockets. PoB's own copy between builds leaves the jewels out (vendor/pob2/src/Classes/CompareTab.lua:1394), so it is not used.
 local changes = require("ew.changes")
 local refuse = changes.refuse
 local rewards = require("ew.quest-rewards")

@@ -1,4 +1,4 @@
-// What the engine is asked for a waystone (S41 R38): the build as it is, each modifier alone in one request, and all of them as one state.
+// What the engine is asked for a waystone: the build as it is, each modifier alone in one request, and all of them as one state.
 import type { Result } from '@exile-workbench/contracts';
 import type { PobBuild } from '../builds/build.ts';
 import type { PobDeps } from '../commands/command.ts';

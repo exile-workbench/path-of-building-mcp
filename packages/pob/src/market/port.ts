@@ -1,4 +1,4 @@
-// The market's one way to the daemon (S42 R1, R3, R4; a port, its adapter is the daemon's pob module): five doors, the copy writer and the item names.
+// The market's one way to the daemon (a port, its adapter is the daemon's pob module): five doors, the copy writer and the item names.
 import type {
   AgentItemFiltersAnswer,
   AgentItemFiltersRequest,
@@ -18,7 +18,7 @@ import type {
 } from '@exile-workbench/contracts';
 import type { EquippedItem } from '../engine/protocol.ts';
 
-/** What every door call carries (R3). The wire lets `build` and `game` out, and an absent game is PoE1 there: here all three are said. */
+/** What every door call carries. The wire lets `build` and `game` out, and an absent game is PoE1 there: here all three are said. */
 export type MarketCaller = {
   /** For example `pob upgrades Ring 1`. */
   readonly purpose: string;
@@ -30,7 +30,7 @@ export type MarketCaller = {
 /** A door's own request with the caller's three members required. */
 type AskOf<Request> = Omit<Request, keyof MarketCaller> & MarketCaller;
 
-/** An archive answer up to this age is taken. Said each time: the doors' own default is 60 minutes, a look takes 15 (R26). */
+/** An archive answer up to this age is taken. Said each time: the doors' own default is 60 minutes, a look takes 15. */
 type TakesAge = { readonly maxAgeMinutes: number };
 
 export type SearchAsk = Omit<AskOf<AgentSearchRequest>, keyof TakesAge> & TakesAge;
@@ -42,7 +42,7 @@ export type PriceForm =
   | { readonly kind: 'text'; readonly itemText: string }
   | {
       readonly kind: 'listing';
-      /** The port always leaves this listing out of the asks it counts (R36), so no caller can forget it. */
+      /** The port always leaves this listing out of the asks it counts, so no caller can forget it. */
       readonly listingId: ListingId;
       /** As it was fetched. */
       readonly item: Readonly<Record<string, unknown>>;
@@ -52,7 +52,7 @@ export type PriceForm =
 export type PriceAsk = MarketCaller &
   TakesAge & {
     readonly form: PriceForm;
-    /** The most searches this ask may spend, the currency sweep included, `HELD_RETRY` beside them (R38). */
+    /** The most searches this ask may spend, the currency sweep included, `HELD_RETRY` beside them. */
     readonly maxSearches: number;
   };
 
@@ -61,17 +61,17 @@ export type ItemCopyAsk = {
   readonly game: Game;
   /** As PoB holds it. */
   readonly item: EquippedItem;
-  /** The daemon's own words for PoB's `name` and `base` (R32). */
+  /** The daemon's own words for PoB's `name` and `base`. */
   readonly name: string;
   readonly base: string;
-  /** The `text` of each line with no filter: the copy leaves it out, the answer names it (R35). */
+  /** The `text` of each line with no filter: the copy leaves it out, the answer names it. */
   readonly leaveOut: readonly string[];
 };
 
 /** Why the daemon gave no answer. `bank` always names the wait, `part-off` and `no-league` end by no wait. */
 export type MarketRefusal = {
   readonly ok: false;
-  /** For the reader as it is. A `part-off` names the part (R4). */
+  /** For the reader as it is. A `part-off` names the part. */
   readonly text: string;
   /** What this call paid before it was refused. */
   readonly spend: Spend;

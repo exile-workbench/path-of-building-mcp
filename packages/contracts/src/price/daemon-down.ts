@@ -1,4 +1,4 @@
-// DaemonUnavailable (S16 R34, amended 09.12.2026): overlay main's 502 when its daemon is not running, the daemon's state as a typed member so the panel draws starting, restarting or failed without reading the sentence in `error`.
+// DaemonUnavailable: overlay main's 502 when its daemon is not running, the daemon's state as a typed member so the panel draws starting, restarting or failed without reading the sentence in `error`.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

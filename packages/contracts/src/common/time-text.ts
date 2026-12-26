@@ -1,4 +1,4 @@
-// The painted dates of every page (S14 HS10, R35; moved from the Hub's shell/time.ts 23.12.2026, S15b R27): the machine's local time by Date's local getters, DD.MM.YYYY and the 24-hour clock, never toLocale* or Intl.
+// The painted dates of every page: the machine's local time by Date's local getters, DD.MM.YYYY and the 24-hour clock, never toLocale* or Intl.
 const SEC = 1000;
 const MIN = 60 * SEC;
 const HOUR = 60 * MIN;
@@ -25,7 +25,7 @@ export const fmtDate = (ms: number): string => {
 /** DD.MM.YYYY HH:mm, no seconds. */
 export const fmtDateTime = (ms: number): string => `${fmtDate(ms)} ${fmtClock(ms)}`;
 
-// One span on R35's steps: seconds under a minute, minutes under an hour, hours under 48 h, then days.
+// One span on the steps: seconds under a minute, minutes under an hour, hours under 48 h, then days.
 const span = (delta: number): string => {
   if (delta < MIN) {
     return `${String(Math.floor(delta / SEC))} s`;

@@ -1,4 +1,4 @@
-// The slot table (S42 R5, R6a): how a slot is searched, or why it is not.
+// The slot table: how a slot is searched, or why it is not.
 import type { Game } from '@exile-workbench/contracts';
 import type { AtLeastOne, SlotLookup, SlotRefusal } from '../types.ts';
 import { slotsPoe1 } from './slots-poe1.ts';

@@ -1,4 +1,4 @@
-// @layer unit. S41 R38, AC61, AC62: a waystone measured on a played engine: what is asked, what is held, and what a refusal says.
+// @layer unit. A waystone measured on a played engine: what is asked, what is held, and what a refusal says.
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';
 import type { PobBuild } from '../builds/build.ts';

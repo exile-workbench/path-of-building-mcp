@@ -1,4 +1,4 @@
-// Why a number is what it is, as data (S44 "The answer as data"): plain JSON, every field there in every answer. What the engine reads for it is in engine/explain-request.ts.
+// Why a number is what it is, as data: plain JSON, every field there in every answer. What the engine reads for it is in engine/explain-request.ts.
 import type { AnswerValue } from '../answers/value.ts';
 import type { AskedChange } from '../changes/change.ts';
 import type { LineReadInPart, ReadLine } from '../engine/explain-request.ts';
@@ -33,7 +33,7 @@ export type ExplainedTerm = {
   readonly group: string | null;
   /** The output to ask next. */
   readonly ask: string | null;
-  /** 'divided' = PoB's number over ours, held against the figure in PoB's text (R9). */
+  /** 'divided' = PoB's number over ours, held against the figure in PoB's text. */
   readonly from: 'lines' | 'pob' | 'divided';
 };
 
@@ -50,7 +50,7 @@ export type ExplainedStep = {
   readonly terms: readonly ExplainedTerm[];
 };
 
-/** What decides the number in place of its lines (R11). */
+/** What decides the number in place of its lines. */
 export type Settled =
   /** `by` is the id of the group whose lines fix it. */
   | { readonly kind: 'fixed'; readonly by: string; readonly value: RowNumber }
@@ -140,7 +140,7 @@ export type Worth = { readonly source: string; readonly row: Row };
 /** A line that names a modifier of the formula and does not count now. */
 export type LineOff = { readonly of: string; readonly line: string; readonly reason: string };
 
-/** Why the asked number stands still (R20). */
+/** Why the asked number stands still. */
 export type Still = {
   readonly code:
     | Zero['code']
@@ -179,7 +179,7 @@ export type Moved = {
   readonly terms: readonly MovedTerm[];
   /** Null when the number moved. */
   readonly still: Still | null;
-  /** S41's row of the changes, null against another build. */
+  /** The row of the changes, as `try` answers it, null against another build. */
   readonly row: Row | null;
 };
 

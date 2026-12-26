@@ -5,7 +5,7 @@ export type Attribute = 'str' | 'dex' | 'int';
 /** PoE2: the weapon set a passive counts for, 0 = both. Always 0 in PoE1. */
 export type PassiveWeaponSet = 0 | 1 | 2;
 
-/** One passive that is taken. `as` holds the pick of one that asks for it: without it PoB picks in silence (E15). */
+/** One passive that is taken. `as` holds the pick of one that asks for it: without it PoB picks in silence. */
 export type TakenPassive = {
   readonly id: number;
   readonly as?:

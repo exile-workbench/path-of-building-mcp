@@ -1,4 +1,4 @@
-// The one line a held run leaves in the daemon's log (S41 R29): what it cost, and how many of its rows a cache of results would have had. It names no build, no change and no argument.
+// The one line a held run leaves in the daemon's log: what it cost, and how many of its rows a cache of results would have had. It names no build, no change and no argument.
 import { createHash } from 'node:crypto';
 import type { PobDeps } from './command.ts';
 import type { EndedRun } from './ended-run.ts';

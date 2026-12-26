@@ -1,4 +1,4 @@
-// The changes of a build that stand for modifiers of a waystone (S41 R38), several as one state: what two of them share is added up.
+// The changes of a build that stand for modifiers of a waystone, several as one state: what two of them share is added up.
 import type { Change, ConfigFacts } from '../engine/protocol.ts';
 import type { Effect, ReadModifier } from './lines.ts';
 

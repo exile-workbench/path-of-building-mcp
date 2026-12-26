@@ -1,4 +1,4 @@
-// S32 R6, R7: the Hub page's pair message to the extension and the extension's answer, which never carries the token.
+// The Hub page's pair message to the extension and the extension's answer, which never carries the token.
 import { z } from 'zod';
 import { DaemonTokenSchema } from '../common/daemon.ts';
 import type { SameType } from '../common/type-equal.ts';
@@ -8,7 +8,7 @@ export type PairMessage = {
   readonly token: string;
 };
 
-/** Why a pair message was refused (S32 R7); `storage-failed`: the browser refused the pending pairing's write. */
+/** Why a pair message was refused; `storage-failed`: the browser refused the pending pairing's write. */
 export type PairRefusal =
   'bad-message' | 'foreign-origin' | 'no-daemon' | 'token-refused' | 'timeout' | 'storage-failed';
 

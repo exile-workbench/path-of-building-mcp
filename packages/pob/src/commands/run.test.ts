@@ -1,4 +1,4 @@
-// @layer unit. S40 R4, R12, R17, R22 to R24, AC10, AC38: the command list and its schemas, refusals that name the right value, two callers, a file that changed, a disk that fails.
+// @layer unit. The command list and its schemas, refusals that name the right value, two callers, a file that changed, a disk that fails.
 import { describe, expect, it } from 'vitest';
 import { TEXT_LIMIT } from '../answers/cut.ts';
 import { rig } from '../engine/fake-process.testkit.ts';

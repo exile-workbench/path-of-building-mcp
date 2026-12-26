@@ -1,4 +1,4 @@
-// @layer unit. S42 R4, R32 to R41: the command `price`: the four ways to name what is priced, and a market that refused.
+// @layer unit. The command `price`: the four ways to name what is priced, and a market that refused.
 import { describe, expect, it } from 'vitest';
 import { seenListing, stored } from '../market/listings/listings.testkit.ts';
 import { refusal } from '../market/market.testkit.ts';

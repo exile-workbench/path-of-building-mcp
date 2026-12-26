@@ -1,4 +1,4 @@
-// How long ago something was, in the one way every answer says it (S42 R23, R28, S43 R12): minutes under 2 hours, hours under 2 days, then days.
+// How long ago something was, in the one way every answer says it: minutes under 2 hours, hours under 2 days, then days.
 const MINUTE_MS = 60_000;
 const HOUR = 60;
 const DAY = 24 * HOUR;

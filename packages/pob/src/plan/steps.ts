@@ -1,4 +1,4 @@
-// The greedy steps of a plan (S45 R1, R2, D-S45-2): each step is S41's list `passives` within the points left, measured by S41's `measure` on the build with the steps before it; the best score per point that breaks nothing is taken. Exports the states a plan stands on and the one measurement of a whole plan.
+// The greedy steps of a plan: each step is the list `passives` within the points left, measured by `measure` on the build with the steps before it; the best score per point that breaks nothing is taken. Exports the states a plan stands on and the one measurement of a whole plan.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -14,7 +14,7 @@ import type { RankedRow } from '../measure/order.ts';
 import type { MeasuredRow, Row, RowNumber } from '../measure/row.ts';
 import type { By, RulerWords } from '../measure/score.ts';
 
-/** S41's list `passives` reaches no farther. */
+/** The list `passives` reaches no farther. */
 const MOST_WITHIN = 15;
 const REASONS_SHOWN = 3;
 
@@ -24,7 +24,7 @@ export type State = { readonly build: PobBuild; readonly measured: Measured };
 type Measuring = { readonly candidates: readonly Candidate[]; readonly by: By | undefined };
 type MeasuredOn = Extract<Awaited<ReturnType<Call['measure']>>, { readonly ok: true }>['value'];
 
-/** The plan, or a part of it, measured as one state against the build as it was (R2). */
+/** The plan, or a part of it, measured as one state against the build as it was. */
 export type Whole = {
   readonly row: Row;
   readonly ruler: RulerWords;
@@ -54,7 +54,7 @@ export type StepsEnd =
 
 export type Steps = { readonly steps: readonly Step[]; readonly end: StepsEnd };
 
-/** The choices of the build for S41's list `passives` (R1). */
+/** The choices of the build for the list `passives`. */
 export type ListWords = Omit<Extract<AskedList, { readonly list: 'passives' }>, 'list' | 'within'>;
 
 type Stepping = {
@@ -65,7 +65,7 @@ type Stepping = {
   readonly by: By | undefined;
   /** Each step as it is taken, for the held run. */
   readonly told?: (step: Step, at: number) => void;
-  /** Passives the respec gave back: no step takes them again (R8). */
+  /** Passives the respec gave back: no step takes them again. */
   readonly kept?: readonly number[];
 };
 
@@ -77,7 +77,7 @@ export const stateNow = async (build: PobBuild, call: Call): Promise<Result<Stat
 
 /**
  * The state after `changes`, as PoB saves it. Its id is `label`, which no store holds, so no record of a held build is
- * written for it (S41 R3); its own numbers are its record.
+ * written for it; its own numbers are its record.
  */
 export const stateAfter = async (
   from: State,
@@ -96,7 +96,7 @@ export const stateAfter = async (
   };
 };
 
-/** Candidates measured on one state by S41's `measure`: a control row, then one `try` each. */
+/** Candidates measured on one state by `measure`: a control row, then one `try` each. */
 export const rowsOn = async (
   state: State,
   { candidates, by }: Measuring,
@@ -220,7 +220,7 @@ const stepOn = async (
   return done.ok ? { ok: true, value: picked(done.value.rows, left) } : done;
 };
 
-/** Steps until the points are spent or nothing raises the score (R1). A refusal before the first step refuses all. */
+/** Steps until the points are spent or nothing raises the score. A refusal before the first step refuses all. */
 export const stepsOf = async (
   { from, budget, words, by, told, kept }: Stepping,
   call: Call,

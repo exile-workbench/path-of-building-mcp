@@ -19,7 +19,7 @@ import type { Change, EngineAnswer, Measurement, Outputs } from '../src/engine/p
 import { outputDifferences, xmlOf, type Ask } from './corpus.testkit.ts';
 const TYPES = ['BASE', 'INC', 'MORE', 'OVERRIDE', 'FLAG'] as const satisfies ModifierType[];
 
-// The names of the formulas of S44, as PoB asks for them together.
+// The names of the formulas, as PoB asks for them together.
 const DEFENCE = [
   ['Life'],
   ['Mana'],

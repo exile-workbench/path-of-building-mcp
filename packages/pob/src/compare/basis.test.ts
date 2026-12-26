@@ -1,4 +1,4 @@
-// @layer unit. S43 R35, R40, SC9.1: two builds on one config, one enemy and the same flasks, and the config values that differ in effect.
+// @layer unit. Two builds on one config, one enemy and the same flasks, and the config values that differ in effect.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import type { ConfigOption, PobValue } from '../engine/protocol.ts';

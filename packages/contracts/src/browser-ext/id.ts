@@ -1,4 +1,4 @@
-// S32 R4, D-S32-2: the extension's public key, which pins its id, and the id Chrome derives from it. Only the public half exists; an unpacked load needs no private key.
+// The extension's public key, which pins its id, and the id Chrome derives from it. Only the public half exists; an unpacked load needs no private key.
 
 /** The base64 RSA-2048 public key (SPKI DER) the manifest's `key` carries. */
 export const EXTENSION_KEY =

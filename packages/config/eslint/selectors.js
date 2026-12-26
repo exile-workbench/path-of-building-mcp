@@ -122,7 +122,7 @@ const shape = [
   ),
 ];
 
-// The transports (S3's own, S8's poe.ninja, S43's build sites) are built once, over the user's one contact and session. Only the
+// The transports (the own, the poe.ninja, the build sites) are built once, over the user's one contact and session. Only the
 // composition root, the trade barrel and the http folder that defines them may name them.
 const BARE_PATH = String.raw`/(^|\/)http\/(own|ninja|oauth-transport|build-site)(\.ts)?$/`;
 const BARE_FACTORY =
@@ -145,7 +145,7 @@ const bareTransport = [
 
 const lists = { importExport, reExport, moduleState, moduleLoad, shape };
 
-// Every file group refuses the bare transport, except the R28 blocks below (`bareAllowed`).
+// Every file group refuses the bare transport, except the blocks below (`bareAllowed`).
 /** @param {...('importExport'|'reExport'|'moduleState'|'moduleLoad'|'shape')} names */
 const forFile = (...names) => ['error', ...names.flatMap((name) => lists[name]), ...bareTransport];
 
@@ -192,7 +192,7 @@ export const restrictedSyntax = [
       ),
     ),
   },
-  // ADR-0013, S48 R18: the daemon's plugin loader and the Hub's page host hold a computed import; the overlay's
+  // ADR-0013: the daemon's plugin loader and the Hub's page host hold a computed import; the overlay's
   // panel host is the third, in a block after the Vue one. packages/config/fitness/plugins.ts checks the three.
   {
     files: [
@@ -215,12 +215,12 @@ export const restrictedSyntax = [
     ],
     rules: rule(forFile('importExport', 'reExport', 'moduleState', 'shape')),
   },
-  // Vue components (D24): the top level of `<script setup>` is the setup body (TS-VUE-2), not module load.
+  // Vue components: the top level of `<script setup>` is the setup body (TS-VUE-2), not module load.
   {
     files: ['**/*.vue'],
     rules: rule(forFile('importExport', 'reExport', 'moduleState', 'shape')),
   },
-  // ADR-0013, S48 R18: the overlay's plugin panel host, the third computed import (the block above names the others).
+  // ADR-0013: the overlay's plugin panel host, the third computed import (the block above names the others).
   {
     files: ['apps/overlay/src/plugin-panel/PluginPanelHost.vue'],
     rules: rule(
@@ -229,24 +229,24 @@ export const restrictedSyntax = [
       ),
     ),
   },
-  // S14 HS6: the kit's class recipes and tailwind-merge config are pure tables built once at load, as a
-  // zod schema is; recipes.ts re-exports cn by the HS6 seam.
+  // The kit's class recipes and tailwind-merge config are pure tables built once at load, as a
+  // zod schema is; recipes.ts re-exports cn for the screens.
   {
     files: ['packages/ui/src/recipes.ts', 'packages/ui/src/lib/cn.ts'],
     rules: rule(forFile('importExport', 'moduleState', 'shape')),
   },
-  // S14 HS4, R20, R22, R33: a Hub tab is one process: its shell holds the page-wide bus client, the
+  // A Hub tab is one process: its shell holds the page-wide bus client, the
   // stale-token flag, the live polls, the route and the token as module state; main.ts mounts at load.
   {
     files: [
       'apps/daemon/hub/src/shell/{api,bus,poll,route,token}.ts',
       'apps/daemon/hub/src/main.ts',
-      // S16 R16: the Configure page's entry mounts at load as the Hub's does.
+      // The Configure page's entry mounts at load as the Hub's does.
       'apps/daemon/hub/src/launcher/main.ts',
     ],
     rules: rule(forFile('importExport', 'reExport', 'shape')),
   },
-  // S32 R16, Task 13: the extension's two composition roots start at load (the popup page's entry, the worker's
+  // The extension's two composition roots start at load (the popup page's entry, the worker's
   // listener registration), as apps/*/src/main.ts does; every other extension file keeps moduleLoad.
   {
     files: [
@@ -277,8 +277,8 @@ export const restrictedSyntax = [
     files: ['packages/trade/src/http/**/*.test.ts'],
     rules: rule(bareAllowed('importExport', 'reExport', 'moduleState', 'shape')),
   },
-  // S6 R11 (D34): APT's proxy compares the request host with GGG's to route it to the daemon, it never calls it.
-  // S16 R52 (A22): the login window's places name the hosts a window may show, the file sends nothing.
+  // APT's proxy compares the request host with GGG's to route it to the daemon, it never calls it.
+  // The login window's places name the hosts a window may show, the file sends nothing.
   {
     files: [
       'apps/overlay/src/main/proxy-routes.ts',
@@ -301,7 +301,7 @@ export const restrictedSyntax = [
       ),
     ),
   },
-  // S32 R19: the extension's e2e files map the GGG host to their own loopback server (--host-resolver-rules), they never reach it.
+  // The extension's e2e files map the GGG host to their own loopback server (--host-resolver-rules), they never reach it.
   {
     files: ['apps/browser-ext/test/**/*.test.ts'],
     rules: rule(
@@ -310,7 +310,7 @@ export const restrictedSyntax = [
       ),
     ),
   },
-  // S32 R11, R15: the extension's tap matches the trade answers the page already got by the GGG host, and the trade content
+  // The extension's tap matches the trade answers the page already got by the GGG host, and the trade content
   // script's match patterns name the pages it runs on; neither sends to the host.
   {
     files: [

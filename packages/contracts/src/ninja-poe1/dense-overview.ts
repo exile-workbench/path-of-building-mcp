@@ -1,5 +1,5 @@
-// NinjaPoe1Dense (S23 R26, data): the loose body of poe.ninja's PoE1 dense overview, the members APT reads
-// (`apt: renderer/src/web/background/Prices.ts:6-11`, `:163-225`), unknown members kept (S1 R2).
+// NinjaPoe1Dense: the loose body of poe.ninja's PoE1 dense overview, the members APT reads
+// (`apt: renderer/src/web/background/Prices.ts:6-11`, `:163-225`), unknown members kept.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 

@@ -1,4 +1,4 @@
-// What the engine request `weights` takes and answers (S42 R6, R6a). For a trade query alone: no number of it is a row or is printed (D-S42-1).
+// What the engine request `weights` takes and answers. For a trade query alone: no number of it is a row or is printed.
 import type { ChangeRefusal } from './try-notes.ts';
 
 /** What the lines are put on: the worn base, or for an empty slot the best one of a type the character can wear. */
@@ -25,7 +25,7 @@ export type WeightsRequest = {
   readonly after?: string;
 };
 
-/** One line on the blank item, as the engine request `weights` answers it. Never printed as a gain (D-S42-1). */
+/** One line on the blank item, as the engine request `weights` answers it. Never printed as a gain. */
 export type LineGain = {
   /** The trade id. */
   readonly id: string;

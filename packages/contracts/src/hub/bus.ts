@@ -1,4 +1,4 @@
-// The Hub bus frames (S14 HS4, R12, R14, R15): the client's one auth frame, the daemon's hello, event and telemetry frames, and the kind grammar.
+// The Hub bus frames: the client's one auth frame, the daemon's hello, event and telemetry frames, and the kind grammar.
 import { z } from 'zod';
 import { DaemonTokenSchema } from '../common/daemon.ts';
 import type { SameType } from '../common/type-equal.ts';

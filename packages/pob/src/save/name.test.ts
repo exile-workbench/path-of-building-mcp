@@ -1,4 +1,4 @@
-// @layer unit. S43 R24, R25, AC54, AC55: which names and which places a save takes, over folders in memory.
+// @layer unit. Which names and which places a save takes, over folders in memory.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { DATA, MemoryDisk } from './disk.testkit.ts';

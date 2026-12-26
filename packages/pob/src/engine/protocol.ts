@@ -1,4 +1,4 @@
-// What the daemon's side and an engine child say to each other (S40 R7, D-S40-4), sent with structured clone: a Map, Infinity and NaN cross as themselves.
+// What the daemon's side and an engine child say to each other, sent with structured clone: a Map, Infinity and NaN cross as themselves.
 import type { BuildKind, GemState, OpenBuildKind, PlacedGem } from './build-kinds.ts';
 import type { OlderRewards, QuestRewards } from './quest-rewards.ts';
 import type { Explained, ExplainRequest } from './explain-request.ts';
@@ -10,21 +10,21 @@ import type { Attribute, PassiveWeaponSet, TakenPassive } from './taken-passive.
 import type { ChangeRefusal, NamedPassive, TryNotes } from './try-notes.ts';
 import type { Weighed, WeightsRequest } from './weights-request.ts';
 
-/** A value as PoB holds it. Infinity and NaN are real numbers here, never null or 0 (T11.1). */
+/** A value as PoB holds it. Infinity and NaN are real numbers here, never null or 0. */
 export type PobValue = number | string | boolean;
 
 /** Outputs by PoB's own name, a minion's as `Minion.<name>`. A name PoB does not compute is absent. */
 export type Outputs = ReadonlyMap<string, PobValue>;
 
-/** What the worn item can hand on to the one that takes its slot (S41 R9). */
+/** What the worn item can hand on to the one that takes its slot. */
 export type CarryPart = 'anoint' | 'runes' | 'implicits';
 
 /**
- * One change of a build, whole: nothing in it is left to find out, so every engine makes the same of it (S41 R10, R23).
+ * One change of a build, whole: nothing in it is left to find out, so every engine makes the same of it.
  * Several are applied in order, all or none. A position is the one at the moment its change is made.
  */
 export type Change =
-  /** Puts the item `text` describes in a slot. `carry` empty = the item as its text reads (S41 R9). */
+  /** Puts the item `text` describes in a slot. `carry` empty = the item as its text reads. */
   | {
       readonly kind: 'item';
       readonly slot: string;
@@ -46,14 +46,14 @@ export type Change =
       readonly socket: number;
       readonly rune: string;
     }
-  /** The whole path in the order it is taken, the target last (S41 R10). */
+  /** The whole path in the order it is taken, the target last. */
   | {
       readonly kind: 'passive';
       readonly act: 'add';
       readonly path: readonly TakenPassive[];
       readonly weaponSet: PassiveWeaponSet;
     }
-  /** What hangs on it goes too (E8). */
+  /** What hangs on it goes too. */
   | { readonly kind: 'passive'; readonly act: 'remove'; readonly passive: number }
   /** `group` is a `SkillGroup.position`, `gem` and `with` are PoB's ids. */
   | ({
@@ -76,9 +76,9 @@ export type Change =
   | { readonly kind: 'config'; readonly option: string; readonly value: PobValue }
   /** `group` is a `SkillGroup.position` of the same build's facts, `skill` the place in that group's `skills`, from 1. */
   | { readonly kind: 'main-skill'; readonly group: number; readonly skill: number }
-  /** Switches a flask, charm or tincture by its `FlaskSlot.slot` (E11). */
+  /** Switches a flask, charm or tincture by its `FlaskSlot.slot`. */
   | { readonly kind: 'flask'; readonly slot: string; readonly on: 'on' | 'off' }
-  /** The four set ids of one stage, switched together (SC10.1). */
+  /** The four set ids of one stage, switched together. */
   | {
       readonly kind: 'stage';
       readonly tree: number;
@@ -86,7 +86,7 @@ export type Change =
       readonly skills: number;
       readonly config: number;
     }
-  /** Single sets by id, the others stay as they are. Only another tree lets PoB estimate the level anew (R21a). */
+  /** Single sets by id, the others stay as they are. Only another tree lets PoB estimate the level anew. */
   | {
       readonly kind: 'sets';
       readonly tree?: number;
@@ -103,7 +103,7 @@ type OpenKind =
       readonly kind: 'passive';
       readonly act: 'add';
       readonly passive: number;
-      /** Absent = the one the build picked most (S41 R11). */
+      /** Absent = the one the build picked most. */
       readonly attribute?: Attribute;
       readonly weaponSet: PassiveWeaponSet;
       /** In the caller's words. Absent on a passive that needs it = refused with the choices. */
@@ -154,10 +154,10 @@ export type OpenCandidate = { readonly name: string; readonly changes: readonly 
 export type SlotList =
   | { readonly list: 'runes'; readonly slot: string; readonly socket: number }
   | { readonly list: 'items'; readonly slot: string }
-  /** PoB's own uniques in their current variant at the middle rolls (S42 R17). */
+  /** PoB's own uniques in their current variant at the middle rolls. */
   | { readonly list: 'uniques'; readonly slot: string };
 
-/** A list by name (S41 R23). A slot is PoB's, `group` a `SkillGroup.position`, `replace` PoB's id of a gem in it. */
+/** A list by name. A slot is PoB's, `group` a `SkillGroup.position`, `replace` PoB's id of a gem in it. */
 export type NamedList =
   | { readonly list: 'anoints'; readonly slot: string; readonly line: number }
   | { readonly list: 'supports'; readonly group: number; readonly replace?: string }
@@ -172,7 +172,7 @@ export type NamedList =
     }
   | SlotList;
 
-/** `xml` is Unicode text everywhere on this seam (R9a): the child turns it into the UTF-8 bytes Lua reads, and back. */
+/** `xml` is Unicode text everywhere on this seam: the child turns it into the UTF-8 bytes Lua reads, and back. */
 export type EngineRequest =
   /**
    * Loads the build, applies `changes` and reads everything. No change = the build as it is. `isFile` = the text came from
@@ -184,23 +184,23 @@ export type EngineRequest =
       readonly changes: readonly Change[];
       readonly isFile?: true;
     }
-  /** Measures the build, then each list of changes, and reads only `names`. Each row starts from `xml` as its load leaves it (S41 R1a). */
+  /** Measures the build, then each list of changes, and reads only `names`. Each row starts from `xml` as its load leaves it. */
   | {
       readonly op: 'probe';
       readonly xml: string;
       readonly probes: readonly (readonly Change[])[];
       readonly names: readonly string[];
     }
-  /** Measures the build as it is and with `changes`, always from its state after a load (S41 R1, R1a). `pointsSpare` counts no fewer points than the build's `pointsAtLeast` (S45 R7). */
+  /** Measures the build as it is and with `changes`, always from its state after a load. `pointsSpare` counts no fewer points than the build's `pointsAtLeast`. */
   | ({ readonly op: 'try'; readonly xml: string; readonly changes: readonly Change[] } & AtLeast)
-  /** Makes the candidates of a list by name, or the caller's own, whole. Measures none of them (S41 R23). */
+  /** Makes the candidates of a list by name, or the caller's own, whole. Measures none of them. */
   | {
       readonly op: 'list';
       readonly xml: string;
       readonly ask: NamedList | { readonly candidates: readonly OpenCandidate[] };
     }
   | WeightsRequest
-  /** One item as PoB reads it: the JSON of a listing's `item`, or an item text. Starts no request, changes no number (S42). */
+  /** One item as PoB reads it: the JSON of a listing's `item`, or an item text. Starts no request, changes no number. */
   | {
       readonly op: 'read-listing';
       readonly xml: string;
@@ -261,7 +261,7 @@ export type MainSkill = {
   readonly weaponSet: number | null;
   /** The minion whose numbers stand in the `Minion.` outputs, null when there is none. */
   readonly minion: string | null;
-  /** PoB shows this skill as an average, so `CombinedDPS` is the damage of one use (E10). */
+  /** PoB shows this skill as an average, so `CombinedDPS` is the damage of one use. */
   readonly showsAverage: boolean;
   /** The slots of the weapons it hits with, in the weapon set it runs on. Empty for a spell and for what a minion does. */
   readonly hitsWith: readonly string[];
@@ -279,7 +279,7 @@ export type Gem = {
 };
 
 export type SkillGroup = {
-  /** Its place in PoB's list, from 1. Valid for this build only: an edit can move it (E9). */
+  /** Its place in PoB's list, from 1. Valid for this build only: an edit can move it. */
   readonly position: number;
   /** The author's label, '' when there is none. */
   readonly label: string;
@@ -294,7 +294,7 @@ export type SkillGroup = {
   readonly weaponSets: readonly number[] | null;
   /** The active skills PoB made of it, in its order. Empty when it has none. */
   readonly skills: readonly string[];
-  /** PoB's id of the granted effect of each entry of `skills`, in their order (S43 R36). */
+  /** PoB's id of the granted effect of each entry of `skills`, in their order. */
   readonly effects: readonly string[];
   /** Which of `skills` is its main one, from 1. */
   readonly mainActiveSkill: number;
@@ -306,7 +306,7 @@ export type ItemLine = {
   readonly text: string;
   /** The list of PoB it stands in, for example 'enchant', 'rune', 'implicit', 'explicit'. */
   readonly section: string;
-  /** False = PoB does not understand the whole line, so it counts for nothing (E12). */
+  /** False = PoB does not understand the whole line, so it counts for nothing. */
   readonly understood: boolean;
   /** How PoB flags the line, in the order of `LineMark`. */
   readonly marks: readonly LineMark[];
@@ -314,9 +314,9 @@ export type ItemLine = {
 
 export type LineMark = 'crafted' | 'fractured' | 'desecrated' | 'mutated';
 
-/** What an item is, worn or not (S41 "An item as data"). */
+/** What an item is, worn or not. */
 type ItemData = {
-  /** `i` and 12 hex digits of the hash of `text` (S41 R5). */
+  /** `i` and 12 hex digits of the hash of `text`. */
   readonly id: string;
   /** The item as PoB writes it. */
   readonly text: string;
@@ -386,12 +386,12 @@ export type Passive = {
   readonly choice: number | 'missing' | null;
 };
 
-/** The passives of the active tree. The three lists are sorted by id (T7.2). */
+/** The passives of the active tree. The three lists are sorted by id. */
 type Passives = {
   readonly allocated: readonly Passive[];
   /** The ids the active tree of the file asks for. */
   readonly asked: readonly number[];
-  /** The asked ids this PoB's tree does not know (SC1.4). */
+  /** The asked ids this PoB's tree does not know. */
   readonly unknown: readonly number[];
   readonly questRewards: QuestRewards | null;
 };
@@ -402,7 +402,7 @@ export type CustomMods = {
   readonly text: string;
 };
 
-/** The active config set (E7), by PoB's variable names. */
+/** The active config set, by PoB's variable names. */
 export type ConfigFacts = {
   /** The values that are set. */
   readonly input: ReadonlyMap<string, PobValue>;
@@ -413,7 +413,7 @@ export type ConfigFacts = {
   readonly customMods: readonly CustomMods[];
   /**
    * The options PoB's own rule shows for this build after the calculation, in the order of its tab: those the build
-   * reads (S43 R40). One that PoB shows only because it is set is not among them.
+   * reads. One that PoB shows only because it is set is not among them.
    */
   readonly read: readonly string[];
 };
@@ -434,7 +434,7 @@ export type Enemy = {
   readonly boss: string;
 };
 
-/** What the build's text names in its active sets and PoB did not take (R11a). What is switched off is no loss. */
+/** What the build's text names in its active sets and PoB did not take. What is switched off is no loss. */
 export type Lost = {
   /** The gems PoB does not know, by the names the text gives them. */
   readonly gems: readonly string[];
@@ -457,7 +457,7 @@ export type Lost = {
 /** What a measured build is, beside its numbers. */
 export type BuildFacts = {
   readonly identity: Identity;
-  /** PoB's own warnings, sorted: PoB 2 changes their order between processes (E2). */
+  /** PoB's own warnings, sorted: PoB 2 changes their order between processes. */
   readonly warnings: readonly string[];
   readonly sets: Readonly<Record<'trees' | 'items' | 'skills' | 'config', SetList>>;
   /** Null when the build has no skill. */
@@ -484,7 +484,7 @@ export type Measured = Measurement & {
   readonly olderRewards?: OlderRewards;
   /** The build after the changes as PoB saves it. With no change it is the request's own text, its quest rewards put in place. */
   readonly xml: string;
-  /** The writes PoB tried and the host refused since this engine started (AC28). */
+  /** The writes PoB tried and the host refused since this engine started. */
   readonly writesRefused: number;
 };
 
@@ -577,7 +577,7 @@ export type EngineValues = {
   readonly import: Imported;
 } & Readonly<Record<'read-listing', ReadListing>>;
 
-/** 'refused-by-pob' = PoB did not take the build or a change. 'bug' = our Lua or the child failed. After either the engine is spent (R6). */
+/** 'refused-by-pob' = PoB did not take the build or a change. 'bug' = our Lua or the child failed. After either the engine is spent. */
 export type EngineFailure = {
   readonly ok: false;
   readonly code: 'refused-by-pob' | 'bug';
@@ -599,6 +599,6 @@ export type FromEngine =
   | {
       readonly id: number;
       readonly answer: EngineAnswer;
-      /** The child's memory after this request (S41 R4). */
+      /** The child's memory after this request. */
       readonly workingSetBytes?: number;
     };

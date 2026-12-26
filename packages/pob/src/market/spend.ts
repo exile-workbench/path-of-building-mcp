@@ -1,4 +1,4 @@
-// What one command paid the trade site, held against its limit (S42 D-S42-5, R18): no call starts that could pass the limit.
+// What one command paid the trade site, held against its limit: no call starts that could pass the limit.
 import type { Spend } from '@exile-workbench/contracts';
 import type { SpendLimit } from './types.ts';
 

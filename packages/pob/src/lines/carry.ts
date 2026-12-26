@@ -1,4 +1,4 @@
-// What an earlier build of a line hands on to a newer one (S43 R12, R13, D-S43-2): one list of changes in the caller's words, and by name all that stays behind.
+// What an earlier build of a line hands on to a newer one: one list of changes in the caller's words, and by name all that stays behind.
 import type { Game } from '@exile-workbench/contracts';
 import { plainText } from '../answers/value.ts';
 import type { BuildFacts, ConfigOption, FlaskSlot } from '../engine/protocol.ts';
@@ -12,7 +12,7 @@ import {
 import { carrySkills } from './carry-skills.ts';
 import type { CarrySide } from './gem-texts.ts';
 
-/** R12's parts. */
+/** The parts. */
 export const CARRY_PARTS = [
   'config',
   'main-skill',
@@ -21,7 +21,7 @@ export const CARRY_PARTS = [
   'skill-choices',
 ] as const;
 export type CarryPartName = (typeof CARRY_PARTS)[number];
-/** `options` = the config without its custom modifiers, which are what-ifs (S40 R29, R31). No caller of a command names it. */
+/** `options` = the config without its custom modifiers, which are what-ifs. No caller of a command names it. */
 export type CarryPart = CarryPartName | 'options';
 
 type CarryAsk = {

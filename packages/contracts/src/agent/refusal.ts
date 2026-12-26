@@ -1,10 +1,7 @@
-// The agent doors' refusals (S1 "Later: M3"): { ok: false, error, retryAfterSec? }, the price door adding spend?.
+// The agent doors' refusals: { ok: false, error, retryAfterSec? }, the price door adding spend?.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
-import { parseWith } from '../common/parse.ts';
-import type { ContractViolation } from '../common/violation.ts';
 import { SpendSchema, type Spend } from '../price/shared.ts';
-import type { Result } from '../result.ts';
 import type { PartialView } from './partial.ts';
 
 export type AgentRefusal = {
@@ -21,7 +18,7 @@ const agentRefusalShape = {
 
 type Ctx = z.core.$RefinementCtx;
 
-/** The 429 texts carry the Retry-After in whole seconds: the bank's `budget`, GGG's `rate limited`, the character allowance's `agent cap` (S35 R7). */
+/** The 429 texts carry the Retry-After in whole seconds: the bank's `budget`, GGG's `rate limited`, the character allowance's `agent cap`. */
 const isRetryText = (error: string): boolean =>
   error === 'budget' || error === 'rate limited' || error === 'agent cap';
 
@@ -48,9 +45,6 @@ const agentRefusalPartialRaw = z.strictObject(agentRefusalShape).partial();
 export const AgentRefusalPartialSchema: z.ZodType<AgentRefusalPartial> =
   agentRefusalPartialRaw satisfies SameType<AgentRefusalPartial, typeof agentRefusalPartialRaw>;
 
-export const parseAgentRefusal = (raw: unknown): Result<AgentRefusal, ContractViolation> =>
-  parseWith(AgentRefusalSchema, 'AgentRefusal', raw);
-
 /** A refusal of POST /v1/agent/price/item: spend only when the run paid before it refused. */
 export type AgentPriceRefusal = AgentRefusal & {
   readonly spend?: Spend;
@@ -73,8 +67,3 @@ export const AgentPriceRefusalPartialSchema: z.ZodType<AgentPriceRefusalPartial>
     AgentPriceRefusalPartial,
     typeof agentPriceRefusalPartialRaw
   >;
-
-export const parseAgentPriceRefusal = (
-  raw: unknown,
-): Result<AgentPriceRefusal, ContractViolation> =>
-  parseWith(AgentPriceRefusalSchema, 'AgentPriceRefusal', raw);

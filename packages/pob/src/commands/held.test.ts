@@ -1,4 +1,4 @@
-// @layer unit. S43 R1, R14, R52a, AC64: a `load` that waits for somebody outside the PC is a held run: an equal call joins it, `run` reads the rest. And what a character and a build of every form begin: their line.
+// @layer unit. A `load` that waits for somebody outside the PC is a held run: an equal call joins it, `run` reads the rest. And what a character and a build of every form begin: their line.
 import { flush } from '@exile-workbench/config/testing';
 import type { AgentBuildSiteAnswer } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';

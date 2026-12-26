@@ -1,4 +1,4 @@
-// @layer unit. S42 R17, AC35: PoB's uniques of a slot, priced by the recorded poe.ninja pass or by hand, measured, and the two best looked up on the fake market.
+// @layer unit. PoB's uniques of a slot, priced by the recorded poe.ninja pass or by hand, measured, and the two best looked up on the fake market.
 import { DivineSchema, LeagueIdSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import type { ListRow } from '../engine/protocol.ts';

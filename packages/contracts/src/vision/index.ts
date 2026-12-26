@@ -1,4 +1,4 @@
-// The vision family of S39: the program's output lines and POST /vision/read's request and answer.
+// The vision family: the program's output lines and POST /vision/read's request and answer.
 export { listAnswerOf, rowWith } from './list.ts';
 export type { VisionList } from './list.ts';
 export { VisionProgramLineSchema } from './program-output.ts';

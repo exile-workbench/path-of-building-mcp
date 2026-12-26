@@ -1,5 +1,5 @@
-// NinjaPriceTable (S8 data, R11-R14, S17 data, R7, R11, R25): the strict price table derived once at write, stored in
-// `ninja_passes.prices`. v1 (S8) and v2 (S17: the unique lines and the core-rate guard) parse, every reader gets v2.
+// NinjaPriceTable: the strict price table derived once at write, stored in
+// `ninja_passes.prices`. v1 and v2 (the unique lines and the core-rate guard) parse, every reader gets v2.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { CurrencyIdSchema, type CurrencyId } from '../common/ids.ts';
@@ -11,7 +11,7 @@ import {
   type NinjaUniqueType,
 } from './unique-type.ts';
 
-/** A spike-guarded line (R13): stored at `dearest`, `raw` the downloaded price, both in divines. */
+/** A spike-guarded line: stored at `dearest`, `raw` the downloaded price, both in divines. */
 type NinjaSpike = {
   readonly raw: number;
   readonly dearest: number;
@@ -37,7 +37,7 @@ export type NinjaPriceTableV1 = {
   readonly currencySha256: string;
 };
 
-/** One unique line (S17 R7): the identified item's price, `variant` its base (null for UniqueFlasks). */
+/** One unique line: the identified item's price, `variant` its base (null for UniqueFlasks). */
 export type NinjaUniqueLine = {
   readonly type: NinjaUniqueType;
   readonly variant: string | null;
@@ -47,13 +47,13 @@ export type NinjaUniqueLine = {
   readonly thin: boolean;
 };
 
-/** A guarded core rate (S17 R11): `raw` as downloaded, `bound` as stored, both > 0. */
+/** A guarded core rate: `raw` as downloaded, `bound` as stored, both > 0. */
 export type CoreGuard = {
   readonly raw: number;
   readonly bound: number;
 };
 
-/** S37 R11: the pass's types poe.ninja quoted in exalted, in table order, read in divines at the pass's own rate. */
+/** The pass's types poe.ninja quoted in exalted, in table order, read in divines at the pass's own rate. */
 type NinjaRebase = {
   readonly exaltedPerDivine: number;
   readonly types: readonly NinjaType[];
@@ -61,7 +61,7 @@ type NinjaRebase = {
 
 /**
  * `uniques` is keyed by unique name, each array non-empty. `core` is present only when a rate was guarded, `rebased`
- * only when an overview of the pass was quoted in exalted (S37 R11): every number is in divines either way.
+ * only when an overview of the pass was quoted in exalted: every number is in divines either way.
  */
 export type NinjaPriceTableV2 = Omit<NinjaPriceTableV1, 'v' | 'readTypes'> & {
   readonly v: 2;
@@ -69,15 +69,15 @@ export type NinjaPriceTableV2 = Omit<NinjaPriceTableV1, 'v' | 'readTypes'> & {
   readonly uniques: Readonly<Record<string, readonly NinjaUniqueLine[]>>;
   readonly core?: { readonly chaos?: CoreGuard; readonly exalted?: CoreGuard };
   readonly rebased?: NinjaRebase;
-  /** S37 R11: the exalted-quoted types left out of the pass at a raw rate the core guard clamps (never re-based). */
+  /** The exalted-quoted types left out of the pass at a raw rate the core guard clamps (never re-based). */
   readonly rebaseRefused?: NinjaRebase;
-  /** S37 R11 (10.12.2026): a new league's pass stored with no independent rate to check its exalted per divine. */
+  /** A new league's pass stored with no independent rate to check its exalted per divine. */
   readonly unconfirmed?: { readonly earlierPasses: number };
 };
 
 /** Every reader's table: a stored v1 is upgraded on parse. */
 // lift-verified 2026-10-31 sonarjs/redundant-type-aliases fires without it
-// eslint-disable-next-line sonarjs/redundant-type-aliases -- the readers' stable name (S17 seams): a v3 moves this one line
+// eslint-disable-next-line sonarjs/redundant-type-aliases -- the readers' stable name: a v3 moves this one line
 export type NinjaPriceTable = NinjaPriceTableV2;
 
 const positive = z.number().positive();
@@ -182,7 +182,7 @@ const ninjaPriceTableV2Checked = ninjaPriceTableV2Raw satisfies SameType<
   typeof ninjaPriceTableV2Raw
 >;
 
-/** A v1 table as v2: no unique lines, no guarded rate, the same read types (S17 R25). */
+/** A v1 table as v2: no unique lines, no guarded rate, the same read types. */
 export const upgradeTable = (t: NinjaPriceTableV1): NinjaPriceTableV2 => ({
   v: 2,
   divineChaos: t.divineChaos,

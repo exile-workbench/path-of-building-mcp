@@ -1,4 +1,4 @@
--- Which config option made a modifier (S44 R4): PoB writes only `Config` or the name of a buff into it. Each option's `apply`
+-- Which config option made a modifier: PoB writes only `Config` or the name of a buff into it. Each option's `apply`
 -- is wrapped when this file is loaded, before any load of a build.
 local changes = require("ew.changes")
 

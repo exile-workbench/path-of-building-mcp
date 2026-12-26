@@ -1,4 +1,4 @@
-// What the engine request `import` takes, and what its answer holds beside a measured build (S43 R6).
+// What the engine request `import` takes, and what its answer holds beside a measured build.
 
 /** Makes a new build of a character with PoB's own import. */
 export type ImportRequest = {

@@ -1,4 +1,4 @@
-// @layer unit. S42 R32, AC41: the names PoB cleaned find the game's own, in the poe.ninja ask and in the item copy.
+// @layer unit. The names PoB cleaned find the game's own, in the poe.ninja ask and in the item copy.
 import { describe, expect, it } from 'vitest';
 import type { ItemName } from '../port.ts';
 import { calledBy, cleanedByPob } from './names.ts';

@@ -1,4 +1,4 @@
-// The loaded build (S48 R29, D-S48-15): what the last `load` of one of the user's own characters held, with no name in it.
+// The loaded build: what the last `load` of one of the user's own characters held, with no name in it.
 
 export type LoadedBuild = {
   /** The ascendancy as PoB names it, the class while unascended. */

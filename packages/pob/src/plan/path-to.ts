@@ -1,4 +1,4 @@
-// The path of a plan to one passive (S45 R3, R4, D-S45-3): S41 R10's one path, measured whole, and each of its prefixes, so each node shows what it added.
+// The path of a plan to one passive: the one path PoB takes, measured whole, and each of its prefixes, so each node shows what it added.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PassiveWord } from '../changes/change.ts';
@@ -18,7 +18,7 @@ export type PathNode = NamedPassive & {
   readonly attribute: Attribute | null;
   /** The weapon set it counts for, 0 = both. */
   readonly weaponSet: PassiveWeaponSet;
-  /** The score of the path up to it minus the path up to the node before (D-S45-3). Null where one has no number. */
+  /** The score of the path up to it minus the path up to the node before. Null where one has no number. */
   readonly share: RowNumber | null;
   /** Why the path up to it has no number, null when it has one. */
   readonly why: string | null;
@@ -51,7 +51,7 @@ const shareOf = (before: Row | null, row: Row): RowNumber | null => {
 const attributeOf = ({ as }: TakenPassive): Attribute | null =>
   as !== undefined && 'attribute' in as ? as.attribute : null;
 
-/** S41 R10's path to the target, made whole by the engine, or why there is none (S41 R6). */
+/** The path to the target, made whole by the engine, or why there is none. */
 const pathOf = async (
   held: State,
   { to, attribute, weaponSet }: Asked,
@@ -118,7 +118,7 @@ export const pathTo = async (
 
 type Known = ReadonlyMap<number, NamedPassive>;
 
-/** Each prefix of the path measured on the held build: the last is the whole path (R3). */
+/** Each prefix of the path measured on the held build: the last is the whole path. */
 const measuredPath = async (
   held: State,
   { added, byId, by }: { readonly added: Added; readonly byId: Known; readonly by: By | undefined },

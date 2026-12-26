@@ -1,4 +1,4 @@
-// The PoE2 uniques poe.ninja has one price for while their copies differ (S42 R33, S6 R49, R54): game-data marks their names,
+// The PoE2 uniques poe.ninja has one price for while their copies differ: game-data marks their names,
 // the price window its own poe.ninja row, and the Hub says why. Pure. Exports doLinesVary, LINES_VARY_TIP.
 
 /** Why such a price reads `about`. */

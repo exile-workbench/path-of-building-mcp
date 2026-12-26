@@ -1,4 +1,4 @@
-// @exile-workbench/contracts: the public surface of S1, every name of the six family indexes, S8's ninja family, S10's jobs family, S15a's logs family, S15b's sell family, S9's two backup names, S15c's economy family S22's trade (PoE1) family and S29's stash family; the browser-ext family (S32) is the `/browser-ext` subpath.
+// @exile-workbench/contracts: the public surface, every name of the family indexes; the browser-ext family is the `/browser-ext` subpath.
 export {
   clamp,
   ChaosSchema,
@@ -255,9 +255,7 @@ export { AgentSearchListingPartialSchema, AgentSearchListingSchema } from './age
 export { AgentSearchRequestPartialSchema, AgentSearchRequestSchema } from './agent/index.ts';
 export { AgentStatusV1PartialSchema, AgentStatusV1Schema } from './agent/index.ts';
 export { MAX_AGENT_NINJA_ITEMS, MAX_AGENT_SEARCH_REQUEST_BYTES } from './agent/index.ts';
-export { parseAgentPriceItemAnswer, parseAgentPriceItemRequestText } from './agent/index.ts';
-export { parseAgentPriceRefusal, parseAgentRatesAnswer, parseAgentRefusal } from './agent/index.ts';
-export { parseAgentSearchAnswer, parseAgentSearchRequestText } from './agent/index.ts';
+export { parseAgentPriceItemAnswer, parseAgentSearchRequestText } from './agent/index.ts';
 export type { AgentBuildsAnswer, AgentBuildsQuery, AgentBuildsRow } from './agent/index.ts';
 export type { AgentBuildsRun, AgentBuildsSummaryAnswer } from './agent/index.ts';
 export type { AgentCharacterAnswer, AgentCharacterPoe2Answer } from './agent/index.ts';

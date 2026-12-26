@@ -1,9 +1,9 @@
-// GET /v1/agent/build-site (S43 R15, R20): the strict query with one link, the build behind it, and why a link gave none.
+// GET /v1/agent/build-site: the strict query with one link, the build behind it, and why a link gave none.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, type Game } from '../common/ids.ts';
 
-/** Longer than any link of a build site: an id has 100 characters at most (R17). */
+/** Longer than any link of a build site: an id has 100 characters at most. */
 const MAX_LINK = 500;
 
 /** The link as it was given: the door reads it, and a text that is no link of its sites is `link-unknown`. */
@@ -13,7 +13,7 @@ const agentBuildSiteQueryRaw = z.strictObject({ link: z.string().min(1).max(MAX_
 export const AgentBuildSiteQuerySchema: z.ZodType<AgentBuildSiteQuery> =
   agentBuildSiteQueryRaw satisfies SameType<AgentBuildSiteQuery, typeof agentBuildSiteQueryRaw>;
 
-/** The sites a link is read from (R16). */
+/** The sites a link is read from. */
 export const AGENT_BUILD_SITES = [
   'maxroll',
   'pobcodes',
@@ -34,7 +34,7 @@ export type AgentBuildSiteAnswer = {
   /** The export code or the XML, as the site sent it. */
   readonly code: string;
   readonly fetchedAt: string;
-  /** R19: the game the link named, only when the build is of the other one. */
+  /** The game the link named, only when the build is of the other one. */
   readonly linkGame?: Game;
   /** The game whose address gave it, only for a link with an address per game. */
   readonly askedAs?: Game;
@@ -53,7 +53,7 @@ const agentBuildSiteAnswerRaw = z.strictObject({
 export const AgentBuildSiteAnswerSchema: z.ZodType<AgentBuildSiteAnswer> =
   agentBuildSiteAnswerRaw satisfies SameType<AgentBuildSiteAnswer, typeof agentBuildSiteAnswerRaw>;
 
-/** R20, and `off` for a call that ended before the site answered. Each is a code of `PobRefusalCode` too. */
+/** The site's refusals, and `off` for a call that ended before the site answered. Each is a code of `PobRefusalCode` too. */
 const CODES = [
   'link-unknown',
   'needs-browser',

@@ -1,4 +1,4 @@
-// A list longer than one answer in pages (S40 R17, T1.5): whole rows, with how many there are and the argument that shows the next ones.
+// A list longer than one answer in pages: whole rows, with how many there are and the argument that shows the next ones.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

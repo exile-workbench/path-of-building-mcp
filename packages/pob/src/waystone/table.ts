@@ -1,4 +1,4 @@
-// What each modifier of a PoE2 waystone means to a build (S41 R38), as data: what is set in PoB for it, or that nothing can be.
+// What each modifier of a PoE2 waystone means to a build, as data: what is set in PoB for it, or that nothing can be.
 // The wordings are those of EE2's stats table (`vendor/ee2/renderer/public/data/en/stats.ndjson`, `fromAreaMods`), a number written as #.
 // A test holds the table against that file, so a modifier of a new league turns red there.
 

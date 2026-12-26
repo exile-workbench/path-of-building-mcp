@@ -1,4 +1,4 @@
-// What is checked before PoB sees a build (S40 R9, R9a, R9b): the file it stands in, its text, its root element and the versions it names. No refusal quotes the content.
+// What is checked before PoB sees a build: the file it stands in, its text, its root element and the versions it names. No refusal quotes the content.
 import { win32 } from 'node:path';
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
@@ -6,7 +6,7 @@ import type { FileStamp, PobBuild, PobVersions } from './build.ts';
 import { elementsOf, idOf, parseBuildXml, type XmlElement } from './build-id.ts';
 import { decodeExportCode } from './export-code.ts';
 
-/** R9b: the most a file or a decoded text may hold. */
+/** The most a file or a decoded text may hold. */
 export const MAX_BUILD_BYTES = 10_485_760;
 
 export type BuildText = { readonly kind: 'code' | 'xml'; readonly text: string };
@@ -139,7 +139,7 @@ export const readBuild = (
 };
 
 /**
- * S43 R19: the game of a code or an XML by its root element, null when the text is no build. It judges no version the
+ * The game of a code or an XML by its root element, null when the text is no build. It judges no version the
  * build names: `readBuild` does at the load, and says which.
  */
 export const opens = (text: string): { readonly game: Game } | null => {
@@ -153,7 +153,7 @@ const NO_NAME = /[<>:"|?*\p{Cc}]/u;
 // Windows opens the device for these names in any folder and behind any extension.
 const DEVICE = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[\d¹²³]) *(?:\.|$)/iu;
 
-/** R9b: why a path is refused by its form alone. Asks no disk. */
+/** Why a path is refused by its form alone. Asks no disk. */
 export const pathRefusal = (path: string): Refused | null => {
   if (!DRIVE.test(path)) {
     return badFile(
@@ -228,7 +228,7 @@ const diskBytes = async (
   }
 };
 
-/** The text of a file, by the rules of a build file (R9b). */
+/** The text of a file, by the rules of a build file. */
 export const readJsonFileText = async (
   path: string,
   files: BuildFileReader,
@@ -258,7 +258,7 @@ export const readBuildFile = async (
   return build.ok ? { ok: true, value: { ...build.value, fileStamp } } : build;
 };
 
-/** R12: whether the file a build came from is still the one that was read. */
+/** Whether the file a build came from is still the one that was read. */
 export type SourceState =
   | { readonly kind: 'no-file' | 'same' | 'changed' }
   | { readonly kind: 'unreadable'; readonly reason: string };

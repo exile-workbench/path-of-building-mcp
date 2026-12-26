@@ -1,4 +1,4 @@
-// @layer unit. S41 R5: one id for one item text, whatever its line ends and the blank lines around it.
+// @layer unit. One id for one item text, whatever its line ends and the blank lines around it.
 import { describe, expect, it } from 'vitest';
 import { itemIdOf } from './item-id.ts';
 

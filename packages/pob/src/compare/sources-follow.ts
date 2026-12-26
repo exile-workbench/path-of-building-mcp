@@ -1,4 +1,4 @@
-// An assumption goes with the only item that gives it (S41 R18, T6.2): the changes a row is measured with, and what to say of it.
+// An assumption goes with the only item that gives it: the changes a row is measured with, and what to say of it.
 import type { Game } from '@exile-workbench/contracts';
 import { listOf } from '../commands/words.ts';
 import { offValue } from '../config/off-value.ts';

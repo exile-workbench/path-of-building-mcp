@@ -1,4 +1,4 @@
-// The table of one game's formulas (S44 R6, R12): what the engine has to read for an output, the case of PoB that holds at one end, and the answer where there is no formula.
+// The table of one game's formulas: what the engine has to read for an output, the case of PoB that holds at one end, and the answer where there is no formula.
 import type { GroupAsk, ReadAsk, ValueAsk } from '../engine/explain-request.ts';
 import type { End, Formula, Question } from './formula.ts';
 import { explainedGroup, unproven, type Proven } from './proof.ts';
@@ -77,7 +77,7 @@ export const questionFor = (table: FormulaTable, { output, end }: Asked): Questi
   return formula === undefined ? null : { formula, end, output };
 };
 
-/** What PoB's own window says of an output with no formula (R12). Nothing in it is proven to make the number. */
+/** What PoB's own window says of an output with no formula. Nothing in it is proven to make the number. */
 export const withoutFormula = ({
   output,
   end,

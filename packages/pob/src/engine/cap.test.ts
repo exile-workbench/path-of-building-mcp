@@ -1,4 +1,4 @@
-// @layer unit. S41 R29, R34, AC33: how many engines may run, and which limit says so.
+// @layer unit. How many engines may run, and which limit says so.
 import { describe, expect, it } from 'vitest';
 import { capOf, type Machine } from './cap.ts';
 

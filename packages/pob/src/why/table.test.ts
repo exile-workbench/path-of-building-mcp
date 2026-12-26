@@ -1,4 +1,4 @@
-// @layer unit. S44 R12, AC13: the case of PoB's code is picked by what PoB holds, and an output with no formula is listed or is nothing.
+// @layer unit. The case of PoB's code is picked by what PoB holds, and an output with no formula is listed or is nothing.
 import { describe, expect, it } from 'vitest';
 import type { ReadValues } from '../engine/explain-request.ts';
 import type { PobValue } from '../engine/protocol.ts';

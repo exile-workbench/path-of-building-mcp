@@ -1,4 +1,4 @@
--- The Squire of PoE2 (S40 R16a): a companion who wears an item set of his own and uses the gems of his group. PoB counts a minion
+-- The Squire of PoE2: a companion who wears an item set of his own and uses the gems of his group. PoB counts a minion
 -- only while its skill is the main one, so he is measured in a pass of his own. Everything here is nil or empty without him.
 local encode = require("ew.encode")
 local squire = { }

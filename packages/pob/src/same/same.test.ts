@@ -1,4 +1,4 @@
-// @layer module. S43 R34, AC30: two texts are the same build or the difference has a name, and a part without one is told by its element.
+// @layer module. Two texts are the same build or the difference has a name, and a part without one is told by its element.
 import { describe, expect, it } from 'vitest';
 import { xmlOf } from '../../test/corpus.testkit.ts';
 import type { Difference } from './difference.ts';

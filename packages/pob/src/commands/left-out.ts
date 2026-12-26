@@ -1,4 +1,4 @@
-// What a load left out of the numbers (S40 AC8, AC53), and when that is so much that the build is refused.
+// What a load left out of the numbers, and when that is so much that the build is refused.
 import { lostItemText } from '../answers/headline.ts';
 import { plainText } from '../answers/value.ts';
 import type { BuildFacts, Lost } from '../engine/protocol.ts';
@@ -103,7 +103,7 @@ export const leftOutRows = (facts: BuildFacts): readonly string[] => {
     : ['Left out by the load, not in the numbers:', ...rows];
 };
 
-/** AC8: a build that lost most of its passives has numbers of no use. */
+/** A build that lost most of its passives has numbers of no use. */
 export const passivesRefusal = (
   id: string,
   { passives, sets, lost: dropped }: BuildFacts,
@@ -123,7 +123,7 @@ export const passivesRefusal = (
   );
 };
 
-/** AC53: with the gem of the main skill unknown PoB measures another skill of the group as if it were that one. */
+/** With the gem of the main skill unknown PoB measures another skill of the group as if it were that one. */
 export const mainSkillRefusal = (id: string, { lost, mainSkill }: BuildFacts): Refused | null => {
   if (lost.mainSkill === null || lost.mainSkill.known) {
     return null;

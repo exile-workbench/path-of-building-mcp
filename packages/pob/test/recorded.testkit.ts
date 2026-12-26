@@ -27,7 +27,7 @@ const fieldsOf = (value: unknown, path: string): ReadonlyMap<unknown, unknown> |
   return typeof value === 'object' && value !== null ? new Map(Object.entries(value)) : null;
 };
 
-/** Where two answers differ first, null for equal ones. The order of a map says nothing, and numbers are equal by C4. */
+/** Where two answers differ first, null for equal ones. The order of a map says nothing, and numbers are equal within the margin. */
 export const differenceAt = (a: unknown, b: unknown, path: string): string | null => {
   const [mine, theirs] = [fieldsOf(a, path), fieldsOf(b, path)];
   if (mine === null || theirs === null) {

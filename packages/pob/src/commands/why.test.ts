@@ -1,5 +1,5 @@
 // @layer unit
-// The command `why` (S44 R12, R18, R19, R22 to R25, AC14, AC16, AC24, AC25, AC26): the formula first whatever is measured, one number with `stats`, and what is refused. The engine is played, the formulas are the real ones of PoE2.
+// The command `why`: the formula first whatever is measured, one number with `stats`, and what is refused. The engine is played, the formulas are the real ones of PoE2.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { corpusState, mainSkill } from '../answers/answers.testkit.ts';

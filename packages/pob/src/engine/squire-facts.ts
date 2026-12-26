@@ -1,4 +1,4 @@
-// The Squire of PoE2 as the engine reads him (S40 R16a), a companion with gear of his own. His outputs are `Squire.<name>`, his items stand among the build's in slots named `Squire <slot>`.
+// The Squire of PoE2 as the engine reads him, a companion with gear of his own. His outputs are `Squire.<name>`, his items stand among the build's in slots named `Squire <slot>`.
 import { z } from 'zod';
 
 export type SquireFacts = {

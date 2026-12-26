@@ -1,4 +1,4 @@
-// The command `show` (S40 R21, T5.3): one part of a held build in the words and the ids the other commands take.
+// The command `show`: one part of a held build in the words and the ids the other commands take.
 import { z } from 'zod';
 import { basisRows } from '../answers/basis.ts';
 import { lostItemText } from '../answers/headline.ts';

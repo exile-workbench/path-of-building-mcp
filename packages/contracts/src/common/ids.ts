@@ -1,4 +1,4 @@
-// Branded ids of S1 data and R3 (LeagueId, QueryId, ListingId, CurrencyId, ItemHash) and the Game, Family and Priority unions.
+// Branded ids (LeagueId, QueryId, ListingId, CurrencyId, ItemHash) and the Game, Family and Priority unions.
 import { z } from 'zod';
 import type { SameType } from './type-equal.ts';
 
@@ -7,7 +7,7 @@ export type Game = 'poe1' | 'poe2';
 const gameRaw = z.enum(['poe1', 'poe2']);
 export const GameSchema: z.ZodType<Game> = gameRaw satisfies SameType<Game, typeof gameRaw>;
 
-/** The bank's own families (S2 R1): a closed list. */
+/** The bank's own families: a closed list. */
 export type BuiltInFamily =
   | 'search'
   | 'fetch'
@@ -34,10 +34,10 @@ const familyRaw = z.enum([
   'ninja-builds',
   'character-poe2',
 ]);
-/** S48 R23: a plugin's own family, `plugin.<plugin>.<name>`, declared at start. */
+/** A plugin's own family, `plugin.<plugin>.<name>`, declared at start. */
 export type PluginFamily = `plugin.${string}.${string}`;
 
-/** S48 R23: the plugin name (R1's form), then the family's own name in the same form. */
+/** The plugin name (the form), then the family's own name in the same form. */
 const PLUGIN_FAMILY = /^plugin\.[a-z][a-z0-9-]{0,31}\.[a-z][a-z0-9-]{0,31}$/u;
 
 export const isPluginFamily = (value: unknown): value is PluginFamily =>
@@ -56,7 +56,7 @@ export const FamilySchema: z.ZodType<Family> = familyAny satisfies SameType<
   typeof familyAny
 >;
 /**
- * S32 R11, S2: the trade API's path segment after `/api/trade/` or `/api/trade2/` and the family it spends, the one table
+ * The trade API's path segment after `/api/trade/` or `/api/trade2/` and the family it spends, the one table
  * the daemon's sender books its own requests on and the extension's tap books the browser's answers on; any other
  * segment (`data`) and `/api/leagues` are `trade-data`.
  */
@@ -89,7 +89,7 @@ export const holdsNoControlCharacter = (s: string): boolean => !CONTROL_CHARACTE
 
 export type LeagueId = string & z.$brand<'LeagueId'>;
 
-/** S3's bounds (X5, X29): 1-100 characters, no control character, not `.` or `..`, no `/`, `\` or `%`. */
+/** Bounds: 1-100 characters, no control character, not `.` or `..`, no `/`, `\` or `%`. */
 const leagueIdRaw = z
   .string()
   .min(1)
@@ -103,10 +103,10 @@ export const LeagueIdSchema: z.core.$ZodBranded<z.ZodString, 'LeagueId'> =
 
 export type QueryId = string & z.$brand<'QueryId'>;
 
-/** S3's longest query id (X5): the one owner of the bound, which a route that carries a query id reuses. */
+/** The longest query id: the one owner of the bound, which a route that carries a query id reuses. */
 const QUERY_ID_MAX_LENGTH = 4096;
 
-/** S3's bounds (X5): 1-4096 characters, no control character. */
+/** Bounds: 1-4096 characters, no control character. */
 const queryIdRaw = z
   .string()
   .min(1)
@@ -138,7 +138,7 @@ export type CurrencyId = string & z.$brand<'CurrencyId'>;
 
 /**
  * An open set: a slug of 1-64 code points, each a Latin lower-case letter, an ASCII digit or `-` (`chaos`,
- * `yuguls-orb-of-sacrifice`, `mórrigans-insight`), equal to its NFC and NFKC forms (S19 R11). The `v` flag matches
+ * `yuguls-orb-of-sacrifice`, `mórrigans-insight`), equal to its NFC and NFKC forms. The `v` flag matches
  * by code point and intersects the classes, so no other script's look-alike passes, and NFKC refuses fullwidth
  * letters and ligatures, which are Latin `Ll` too.
  */

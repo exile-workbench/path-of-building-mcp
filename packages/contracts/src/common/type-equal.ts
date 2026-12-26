@@ -1,4 +1,4 @@
-// S1 R4 / AC4: the compile-time check that a schema's z.output and its declared type are one type. Declared types are readonly (TS-TYPE-30) and zod infers mutable members, so both sides pass through one DeepMutable, brands kept.
+// The compile-time check that a schema's z.output and its declared type are one type. Declared types are readonly (TS-TYPE-30) and zod infers mutable members, so both sides pass through one DeepMutable, brands kept.
 import type { z } from 'zod';
 
 type Primitive = string | number | boolean | bigint | symbol | null | undefined;

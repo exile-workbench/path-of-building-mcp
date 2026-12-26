@@ -29,7 +29,7 @@ local function copyPlain(from, prefix, to)
 	return to
 end
 
---- Every plain value of the main pass by its name. A minion's numbers sit in a table of their own (E2), a Squire's come from a pass of his own.
+--- Every plain value of the main pass by its name. A minion's numbers sit in a table of their own, a Squire's come from a pass of his own.
 function facts.outputs()
 	local output = build.calcsTab.mainOutput
 	return squire.addOutputs(copyPlain(output.Minion or { }, "Minion.", copyPlain(output, "", { })))
@@ -565,7 +565,7 @@ local function nodesOfText(xml)
 	end
 end
 
--- The ids the file's own tree lists. PoB leaves out those it does not know without a word (E5).
+-- The ids the file's own tree lists. PoB leaves out those it does not know without a word.
 -- A tree of another build stands in no text of this one: its change keeps the list (kinds-whole-tree.lua).
 local function askedPassives(xml)
 	local asked = { }

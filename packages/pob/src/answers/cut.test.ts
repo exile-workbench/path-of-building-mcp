@@ -1,5 +1,5 @@
 // @layer unit
-// A long answer is cut between rows and says how much is left (R17).
+// A long answer is cut between rows and says how much is left.
 import { describe, expect, it } from 'vitest';
 import { TEXT_LIMIT, cutRows } from './cut.ts';
 

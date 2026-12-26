@@ -1,4 +1,4 @@
-// What only the printed rows of `upgrades` get (S42 R23, R27): a handle for each, and the second column for those of the first list.
+// What only the printed rows of `upgrades` get: a handle for each, and the second column for those of the first list.
 import type { Result } from '@exile-workbench/contracts';
 import { endText } from './end-text.ts';
 import { apartOf, buildLists, lookedSlots, mainRows } from './gains.ts';

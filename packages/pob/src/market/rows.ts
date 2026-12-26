@@ -1,4 +1,4 @@
-// The answer of `upgrades` as text and as data (S42 R22 to R30): the first line answers, then how it was searched, then the rows in their parts. It advises no purchase.
+// The answer of `upgrades` as text and as data: the first line answers, then how it was searched, then the rows in their parts. It advises no purchase.
 import { agoText } from '../answers/age.ts';
 import { numberText } from '../answers/value.ts';
 import { after } from '../commands/words.ts';
@@ -285,7 +285,7 @@ const bestText = (gain: SlotGain, shown: Shown): string => {
   return `${slot}: the best measured listing is ${titleOf(gain)}, ${changeText(gain.score)} by the score as it reads, asks ${askedText(listing.price)}, ${handleText(shown.of(gain))}, ${safe}`;
 };
 
-/** The answer itself, on one line (R25, R29). */
+/** The answer itself, on one line. */
 const firstLine = (shown: Shown): string => {
   const { answer } = shown;
   const looked = lookedSlots(answer.slots);
@@ -373,7 +373,7 @@ export const upgradesRows = (
   ];
 };
 
-/** The answer as data. The weights, the gains they are made of and the floor stay out: none of them is a measured row (D-S42-1). */
+/** The answer as data. The weights, the gains they are made of and the floor stay out: none of them is a measured row. */
 export const upgradesData = (answer: Upgrades, parts: TextParts): object => {
   const shown = shownIn(answer, parts);
   const dataOf = (found: Placed & { readonly row?: Row }) => {

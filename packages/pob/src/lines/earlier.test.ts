@@ -1,4 +1,4 @@
-// @layer unit. S43 R10, R11, AC47: which build of a line is its earlier state, and which line a build begins.
+// @layer unit. Which build of a line is its earlier state, and which line a build begins.
 import { describe, expect, it } from 'vitest';
 import { earlierOf, type Joined, type JoinedBy } from './earlier.ts';
 import { lineIdOf } from './line-id.ts';

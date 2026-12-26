@@ -1,4 +1,4 @@
-// The My market loader of the Hub's screen and the overlay's widget (S15b R14-R18, R27, D-S15b-2): /status, /my-market, then the items of new listing ids once, no vue (D-S15bP-1).
+// The My market loader of the Hub's screen and the overlay's widget: /status, /my-market, then the items of new listing ids once, no vue.
 import type { z } from 'zod';
 import { LeagueIdSchema, type LeagueId, type ListingId } from '../common/ids.ts';
 import type { ApiError } from '../error/api-error.ts';
@@ -35,7 +35,7 @@ export type MyMarketLoaderDeps = {
   readonly read: <T>(path: string, schema: z.ZodType<T>) => Promise<MarketRead<T>>;
   readonly readErrorText: (r: MarketRead<unknown>) => string;
   readonly nowMs: () => number;
-  /** S31 R3: the screen's game, sent on every data path. Absent: PoE2, its paths without `game` (D-S31P-1). */
+  /** The screen's game, sent on every data path. Absent: PoE2, its paths without `game`. */
   readonly game?: HubGame;
 };
 
@@ -48,12 +48,12 @@ export type MyMarketLoader = {
   readonly onChange: (listener: () => void) => () => void;
 };
 
-// One loader's memory: no module-level state (the spec's runtime lifecycle).
+// One loader's memory: no module-level state.
 type Mem = {
   readonly current: MyMarketState;
   readonly league: LeagueId | null;
   readonly off: readonly string[];
-  /** Every id answered once: an answered null stays null until a resync (R14). */
+  /** Every id answered once: an answered null stays null until a resync. */
   readonly items: ReadonlyMap<ListingId, ItemSummary | null>;
   readonly seq: number;
   readonly disposed: boolean;
@@ -68,7 +68,7 @@ type Box = {
 
 const WORKERS = ['shop-watch', 'market-watch'] as const;
 
-/** The worker Badges, in head order: each of the game's workers absent from /status or disabled (D-S15b-11). */
+/** The worker Badges, in head order: each of the game's workers absent from /status or disabled. */
 const offOf = (status: Status, game: HubGame): readonly string[] =>
   WORKERS.filter(
     (worker) => !status.workers.some((w) => w.name === `${worker}-${game}` && w.enabled),
@@ -82,7 +82,7 @@ const queryOf = (deps: MyMarketLoaderDeps, league: LeagueId): string => {
   return `${game}league=${encodeURIComponent(league)}`;
 };
 
-// Only the newest request of a live loader writes state (R15, R16).
+// Only the newest request of a live loader writes state.
 const live = (box: Box, mine: number): boolean => {
   const { disposed, seq } = box.get();
   return !disposed && mine === seq;
@@ -102,7 +102,7 @@ const fail = (box: Box, mine: number, text: string): void => {
   paint(box, mine, { kind: 'error', text, off: box.get().off });
 };
 
-// The items of the answer's ids the map lacks, one request; a failed read leaves them out, so the next poll asks again (R14, B-W3).
+// The items of the answer's ids the map lacks, one request; a failed read leaves them out, so the next poll asks again.
 const withItems = async (
   box: Box,
   league: LeagueId,

@@ -1,4 +1,4 @@
-// A command whose work may outlive its call (S41 R24, R26): it starts a run or joins an equal one, waits, and answers the run as it stands. `run` answers the same one later, by the same words.
+// A command whose work may outlive its call: it starts a run or joins an equal one, waits, and answers the run as it stands. `run` answers the same one later, by the same words.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

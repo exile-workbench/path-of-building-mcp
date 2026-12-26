@@ -1,4 +1,4 @@
-// @layer unit. S40 R31, AC66: the daemon's own imports in the builds folder: beside his 200, his once he loads or changes one.
+// @layer unit. The daemon's own imports in the builds folder: beside his 200, his once he loads or changes one.
 import { describe, expect, it } from 'vitest';
 import { buildId } from './build-id.ts';
 import { MAX_AUTO, MAX_BUILDS } from './build-store.ts';

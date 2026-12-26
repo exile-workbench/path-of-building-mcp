@@ -1,5 +1,5 @@
 // @layer unit
-// S41 AC27: an assumption and the item it rests on. The lines are wordings of the source table, which source-rule.test.ts holds against PoB.
+// An assumption and the item it rests on. The lines are wordings of the source table, which source-rule.test.ts holds against PoB.
 import { describe, expect, it } from 'vitest';
 import { corpusState } from '../answers/answers.testkit.ts';
 import type { BuildFacts, Change, ConfigOption, PobValue } from '../engine/protocol.ts';

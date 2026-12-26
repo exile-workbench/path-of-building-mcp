@@ -1,4 +1,4 @@
-// Whether two texts are the same build, and what differs when not: each difference by its name, and what has no name here by its element (S43 R34, AC30).
+// Whether two texts are the same build, and what differs when not: each difference by its name, and what has no name here by its element.
 import { idOf, parseBuildXml, type XmlElement } from '../builds/build-id.ts';
 import {
   inOtherOrder,

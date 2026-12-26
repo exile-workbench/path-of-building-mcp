@@ -1,4 +1,4 @@
-// GET /pob/status (S40 R27, S41 R34), behind the token: engines alive, builds held, the files that do not parse, the PoB commits, the last engine death, the cap on engines and the held runs. GET /status has no member of it, so no reader of /status meets one it does not know.
+// GET /pob/status, behind the token: engines alive, builds held, the files that do not parse, the PoB commits, the last engine death, the cap on engines and the held runs. GET /status has no member of it, so no reader of /status meets one it does not know.
 import { z } from 'zod';
 import { GameSchema, type Game } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
@@ -20,9 +20,9 @@ export type PobStatus = {
   readonly engines: { readonly poe1: number; readonly poe2: number };
   /** Null until a command has read the builds folder since the daemon's start, as `brokenFiles`: never 0. */
   readonly builds: number | null;
-  /** S40 R10: the file names in the builds folder that do not parse. S43 AC45: those of the lines and the save records too, behind their folder. */
+  /** The file names in the builds folder that do not parse. Those of the lines and the save records too, behind their folder. */
   readonly brokenFiles: readonly string[] | null;
-  /** S41 R5: the file names in the items folder whose text is not the one their name says. */
+  /** The file names in the items folder whose text is not the one their name says. */
   readonly brokenItems?: readonly string[];
   readonly commits: { readonly poe1: string; readonly poe2: string };
   /** Null when no engine died since the daemon's start; `atMs` is wall time. */
@@ -32,7 +32,7 @@ export type PobStatus = {
     readonly reason: string;
   } | null;
   /**
-   * S41 R29: the most engines of both games at once. `setBy` names the limit that gave the smallest number; a tie goes
+   * The most engines of both games at once. `setBy` names the limit that gave the smallest number; a tie goes
    * to `game`, then `memory`, then `processors`, then `setting`.
    */
   readonly cap?: {
@@ -40,11 +40,11 @@ export type PobStatus = {
     readonly setBy: 'processors' | 'memory' | 'game' | 'setting';
   };
   readonly runs?: readonly PobRunStatus[];
-  /** S43 R11a: the line files held. */
+  /** The line files held. */
   readonly lines?: number;
-  /** S43 R30: the save records held. */
+  /** The save records held. */
   readonly saves?: number;
-  /** S43 R29b: what the folder of copies holds. The module never cleans it. */
+  /** What the folder of copies holds. The module never cleans it. */
   readonly copies?: { readonly files: number; readonly bytes: number };
 };
 

@@ -1,4 +1,4 @@
-// Adapter of `child_process.fork` onto the engine's start port (S40 R1, D-S40-4): one windowless node process per PoB, messages by structured clone.
+// Adapter of `child_process.fork` onto the engine's start port: one windowless node process per PoB, messages by structured clone.
 import { fork, type ChildProcess, type ForkOptions } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
@@ -9,7 +9,7 @@ import type { FromEngine } from './protocol.ts';
 export type ForkFn = (file: string, args: readonly string[], options: ForkOptions) => ChildProcess;
 
 /**
- * `detached: false` leaves the child in libuv's job that ends with this process (S10 R6b): `fork` is `spawn` with an
+ * `detached: false` leaves the child in libuv's job that ends with this process: `fork` is `spawn` with an
  * IPC channel. `execArgv: []` keeps the daemon's own node flags, an inspector port for one, out of the child.
  */
 const forkOptions = (): ForkOptions => ({

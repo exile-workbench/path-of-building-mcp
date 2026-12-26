@@ -1,5 +1,5 @@
 // @layer unit
-// S44 R20, AC19, AC21: the first reason that fits why the asked number stands still, one case per reason.
+// The first reason that fits why the asked number stands still, one case per reason.
 import { describe, expect, it } from 'vitest';
 import { notesWith, worn } from '../compare/compare.testkit.ts';
 import type { OffLine, ReadLine } from '../engine/explain-request.ts';
@@ -9,7 +9,7 @@ import { fromPassive, readLine } from './why.testkit.ts';
 
 type Parts = NonNullable<Parameters<typeof endOf>[0]>;
 
-// Another output moves, so S41's reasons have nothing to say, unless a case says otherwise.
+// Another output moves, so the reasons for a row that stands still have nothing to say, unless a case says otherwise.
 const MOVED = { TotalEHP: 1 } as const;
 const still = (before: Parts, after: Parts, outputs: Parts['outputs'] = MOVED) =>
   stillOf(

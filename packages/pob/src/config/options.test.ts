@@ -1,4 +1,4 @@
-// @layer unit. S40 AC22: a config change is checked against PoB's own list. The options are PoB 2's, as its engine answers them, cut to what is asked here.
+// @layer unit. A config change is checked against PoB's own list. The options are PoB 2's, as its engine answers them, cut to what is asked here.
 import { describe, expect, it } from 'vitest';
 import type { ConfigOption, PobValue } from '../engine/protocol.ts';
 import { checkChange } from './options.ts';

@@ -1,4 +1,4 @@
-// @layer unit. S40 T11.1: what encode.lua wrote is read as it is, and broken bytes are refused, never guessed.
+// @layer unit. What encode.lua wrote is read as it is, and broken bytes are refused, never guessed.
 import { describe, expect, it } from 'vitest';
 import { ZodError } from 'zod';
 import { decode, decodeAnswer } from './decode.ts';

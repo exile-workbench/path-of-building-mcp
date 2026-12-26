@@ -69,7 +69,7 @@ export const lines = (read: LabeledGroup, use: Use = USES[read.type]): Part =>
 export const left = (label: string, read: LabeledGroup): Part =>
   part({ label, from: 'group', group: read.id, use: 'rest' }, { groups: [read] });
 
-/** `calcLib.mod` (`P1:Modules/CalcTools.lua`): increased, then more. */
+/** `calcLib.mod` (`vendor/pob1/src/Modules/CalcTools.lua`): increased, then more. */
 export const modOf = (
   scope: Scope,
   label: string,
@@ -107,7 +107,7 @@ export const step = (label: string, id: string, use: Use = 'amount'): Part =>
 export const constant = (label: string, number: number): Part =>
   part({ label, from: 'number', number });
 
-/** PoB's number of the step over the other terms of it, with the line of PoB's text that shows the same figure (R9). */
+/** PoB's number of the step over the other terms of it, with the line of PoB's text that shows the same figure. */
 export const divided = (
   label: string,
   printed: Extract<Term, { readonly from: 'divided' }>['printed'],

@@ -1,4 +1,4 @@
-// @layer unit. S42 R23, R28: an age reads in minutes, hours or days, and past a day it is old.
+// @layer unit. An age reads in minutes, hours or days, and past a day it is old.
 import { describe, expect, it } from 'vitest';
 import { ageText, agoText, isOld } from './age.ts';
 

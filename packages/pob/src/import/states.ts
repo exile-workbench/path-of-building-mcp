@@ -1,4 +1,4 @@
-// The states an import cannot carry (S43 R8): what PoB put in their place for this character, one line each, in both games.
+// The states an import cannot carry: what PoB put in their place for this character, one line each, in both games.
 import type { Game } from '@exile-workbench/contracts';
 import { plainText } from '../answers/value.ts';
 import { listOf } from '../commands/words.ts';
@@ -124,7 +124,7 @@ const partRow = ({ game }: Prepared, { mainSkill, skillGroups }: BuildFacts): st
   ].join('; ');
 };
 
-/** R8's five lines of the game. */
+/** The five lines of the game. */
 export const statesOf = (prepared: Prepared, { facts, unusable }: Read): readonly string[] => [
   configRow(prepared, facts),
   flaskRow(facts),

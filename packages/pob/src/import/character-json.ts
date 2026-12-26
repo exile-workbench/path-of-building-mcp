@@ -1,4 +1,4 @@
-// The object PoB's own import reads, by game (S43 R4, R5): what is checked of it and what goes through as it came. PoE2's shape is read from PoB 2's importer and proven on GGG's answer of 17.12.2026 (1.0.0c).
+// The object PoB's own import reads, by game: what is checked of it and what goes through as it came. PoE2's shape is read from PoB 2's importer and proven on GGG's answer of 17.12.2026 (1.0.0c).
 import { z } from 'zod';
 
 type Rest = { readonly [key: string]: unknown };
@@ -40,7 +40,7 @@ export type Poe1Character = Character & {
 export type Poe2Character = Character & {
   readonly skills: readonly Item[];
   /** What his Squire wears. Read by PoB's importer, seen in no answer of GGG yet. */
-  /** Null = the JSON has one and it is no list of items: its shape was never seen (S43 R7a). */
+  /** Null = the JSON has one and it is no list of items: its shape was never seen. */
   readonly squire?: readonly Item[] | null | undefined;
   readonly passives: Rest &
     Readonly<Record<'quest_stats', readonly string[]>> &

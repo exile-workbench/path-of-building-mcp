@@ -1,4 +1,4 @@
-// The command `builds` (S40): the held builds, newest first, each with the state of its file, and the stored files that give no build.
+// The command `builds`: the held builds, newest first, each with the state of its file, and the stored files that give no build.
 import { z } from 'zod';
 import type { BuildSource, FileNote } from '../builds/build.ts';
 import type { BrokenBuildFile, HeldBuild } from '../builds/build-store.ts';

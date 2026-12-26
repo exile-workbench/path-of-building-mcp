@@ -1,4 +1,4 @@
-// What the module keeps on disk, made in one place: the builds, the item texts, the lines, the saves and the exports over one data folder, with one set of chains, so no two works of a file meet (S43 R11a, R29, R32).
+// What the module keeps on disk, made in one place: the builds, the item texts, the lines, the saves and the exports over one data folder, with one set of chains, so no two works of a file meet.
 import { win32 } from 'node:path';
 import { createBuildStore, type BuildFiles } from '../builds/build-store.ts';
 import type { BuildFileReader } from '../builds/read-build.ts';

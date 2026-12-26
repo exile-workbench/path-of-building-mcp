@@ -1,4 +1,4 @@
-// @layer module. S40 R8, AC29, T7.3: the id of a build over the eleven corpus builds and over small texts, where order and stored results move nothing and any real change does.
+// @layer module. The id of a build over the eleven corpus builds and over small texts, where order and stored results move nothing and any real change does.
 import { inflateSync } from 'node:zlib';
 import { bundleReader, readFixture } from '@exile-workbench/config/testing';
 import fc from 'fast-check';

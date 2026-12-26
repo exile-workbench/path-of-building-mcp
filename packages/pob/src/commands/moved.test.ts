@@ -1,4 +1,4 @@
-// @layer unit. S40 T4.2: what counts as moved at the edges of a number: infinite, minus infinite, not a number, and the last digits of a sum.
+// @layer unit. What counts as moved at the edges of a number: infinite, minus infinite, not a number, and the last digits of a sum.
 import { describe, expect, it } from 'vitest';
 import { valueOf } from '../answers/value.ts';
 import type { AnswerRow } from '../answers/value.ts';

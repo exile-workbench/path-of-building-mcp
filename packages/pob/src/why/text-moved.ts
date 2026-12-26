@@ -1,4 +1,4 @@
-// What moved between the two ends as the rows a model reads (S44 R19 to R21): both numbers first, then the lines and the terms with both values.
+// What moved between the two ends as the rows a model reads: both numbers first, then the lines and the terms with both values.
 import { rowText } from '../answers/value.ts';
 import { movedText } from '../commands/moved.ts';
 import { rowLines } from '../compare/row-text.ts';

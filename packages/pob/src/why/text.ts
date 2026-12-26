@@ -1,4 +1,4 @@
-// The answer of `why` as the rows a model reads (S44 R21, R22): the number, what decides it, how far that is proven, then the formula and what feeds it.
+// The answer of `why` as the rows a model reads: the number, what decides it, how far that is proven, then the formula and what feeds it.
 import { basisRows } from '../answers/basis.ts';
 import type { WithBasis } from '../answers/basis.ts';
 import { rowText } from '../answers/value.ts';
@@ -11,11 +11,11 @@ import { formulaText } from './text-formula.ts';
 import { movedHead, movedRows } from './text-moved.ts';
 import { block, sourceRows, worthRows } from './text-sources.ts';
 
-/** In the form `pageOf` takes: `head` and `foot` stand on every page, so no number is without its basis (T2.1). */
+/** In the form `pageOf` takes: `head` and `foot` stand on every page, so no number is without its basis. */
 export type WhyText = {
   readonly head: readonly string[];
   readonly rows: readonly string[];
-  /** The sources over the limit of R21. They start on a page of their own behind `rows`. */
+  /** The sources over the limit of one page. They start on a page of their own behind `rows`. */
   readonly rest: readonly string[];
   readonly foot: readonly string[];
 };
@@ -25,7 +25,7 @@ const fixersOf = ({ sources }: Explanation, group: string): string => {
   return by.length === 0 ? 'a rule' : by.map(sourceText).join(' and ');
 };
 
-/** R11: what decides the number in place of its lines. Only a proven formula can say it. */
+/** What decides the number in place of its lines. Only a proven formula can say it. */
 const settledText = (explanation: Explanation): string | null => {
   const { settled, unit, proof } = explanation;
   if (settled === null || proof.kind !== 'rebuilt') {
@@ -112,7 +112,7 @@ const notReadRows = ({
   );
 };
 
-// SC11.2: an answer about a move lists what moved, not some 60 lines twice.
+// An answer about a move lists what moved, not some 60 lines twice.
 const ALL_SOURCES =
   'All that feeds the number, moved or not: the same `why` without `changes` and `against_id`';
 

@@ -1,4 +1,4 @@
-// The words of a run of `compare` at any moment of it (S43 R37, R52a): the two columns first, then the pieces that are done.
+// The words of a run of `compare` at any moment of it: the two columns first, then the pieces that are done.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

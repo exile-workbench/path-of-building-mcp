@@ -1,4 +1,4 @@
-// The damage figures of a build: one table of kinds, each figure with its skill and its kind (S40 R15, SC2.2, SC2.6).
+// The damage figures of a build: one table of kinds, each figure with its skill and its kind.
 import type { BuildFacts, MainSkill, Outputs, SkillGroup } from '../engine/protocol.ts';
 import type { SquireFacts } from '../engine/squire-facts.ts';
 import { HIS_OUTPUT, NO_GEAR } from './squire.ts';
@@ -8,7 +8,7 @@ import type { AnswerRow } from './value.ts';
 /**
  * PoB's output behind each kind and the one name it has everywhere. PoB's sidebar says "Combined DPS", "Hit DPS",
  * "Average Damage", "Total DoT DPS" and "Full DPS" (`vendor/pob2/src/Modules/BuildDisplayStats.lua:47-100`, `:262`).
- * For a skill it shows as an average it hides the first two, and `CombinedDPS` is no rate then (E10).
+ * For a skill it shows as an average it hides the first two, and `CombinedDPS` is no rate then.
  */
 const KINDS = {
   everything: { name: 'CombinedDPS', words: 'everything the skill does per second' },
@@ -80,7 +80,7 @@ const actorRows = (outputs: Outputs, actor: Actor): readonly AnswerRow[] => {
 const minionShowsAverage = (outputs: Outputs, prefix: Actor['prefix']): boolean =>
   numberOf(outputs, `${prefix}CombinedAvg`) !== numberOf(outputs, `${prefix}TotalDPS`);
 
-/** The damage of the Squire with the skill he uses, whatever the build's main skill is (R16a). */
+/** The damage of the Squire with the skill he uses, whatever the build's main skill is. */
 export const squireDamageRows = (
   outputs: Outputs,
   { itemSet, skill, disabled }: SquireFacts,
@@ -141,7 +141,7 @@ const sumRow = (outputs: Outputs, { skillGroups, squire }: BuildFacts): AnswerRo
 export const isMainSquire = ({ mainSkill, squire }: BuildFacts): boolean =>
   squire !== undefined && mainSkill?.minion === 'Squire';
 
-/** The minion first: its damage is the skill's, the character's own figure reads 0 then (E2). */
+/** The minion first: its damage is the skill's, the character's own figure reads 0 then. */
 export const damageRows = (outputs: Outputs, facts: BuildFacts): readonly AnswerRow[] => {
   const { mainSkill: skill, squire } = facts;
   const sum = sumRow(outputs, facts);

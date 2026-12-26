@@ -1,4 +1,4 @@
-// Trade2DataAnswer (S1 X35): the loose answer of GET /api/trade2/data/stats and data/items, and parseTrade2Data with the error body first.
+// Trade2DataAnswer: the loose answer of GET /api/trade2/data/stats and data/items, and parseTrade2Data with the error body first.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import type { ContractViolation } from '../common/violation.ts';

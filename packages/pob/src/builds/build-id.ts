@@ -1,4 +1,4 @@
-// The XML of a build as a tree, and the build's id: a SHA-256 over the tree's canonical form, so neither order nor what PoB never reads back moves the id (S40 R8, T7.3).
+// The XML of a build as a tree, and the build's id: a SHA-256 over the tree's canonical form, so neither order nor what PoB never reads back moves the id.
 import { createHash } from 'node:crypto';
 import type { Result } from '@exile-workbench/contracts';
 import { XMLParser } from 'fast-xml-parser';
@@ -100,14 +100,14 @@ export const parseBuildXml = (xml: string): Result<XmlElement, string> => {
   try {
     return rootOf(xml);
   } catch {
-    // The library's own message can quote the text, and a refusal never does (R9b).
+    // The library's own message can quote the text, and a refusal never does.
     return broken('the XML is not well-formed or is cut in the middle');
   }
 };
 
 // What moves no number, as `<parent>/<element>` or `<element>@<attribute>`, the root's children with no parent name:
 // PoB's stored results, the notes, the import state and the view state. `Buffs` is a stored result of PoB 2
-// (`P2:Modules/Build.lua:1255`) that no loader of it reads.
+// (`vendor/pob2/src/Modules/Build.lua:1255`) that no loader of it reads.
 const LEFT_OUT: readonly string[] = [
   'Build/PlayerStat',
   'Build/MinionStat',

@@ -1,4 +1,4 @@
-// @layer unit. S40 R11a: which items of its parent a changed build goes on naming as lost.
+// @layer unit. Which items of its parent a changed build goes on naming as lost.
 import { describe, expect, it } from 'vitest';
 import { buildOf, corpusState } from '../answers/answers.testkit.ts';
 import { itemWithLines } from '../engine/equipped-item.testkit.ts';

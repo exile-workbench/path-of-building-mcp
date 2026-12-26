@@ -1,4 +1,4 @@
-// The earlier state carried over into a second build beside the newer one (S43 R12 to R14, D-S43-2): nothing goes into the newer build itself, each row names the build it comes from, and what found no place is named.
+// The earlier state carried over into a second build beside the newer one: nothing goes into the newer build itself, each row names the build it comes from, and what found no place is named.
 import { ageText } from '../answers/age.ts';
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
@@ -108,7 +108,7 @@ const fitting = async (
     : rest;
 };
 
-/** A build that was removed is held again from the text its line kept, so its id works (R11). */
+/** A build that was removed is held again from the text its line kept, so its id works. */
 const heldAgain = async (
   { id, label, xml }: EarlierBuild,
   call: Call,
@@ -253,7 +253,7 @@ const toSet = ({ game }: Read['build']): string =>
   `Set with \`change\` what an import lacks: the main skill, the flasks${game === 'poe2' ? ' and charms, the weapon set of each skill' : ''}, the enemy and the conditions of the config${game === 'poe1' ? '. Bandit, major and minor pantheon are not known unless the JSON named them' : ''}`;
 
 /**
- * R14: what a load of a character says of the earlier state of its line. The newer build has joined the line already, and
+ * What a load of a character says of the earlier state of its line. The newer build has joined the line already, and
  * a refusal here takes nothing from it: the caller prints the sentence beside the bare import.
  */
 export const propose = async (

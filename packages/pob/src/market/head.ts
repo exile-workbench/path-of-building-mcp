@@ -1,4 +1,4 @@
-// The head of `upgrades` (S42 R25): what was searched, under which limits, what was found, what it cost, and what was left out.
+// The head of `upgrades`: what was searched, under which limits, what was found, what it cost, and what was left out.
 import { isOld } from '../answers/age.ts';
 import { numberText, plainText } from '../answers/value.ts';
 import { after, firstOf } from '../commands/words.ts';

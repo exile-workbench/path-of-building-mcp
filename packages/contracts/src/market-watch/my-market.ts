@@ -1,4 +1,4 @@
-// The My market answer (S12b R21): one row per listed own listing, its band in the listing's own currency, the
+// The My market answer: one row per listed own listing, its band in the listing's own currency, the
 // reprice verdict and the next cut. Verdict and NextCut are wire types with the members of pricing's market-watch types.
 import { z } from 'zod';
 import { LeagueIdSchema, ListingIdSchema, type LeagueId, type ListingId } from '../common/ids.ts';
@@ -34,7 +34,7 @@ export type MyMarketRow = {
   readonly nextCut: MyMarketNextCut | null;
   readonly deferredUntil: number | null;
   readonly priced: 'never' | 'cold-start' | 'replay';
-  /** S12c R17: the listing's sale by the one sold rule, null when unsold. */
+  /** The listing's sale by the one sold rule, null when unsold. */
   readonly sold: { readonly at: number; readonly amount: number; readonly currency: string } | null;
 };
 

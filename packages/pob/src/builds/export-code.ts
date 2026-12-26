@@ -1,4 +1,4 @@
-// An export code of Path of Building into its bytes: base64 over zlib, the inflate itself held to a limit (S40 R9, R9b).
+// An export code of Path of Building into its bytes: base64 over zlib, the inflate itself held to a limit.
 import { inflateSync } from 'node:zlib';
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';

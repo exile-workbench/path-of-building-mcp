@@ -1,4 +1,4 @@
-// What the defence report of a PoE1 build shows beside the parts both games have, and the shape of such a table (S43 R45, R46).
+// What the defence report of a PoE1 build shows beside the parts both games have, and the shape of such a table.
 import { poe1Headline } from '../answers/headline-poe1.ts';
 import { numberOf, numberText } from '../answers/value.ts';
 import type { HeadlineCell, HitKind } from '../answers/value.ts';
@@ -20,7 +20,7 @@ export type DefenceTable = {
   /** PoB's ailments of this game: the start of the output's name, and the word for a reader. */
   readonly ailments: readonly { readonly name: string; readonly word: string }[];
   readonly also: readonly LayerCell[];
-  /** R46: what no max hit counts. */
+  /** What no max hit counts. */
   readonly notInMaxHit: string;
 };
 

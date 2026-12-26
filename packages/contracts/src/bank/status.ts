@@ -1,4 +1,4 @@
-// BankStatus and BankIncidentV1 (S1 R20): the bank's strict part of GET /status, S2's names and content.
+// BankStatus and BankIncidentV1: the bank's strict part of GET /status, the names and content.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { FamilySchema, PrioritySchema, type Family, type Priority } from '../common/ids.ts';
@@ -37,11 +37,11 @@ export type BankIncidentV1 = {
   readonly traceId: string;
 };
 
-/** S2 R35, R36: what the bank's stop on invalid answers holds for one identity. */
+/** What the bank's stop on invalid answers holds for one identity. */
 type BankStops = {
-  /** R35: closed until the identity's session is saved again. */
+  /** Closed until the identity's session is saved again. */
   readonly refused: readonly { readonly family: Family; readonly origin: string }[];
-  /** R36: paused, `leftMs` until it sends again. */
+  /** paused, `leftMs` until it sends again. */
   readonly paused: readonly {
     readonly family: Family;
     readonly priority: Priority;
@@ -56,7 +56,7 @@ export type BankStatus = {
     readonly max: 8;
     readonly periodSec: 3600;
     readonly used: number;
-    /** R34: the slots kept for another origin (shop-watch); a search of any other origin is refused at used + reserved = max. */
+    /** The slots kept for another origin (shop-watch); a search of any other origin is refused at used + reserved = max. */
     readonly reserved: number;
     /** Until a search of an origin the reserve does not keep may run again, 0 while open. */
     readonly resetMs: number;
@@ -71,7 +71,7 @@ export type BankStatus = {
     readonly verdict: 'allow' | 'refuse' | 'unreadable' | 'not-running';
     readonly atMs: number | null;
   };
-  /** S2 R35, R36: absent from a bank that keeps no stops. */
+  /** Absent from a bank that keeps no stops. */
   readonly stops?: BankStops | undefined;
 };
 

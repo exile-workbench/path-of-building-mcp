@@ -1,4 +1,4 @@
-// The command `upgrades` (S42 R18 to R31, R41): the listings of the trade site that make a held build better, measured in Path of Building. The work is a held run: the bank and the engines take minutes.
+// The command `upgrades`: the listings of the trade site that make a held build better, measured in Path of Building. The work is a held run: the bank and the engines take minutes.
 import { DivineSchema, type Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
@@ -40,7 +40,7 @@ type Asked = {
   readonly place: { readonly slot: string; readonly type: string | null } | null;
 };
 
-/** The failure matrix of S42: a market that let no search through is a refusal, never an answer with no rows. */
+/** A market that let no search through is a refusal, never an answer with no rows. */
 const refusedWhole = ({ slots }: Upgrades): MarketRefusal | null => {
   const looks = lookedSlots(slots).map((slot) => slot.looks);
   const [refusal] = looks

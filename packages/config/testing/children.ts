@@ -1,4 +1,4 @@
-// Child processes in tests (S7 R22): spawnTracked starts every child windowless and records it, and the vitest setup hook ends any child a test left running and fails that test naming the pid. A child with the life of its file is ended after the file's last test, one its driver stops fails the file when it is still there.
+// Child processes in tests: spawnTracked starts every child windowless and records it, and the vitest setup hook ends any child a test left running and fails that test naming the pid. A child with the life of its file is ended after the file's last test, one its driver stops fails the file when it is still there.
 import { execFile, spawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
 import { afterAll, afterEach } from 'vitest';
 import { loadScaledMs } from './calibration.ts';

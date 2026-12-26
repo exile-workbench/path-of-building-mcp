@@ -1,4 +1,4 @@
-// The words of a job that is off (S15b R18, S31 R8, S20 R31; moved from the Hub's job-words.ts and WatchOff.vue 23.12.2026): one home for the Hub's screens and the overlay's My Market widget. Pure.
+// The words of a job that is off: one home for the Hub's screens and the overlay's My Market widget. Pure.
 import { wordOf } from '../common/number-text.ts';
 
 // The Configure page calls the same things by the same words (the Hub's launcher/labels.ts).

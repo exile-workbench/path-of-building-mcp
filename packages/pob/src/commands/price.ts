@@ -1,4 +1,4 @@
-// The command `price` (S42 R32 to R41): what an item is asked for, alone or every item and gem of a build, each price with its source, its time and what it does not count.
+// The command `price`: what an item is asked for, alone or every item and gem of a build, each price with its source, its time and what it does not count.
 import { GameSchema, type Game, type Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

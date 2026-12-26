@@ -1,4 +1,4 @@
-// Why the asked number stands still between two ends (S44 R20): the first reason that fits, with its numbers.
+// Why the asked number stands still between two ends: the first reason that fits, with its numbers.
 import type { Game } from '@exile-workbench/contracts';
 import { otherMoved } from '../commands/moved.ts';
 import { after as behind, firstOf } from '../commands/words.ts';
@@ -202,7 +202,7 @@ const notInFormula: Reason = ({ before, after, moved }) => {
   return `No line of the change carries a modifier of ${list}. ${did}`;
 };
 
-// R20's order. A formula that is not proven at both ends can say nothing of how the number is made.
+// The order. A formula that is not proven at both ends can say nothing of how the number is made.
 const OF_FORMULA: readonly (readonly [Still['code'], Reason])[] = [
   ['fixed', fixed],
   ['at-cap', atCap],
@@ -302,7 +302,7 @@ const notesBetween = (
 export type Made = Pick<Tried, 'notes' | 'changes'>;
 
 /**
- * Null when the number moved, or when the two ends are two figures that do not compare. S41's reasons come first when
+ * Null when the number moved, or when the two ends are two figures that do not compare. The reasons of a row (compare/why-zero.ts) come first when
  * no output moved at all; where they find none, the formula is asked too.
  */
 export const stillOf = (

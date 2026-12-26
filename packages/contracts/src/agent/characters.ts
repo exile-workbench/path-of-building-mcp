@@ -1,4 +1,4 @@
-// GET /v1/agent/characters and GET /v1/agent/character (S35 R1, R6): the strict queries and the PoE1 and PoE2 answers.
+// GET /v1/agent/characters and GET /v1/agent/character: the strict queries and the PoE1 and PoE2 answers.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, LeagueIdSchema, type Game, type LeagueId } from '../common/ids.ts';
@@ -36,8 +36,8 @@ export type AgentCharacterQuery = {
 
 const agentCharacterQueryRaw = z.strictObject({
   ...characterQueryShape,
-  // S35 AC1: an absent or empty name reads `name is required`. A name of dots only would be a path segment (`.`,
-  // `..`) under /character/poe2, never a character: refused before any grant (review C1).
+  // An absent or empty name reads `name is required`. A name of dots only would be a path segment (`.`,
+  // `..`) under /character/poe2, never a character: refused before any grant.
   name: agentLabel(LABEL, 'name is required').refine(
     (s) => !/^\.+$/u.test(s),
     'name is not a character name',

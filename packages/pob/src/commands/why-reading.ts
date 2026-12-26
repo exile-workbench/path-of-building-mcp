@@ -1,4 +1,4 @@
-// One state of a build read for one number (S44 R19, R24), and what every answer of `why` about it carries.
+// One state of a build read for one number, and what every answer of `why` about it carries.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { basisOf } from '../answers/basis.ts';

@@ -1,4 +1,4 @@
-// What of a character did not come into the build, each with its reason (S43 R7), and the text of an import before its first number (R8, R9). PoB leaves things out with no message (E13), so the JSON is compared with the build read back.
+// What of a character did not come into the build, each with its reason, and the text of an import before its first number. PoB leaves things out with no message, so the JSON is compared with the build read back.
 import type { Game } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import { HIS_SLOTS } from '../answers/squire.ts';
@@ -120,7 +120,7 @@ const itemGaps = (compared: Compared): readonly Gap[] => {
   });
 };
 
-/** AC6 of the Squire: a build that has him and a JSON without his gear. His numbers would be 0 or the player's. */
+/** A build that has him and a JSON without his gear. His numbers would be 0 or the player's. */
 const squireGaps = ({ prepared, came }: Compared): readonly Gap[] => {
   if (prepared.game === 'poe1') {
     return [];
@@ -382,7 +382,7 @@ const passiveGaps = ({ prepared, came }: Compared): readonly Gap[] => {
   ];
 };
 
-/** R7, the things first and the lines last. */
+/** The things first and the lines last. */
 export const gapsOf = (prepared: Prepared, came: Came): readonly Gap[] => {
   const compared = { prepared, came };
   return [
@@ -400,7 +400,7 @@ export const gapsOf = (prepared: Prepared, came: Came): readonly Gap[] => {
   ];
 };
 
-/** R9: what stands before every number of a bare import. */
+/** What stands before every number of a bare import. */
 const GUESSED =
   "The main skill was guessed and the config is Path of Building's default: every number below stands on that, not on how he plays";
 

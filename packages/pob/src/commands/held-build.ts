@@ -1,4 +1,4 @@
-// What every command about a held build starts with: the build by its id, its numbers, and whether its file is still the one that was read (S40 R10, R12, R13, R22).
+// What every command about a held build starts with: the build by its id, its numbers, and whether its file is still the one that was read.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { basisOf } from '../answers/basis.ts';
@@ -77,7 +77,7 @@ type NewBuild = Parameters<BuildStore['put']>[0];
 
 /**
  * Holds a build and writes the numbers it was measured with into its record. A record of the same checkout stands: it
- * is the first measurement, and a later base is held against it (S41 R3).
+ * is the first measurement, and a later base is held against it.
  */
 export const heldWith = async (
   input: NewBuild,
@@ -99,7 +99,7 @@ const NAMES_SHOWN = 10;
 
 /**
  * The same for a text PoB saved after a change: it is loaded again first, as PoB can give a roll to another line on its
- * own save, and no build is held whose numbers are not the measured ones (S41 R35).
+ * own save, and no build is held whose numbers are not the measured ones.
  */
 export const heldSaved = async (
   input: NewBuild,
@@ -177,7 +177,7 @@ const sourceFileState = async (
   const path = source.kind === 'file' ? source.path : '';
   switch (now.kind) {
     case 'changed':
-      // What the module wrote there itself is no change somebody else made (S43 R31).
+      // What the module wrote there itself is no change somebody else made.
       return (await saves.isOwnWrite(path)) ? { state: 'same' } : { state: 'changed', path };
     case 'unreadable':
       return { state: 'unreadable', path, reason: now.reason };

@@ -1,4 +1,4 @@
-// @layer unit. S41 R38, AC59: copied lines of a waystone, each read against the table and none dropped.
+// @layer unit. Copied lines of a waystone, each read against the table and none dropped.
 import { describe, expect, it } from 'vitest';
 import { readModifiers } from './lines.ts';
 

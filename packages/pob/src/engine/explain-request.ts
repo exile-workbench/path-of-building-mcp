@@ -1,4 +1,4 @@
-// What the engine request `explain` takes and what it reads off PoB's main pass (S44 R1 to R3): groups of modifiers with their sources, single values, breakdowns.
+// What the engine request `explain` takes and what it reads off PoB's main pass: groups of modifiers with their sources, single values, breakdowns.
 import type { ChangeRefusal, TouchedLine, TryNotes } from './try-notes.ts';
 
 /** PoB's types of a modifier that hold a number, and 'FLAG', a rule that is on or off. */

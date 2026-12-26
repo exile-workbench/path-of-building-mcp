@@ -1,4 +1,4 @@
-// The partial view of an agent schema (S1 R28): every member optional, as a pricer contract case pins only the members it lists.
+// The partial view of an agent schema: every member optional, as a pricer contract case pins only the members it lists.
 
 /** A schema's `.partial()` output: each member may be absent, its type unchanged when present. */
 export type PartialView<T> = { readonly [K in keyof T]?: T[K] | undefined };

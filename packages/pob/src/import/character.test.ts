@@ -1,5 +1,5 @@
 // @layer unit
-// A character by its name and the list of his characters (S43 R1 to R3, AC9) over the recorded answers of the daemon's doors.
+// A character by its name and the list of his characters over the recorded answers of the daemon's doors.
 import {
   AgentCharacterAnswerSchema,
   AgentCharactersAnswerSchema,

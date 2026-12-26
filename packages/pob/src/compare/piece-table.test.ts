@@ -1,4 +1,4 @@
-// @layer unit. S43 AC43, R37, R37a: what each piece is worth, in the fewest words: what can be got first, then what their config assumes. The numbers are a pair of the corpus.
+// @layer unit. What each piece is worth, in the fewest words: what can be got first, then what their config assumes. The numbers are a pair of the corpus.
 import { describe, expect, it } from 'vitest';
 import type { Column, MeasuredRow } from '../measure/row.ts';
 import { triedCase } from './compare.testkit.ts';

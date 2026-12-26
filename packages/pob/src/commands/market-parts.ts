@@ -1,4 +1,4 @@
-// What the commands of the market ask Path of Building for one build (S42 R6, R17, R23, R39): the parts of a run of `upgrades`, and the recipe of an anoint.
+// What the commands of the market ask Path of Building for one build: the parts of a run of `upgrades`, and the recipe of an anoint.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
@@ -30,7 +30,7 @@ export const anointsOf = async (
       };
 };
 
-/** The lines of a slot by the pages of the engine (R6). */
+/** The lines of a slot by the pages of the engine. */
 export const weighPage =
   (engines: Call['engines']): WeightsDeps['ask'] =>
   async (build, page, options) => {

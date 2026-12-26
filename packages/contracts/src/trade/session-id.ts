@@ -1,4 +1,4 @@
-// The POESESSID's form (S16 R44, review W2): 32 hexadecimal characters, as the site sets it. The one definition the
+// The POESESSID's form: 32 hexadecimal characters, as the site sets it. The one definition the
 // Configure field and the daemon's session route both check; a pasted `POESESSID=` prefix is taken off first.
 
 const PREFIX = /^POESESSID=/iu;

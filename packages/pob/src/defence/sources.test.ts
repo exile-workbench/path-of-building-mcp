@@ -1,5 +1,5 @@
 // @layer unit
-// What a defence is looked at without: the temporary sources, what is on with no proven source, the guard skills of both games (S43 R47, T6.1).
+// What a defence is looked at without: the temporary sources, what is on with no proven source, the guard skills of both games.
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, mainSkill } from '../answers/answers.testkit.ts';

@@ -1,8 +1,8 @@
-// How many engines may run at once (S41 R29): the smallest of the limits, read off the machine anew at each call. Every number of the pool's size stands here.
+// How many engines may run at once: the smallest of the limits, read off the machine anew at each call. Every number of the pool's size stands here.
 
 const GB = 1024 ** 3;
 
-/** None of them is benched: they come from single observations (S41 "constraints"). */
+/** None of them is benched: they come from single observations. */
 export const POOL_LIMITS: {
   readonly engineBytes: number;
   readonly reserveBytes: Readonly<Record<'closed' | 'running', number>>;
@@ -11,16 +11,16 @@ export const POOL_LIMITS: {
   readonly requestsPerTurn: number;
   readonly extraIdleMs: number;
 } = {
-  /** An engine above it is ended after its request, and each one gets this much of the free memory (R4, R29). */
+  /** An engine above it is ended after its request, and each one gets this much of the free memory. */
   engineBytes: 1.5 * GB,
   reserveBytes: { closed: 4 * GB, running: 8 * GB },
-  /** Of the logical processors (D-S41-7). */
+  /** Of the logical processors. */
   share: { closed: 3 / 8, running: 1 / 8 },
-  /** Another engine starts only when more requests than this wait per engine of the game (R31). */
+  /** Another engine starts only when more requests than this wait per engine of the game. */
   waitingPerEngine: 10,
-  /** A game whose runs have more waiting gives its seat to the other one only after so many, as a start costs some ten rows (R32). */
+  /** A game whose runs have more waiting gives its seat to the other one only after so many, as a start costs some ten rows. */
   requestsPerTurn: 10,
-  /** The idle end of an engine that is not the last one of its game (R31). */
+  /** The idle end of an engine that is not the last one of its game. */
   extraIdleMs: 60_000,
 } as const;
 
@@ -28,7 +28,7 @@ export const POOL_LIMITS: {
 export type Machine = {
   readonly logicalProcessors: number;
   readonly freeBytes: () => number;
-  /** Null = not known, which counts as running (D12). */
+  /** Null = not known, which counts as running. */
   readonly gameRunning: () => boolean | null;
   /** Answers how to stop listening. */
   readonly onGameChange: (fn: () => void) => () => void;
@@ -38,7 +38,7 @@ export type Machine = {
 
 export type PoolCap = {
   readonly engines: number;
-  /** The limit that gave the smallest number (R34). */
+  /** The limit that gave the smallest number. */
   readonly setBy: 'processors' | 'memory' | 'game' | 'setting';
 };
 
@@ -58,7 +58,7 @@ export const capOf = (machine: Machine, living: readonly (number | null)[]): Poo
   const byProcessors = (part: number): number => Math.floor(machine.logicalProcessors * part);
   const max = machine.maxEngines();
   const setting: Limit = { setBy: 'setting', engines: max === 'auto' ? Infinity : max };
-  // In the order of a tie (R34). The smaller share and the bigger reserve of a running game are one limit.
+  // In the order of a tie. The smaller share and the bigger reserve of a running game are one limit.
   const limits: readonly Limit[] =
     machine.gameRunning() === false
       ? [

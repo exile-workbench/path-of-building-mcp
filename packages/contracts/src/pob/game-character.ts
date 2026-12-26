@@ -1,4 +1,4 @@
-// The characters of a game (S48 R35, R36, D-S48-19): what a `load` of one of the user's hands on, and the list made of those and of the names the game's client log shows.
+// The characters of a game: what a `load` of one of the user's hands on, and the list made of those and of the names the game's client log shows.
 import type { LoadedBuild } from './loaded-build.ts';
 
 /** One of the user's own characters, as its last `load` held it. */

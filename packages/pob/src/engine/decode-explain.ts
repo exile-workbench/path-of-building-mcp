@@ -1,10 +1,10 @@
-// The shape of what `explain.lua` read off PoB (S44 R1 to R3), checked on its way out of the engine.
+// The shape of what `explain.lua` read off PoB, checked on its way out of the engine.
 import { z } from 'zod';
 import type { OffLine, ReadLine, ReadSource, ReadValues } from './explain-request.ts';
 
 const DIGITS = /^-?\d+(?:\.\d+)?$/u;
 
-// z.number() refuses the infinite PoB answers (T11.1). PoB holds a few numbers as a text of digits and counts with them.
+// z.number() refuses the infinite PoB answers. PoB holds a few numbers as a text of digits and counts with them.
 const NumberSchema = z
   .custom<number | string>(
     (value) => typeof value === 'number' || (typeof value === 'string' && DIGITS.test(value)),

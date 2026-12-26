@@ -1,4 +1,4 @@
-// A character made into a held build by PoB's own import (S43 R1, R6 to R9, R14): the bare import first, then the proposal with the earlier state of its line. The numbers are those of the text that is held.
+// A character made into a held build by PoB's own import: the bare import first, then the proposal with the earlier state of its line. The numbers are those of the text that is held.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { headlineRows } from '../answers/headline.ts';
@@ -171,7 +171,7 @@ const proposalFor = async (now: Read, form: ImportForm, call: Call): Promise<Pro
     : joined;
 };
 
-// S48 R29: only one of his own characters is told of, with the main skill of the proposal once that is held.
+// Only one of his own characters is told of, with the main skill of the proposal once that is held.
 const tellLoaded = (form: ImportForm, prepared: Prepared, call: Call): ((read: Read) => void) => {
   if (form.kind !== 'character') {
     return () => undefined;

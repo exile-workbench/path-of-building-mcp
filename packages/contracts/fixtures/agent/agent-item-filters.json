@@ -1,5 +1,5 @@
 {
-  "comment": "Re-recorded 09.12.2026 (M3d Task 10, D47): every `cases` response, `emptyStats` and every `errors` entry with a request is the answer of Exile Workbench's own door (`apps/daemon/src/modules/agent/item-filters`) over the recorded game data (PoE2: EE2 core, PoE1: APT core), i.e. the filters our price pipeline searches with, and (10.12.2026) each preset row with a trade id that the search leaves out (a unique's constant roll, an anointment, a granted skill, a fractured or desecrated twin, a timeless seed, a cluster jewel's sockets) as a stat marked `hidden` (EE2's or APT's hide reason, or `unsearched`), which no price check sends; where the comments below describe the old C# derivation, the answers are ours. The pricer's contract for POST /v1/agent/item/filters (the old PoB client FR-9, issue #365). ONE owner: this file. The old PoB client copies it verbatim to tests/fixtures/apt-agent-item-filters.json (scripts/check-agent-fixture.mjs diffs both copies). AgentItemRoutesTests drives every `request` through the real route and compares the answer with its `response`. The answers themselves are contract-fixtures/item-line-filters.json's, generated from the renderer's own machinery — the door adds only the envelope. 0 GGG requests, 0 poe.ninja requests, no budget. A filter's `value.option` is written by the projection and never occurs for these kinds today: the tables carry an option inside the id (enchant.stat_3948993189|12), and the `trade.option` flag lives only on pseudo stats, which are not an FR-9 kind.",
+  "comment": "POST /v1/agent/item/filters, PoE1. Every response was recorded from the door over the recorded game data: the filters a price search sends, and beside them each line the search leaves out, marked `hidden` with its reason. No `value.option` occurs: the tables carry an option inside the id (enchant.stat_3948993189|12).",
   "cases": {
     "variantUnique": {
       "comment": "A unique's lines: on a Unique the caller's lines carry no (min-max), so every explicit/implicit filter answers an EMPTY value and `hidden: filters.hide_const_roll` — the roll lives in `roll` alone and the caller sets its own bound.",
@@ -129,7 +129,7 @@
       }
     },
     "advancedOnlyLine": {
-      "comment": "FR-9's headline case. The tables index this matcher by its ADVANCED wording alone, so the plain line a GGG item carries reaches no stat by the ordinary lookup; the door's own string->advanced map answers it, and the id is the Random-Skill-Gem stat's.",
+      "comment": "The headline case. The tables index this matcher by its ADVANCED wording alone, so the plain line a GGG item carries reaches no stat by the ordinary lookup; the door's own string->advanced map answers it, and the id is the Random-Skill-Gem stat's.",
       "request": {
         "rarity": "unique",
         "category": "Amulet",
@@ -509,7 +509,7 @@
       }
     },
     "badCategory": {
-      "comment": "Re-recorded 09.12.2026: the door takes the category from the base record (our pipeline, D47), so a category name it does not know is not refused.",
+      "comment": "Re-recorded 09.12.2026: the door takes the category from the base record (our pipeline), so a category name it does not know is not refused.",
       "request": {
         "rarity": "rare",
         "category": "Trousers",

@@ -1,4 +1,4 @@
-// Reads the copied lines of a waystone against the table (S41 R38): each modifier with what it sets in PoB, or why nothing is set.
+// Reads the copied lines of a waystone against the table: each modifier with what it sets in PoB, or why nothing is set.
 import { treatmentOf, type OpenEffect } from './table.ts';
 
 /** What a modifier sets, its rolls filled in. */

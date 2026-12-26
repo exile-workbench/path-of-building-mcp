@@ -1,4 +1,4 @@
-// TradeErrorBody (S1 R5): a trade2 `{"error":{...}}` answer read into code and message, and the TradeError S3 builds from it (X2).
+// TradeErrorBody: a trade2 `{"error":{...}}` answer read into code and message, and the TradeError built from it.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { parseWith } from '../common/parse.ts';
@@ -23,7 +23,7 @@ export const TradeErrorBodySchema: z.ZodType<TradeErrorBody> = tradeErrorBodyRaw
   typeof tradeErrorBodyRaw
 >;
 
-/** X2: S3 adds the HTTP status and its class to a TradeErrorBody. */
+/** A TradeErrorBody with the HTTP status and its class. */
 export type TradeError = {
   readonly kind: 'trade-error';
   readonly status: number;

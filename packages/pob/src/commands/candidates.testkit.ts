@@ -100,7 +100,7 @@ const itemOf = (slot: string, text: string): EquippedItem => {
   });
 };
 
-/** The facts after a change of a kind S40 had not. */
+/** The facts after a change of the kinds that carry a state over. */
 export const applyNew = (
   facts: BuildFacts,
   change: Extract<

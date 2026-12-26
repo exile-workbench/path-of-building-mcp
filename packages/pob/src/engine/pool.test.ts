@@ -1,4 +1,4 @@
-// @layer unit. S41 R3, R28 to R32, AC28, AC34 to AC37, AC55: the pool on a fake clock, fake processes and a fake machine.
+// @layer unit. The pool on a fake clock, fake processes and a fake machine.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import {
@@ -264,7 +264,7 @@ describe('grow and shrink', () => {
     await t.advance(1);
     expect(t.nth(1).kills() + t.nth(2).kills()).toBe(1);
     const last = t.nth(1).kills() === 0 ? t.nth(1) : t.nth(2);
-    // The last one of its game keeps S40's 600 s, from its own last row.
+    // The last one of its game keeps its 600 s, from its own last row.
     await t.advance(IDLE_MS - EXTRA_IDLE_MS - 1);
     expect(last.kills()).toBe(0);
     await t.advance(1);

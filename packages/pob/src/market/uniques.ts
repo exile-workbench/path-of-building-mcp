@@ -1,4 +1,4 @@
-// PoB's own uniques of a slot (S42 R17): priced by name, measured under the cap, and the two best that beat the worn item, which alone are looked up on the market.
+// PoB's own uniques of a slot: priced by name, measured under the cap, and the two best that beat the worn item, which alone are looked up on the market.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { EquippedItem, ListRow } from '../engine/protocol.ts';
@@ -13,7 +13,7 @@ import { namesRead } from './price/names.ts';
 import type { ItemPrice, KnownPrice, LookId, SlotPlan } from './types.ts';
 import type { LookAsk } from './waits.ts';
 
-/** S41's `measure` with the build, the score and the run filled in: one control row and one row for each candidate. */
+/** `measure` with the build, the score and the run filled in: one control row and one row for each candidate. */
 export type MeasureRows = (
   candidates: readonly Candidate[],
   signal: AbortSignal,
@@ -27,7 +27,7 @@ type PricedUnique = {
   readonly name: string;
   readonly base: string;
   readonly price: ItemPrice;
-  /** Its lines differ from copy to copy, and its price by name is that of any copy (R33). */
+  /** Its lines differ from copy to copy, and its price by name is that of any copy. */
   readonly linesVary: boolean;
 };
 
@@ -46,7 +46,7 @@ type MeasuredUnique = Pick<PricedUnique, 'name' | 'base'> & {
 export type BestUniques = {
   /** At most two, the best first: what is looked up. None with a must line: they need not have it. */
   readonly best: readonly MeasuredUnique[];
-  /** Every measured one in the order of S41 R21. */
+  /** Every measured one in their order. */
   readonly measured: readonly MeasuredUnique[];
   /** `offered` is PoB's whole list. The next three are the parts of it that were not measured. */
   readonly counts: Readonly<

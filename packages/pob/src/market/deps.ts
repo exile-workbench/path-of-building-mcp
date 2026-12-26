@@ -1,4 +1,4 @@
-// What the commands of the market stand on (S42 R1, R27): the port to the daemon's doors, the folder of found listings, the trade site's own list of lines, and the wall clock.
+// What the commands of the market stand on: the port to the daemon's doors, the folder of found listings, the trade site's own list of lines, and the wall clock.
 import type { Game } from '@exile-workbench/contracts';
 import type { ListingStore } from './listings/store.ts';
 import type { SiteStats } from './plan/query.ts';

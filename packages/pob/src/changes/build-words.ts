@@ -1,4 +1,4 @@
-// The caller's words for the kinds that carry the state of one build over to another (S43, "What S43 adds to S41's lists").
+// The caller's words for the kinds that carry the state of one build over to another.
 import { z } from 'zod';
 import type { SkillWeaponSets } from '../engine/build-kinds.ts';
 import { gemState, given, MAX_CONFIG_TEXT, skill, word } from './words.ts';

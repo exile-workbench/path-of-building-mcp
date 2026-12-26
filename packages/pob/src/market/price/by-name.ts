@@ -1,4 +1,4 @@
-// Prices by name at no search (S42 R32, R33, R40): uniques, gems and the goods of the currency exchange through the daemon's poe.ninja table.
+// Prices by name at no search: uniques, gems and the goods of the currency exchange through the daemon's poe.ninja table.
 import { MAX_AGENT_NINJA_ITEMS, type AgentNinjaItem, type Game } from '@exile-workbench/contracts';
 import type { EquippedItem } from '../../engine/protocol.ts';
 import { positiveDivine } from '../cap.ts';
@@ -177,7 +177,7 @@ const priceOf = ({ ask, price, called, notSearched }: Found, answer: NinjaAnswer
     source: {
       kind: 'poe.ninja',
       listings: price.listingCount,
-      // In PoE2 the door finds a name of any kind but a unique in the exchange's own table (R40).
+      // In PoE2 the door finds a name of any kind but a unique in the exchange's own table.
       soldOn: game === 'poe2' && ask.kind !== 'unique' ? 'currency-exchange' : 'trade-site',
     },
     certainty: certaintyOf(price, called, game),
@@ -188,7 +188,7 @@ const priceOf = ({ ask, price, called, notSearched }: Found, answer: NinjaAnswer
   };
 };
 
-/** A unique is priced whatever lines it has, and a line nobody maps is named (SC7.3). Null when the door did not read them. */
+/** A unique is priced whatever lines it has, and a line nobody maps is named. Null when the door did not read them. */
 const linesNobodyMaps = async (
   ask: NamedAsk,
   called: CalledBy,

@@ -219,7 +219,7 @@ changes.kinds["quest-rewards"] = {
 	end,
 }
 
--- The names PoB gave its options until a88756563 ("quest", then the act, the place and the giver of P2:Data/QuestRewards.lua
+-- The names PoB gave its options until a88756563 ("quest", then the act, the place and the giver of vendor/pob2/src/Data/QuestRewards.lua
 -- at 01b8050f8), each with the passive the tree has for it now. One without a choice was on by default, whatever the level.
 local OPTIONS = {
 	{ act = "Act 1", area = "Clearfell", giver = "Beira", id = 34570 },

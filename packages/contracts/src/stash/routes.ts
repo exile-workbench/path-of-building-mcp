@@ -1,4 +1,4 @@
-// The /stash routes' contracts (S29 R11, R15): the four answers, the PUT body and the stash.snapshot event.
+// The /stash routes' contracts: the four answers, the PUT body and the stash.snapshot event.
 import { z } from 'zod';
 import { LeagueIdSchema, type LeagueId } from '../common/ids.ts';
 import type { SameType } from '../common/type-equal.ts';
@@ -68,7 +68,7 @@ export type StashSnapshotItemsAnswer = {
   }[];
   /** The `after` of the next page (`<tabId>/<itemId>`), null on the last page. */
   readonly next: string | null;
-  /** The snapshot's items are no longer kept (S29 R16): `items` is empty. Absent while they are. */
+  /** The snapshot's items are no longer kept: `items` is empty. Absent while they are. */
   readonly itemsPruned?: true;
 };
 

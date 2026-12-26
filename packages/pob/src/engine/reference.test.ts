@@ -1,4 +1,4 @@
-// @layer unit. C4 of the corpus spec and S41 R3: equal outputs, and the files of the reference builds as they are read.
+// @layer unit. Equal outputs, and the files of the reference builds as they are read.
 import { describe, expect, it } from 'vitest';
 import type { PobValue } from './protocol.ts';
 import { differingOutputs, readReferences, sameOutputs } from './reference.ts';

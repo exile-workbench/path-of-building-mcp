@@ -1,4 +1,4 @@
-// The save records of the module (Repository, S43 R30): one JSON file per saved path, with the bytes the module wrote last and the replace that has not ended. Also the disk calls of a save and the two ways every write of one is made: whole, and patient.
+// The save records of the module (Repository): one JSON file per saved path, with the bytes the module wrote last and the replace that has not ended. Also the disk calls of a save and the two ways every write of one is made: whole, and patient.
 import { createHash } from 'node:crypto';
 import { win32 } from 'node:path';
 import { z } from 'zod';
@@ -7,10 +7,10 @@ import type { BuildFiles } from '../builds/build-store.ts';
 import type { BuildFileReader } from '../builds/read-build.ts';
 import { codeOf, readJsonFile, reasonOf, type JsonFile } from '../files/json-file.ts';
 
-/** The disk calls of a save: the daemon's fs adapter's, with `replaceFile` of S40 and `writeFlushed`, which is new to it. */
+/** The disk calls of a save: the daemon's fs adapter's, with `replaceFile` and `writeFlushed`, which is new to it. */
 export type SaveFiles = Omit<BuildFiles, 'writeBytes'> &
   Pick<BuildFileReader, 'kind' | 'fileStamp'> & {
-    /** Writes the whole file and has the disk hold it before it answers (R29a). */
+    /** Writes the whole file and has the disk hold it before it answers. */
     readonly writeFlushed: (path: string, bytes: Uint8Array) => Promise<void>;
     /** Gives `to` the file of `from`, and fails with EEXIST when `to` exists. */
     readonly linkNoReplace: (from: string, to: string) => Promise<void>;
@@ -21,10 +21,10 @@ export type SaveFiles = Omit<BuildFiles, 'writeBytes'> &
 /** For whom a file is written: the build, and the user's own words that let their file be replaced. */
 export type WrittenFor = { readonly buildId: string; readonly ownerWords: string | null };
 
-/** The bytes the module wrote last: the file is its own only while it holds them (D-S43-4). */
+/** The bytes the module wrote last: the file is its own only while it holds them. */
 export type SavedFile = WrittenFor & FileStamp & { readonly sha256: string };
 
-/** A replace that began and has not ended (R29). */
+/** A replace that began and has not ended. */
 export type PendingReplace = {
   /** Where the old file stands from the capture on. */
   readonly capturedAs: string;
@@ -63,7 +63,7 @@ const HELD: readonly (string | null)[] = ['EBUSY', 'EPERM', 'EACCES'] as const;
 
 export type Wait = (ms: number) => Promise<void>;
 
-/** Does a disk call again while another program holds the file (R29b): 3 times more, 50 ms apart. */
+/** Does a disk call again while another program holds the file: 3 times more, 50 ms apart. */
 export const patiently = async <T>(wait: Wait, call: () => Promise<T>): Promise<T> => {
   for (let retry = 0; ; retry += 1) {
     try {
@@ -77,7 +77,7 @@ export const patiently = async <T>(wait: Wait, call: () => Promise<T>): Promise<
   }
 };
 
-/** Writes a new file and proves that the disk gives the same bytes back (R27). */
+/** Writes a new file and proves that the disk gives the same bytes back. */
 export const writeWhole = async (
   files: SaveFiles,
   path: string,

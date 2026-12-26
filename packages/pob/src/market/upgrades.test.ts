@@ -1,4 +1,4 @@
-// @layer unit. S42 R6 to R12, R21: `upgrades` for one slot over the fake market: what its plan is made of, and what stops it before any search.
+// @layer unit. `upgrades` for one slot over the fake market: what its plan is made of, and what stops it before any search.
 import { DivineSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { RunEnd } from '../runs/runs.ts';

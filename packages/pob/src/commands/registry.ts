@@ -1,4 +1,4 @@
-// The one command list (S40 D-S40-1, R23): the command line and the MCP tools are both made of it; S48 R24 adds the commands plugins register at start.
+// The one command list: the command line and the MCP tools are both made of it; plugins add theirs at start.
 import type { PobCommand } from '@exile-workbench/contracts/pob';
 import type { CommandAnswer } from '../answers/answer.ts';
 import { buildsCommand } from './builds.ts';
@@ -73,13 +73,13 @@ export const POB_COMMANDS: readonly PobCommand[] = [
   exportCommand.listed,
 ] as const;
 
-/** S48 R24: a command added at start, a plugin's `<plugin>.<name>`: its listing and its run. */
+/** A command added at start, a plugin's `<plugin>.<name>`: its listing and its run. */
 export type AddedCommand = {
   readonly listed: PobCommand;
   readonly run: (args: unknown, signal: AbortSignal) => Promise<CommandAnswer>;
 };
 
-/** S48 R24: the built-in commands, then the ones added at start; both faces list it. */
+/** The built-in commands, then the ones added at start; both faces list it. */
 export type CommandRegistry = {
   readonly listed: () => readonly PobCommand[];
   readonly added: (name: string) => AddedCommand | undefined;

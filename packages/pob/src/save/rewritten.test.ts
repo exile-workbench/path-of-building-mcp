@@ -1,4 +1,4 @@
-// @layer unit. S43 R26, E12: the lines PoB rewrote in the items no change touched, and nothing about the items that were changed.
+// @layer unit. The lines PoB rewrote in the items no change touched, and nothing about the items that were changed.
 import { describe, expect, it } from 'vitest';
 import { rewrittenLines } from './rewritten.ts';
 

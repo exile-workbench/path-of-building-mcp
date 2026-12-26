@@ -1,4 +1,4 @@
-// The critical hits and the uses per second of PoE1 (S44 "The formulas"), read in `calcs.offence` of `P1:Modules/CalcOffence.lua` at the pin.
+// The critical hits and the uses per second of PoE1, read in `calcs.offence` of `vendor/pob1/src/Modules/CalcOffence.lua` at the pin.
 import type { FormulaTable } from '../table.ts';
 import {
   idOf,

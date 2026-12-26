@@ -1,4 +1,4 @@
-// @layer unit. S40 R18: the names a refusal offers for a misspelt one.
+// @layer unit. The names a refusal offers for a misspelt one.
 import { describe, expect, it } from 'vitest';
 import { closest } from './closest.ts';
 

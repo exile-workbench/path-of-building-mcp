@@ -1,4 +1,4 @@
-// The pool behind a memory of its answers (Decorator, S41 R4a): a request asked again, by any command, costs no engine. An answer hangs on
+// The pool behind a memory of its answers (Decorator): a request asked again, by any command, costs no engine. An answer hangs on
 // the game and the request alone, which holds the whole build and every change. PoB's files, our Lua and the pin stand for the life of
 // the process: a checkout that moved is refused by the guard before this one is asked (guarded-pool.ts).
 import { createHash } from 'node:crypto';
@@ -106,7 +106,7 @@ class Memory {
   }
 }
 
-/** An answer no caller looked at is never given to one who does: the record of a build is held against what it accepts (R3). */
+/** An answer no caller looked at is never given to one who does: the record of a build is held against what it accepts. */
 const keyOf = (game: Game, request: EngineRequest, { accept }: Submitted): string =>
   createHash('sha256')
     .update(serialize([game, request, accept !== undefined]))

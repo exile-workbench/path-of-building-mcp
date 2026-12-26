@@ -1,4 +1,4 @@
-// One slot over the fake market for the tests of the uniques and the looks (S42 R14 to R18): its plan, the asker, and the real `measure` over an engine that knows what each item is worth. Test code only.
+// One slot over the fake market for the tests of the uniques and the looks: its plan, the asker, and the real `measure` over an engine that knows what each item is worth. Test code only.
 import { fakeClock, type FakeClock } from '@exile-workbench/config/testing';
 import {
   DivineSchema,
@@ -184,7 +184,7 @@ type PageParts = {
   readonly ids?: readonly string[];
   /** What the site writes on the first listing. */
   readonly sum?: number;
-  /** PoE2 writes a mod line as an object with its `description` (`P2:Classes/TradeQueryRequests.lua:449-450`). */
+  /** PoE2 writes a mod line as an object with its `description` (`vendor/pob2/src/Classes/TradeQueryRequests.lua:449-450`). */
   readonly sumAs?: 'text' | 'line';
 };
 
@@ -251,7 +251,7 @@ export const partsOf = (
   ...more,
 });
 
-/** One slot whole, in the order of its spend (R18). It answers what was ready when the run ends, and throws only on a bug. */
+/** One slot whole, in the order of its spend. It answers what was ready when the run ends, and throws only on a bug. */
 export const lookAtSlot = async (
   parts: SlotSearchParts,
 ): Promise<Result<SlotLooks, PlanRefusal>> => {

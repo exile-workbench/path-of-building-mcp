@@ -1,4 +1,4 @@
-// The pob module behind its two faces (Facade, S40 R22, R23): runs a command by its name over the engines and the held builds, and says what it holds from memory.
+// The pob module behind its two faces (Facade): runs a command by its name over the engines and the held builds, and says what it holds from memory.
 import { win32 } from 'node:path';
 import type { PobCommand } from '@exile-workbench/contracts/pob';
 import type { CommandAnswer } from '../answers/answer.ts';
@@ -28,7 +28,7 @@ type PobState = {
     /** The same of the folder of item texts. */
     readonly brokenItems: readonly BrokenBuildFile[];
   } | null;
-  /** The lines and the saves (S43 R11a, R29b, R30). Null as `builds`. */
+  /** The lines and the saves. Null as `builds`. */
   readonly kept:
     | (Pick<SavesHeld, 'records' | 'copies'> & {
         readonly lines: number;
@@ -42,7 +42,7 @@ export type Pob = {
   readonly commands: () => readonly PobCommand[];
   /** Answers or refuses. Rejects with the signal's reason once the caller is gone, and throws only on a defect. */
   readonly run: (command: string, args: unknown, signal: AbortSignal) => Promise<CommandAnswer>;
-  /** The daemon's own import of a PoE2 character of his (S40 R31). Rejects as `run` does. */
+  /** The daemon's own import of a PoE2 character of his. Rejects as `run` does. */
   readonly refreshCharacter: (
     ask: RefreshAsk,
     signal: AbortSignal,
@@ -63,7 +63,7 @@ const unknownCommand = (name: string): CommandAnswer =>
     ).error,
   );
 
-// A call with no build at all is told which ones are held (AC10), not only that an argument is missing.
+// A call with no build at all is told which ones are held, not only that an argument is missing.
 const misfitAnswer = async (
   { fields, refusal }: NonNullable<ReturnType<Command['misfit']>>,
   builds: BuildStore,

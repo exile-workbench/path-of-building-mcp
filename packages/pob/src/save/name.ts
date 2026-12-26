@@ -1,4 +1,4 @@
-// Which file a save is meant for (S43 R24, R25): a name in the module's own folder or a path, its real place on the disk, and why a name or a place is refused before anything is written.
+// Which file a save is meant for: a name in the module's own folder or a path, its real place on the disk, and why a name or a place is refused before anything is written.
 import { win32 } from 'node:path';
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
@@ -25,7 +25,7 @@ export const WORKBENCH_SAVES: SaveRules = {
 export type SaveFolders = {
   readonly rules: SaveRules;
   readonly dataDir: string;
-  /** The setting `buildsFolder` of each game, null when it is empty (R24). */
+  /** The setting `buildsFolder` of each game, null when it is empty. */
   readonly builds: Readonly<Record<Game, string | null>>;
 };
 
@@ -58,7 +58,7 @@ const refused = (code: TargetRefusal['code'], message: string, hint?: string): R
   error: { code, message, ...(hint === undefined ? {} : { hint }) },
 });
 
-// S40's check of a path knows the device names: any folder in front shows it one.
+// The check of a path knows the device names: any folder in front shows it one.
 const isDevice = (name: string): boolean => pathRefusal(`C:\\${name}`) !== null;
 
 const FAULTS: readonly { readonly is: (name: string) => boolean; readonly why: string }[] = [
@@ -97,7 +97,7 @@ const nameRefusal = (name: string): Refused | null => {
       );
 };
 
-/** The module's folder of saved builds of a game (R24): PoB lists it only when `buildsFolder` is set. */
+/** The module's folder of saved builds of a game: PoB lists it only when `buildsFolder` is set. */
 export const ownFolder = (game: Game, { dataDir, builds, rules }: SaveFolders): string =>
   builds[game] === null
     ? win32.join(dataDir, 'pob', 'saved', game)

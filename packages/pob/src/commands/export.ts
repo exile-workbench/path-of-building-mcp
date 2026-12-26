@@ -1,4 +1,4 @@
-// The command `export` (S43 R32): the export code of a held build, in the answer or in a file of the data folder.
+// The command `export`: the export code of a held build, in the answer or in a file of the data folder.
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';

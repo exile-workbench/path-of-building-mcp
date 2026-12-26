@@ -1,4 +1,4 @@
-// What differs in two passive trees: the passives by id, the picks on them, the class and the version (S43 R34). Their jewels are compared as items.
+// What differs in two passive trees: the passives by id, the picks on them, the class and the version. Their jewels are compared as items.
 import type { XmlElement } from '../builds/build-id.ts';
 import {
   inOtherOrder,

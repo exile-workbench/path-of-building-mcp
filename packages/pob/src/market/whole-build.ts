@@ -1,4 +1,4 @@
-// `upgrades` for a whole build (S42 R19): which slots are searched, one page for each, then deeper for the three with the biggest gain, then the loosening of those that found too few.
+// `upgrades` for a whole build: which slots are searched, one page for each, then deeper for the three with the biggest gain, then the loosening of those that found too few.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { EquippedItem } from '../engine/protocol.ts';
@@ -52,7 +52,7 @@ const leastMissed = (items: readonly EquippedItem[], rows: readonly Row[]): Equi
 
 type Chosen = { readonly places: readonly Place[]; readonly skipped: readonly Skipped[] };
 
-/** R19: each weapon in use, the armour, the amulet, the belt, one ring and one jewel. */
+/** Each weapon in use, the armour, the amulet, the belt, one ring and one jewel. */
 const chosenSlots = async ({ ask, run, parts, plan }: Opened): Promise<Chosen> => {
   const { base } = plan;
   const { items } = base.facts;
@@ -99,7 +99,7 @@ const chosenSlots = async ({ ask, run, parts, plan }: Opened): Promise<Chosen> =
 
 type Found = { readonly place: Place; readonly open: OpenSlot };
 
-/** R9: the one must-line refusal every searched slot gave alike, the command's own; null when one slot differs. */
+/** The one must-line refusal every searched slot gave alike, the command's own; null when one slot differs. */
 const sameMustRefusal = (outcomes: readonly SlotOutcome[]): Refusal | null => {
   const refusals = outcomes.flatMap((o) => (o.kind === 'refused' ? [o.refusal] : []));
   const [first] = refusals;

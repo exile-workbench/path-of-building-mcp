@@ -1,8 +1,8 @@
-// The what-if cases of the corpus: which change of the kinds S41 measures is made on which build (the corpus spec C3).
+// The what-if cases of the corpus: which change of the kinds the pob module measures is made on which build.
 
 type GemChoice = { readonly gem: string; readonly level: number; readonly quality: number };
 
-/** The changes S41 measures as candidates, each made with the buttons of PoB's window (`lua/changes.lua`). */
+/** The changes the pob module measures as candidates, each made with the buttons of PoB's window (`lua/changes.lua`). */
 export type WhatIf =
   // `notable` is the passive's id. `wear` is an item text put in the slot before.
   | {

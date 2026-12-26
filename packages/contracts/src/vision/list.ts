@@ -1,4 +1,4 @@
-// A read list with the prices its rows have by now (S39 R18, R26): the daemon makes it at the read, the overlay again with each gem's price from the trade site: rowWith, listAnswerOf.
+// A read list with the prices its rows have by now: the daemon makes it at the read, the overlay again with each gem's price from the trade site: rowWith, listAnswerOf.
 import { ChaosSchema } from '../common/amounts.ts';
 import type { VisionAnswer, VisionNamed, VisionRow } from './vision.ts';
 
@@ -21,7 +21,7 @@ const worthOf = ({ item }: VisionRow): number | null => {
   return price === null ? null : (price.stack?.total ?? price.chaos);
 };
 
-/** R18: the dearest row among those with a price, the first of equals; a row still waited for may be dearer, so the mark says it. */
+/** The dearest row among those with a price, the first of equals; a row still waited for may be dearer, so the mark says it. */
 export const listAnswerOf = (read: Pick<VisionList, 'game' | 'rows' | 'isWhole'>): VisionList => {
   const { game, rows } = read;
   const isWhole = read.isWhole === true;

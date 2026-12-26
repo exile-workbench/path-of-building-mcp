@@ -1,4 +1,4 @@
-// The entry of an engine process (S40 R1, D-S40-4): argument 1 is a PoB checkout, each further one a Lua file to load after the engine's own. Over IPC with structured clone it says `ready` once, then answers one `ToEngine` after another.
+// The entry of an engine process: argument 1 is a PoB checkout, each further one a Lua file to load after the engine's own. Over IPC with structured clone it says `ready` once, then answers one `ToEngine` after another.
 import { readdirSync, readFileSync } from 'node:fs';
 import { constants, setPriority } from 'node:os';
 import { basename, join } from 'node:path';
@@ -77,11 +77,11 @@ const main = ([pob, ...added]: readonly string[]): 0 => {
   if (pob === undefined) {
     throw new Error('an engine needs the folder of a PoB checkout as its first argument');
   }
-  // The user's game goes first (S41 R33).
+  // The user's game goes first.
   setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
   const answer = answerer(pob, added);
   process.on('message', ({ id, request }: ToEngine) => {
-    // On Windows the resident set is the working set (S41 R4).
+    // On Windows the resident set is the working set.
     say({ id, answer: answer(request), workingSetBytes: process.memoryUsage.rss() });
   });
   say({ ready: true });

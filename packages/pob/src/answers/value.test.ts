@@ -1,5 +1,5 @@
 // @layer unit
-// The five values of R14 and their words, the rounding of a text, one row of an answer.
+// The five kinds of a value and their words, the rounding of a text, one row of an answer.
 import { parseJsonText } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { corpusState } from './answers.testkit.ts';

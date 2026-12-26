@@ -1,4 +1,4 @@
-// The words of a plan (S45 R4, R5, R10, T12.1): the whole plan measured as one state first, what breaks before what rises, its points and what they rest on, then each step or node with its path; no sentence adds the steps' scores. The command puts the basis block last.
+// The words of a plan: the whole plan measured as one state first, what breaks before what rises, its points and what they rest on, then each step or node with its path; no sentence adds the steps' scores. The command puts the basis block last.
 import { changeText, rowText, rulerText } from '../measure/order.ts';
 import type { RankedRow } from '../measure/order.ts';
 import type { Row } from '../measure/row.ts';
@@ -22,7 +22,7 @@ const SHARES =
 const pointsWord = (count: number): string =>
   `${String(count)} ${count === 1 ? 'point' : 'points'}`;
 
-/** A node by its name, id, attribute and weapon set (R4, AC10). */
+/** A node by its name, id, attribute and weapon set. */
 const nodeText = (
   { id, name }: { readonly id: number; readonly name: string },
   { attribute, weaponSet }: { readonly attribute: Attribute | null; readonly weaponSet: number },
@@ -145,7 +145,7 @@ const toPlanLines = ({ target, nodes, whole, points }: ToPlan): readonly string[
   rulerText(whole.ruler),
 ];
 
-/** The plan line by line; the command adds the basis block after them (S40 R14). */
+/** The plan line by line; the command adds the basis block after them. */
 export const planText = (plan: Plan): readonly string[] => {
   switch (plan.kind) {
     case 'points':

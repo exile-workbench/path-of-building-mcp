@@ -1,4 +1,4 @@
-// @layer module. S40 R31, AC64, AC66: the daemon's own import of a character: the main skill and the config of his earlier state in it, one a character, outside his builds, his lines and what plugins are told.
+// @layer module. The daemon's own import of a character: the main skill and the config of his earlier state in it, one a character, outside his builds, his lines and what plugins are told.
 import { describe, expect, it } from 'vitest';
 import { fakeDoors } from '../doors/doors.testkit.ts';
 import type { EngineRequest } from '../engine/protocol.ts';

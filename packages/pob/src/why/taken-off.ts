@@ -1,4 +1,4 @@
-// The change that takes a source off whole, in the engine's form and in the caller's, or why there is none (S44 R13).
+// The change that takes a source off whole, in the engine's form and in the caller's, or why there is none.
 import { plainText } from '../answers/value.ts';
 import type { AskedChange } from '../changes/change.ts';
 import { resolveSkill, skillId } from '../commands/skills.ts';

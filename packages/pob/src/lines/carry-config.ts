@@ -1,4 +1,4 @@
-// What of the earlier config goes over to a newer build of the line (S43 R12, AC8): the values set there that differ, each with how sure its source is. What the character has no source for stays behind by name.
+// What of the earlier config goes over to a newer build of the line: the values set there that differ, each with how sure its source is. What the character has no source for stays behind by name.
 import type { Game } from '@exile-workbench/contracts';
 import { plainText, valueOf, valueText } from '../answers/value.ts';
 import type { AskedChange } from '../changes/change.ts';

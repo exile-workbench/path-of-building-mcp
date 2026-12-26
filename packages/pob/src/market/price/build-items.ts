@@ -1,4 +1,4 @@
-// What a build holds that has a price (S42 R38, R39): each item once, its runes and anoint beside it, every gem, and by which name each is asked for.
+// What a build holds that has a price: each item once, its runes and anoint beside it, every gem, and by which name each is asked for.
 import type { Game } from '@exile-workbench/contracts';
 import type { ItemUse } from '../../engine/item-parts.ts';
 import type { EquippedItem, Gem, SkillGroup } from '../../engine/protocol.ts';
@@ -182,7 +182,7 @@ export const gemPrice = (
     return price;
   }
   if (support) {
-    // The exchange's own table says which supports have a market (R40): the module keeps no list of them.
+    // The exchange's own table says which supports have a market: the module keeps no list of them.
     return price.kind === 'not-priced' && price.code === 'not-listed'
       ? neverPriced('an ordinary support, the exchange does not list it')
       : price;

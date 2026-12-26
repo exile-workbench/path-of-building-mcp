@@ -1,11 +1,11 @@
-// isPlainEmail (S3 R3): the one rule of a trade contact, read by the daemon's transport, the settings route, the launcher's first start and the Configure page (S38 R15, R16).
+// isPlainEmail: the one rule of a trade contact, read by the daemon's transport, the settings route, the launcher's first start and the Configure page.
 const CONTACT_MIN = 3;
 const CONTACT_MAX = 254;
 const PRINTABLE_MIN = 0x21;
 const PRINTABLE_MAX = 0x7e;
 const CONTACT_FORBIDDEN = `"'()\\`;
 
-/** R3: 3-254 printable ASCII characters, none of `"'()\`, exactly one `@`, not first or last. */
+/** 3-254 printable ASCII characters, none of `"'()\`, exactly one `@`, not first or last. */
 export const isPlainEmail = (contact: string): boolean => {
   if (contact.length < CONTACT_MIN || contact.length > CONTACT_MAX) {
     return false;

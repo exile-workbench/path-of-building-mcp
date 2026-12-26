@@ -1,4 +1,4 @@
-// PriceAnswer (S1 R13): the strict wire answer of POST /price 200, with the shared R15 and R16 rules and the answer-only ones.
+// PriceAnswer: the strict wire answer of POST /price 200, with the shared rules and the answer-only ones.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import {
@@ -47,7 +47,7 @@ import {
   type Stack,
 } from './shared.ts';
 
-/** The members of `page-price-item-poe2.json`'s `shape`, plus R13's optional `unidentified` and `uniqueCandidates`. */
+/** The members of `page-price-item-poe2.json`'s `shape`, plus the optional `unidentified` and `uniqueCandidates`. */
 export type PriceAnswer = {
   readonly ok: true;
   readonly league: LeagueId;
@@ -73,40 +73,40 @@ export type PriceAnswer = {
   readonly thin?: true;
   readonly unidentified?: true;
   readonly uniqueCandidates?: readonly string[];
-  /** S4 R13: the price stands on copies with lower rolls of these lines. */
+  /** The price stands on copies with lower rolls of these lines. */
   readonly lowerRolls?: readonly LowerRoll[];
-  /** S21 R5: the run's structured facts the panel's chips read. */
+  /** The run's structured facts the panel's chips read. */
   readonly facts?: PriceFacts;
-  /** S20 R33: `shown.market.asks` in chaos, for the card to draw in its own unit; absent when the run has none. */
+  /** `shown.market.asks` in chaos, for the card to draw in its own unit; absent when the run has none. */
   readonly marketAsks?: Chaos;
-  /** S21 R5: the run's ladder steps. */
+  /** The run's ladder steps. */
   readonly steps?: readonly PriceStep[];
-  /** S21 R5: the origin of the stored check a cached answer repeats; never on an uncached answer. */
+  /** The origin of the stored check a cached answer repeats; never on an uncached answer. */
   readonly cachedFrom?: string;
   /**
    * The price ignores modifier lines the game data maps to no stat (each named in
    * warnings); never on a cached answer, since such an answer is never stored as a run.
    */
   readonly partial?: true;
-  /** S24 R29: the market clears the item at or under its game's trash ceiling, not worth the time to list. */
+  /** The market clears the item at or under its game's trash ceiling, not worth the time to list. */
   readonly trash?: true;
-  /** S6 R49: poe.ninja's stored prices of `uniqueCandidates`, dearest first; a candidate it has no line of is left out. */
+  /** poe.ninja's stored prices of `uniqueCandidates`, dearest first; a candidate it has no line of is left out. */
   readonly candidatePrices?: readonly CandidatePrice[];
-  /** S4 R50: what the sellers of too few similar items ask, cheapest first, never a price; absent under two. */
+  /** What the sellers of too few similar items ask, cheapest first, never a price; absent under two. */
   readonly fewAsks?: readonly FewAsk[];
 };
 
-/** S4 R50: one ask in its seller's currency; `name`: the currency's item name, absent when the game data has none. */
+/** One ask in its seller's currency; `name`: the currency's item name, absent when the game data has none. */
 type FewAsk = Money & { readonly name?: string };
 
-/** S6 R49: what poe.ninja says a unique sells for identified, never the copy's price; `from`: the lowest of its other bases; `linesVary`: one price for copies whose lines differ. */
+/** What poe.ninja says a unique sells for identified, never the copy's price; `from`: the lowest of its other bases; `linesVary`: one price for copies whose lines differ. */
 type CandidatePrice = ShownAlt & {
   readonly name: string;
   readonly from?: true;
   readonly linesVary?: true;
 };
 
-/** S21 R5: the run members the chips read; `soften` without its step, `populationSwap` with its swap-refused step's total. */
+/** The run members the chips read; `soften` without its step, `populationSwap` with its swap-refused step's total. */
 export type PriceFacts = {
   readonly droppedMods: readonly string[];
   readonly loweredMins: boolean;
@@ -125,7 +125,7 @@ export type PriceFacts = {
 
 type Ctx = z.core.$RefinementCtx;
 
-/** R16 over cached, ageMinutes and spend: a cached answer spent nothing, an uncached one is 0 minutes old. */
+/** The rule over cached, ageMinutes and spend: a cached answer spent nothing, an uncached one is 0 minutes old. */
 export const checkCachedAnswer = (
   answer: Pick<PriceAnswer, 'cached' | 'ageMinutes' | 'spend'>,
   ctx: Ctx,
@@ -141,7 +141,7 @@ export const checkCachedAnswer = (
   }
 };
 
-/** R16: each priced name is one of `uniqueCandidates`, once. */
+/** Each priced name is one of `uniqueCandidates`, once. */
 const checkCandidatePrices = (answer: PriceAnswer, ctx: Ctx): void => {
   const unpriced = new Set(answer.uniqueCandidates);
   for (const [index, { name }] of (answer.candidatePrices ?? []).entries()) {
@@ -151,7 +151,7 @@ const checkCandidatePrices = (answer: PriceAnswer, ctx: Ctx): void => {
   }
 };
 
-/** R16 and R15 over the members only the answer holds: cached, ageMinutes, shown, candidatePrices, fewAsks. */
+/** The rules over the members only the answer holds: cached, ageMinutes, shown, candidatePrices, fewAsks. */
 const checkAnswerOnly = (answer: PriceAnswer, ctx: Ctx): void => {
   checkCachedAnswer(answer, ctx);
   checkCandidatePrices(answer, ctx);
@@ -270,7 +270,7 @@ const fewAskRaw = z.strictObject({
   name: z.string().exactOptional(),
 });
 
-// S21 R5, S20 R33: these members sit beside priceAnswerShape, never in it, so AgentPriceItemAnswer keeps its shape.
+// These members sit beside priceAnswerShape, never in it, so AgentPriceItemAnswer keeps its shape.
 const priceAnswerRaw = z
   .strictObject({
     ...priceAnswerShape,
@@ -295,7 +295,7 @@ const priceAnswerRaw = z
     if (answer.cached && answer.partial !== undefined) {
       issue(ctx, ['partial'], 'a partial answer is never cached');
     }
-    // A partial price can be far too low, so it calls no item trash (S24 R29).
+    // A partial price can be far too low, so it calls no item trash.
     if (answer.partial !== undefined && answer.trash !== undefined) {
       issue(ctx, ['trash'], 'a partial answer never carries trash');
     }

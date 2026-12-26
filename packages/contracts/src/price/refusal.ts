@@ -1,4 +1,4 @@
-// PriceRefusal: every refusal of POST /price (S1 R17) with its reason and HTTP status, one-sender kept for a transport that was not ready.
+// PriceRefusal: every refusal of POST /price with its reason and HTTP status, one-sender kept for a transport that was not ready.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { SpendSchema, type Spend } from './shared.ts';

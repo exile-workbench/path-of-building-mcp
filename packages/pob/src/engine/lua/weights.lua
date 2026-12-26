@@ -1,5 +1,5 @@
--- The request `weights` (S42 R6, R6a): what each line of PoB's `QueryMods.lua` gives on a blank item in a slot.
--- The one file that may call PoB's quick calculator (D-S42-1): its numbers make a trade query, never a row and never an answer.
+-- The request `weights`: what each line of PoB's `QueryMods.lua` gives on a blank item in a slot.
+-- The one file that may call PoB's quick calculator: its numbers make a trade query, never a row and never an answer.
 local encode = require("ew.encode")
 local changes = require("ew.changes")
 local requests = require("ew.serve").requests
@@ -19,7 +19,7 @@ end
 
 local FIRST = { Explicit = 1, Implicit = 2 }
 
--- PoB weighs an id once, in the first of its lists that has it. A rune's gain is not the item's (R6).
+-- PoB weighs an id once, in the first of its lists that has it. A rune's gain is not the item's.
 local function sectionNames(mods)
 	local names = { }
 	for name in pairs(mods) do
@@ -137,7 +137,7 @@ local function canWear(item)
 	return true
 end
 
--- R6a: of the bases the character can wear the one with the highest level requirement, a tie by name.
+-- of the bases the character can wear the one with the highest level requirement, a tie by name.
 local function bestBase(on, slot)
 	local found = { }
 	for key, base in pairs(data.itemBases) do
@@ -189,7 +189,7 @@ local function rulerOf(by, output)
 	return ruler
 end
 
--- The score of S41 R20a. Not a number when a stat is none in this state: nothing can be said of it.
+-- The score. Not a number when a stat is none in this state: nothing can be said of it.
 local function scoreOf(ruler, output)
 	local score = 0
 	for _, stat in ipairs(ruler) do
@@ -209,7 +209,7 @@ local function middleOf(entry, category)
 	return entry.sign == "-" and -value or value
 end
 
--- Lets PoB write the line on the blank item and measure it: nil for one that grants a skill (R6).
+-- Lets PoB write the line on the blank item and measure it: nil for one that grants a skill.
 local function weighed(entry, at)
 	local text, output
 	local understood = true
@@ -258,7 +258,7 @@ local function placeOf(request)
 	local item = request.on.base and blankOf(request.on.base, slot) or bestBase(request.on, slot)
 	local at = { slot = slot, category = request.category, baseName = item.baseName, item = item, base = base, ruler = ruler }
 	at.calculate = function(override)
-		-- The key of PoB's cache does not see the item (E4).
+		-- The key of PoB's cache does not see the item.
 		wipeGlobalCache()
 		return quick(override)
 	end

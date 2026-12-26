@@ -1,4 +1,4 @@
-// Which build of a line is its earlier state (S43 R11): the one that joined last and that somebody chose, never a bare import and never a proposal nobody took.
+// Which build of a line is its earlier state: the one that joined last and that somebody chose, never a bare import and never a proposal nobody took.
 
 /** How a build came into its line. */
 export const JOINED_BY = [

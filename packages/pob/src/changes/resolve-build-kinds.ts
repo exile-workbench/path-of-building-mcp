@@ -1,4 +1,4 @@
-// Turns the caller's words for the kinds that carry the state of one build over to another into the engine's changes (S43 R12, R37). resolve.ts calls it and hands in its own readers of a name.
+// Turns the caller's words for the kinds that carry the state of one build over to another into the engine's changes. resolve.ts calls it and hands in its own readers of a name.
 import type { Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { parseBuildXml } from '../builds/build-id.ts';

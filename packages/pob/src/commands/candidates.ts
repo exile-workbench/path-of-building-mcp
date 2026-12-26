@@ -1,4 +1,4 @@
-// From a caller's words to candidates that can be measured (S41 R5 to R7, R10, R23): the names are looked up here, what only the loaded build can answer is asked of the engine. A candidate that cannot be keeps its reason and stops no other.
+// From a caller's words to candidates that can be measured: the names are looked up here, what only the loaded build can answer is asked of the engine. A candidate that cannot be keeps its reason and stops no other.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { AskedChange, AskedList } from '../changes/change.ts';
@@ -43,7 +43,7 @@ const REPLACE_IN_LIST = 'name the one to take out in `list.replace`';
 const REPLACE_IN_CHANGE =
   'name the one to take out in `replace` of the change and the new gem in `with` instead of `add`';
 
-/** A full group has room once a gem goes: its gems are told with the argument that takes one out (S41 R8). */
+/** A full group has room once a gem goes: its gems are told with the argument that takes one out. */
 const withWayOut = (refused: ChangeRefusal, argument: string): ChangeRefusal =>
   refused.code === 'group-full' && refused.names !== undefined
     ? { ...refused, names: [`${argument}: ${refused.names.join(', ')}`] }
@@ -169,7 +169,7 @@ const resolvingOf = async (
     : lookup;
 };
 
-/** The items a call names, for `pin`: none of them may go while it is at work (R5). */
+/** The items a call names, for `pin`: none of them may go while it is at work. */
 export const itemIdsOf = (
   changes: readonly AskedChange[],
   { idOf }: Pick<ItemStore, 'idOf'>,
@@ -181,7 +181,7 @@ export const itemIdsOf = (
     return ['text' in change ? idOf(change.text) : change.id];
   });
 
-/** One candidate to measure for each asked one, in their order (R7). Refused whole only when the build itself cannot be read. */
+/** One candidate to measure for each asked one, in their order. Refused whole only when the build itself cannot be read. */
 export const resolveCandidates = async (
   read: Pick<Read, 'build' | 'measured'>,
   asked: readonly Named[],
@@ -309,7 +309,7 @@ const listRefusal = ({ code, message, hint }: Refusal): Refusal => {
   };
 };
 
-/** The rows of a list by name, made once by one engine (R23), or why there is no such list on this build. */
+/** The rows of a list by name, made once by one engine, or why there is no such list on this build. */
 export const listCandidates = async (
   read: Pick<Read, 'build' | 'measured'>,
   asked: AskedList,

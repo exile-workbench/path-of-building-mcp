@@ -1,4 +1,4 @@
-// The lines of an item's text after PoB's own cleaning, each at its roll, and which of them differ between two texts (S43 R26, R39, E12).
+// The lines of an item's text after PoB's own cleaning, each at its roll, and which of them differ between two texts.
 import type { Game } from '@exile-workbench/contracts';
 import { cleanedByPob } from '../market/price/names.ts';
 
@@ -55,7 +55,7 @@ const rolled = ({ sign, min, max }: Range, roll: number): string => {
 
 const RANGE = /([+-]?)\((-?[\d.]+)-(-?[\d.]+)\)/gu;
 
-// `itemLib.applyRange`: one roll counts for each range of the line, a list gives each its own, and none is 0.5 (E12).
+// `itemLib.applyRange`: one roll counts for each range of the line, a list gives each its own, and none is 0.5.
 const atRoll = (line: string, rolls: readonly number[]): string =>
   [...line.matchAll(RANGE)]
     .reduce(

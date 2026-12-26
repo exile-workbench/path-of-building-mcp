@@ -1,17 +1,16 @@
-// @layer module. S41 R12, AC31: who may name PoB's quick calculator, read off every source file of this package on the disk.
+// @layer module. Who may name PoB's quick calculator, read off every source file of this package on the disk.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { QUICK_KINDS } from '../src/engine/quick-kinds.ts';
 
 type Source = { readonly path: string; readonly text: string };
 
 const SRC = join(import.meta.dirname, '../src');
-/** The one exemption: the weights of a trade query (S42). */
+/** The one exemption: the weights of a trade query. */
 const WEIGHTS = 'engine/lua/weights.lua';
 
 const RULE =
-  'S41 R12: every row is a fresh load and a full rebuild. Only engine/lua/weights.lua may call the quick calculator, and nothing of its result is a row, a ranking or a printed gain';
+  'Every row is a fresh load and a full rebuild. Only engine/lua/weights.lua may call the quick calculator, and nothing of its result is a row, a ranking or a printed gain';
 
 const sources = (): readonly Source[] =>
   readdirSync(SRC, { recursive: true, withFileTypes: true })
@@ -42,7 +41,6 @@ describe('the quick calculator', () => {
     const files = sources();
     expect(files.filter(({ path }) => path.endsWith('.lua')).length).toBeGreaterThan(3);
     expect(files.some(({ path }) => path === 'measure/measure.ts')).toBe(true);
-    expect(QUICK_KINDS).toEqual({ poe1: [], poe2: [] });
     expect(findingsIn(files)).toEqual([]);
   });
 

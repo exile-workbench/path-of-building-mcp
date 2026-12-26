@@ -1,4 +1,4 @@
-// Status (S1 R19): the strict answer of GET /status, built from memory, with StoreHealth and S2's BankStatus as its parts.
+// Status: the strict answer of GET /status, built from memory, with StoreHealth and BankStatus as its parts.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { BankStatusSchema, type BankStatus } from '../bank/status.ts';
@@ -13,7 +13,7 @@ import { LeagueWatchesSchema, type LeagueWatches } from '../settings/league-watc
 
 export type ModuleState = 'starting' | 'ready' | 'failed' | 'off';
 
-/** The trade module's error with no plain e-mail as its contact (S3 R3): then nothing leaves this PC, poe.ninja's reads included. */
+/** The trade module's error with no plain e-mail as its contact: then nothing leaves this PC, poe.ninja's reads included. */
 export const NO_CONTACT_ERROR = 'Add your e-mail in Configure';
 
 /** The same module while an e-mail saved since its start waits: it reads the contact at a start alone. */
@@ -26,7 +26,7 @@ export const unsentReason = (modules: Status['modules']): string | null =>
       name === 'trade' && (error === NO_CONTACT_ERROR || error === CONTACT_WAITS_ERROR),
   )?.error ?? null;
 
-/** One `/status` workers row (S10 R1): the jobs family's row, `kind` and `progress` included. */
+/** One `/status` workers row: the jobs family's row, `kind` and `progress` included. */
 export type WorkerStatus = WorkerRow;
 
 export type ViolationCount = {
@@ -45,7 +45,7 @@ export type Status = {
   readonly config: {
     readonly port: number;
     readonly poe2League: string;
-    /** S25 R11: the PoE1 league, '' when none is set. Exact-optional, the daemon always sends it (D-S25-5). */
+    /** The PoE1 league, '' when none is set. Exact-optional, the daemon always sends it. */
     readonly poe1League?: string;
     readonly accountName: string;
   };
@@ -53,7 +53,7 @@ export type Status = {
   /** PROPOSED 11.12.2026: true = a cookie is stored and the site refused it on its last use; absent = not so. */
   readonly sessionRefused?: true;
   readonly store: StoreHealth | null;
-  /** S25 R11: the PoE1 store's health, null when its open failed. Exact-optional, the daemon always sends it (D-S25-5). */
+  /** The PoE1 store's health, null when its open failed. Exact-optional, the daemon always sends it. */
   readonly storePoe1?: StoreHealth | null;
   readonly modules: readonly {
     readonly name: string;
@@ -61,20 +61,20 @@ export type Status = {
     readonly error: string | null;
   }[];
   readonly workers: readonly WorkerStatus[];
-  /** S8 R33, spec Q9: the poe.ninja pass age, null while no ninja module runs. S17 R28: the age of the served row that read a unique type. */
+  /** The poe.ninja pass age, null while no ninja module runs. The age of the served row that read a unique type. */
   readonly ninja: {
     readonly passAgeMs: number | null;
     readonly uniquesAgeMs: number | null;
-    /** S23 R26: the stored PoE1 dense pass's age, null with none; absent while no ninja-poe1 module runs (D-S23X-3). */
+    /** The stored PoE1 dense pass's age, null with none; absent while no ninja-poe1 module runs. */
     readonly poe1PassAgeMs?: number | null;
   } | null;
-  /** S13 R40 (plan decision P8): the learning drain from memory, null while no liquidity module runs. */
+  /** The learning drain from memory, null while no liquidity module runs. */
   readonly liquidity: {
     readonly backlog: number;
     readonly unreadable: number;
     readonly stuck: { readonly checkId: number; readonly failures: number } | null;
   } | null;
-  /** S30 R1, D-S30P-4: PoE1's drain and its last error's code, null with no PoE1 drain; absent while no liquidity module runs. */
+  /** PoE1's drain and its last error's code, null with no PoE1 drain; absent while no liquidity module runs. */
   readonly liquidityPoe1?: {
     readonly backlog: number;
     readonly unreadable: number;
@@ -93,20 +93,20 @@ export type Status = {
     readonly violations: Partial<Readonly<Record<GggSchemaName, ViolationCount>>>;
   };
 
-  /** S48 R11: the plugins' counts only, names and errors sit behind the token in GET /v1/plugins. Exact-optional. */
+  /** The plugins' counts only, names and errors sit behind the token in GET /v1/plugins. Exact-optional. */
   readonly plugins?: {
     readonly ready: number;
     readonly failed: number;
     readonly off: number;
     readonly identities: number;
   };
-  /** S34 R10: the agent doors' hour counters, sent while the agent module runs. */
+  /** The agent doors' hour counters, sent while the agent module runs. */
   readonly agent?: StatusAgent;
-  /** S16 R37 (amendment of 09.12.2026): each game's league against the trade site's list. Exact-optional, the daemon always sends it. */
+  /** Each game's league against the trade site's list. Exact-optional, the daemon always sends it. */
   readonly leagues?: LeagueWatches;
 };
 
-/** S34 R10, S35 R7: searches and fetches the agent doors sent this hour (no cap: the bank alone paces), and the character allowance. */
+/** Searches and fetches the agent doors sent this hour (no cap: the bank alone paces), and the character allowance. */
 export type StatusAgent = {
   readonly searchesThisHour: number;
   readonly fetchesThisHour: number;
@@ -141,14 +141,14 @@ const violationCountSchema = z.strictObject({
   lastPath: z.string(),
 });
 
-// S13 R40's drain members, PoE2's as they are, PoE1's with its read error (S30 R1).
+// The drain members: PoE2's as they are, PoE1's with its read error.
 const drainRaw = z.strictObject({
   backlog: z.int().min(0),
   unreadable: z.int().min(0),
   stuck: z.strictObject({ checkId: z.int().min(1), failures: z.int().min(1) }).nullable(),
 });
 
-// S27 R13's and S48 R11's counts: no name, no error.
+// Counts only: no name, no error.
 const countsRaw = z.strictObject({
   ready: z.int().min(0),
   failed: z.int().min(0),
@@ -198,7 +198,7 @@ const statusRaw = z.strictObject({
     game: GameSchema.exactOptional(),
   }),
   contracts: z.strictObject({
-    // Keys only from GGG_SCHEMA_NAMES (R26): a key outside them fails, an absent one is "no violation yet".
+    // Keys only from GGG_SCHEMA_NAMES: a key outside them fails, an absent one is "no violation yet".
     violations: z.partialRecord(z.enum(GGG_SCHEMA_NAMES), violationCountSchema),
   }),
   plugins: countsRaw.exactOptional(),
@@ -236,8 +236,8 @@ export type StatusShape = {
 export const statusShape: StatusShape = statusRaw.shape;
 
 /**
- * The two league members the overlay's league follower reads from a /status body (S16 R43): loose at every level, so
- * a Status of a later shape still answers its league (review W6).
+ * The two league members the overlay's league follower reads from a /status body: loose at every level, so
+ * a Status of a later shape still answers its league.
  */
 type StatusLeagues = {
   readonly config: {

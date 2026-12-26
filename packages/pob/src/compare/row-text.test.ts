@@ -1,5 +1,5 @@
 // @layer unit
-// S41 AC7: a row as the lines a model reads. Every number is a pair of the corpus.
+// A row as the lines a model reads. Every number is a pair of the corpus.
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { RowSchema } from '../measure/row.ts';

@@ -1,8 +1,8 @@
-// The logs contracts of the Hub's Logs screen (S15a R11): the level words, one parsed log line, the lines query and answer, the days answer.
+// The logs contracts of the Hub's Logs screen: the level words, one parsed log line, the lines query and answer, the days answer.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 
-/** pino's levels by word, least severe first: the one order a level minimum compares by (R14, R15). */
+/** pino's levels by word, least severe first: the one order a level minimum compares by. */
 export const LOG_LEVEL_WORDS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'] as const;
 
 export type LogLevelWord = (typeof LOG_LEVEL_WORDS)[number];

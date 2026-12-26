@@ -1,4 +1,4 @@
-// POST /v1/agent/ninja/prices (S34 R23): the strict ask and the PoE1 and PoE2 answers, one price per item in request order.
+// POST /v1/agent/ninja/prices: the strict ask and the PoE1 and PoE2 answers, one price per item in request order.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { GameSchema, LeagueIdSchema, type Game, type LeagueId } from '../common/ids.ts';
@@ -60,7 +60,7 @@ const agentNinjaPricesRequestShape = {
   game: GameSchema.exactOptional(),
 } as const;
 
-/** PoE2 prices no cluster jewel (S34 R23): such an ask is refused at the item. */
+/** PoE2 prices no cluster jewel: such an ask is refused at the item. */
 const checkNoPoe2Cluster = (request: AgentNinjaPricesRequest, ctx: Ctx): void => {
   if (request.game !== 'poe2') {
     return;

@@ -1,4 +1,4 @@
-// @layer unit. S43 R36, AC26: skill groups are paired by the active skill, the closest supports first, never by place.
+// @layer unit. Skill groups are paired by the active skill, the closest supports first, never by place.
 import { describe, expect, it } from 'vitest';
 import { pairSkills, type PairedGroup } from './pair.ts';
 

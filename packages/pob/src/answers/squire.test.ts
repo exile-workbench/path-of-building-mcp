@@ -1,4 +1,4 @@
-// @layer unit. S40 R16a: the Squire's rows of the basis: which conditions are assumed, which are off, what an estimate and a missing set say.
+// @layer unit. The Squire's rows of the basis: which conditions are assumed, which are off, what an estimate and a missing set say.
 import { describe, expect, it } from 'vitest';
 import { assumptionsOf } from '../config/sources.ts';
 import { itemWithLines } from '../engine/equipped-item.testkit.ts';

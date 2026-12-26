@@ -1,4 +1,4 @@
-// What the headline of a PoE1 build shows beside the parts both games have (S40 R16).
+// What the headline of a PoE1 build shows beside the parts both games have.
 import { EVADED_ATTACKS } from './counted.ts';
 import type { HeadlineTable } from './value.ts';
 

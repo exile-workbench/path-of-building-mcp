@@ -1,4 +1,4 @@
-// What a save is asked and what it answers (S43 R24 to R31): the types of `save.ts` apart from its work, so a call can carry the saves.
+// What a save is asked and what it answers: the types of `save.ts` apart from its work, so a call can carry the saves.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { FileState, PobBuild } from '../builds/build.ts';
@@ -52,7 +52,7 @@ export type SavedBuild<Read extends MeasuredText = MeasuredText> = {
   readonly notCompared: string | null;
   readonly old: OldFile;
   readonly rewritten: RewrittenCheck;
-  /** False = it stands in the data folder, as the setting for the builds folder is empty (R24). */
+  /** False = it stands in the data folder, as the setting for the builds folder is empty. */
   readonly isListedByPob: boolean;
   /** What was not done after the file had its name. */
   readonly unfinished: readonly string[];
@@ -71,9 +71,9 @@ export type BuildSaves = {
   readonly save: <Read extends MeasuredText>(
     ask: SaveAsk<Read>,
   ) => Promise<Result<SavedBuild<Read>, Refusal>>;
-  /** Whether the file holds the bytes the module wrote last: then a change of it is the module's own (R31). */
+  /** Whether the file holds the bytes the module wrote last: then a change of it is the module's own. */
   readonly isOwnWrite: (path: string) => Promise<boolean>;
-  /** The files whose last save was of this build, each with its state now (R31). */
+  /** The files whose last save was of this build, each with its state now. */
   readonly savesOf: (buildId: string) => Promise<readonly FileState[]>;
   /** What stands on the disk of the saves now. */
   readonly held: () => Promise<SavesHeld>;

@@ -1,5 +1,5 @@
 // @layer unit
-// A ladder character as a source (S43 R1, R2, R23, AC12) over the recorded answers of the builds door.
+// A ladder character as a source over the recorded answers of the builds door.
 import { AgentBuildsAnswerSchema } from '@exile-workbench/contracts';
 import type { AgentBuildsAnswer } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-// @layer unit. S43 R12 to R14: the second build beside an import, where each of its things comes from, and what PoB did not take of it.
+// @layer unit. The second build beside an import, where each of its things comes from, and what PoB did not take of it.
 import { describe, expect, it } from 'vitest';
 import { gem, group, mainSkill } from '../answers/answers.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';

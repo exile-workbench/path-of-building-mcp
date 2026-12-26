@@ -1,4 +1,4 @@
-// The formulas of PoE2 for the damage of the main skill: one use, per second, over time and all together (S44 "The formulas"), as PoB counts them.
+// The formulas of PoE2 for the damage of the main skill: one use, per second, over time and all together, as PoB counts them.
 import type { FormulaTable, TableFormula } from '../table.ts';
 import { levelLines } from './speed.ts';
 import { sharedSteps, TYPES, typeSteps } from './damage-type.ts';
@@ -34,7 +34,7 @@ const hitCase = (hands: Hands): readonly Case[] => [
   rule(['every gain is cold damage', 'DamageGainIsOnlyCold'], { holds: false }),
 ];
 
-/** The level of the gem stands in no term: it makes the skill's own damage (R14). */
+/** The level of the gem stands in no term: it makes the skill's own damage. */
 const feeds = () => levelLines().map((lines) => ({ lines, output: 'GemLevel' }));
 
 /** One number of PoB a type and kind. An attack has them in the hand alone, so nobody can ask for them there. */
@@ -111,7 +111,7 @@ const perSecond = (pass: Pass, rate: Rate): StepOf => ({
   ],
 });
 
-/** "Calculate combined DPS estimate" of `calcs.offence`: for a skill PoB shows by one use, that and nothing over time (E10). */
+/** "Calculate combined DPS estimate" of `calcs.offence`: for a skill PoB shows by one use, that and nothing over time. */
 const combinedSteps = (shown: 'one use' | 'per second', hits: Part): readonly StepOf[] => [
   {
     ...{

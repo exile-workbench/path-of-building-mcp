@@ -1,5 +1,5 @@
-// NinjaPass (S8 data, R10, S17 data, R5): the strict payload of one stored pass, every overview body verbatim, in table
-// order. v1 holds the exchange types (S8), v2 the 23 types of NINJA_TYPES (S17).
+// NinjaPass: the strict payload of one stored pass, every overview body verbatim, in table
+// order. v1 holds the exchange types, v2 the 23 types of NINJA_TYPES.
 import { z } from 'zod';
 import type { SameType } from '../common/type-equal.ts';
 import { LeagueIdSchema, type LeagueId } from '../common/ids.ts';
@@ -23,7 +23,7 @@ type NinjaPassOverview = {
   readonly overview: NinjaExchangeOverview;
 };
 
-/** `missing` names the types given up for the pass (R6), non-empty when present. */
+/** `missing` names the types given up for the pass, non-empty when present. */
 type NinjaPassV1 = {
   readonly v: 1;
   readonly source: 'poe.ninja/poe2/api/economy/exchange/current/overview';
@@ -37,7 +37,7 @@ type NinjaPassOverviewV2 =
   | { readonly type: NinjaExchangeType; readonly overview: NinjaExchangeOverview }
   | { readonly type: NinjaUniqueType; readonly overview: NinjaStashOverview };
 
-/** The 23-type pass (S17 R5): exchange bodies then unique bodies, `missing` over NinjaType. */
+/** The 23-type pass: exchange bodies then unique bodies, `missing` over NinjaType. */
 type NinjaPassV2 = {
   readonly v: 2;
   readonly source: 'poe.ninja/poe2/api/economy';

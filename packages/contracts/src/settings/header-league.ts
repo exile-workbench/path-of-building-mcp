@@ -1,8 +1,8 @@
-// The league of a game (S31 R1; moved from the Hub's header-league.ts 23.12.2026, S15b R27): the configured one, or the line that none is.
+// The league of a game: the configured one, or the line that none is.
 import type { HubGame } from '../hub/screen.ts';
 import { GAME_LABEL } from './league-notice.ts';
 
-/** The two leagues of /status.config; `poe1League` is absent in the answer of a daemon older than S25. */
+/** The two leagues of /status.config; `poe1League` is absent in the answer of an older daemon. */
 export type LeagueConfig = { readonly poe1League?: string; readonly poe2League: string };
 
 /** The game's configured league, `''` with none. */

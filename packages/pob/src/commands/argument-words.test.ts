@@ -1,4 +1,4 @@
-// @layer unit. S40 R22: arguments that do not fit, in the words of the command's own schema.
+// @layer unit. Arguments that do not fit, in the words of the command's own schema.
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { COMMANDS } from './registry.ts';

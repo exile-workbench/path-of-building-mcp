@@ -1,4 +1,4 @@
-// What the parts of the market hand each other (S42): the plan of a slot, its query, the looks, the spend limits, a stored listing, a price.
+// What the parts of the market hand each other: the plan of a slot, its query, the looks, the spend limits, a stored listing, a price.
 import type {
   AgentItemFilter,
   AgentItemFiltersAnswer,
@@ -15,11 +15,11 @@ import type {
 import type { LineGain } from '../engine/weights-request.ts';
 import type { MarketRefusal } from './port.ts';
 
-// The slot and its weights (R5 to R7).
+// The slot and its weights.
 
 export type AtLeastOne<T> = readonly [T, ...T[]];
 
-/** How one slot is searched (R5). */
+/** How one slot is searched. */
 export type SlotRow = {
   readonly game: Game;
   /** PoB's slot name, for example 'Ring 1'. */
@@ -35,14 +35,14 @@ export type SlotRow = {
 /** Why a slot has no row. */
 export type SlotRefusal =
   | { readonly code: 'slot-not-searchable'; readonly reason: string }
-  /** An empty slot that takes several types was asked for without one (R6a). */
+  /** An empty slot that takes several types was asked for without one. */
   | { readonly code: 'bad-arguments'; readonly reason: string; readonly types: AtLeastOne<string> };
 
 export type SlotLookup =
   | { readonly ok: true; readonly row: SlotRow }
   | { readonly ok: false; readonly refusal: SlotRefusal };
 
-/** `weight` is `gain / value` at 3 significant digits. A line with no gain is none (R6). */
+/** `weight` is `gain / value` at 3 significant digits. A line with no gain is none. */
 export type WeightedLine = LineGain & { readonly weight: number };
 
 /** A line whose worth is not known: PoB does not read it whole, the score is no number with it, or its middle roll is 0. It is named. One that is read in part and gains is sent too. */
@@ -50,7 +50,7 @@ export type UnweighedLine = Pick<LineGain, 'id' | 'text'>;
 
 export type CompleteWeights = {
   readonly complete: true;
-  /** The base the lines were put on (R6a). */
+  /** The base the lines were put on. */
   readonly base: string;
   readonly lines: readonly WeightedLine[];
   readonly unweighed: readonly UnweighedLine[];
@@ -73,9 +73,9 @@ export type UnfinishedWeights = {
 
 export type Weights = CompleteWeights | UnfinishedWeights;
 
-// The plan of a slot (R8 to R12).
+// The plan of a slot.
 
-/** A minimum the build must not lose (R8). A need of 0 is none. */
+/** A minimum the build must not lose. A need of 0 is none. */
 export type Need =
   | {
       readonly kind: 'resistance';
@@ -86,10 +86,10 @@ export type Need =
   /** PoE1: the links of the main skill's group. */
   | { readonly kind: 'links'; readonly min: number };
 
-/** A must-have line the door mapped (R9). One with no filter refuses the command, so it cannot stand here. */
+/** A must-have line the door mapped. One with no filter refuses the command, so it cannot stand here. */
 export type MustLine = { readonly text: string; readonly filters: AtLeastOne<AgentItemFilter> };
 
-/** What the character can wear (R11). */
+/** What the character can wear. */
 export type WearLimits =
   /** `later: true`: no limit is sent. */
   | { readonly kind: 'later' }
@@ -107,19 +107,19 @@ export type WearLimits =
 /** An amount in the game's small currency: exalted in PoE2, chaos in PoE1. */
 export type SmallMoney = { readonly amount: number; readonly currency: 'exalted' | 'chaos' };
 
-/** A cap at the rates of this run. Without rates none can be made (R12). */
+/** A cap at the rates of this run. Without rates none can be made. */
 export type Cap = {
-  /** The caller's own number. What a row's price is held against (R13). */
+  /** The caller's own number. What a row's price is held against. */
   readonly divine: Divine;
   /** The query's `price.max`, 10 % above `divine`. The query names no currency: the site takes the game's own. */
   readonly site: SmallMoney;
 };
 
-/** Everything a query of one slot is built from. A repair of R16 is the same plan with one part changed. */
+/** Everything a query of one slot is built from. A repair is the same plan with one part changed. */
 export type SlotPlan = {
   readonly row: SlotRow;
   readonly weights: CompleteWeights;
-  /** The least weighted sum, the worn item's own at first (R10). Null for an empty slot. */
+  /** The least weighted sum, the worn item's own at first. Null for an empty slot. */
   readonly floor: number | null;
   readonly needs: readonly Need[];
   readonly must: readonly MustLine[];
@@ -130,12 +130,12 @@ export type SlotPlan = {
   readonly maxLines?: number;
 };
 
-// The query (R7 to R12, R14).
+// The query.
 
 type Range = { readonly min?: number; readonly max?: number };
 type Block<Filters> = { readonly filters: Filters };
 
-/** An id and a weight only, or the door's archive cannot tell that two queries ask one question (AC32). */
+/** An id and a weight only, or the door's archive cannot tell that two queries ask one question. */
 export type WeightFilter = { readonly id: string; readonly value: { readonly weight: number } };
 
 type WeightGroup = {
@@ -197,20 +197,20 @@ export type TradeQuery =
       readonly query: QueryHead & { readonly stats: readonly [WeightGroup, ...FilterGroup[]] };
       readonly sort: Readonly<Record<'statgroup.0', 'desc'>> | { readonly price: 'asc' };
     }
-  /** The uniques of the slot's kind that have the must lines, or for a count every item that has them (R17). */
+  /** The uniques of the slot's kind that have the must lines, or for a count every item that has them. */
   | {
       readonly query: QueryHead & { readonly stats: readonly FilterGroup[] };
       readonly sort: { readonly price: 'asc' };
     }
-  /** A unique by name and base (R17). */
+  /** A unique by name and base. */
   | {
       readonly query: QueryHead & { readonly name: string; readonly type: string };
       readonly sort: { readonly price: 'asc' };
     };
 
-// The looks and their limits (R13 to R20, D-S42-5).
+// The looks and their limits.
 
-/** The searches of a slot. Also the name of a step that was left out at a limit (R18). */
+/** The searches of a slot. Also the name of a step that was left out at a limit. */
 export type LookId =
   /** Look 1: the biggest weighted sum. */
   | 'best-sum'
@@ -229,7 +229,7 @@ export type LookId =
 /** A search for uniques: it has no weighted sum. */
 export type UniqueLook = Extract<LookId, 'must-unique' | 'unique-1' | 'unique-2'>;
 
-/** What a seller asks, held against the rates of this run (R13). */
+/** What a seller asks, held against the rates of this run. */
 export type ListingPrice =
   | { readonly kind: 'comparable'; readonly asked: Money; readonly divine: Divine }
   /** No rate for its currency, so it is never called under or above a cap. */
@@ -262,21 +262,21 @@ export type LookResult = {
   readonly total: number | null;
   /** The ids the door holds, at most 100: no page lies past them. */
   readonly idsAvailable: number;
-  /** The age of the archive answer, 0 when it was searched now (R26). */
+  /** The age of the archive answer, 0 when it was searched now. */
   readonly ageMinutes: number;
   /** In the site's order, the rows above the cap included. */
   readonly listings: readonly FoundListing[];
   readonly keptOut: KeptOut;
 };
 
-/** The archive age a look takes, in minutes (R26). */
+/** The archive age a look takes, in minutes. */
 export const LOOK_MAX_AGE_MINUTES = 15;
 
-/** Why the searching ended before it was done (R18, R20). */
+/** Why the searching ended before it was done. */
 export type SearchEnd =
   { readonly kind: 'refused'; readonly refusal: MarketRefusal } | { readonly kind: 'limit' };
 
-/** A filter that was taken off, with what the site counted with it and without it (R16). */
+/** A filter that was taken off, with what the site counted with it and without it. */
 export type Loosened = {
   readonly filter: 'needs' | 'cap';
   /** Both counts are of the items above a raised floor: few are left there by our own doing, so the filter was in nobody's way. */
@@ -286,7 +286,7 @@ export type Loosened = {
 };
 
 /**
- * All items with the must lines, counted once without the budget where a unique can have them (R16). What the searches
+ * All items with the must lines, counted once without the budget where a unique can have them. What the searches
  * under the budget found stands beside it, null where the site did not answer.
  */
 export type MustCount = {
@@ -298,7 +298,7 @@ export type MustCount = {
 /** A limit of a `Spend`. `fetches` null = not limited. */
 export type SpendLimit = { readonly searches: number; readonly fetches: number | null };
 
-/** The one search a price sends beside its limit, a small whole roll asked again at the game's own rounding (S4 R13). */
+/** The one search a price sends beside its limit, a small whole roll asked again at the game's own rounding. */
 export const HELD_RETRY = 1;
 
 export const SPEND_LIMITS: Readonly<
@@ -314,7 +314,7 @@ export const SPEND_LIMITS: Readonly<
   price: { searches: 60, fetches: null },
 } as const;
 
-// A stored listing (R27).
+// A stored listing.
 
 /** `L` and the first 10 hex digits of the SHA-256 over the listing id and the item as fetched. */
 export type ListingHandle = `L${string}`;
@@ -324,7 +324,7 @@ export type StoredListing = {
   readonly handle: ListingHandle;
   readonly game: Game;
   readonly league: LeagueId;
-  /** Kept out of the asks when the handle is priced (R36). */
+  /** Kept out of the asks when the handle is priced. */
   readonly listingId: ListingId;
   readonly item: Readonly<Record<string, unknown>>;
   /** As asked. No divine is stored: it holds at the rates of its day only. */
@@ -337,9 +337,9 @@ export type StoredListing = {
   readonly queryId: QueryId;
 };
 
-// A price (R32 to R40).
+// A price.
 
-/** A line the price does not count, with the door's reason where it gives one (R35). */
+/** A line the price does not count, with the door's reason where it gives one. */
 export type NotSearchedLine = AgentItemFiltersAnswer['unmapped'][number];
 
 /** Where a price comes from. */
@@ -355,11 +355,11 @@ export type PriceSource =
       readonly kind: 'poe.ninja';
       /** Null where poe.ninja counts none. */
       readonly listings: number | null;
-      /** `currency-exchange`: the in-game exchange, the trade site does not sell it (R40). */
+      /** `currency-exchange`: the in-game exchange, the trade site does not sell it. */
       readonly soldOn: 'trade-site' | 'currency-exchange';
     };
 
-/** How far a price can be trusted (R33, R39). */
+/** How far a price can be trusted. */
 export type PriceCertainty =
   | { readonly kind: 'sure' }
   /** `matched` names what was priced in its place. */
@@ -379,7 +379,7 @@ export type KnownPrice = {
   readonly source: PriceSource;
   readonly certainty: PriceCertainty;
   readonly league: LeagueId;
-  /** UTC epoch milliseconds of the price itself, never of the answer (AC17). */
+  /** UTC epoch milliseconds of the price itself, never of the answer. */
   readonly atMs: number;
   /** Null = the lines could not be checked. Empty = every line was searched, or it has none. */
   readonly notSearched: readonly NotSearchedLine[] | null;
@@ -399,20 +399,20 @@ export type NotPriced = { readonly kind: 'not-priced'; readonly text: string } &
         | 'nothing-to-search'
         /** poe.ninja lists no such name. */
         | 'not-listed'
-        /** It has no market price by nature: an ordinary support, a quest jewel (R39). */
+        /** It has no market price by nature: an ordinary support, a quest jewel. */
         | 'never-priced'
-        /** An anoint whose recipe, or a good of it, is unknown (R23). */
+        /** An anoint whose recipe, or a good of it, is unknown. */
         | 'recipe-unknown'
-        /** The searches or the time ran out before it: ask again (R38). */
+        /** The searches or the time ran out before it: ask again. */
         | 'not-reached';
     }
   | { readonly code: 'refused'; readonly refusal: MarketRefusal }
 );
 
-/** The price of one item (R37): known with its source, or not priced with the reason and no number. */
+/** The price of one item: known with its source, or not priced with the reason and no number. */
 export type ItemPrice = KnownPrice | NotPriced;
 
-/** A handle priced (R32, R36): what its seller asks, and apart from it what others ask for such items. */
+/** A handle priced: what its seller asks, and apart from it what others ask for such items. */
 export type HandlePrice = {
   readonly seller: { readonly price: ListingPrice; readonly seenAtMs: number };
   readonly others: ItemPrice;

@@ -1,4 +1,4 @@
-// What the log keeps of a held run (S41 R29).
+// What the log keeps of a held run.
 import type { Game } from '@exile-workbench/contracts';
 
 export type EndedRun = {

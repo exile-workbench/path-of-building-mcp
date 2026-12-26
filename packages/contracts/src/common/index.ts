@@ -1,4 +1,4 @@
-// The common family of S1: Result, branded ids and amounts, ContractViolation, the parse helpers and itemHash.
+// The common family: Result, branded ids and amounts, ContractViolation, the parse helpers and itemHash.
 export type { Result } from '../result.ts';
 export { clamp } from './clamp.ts';
 export { ChaosSchema, DivineSchema, MoneySchema } from './amounts.ts';
