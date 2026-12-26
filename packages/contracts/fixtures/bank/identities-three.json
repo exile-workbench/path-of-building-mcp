@@ -1,0 +1,259 @@
+{
+  "modules": [
+    {
+      "name": "fixture-module",
+      "state": "ready",
+      "error": null,
+      "identities": 2
+    }
+  ],
+  "identities": [
+    {
+      "id": "own",
+      "exit": "direct",
+      "module": null,
+      "verdict": "refuse",
+      "bank": {
+        "identity": "own",
+        "families": {
+          "search": {
+            "windows": [
+              {
+                "max": 3,
+                "periodSec": 5,
+                "used": 1,
+                "rule": "Account",
+                "backgroundMax": 1
+              },
+              {
+                "max": 8,
+                "periodSec": 10,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 4
+              },
+              {
+                "max": 15,
+                "periodSec": 60,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 7
+              },
+              {
+                "max": 60,
+                "periodSec": 300,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 30
+              },
+              {
+                "max": 600,
+                "periodSec": 10800,
+                "used": 13,
+                "rule": "Ip",
+                "backgroundMax": 300
+              }
+            ],
+            "queued": 0,
+            "gatedMs": 0,
+            "spend": {
+              "click": 1,
+              "agent": 12,
+              "background": 1
+            },
+            "tooManyRequests": 1,
+            "foreignSpend": 0,
+            "nextSlotMs": 0
+          },
+          "fetch": {
+            "windows": [],
+            "queued": 0,
+            "gatedMs": 0,
+            "spend": {},
+            "tooManyRequests": 0,
+            "foreignSpend": 0,
+            "nextSlotMs": 0
+          }
+        },
+        "backgroundSearches": {
+          "max": 8,
+          "periodSec": 3600,
+          "used": 1,
+          "reserved": 0,
+          "resetMs": 1790000000000
+        },
+        "incidents": [
+          {
+            "tsMs": 1789990000000,
+            "kind": "429",
+            "family": "search",
+            "origin": "agent",
+            "gateSec": 60,
+            "strikes": 1,
+            "traceId": "trace-0001"
+          }
+        ],
+        "persisted": {
+          "lastStoredMs": 1789999990000,
+          "consecutiveFailures": 0
+        },
+        "guard": {
+          "verdict": "allow",
+          "atMs": 1789999995000
+        }
+      }
+    },
+    {
+      "id": "a-1",
+      "exit": "proxied",
+      "module": "fixture-module",
+      "verdict": "allow",
+      "bank": {
+        "identity": "a-1",
+        "families": {
+          "search": {
+            "windows": [
+              {
+                "max": 3,
+                "periodSec": 5,
+                "used": 1,
+                "rule": "Account",
+                "backgroundMax": 1
+              },
+              {
+                "max": 8,
+                "periodSec": 10,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 4
+              },
+              {
+                "max": 15,
+                "periodSec": 60,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 7
+              },
+              {
+                "max": 60,
+                "periodSec": 300,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 30
+              },
+              {
+                "max": 600,
+                "periodSec": 10800,
+                "used": 13,
+                "rule": "Ip",
+                "backgroundMax": 300
+              }
+            ],
+            "queued": 0,
+            "gatedMs": 0,
+            "spend": {
+              "click": 1,
+              "agent": 12,
+              "background": 1
+            },
+            "tooManyRequests": 1,
+            "foreignSpend": 0,
+            "nextSlotMs": 0
+          }
+        },
+        "backgroundSearches": {
+          "max": 8,
+          "periodSec": 3600,
+          "used": 1,
+          "reserved": 0,
+          "resetMs": 1790000000000
+        },
+        "incidents": [],
+        "persisted": {
+          "lastStoredMs": 1789999990000,
+          "consecutiveFailures": 0
+        },
+        "guard": {
+          "verdict": "allow",
+          "atMs": 1789999995000
+        }
+      }
+    },
+    {
+      "id": "a-2",
+      "exit": "proxied",
+      "module": "fixture-module",
+      "verdict": null,
+      "bank": {
+        "identity": "a-2",
+        "families": {
+          "search": {
+            "windows": [
+              {
+                "max": 3,
+                "periodSec": 5,
+                "used": 1,
+                "rule": "Account",
+                "backgroundMax": 1
+              },
+              {
+                "max": 8,
+                "periodSec": 10,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 4
+              },
+              {
+                "max": 15,
+                "periodSec": 60,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 7
+              },
+              {
+                "max": 60,
+                "periodSec": 300,
+                "used": 1,
+                "rule": "Ip",
+                "backgroundMax": 30
+              },
+              {
+                "max": 600,
+                "periodSec": 10800,
+                "used": 13,
+                "rule": "Ip",
+                "backgroundMax": 300
+              }
+            ],
+            "queued": 0,
+            "gatedMs": 0,
+            "spend": {
+              "click": 1,
+              "agent": 12,
+              "background": 1
+            },
+            "tooManyRequests": 1,
+            "foreignSpend": 0,
+            "nextSlotMs": 0
+          }
+        },
+        "backgroundSearches": {
+          "max": 8,
+          "periodSec": 3600,
+          "used": 1,
+          "reserved": 0,
+          "resetMs": 1790000000000
+        },
+        "incidents": [],
+        "persisted": {
+          "lastStoredMs": 1789999990000,
+          "consecutiveFailures": 0
+        },
+        "guard": {
+          "verdict": "allow",
+          "atMs": 1789999995000
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "name": "ready",
+      "answer": {
+        "ok": true,
+        "league": "Standard",
+        "state": "ready",
+        "pass": { "id": 12, "ts": 1800000000000, "downloadedMs": 1800000030000 },
+        "divineChaos": 200,
+        "exaltedChaos": 0.5,
+        "categories": [
+          { "category": "Currency", "lines": 2, "thin": 1 },
+          { "category": "UniqueAccessories", "lines": 1, "thin": 0 }
+        ],
+        "matched": 3,
+        "rows": [
+          {
+            "category": "Currency",
+            "name": "Chaos Orb",
+            "variant": null,
+            "chaos": 1,
+            "last7Pct": -2,
+            "series": [0, null, 1.5, -2],
+            "thin": false
+          },
+          {
+            "category": "UniqueAccessories",
+            "name": "Ventor's Gamble",
+            "variant": "Ring",
+            "chaos": 45,
+            "last7Pct": null,
+            "series": [null, null, null, 0],
+            "thin": false
+          },
+          {
+            "category": "Currency",
+            "name": "Orb of Chance",
+            "variant": null,
+            "chaos": 0.25,
+            "last7Pct": 10,
+            "series": [0, 5, 10],
+            "thin": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-league",
+      "answer": {
+        "ok": true,
+        "league": null,
+        "state": "no-league",
+        "pass": null,
+        "divineChaos": null,
+        "exaltedChaos": null,
+        "categories": [],
+        "matched": 0,
+        "rows": []
+      }
+    },
+    {
+      "name": "no-pass",
+      "answer": {
+        "ok": true,
+        "league": "Standard",
+        "state": "no-pass",
+        "pass": null,
+        "divineChaos": null,
+        "exaltedChaos": null,
+        "categories": [],
+        "matched": 0,
+        "rows": []
+      }
+    },
+    {
+      "name": "unreadable",
+      "answer": {
+        "ok": true,
+        "league": "Standard",
+        "state": "unreadable",
+        "pass": null,
+        "divineChaos": null,
+        "exaltedChaos": null,
+        "categories": [],
+        "matched": 0,
+        "rows": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "league": "Rise of the Abyssal",
+  "rows": [
+    {
+      "listingId": "a859c6b1ffc1e5518ef509b6984fff1077e424398844ff93f3c980da2e1826f7",
+      "soldAt": 1793440800000,
+      "price": { "amount": 3, "currency": "divine" },
+      "chaosValue": 450,
+      "rates": { "divine": 150, "exalted": 3 },
+      "item": {
+        "rarity": "Rare",
+        "name": "Grim Bite",
+        "typeLine": "Ultimate Leather",
+        "baseType": "Ultimate Leather",
+        "explicitMods": ["+42 to maximum Life"]
+      },
+      "stamped": true,
+      "ask": {
+        "amount": 3,
+        "currency": "divine",
+        "priceType": "~price",
+        "indexedAtMs": 1793300000000
+      }
+    },
+    {
+      "listingId": "114ed54b199caafa5b312553eb4ae48eadd5876236ade7c00f5f0e1c18d94240",
+      "soldAt": 1793430000000,
+      "price": { "amount": 40, "currency": "exalted" },
+      "chaosValue": null,
+      "rates": { "divine": null, "exalted": null },
+      "item": { "typeLine": "Sapphire Ring", "baseType": "Sapphire Ring" },
+      "stamped": false,
+      "ask": null
+    }
+  ],
+  "next": null
+}

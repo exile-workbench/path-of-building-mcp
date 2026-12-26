@@ -1,0 +1,711 @@
+{
+  "comment": "Re-recorded 09.12.2026 (M3d Task 10, D47): every `cases` response, `emptyStats` and every `errors` entry with a request is the answer of Exile Workbench's own door (`apps/daemon/src/modules/agent/item-filters`) over the recorded game data (PoE2: EE2 core, PoE1: APT core), i.e. the filters our price pipeline searches with, and (10.12.2026) each preset row with a trade id that the search leaves out (a unique's constant roll, an anointment, a granted skill, a fractured or desecrated twin, a timeless seed, a cluster jewel's sockets) as a stat marked `hidden` (EE2's or APT's hide reason, or `unsearched`), which no price check sends; where the comments below describe the old C# derivation, the answers are ours. The pricer's contract for POST /v1/agent/item/filters (the old PoB client FR-9, issue #365). ONE owner: this file. The old PoB client copies it verbatim to tests/fixtures/apt-agent-item-filters.json (scripts/check-agent-fixture.mjs diffs both copies). AgentItemRoutesTests drives every `request` through the real route and compares the answer with its `response`. The answers themselves are contract-fixtures/item-line-filters.json's, generated from the renderer's own machinery — the door adds only the envelope. 0 GGG requests, 0 poe.ninja requests, no budget. A filter's `value.option` is written by the projection and never occurs for these kinds today: the tables carry an option inside the id (enchant.stat_3948993189|12), and the `trade.option` flag lives only on pseudo stats, which are not an FR-9 kind.",
+  "cases": {
+    "variantUnique": {
+      "comment": "A unique's lines: on a Unique the caller's lines carry no (min-max), so every explicit/implicit filter answers an EMPTY value and `hidden: filters.hide_const_roll` — the roll lives in `roll` alone and the caller sets its own bound.",
+      "request": {
+        "rarity": "unique",
+        "category": "Staff",
+        "baseType": "Imperial Staff",
+        "name": "Agnerod West",
+        "mods": {
+          "implicit": [["+25% Chance to Block Spell Damage"]],
+          "explicit": [
+            ["+94 to Intelligence"],
+            ["40% increased Lightning Damage"],
+            ["+2 to Level of all Lightning Spell Skill Gems"],
+            ["40% increased Strength Requirement"],
+            ["Damage Penetrates 20% Lightning Resistance"],
+            ["Adds 10 to 128 Lightning Damage to Spells"]
+          ]
+        },
+        "purpose": "price_build",
+        "build": "Character2"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["+25% Chance to Block Spell Damage"],
+            "filters": [
+              {
+                "id": "implicit.stat_561307714",
+                "value": {
+                  "min": 25
+                }
+              },
+              {
+                "id": "implicit.stat_19803471",
+                "value": {
+                  "min": 25
+                }
+              }
+            ],
+            "roll": 25,
+            "kind": "implicit",
+            "tag": "implicit",
+            "hidden": "hide_unique_base_implicit"
+          },
+          {
+            "lines": ["+94 to Intelligence"],
+            "filters": [
+              {
+                "id": "explicit.stat_328541901",
+                "value": {}
+              }
+            ],
+            "roll": 94,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          },
+          {
+            "lines": ["40% increased Lightning Damage"],
+            "filters": [
+              {
+                "id": "explicit.stat_2231156303",
+                "value": {}
+              }
+            ],
+            "roll": 40,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          },
+          {
+            "lines": ["+2 to Level of all Lightning Spell Skill Gems"],
+            "filters": [
+              {
+                "id": "explicit.stat_1545858329",
+                "value": {}
+              }
+            ],
+            "roll": 2,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          },
+          {
+            "lines": ["40% increased Strength Requirement"],
+            "filters": [
+              {
+                "id": "explicit.stat_295075366",
+                "value": {}
+              }
+            ],
+            "roll": 40,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          },
+          {
+            "lines": ["Damage Penetrates 20% Lightning Resistance"],
+            "filters": [
+              {
+                "id": "explicit.stat_818778753",
+                "value": {}
+              }
+            ],
+            "roll": 20,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          },
+          {
+            "lines": ["Adds 10 to 128 Lightning Damage to Spells"],
+            "filters": [
+              {
+                "id": "explicit.stat_2831165374",
+                "value": {}
+              }
+            ],
+            "roll": 69,
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "advancedOnlyLine": {
+      "comment": "FR-9's headline case. The tables index this matcher by its ADVANCED wording alone, so the plain line a GGG item carries reaches no stat by the ordinary lookup; the door's own string->advanced map answers it, and the id is the Random-Skill-Gem stat's.",
+      "request": {
+        "rarity": "unique",
+        "category": "Amulet",
+        "baseType": "Onyx Amulet",
+        "name": "Replica Dragonfang's Flight",
+        "mods": {
+          "explicit": [["+3 to Level of all Soulrend Gems"]]
+        },
+        "purpose": "price_build"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["+3 to Level of all Soulrend Gems"],
+            "filters": [
+              {
+                "id": "explicit.indexable_skill_189",
+                "value": {
+                  "min": 3
+                }
+              }
+            ],
+            "roll": 3,
+            "kind": "explicit",
+            "tag": "variant"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "timeless": {
+      "comment": "A timeless jewel as a GGG item spells it: the seed line is advanced-only too, and through the same map it answers explicit.pseudo_timeless_jewel_<conqueror> at min = max = seed.",
+      "request": {
+        "rarity": "unique",
+        "category": "Jewel",
+        "baseType": "Timeless Jewel",
+        "name": "Militant Faith",
+        "mods": {
+          "explicit": [
+            [
+              "Carved to glorify 4310 new faithful converted by High Templar Maxarius",
+              "Passives in radius are Conquered by the Templars",
+              "Historic"
+            ],
+            ["4% reduced Duration of Curses on you per 10 Devotion"],
+            ["4% increased Brand Damage per 10 Devotion"]
+          ]
+        },
+        "purpose": "price_build"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["4% reduced Duration of Curses on you per 10 Devotion"],
+            "filters": [
+              {
+                "id": "explicit.stat_4235333770",
+                "value": {
+                  "min": -4
+                }
+              }
+            ],
+            "roll": -4,
+            "kind": "explicit",
+            "tag": "variant"
+          },
+          {
+            "lines": ["4% increased Brand Damage per 10 Devotion"],
+            "filters": [
+              {
+                "id": "explicit.stat_2697019412",
+                "value": {
+                  "min": 4
+                }
+              }
+            ],
+            "roll": 4,
+            "kind": "explicit",
+            "tag": "variant"
+          },
+          {
+            "lines": [
+              "Carved to glorify 4310 new faithful converted by High Templar Maxarius",
+              "Passives in radius are Conquered by the Templars",
+              "Historic"
+            ],
+            "filters": [
+              {
+                "id": "explicit.stat_3787436548",
+                "value": {}
+              }
+            ],
+            "kind": "explicit",
+            "tag": "explicit",
+            "hidden": "filters.hide_const_roll"
+          },
+          {
+            "lines": [
+              "Carved to glorify 4310 new faithful converted by High Templar Maxarius",
+              "Passives in radius are Conquered by the Templars",
+              "Historic"
+            ],
+            "filters": [
+              {
+                "id": "explicit.pseudo_timeless_jewel_maxarius",
+                "value": {
+                  "min": 4310,
+                  "max": 4310
+                }
+              }
+            ],
+            "roll": 4310,
+            "kind": "explicit",
+            "tag": "variant",
+            "hidden": "unsearched"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "shadowedKey": {
+      "comment": "87 of the 1 418 advanced-only strings are ALSO another stat's plain index key. The ordinary lookup answers first and the fallback is never reached: this line is the plain stat, not the Random-Skill-Gem one.",
+      "request": {
+        "rarity": "rare",
+        "category": "Amulet",
+        "baseType": "Onyx Amulet",
+        "mods": {
+          "explicit": [["+2 to Level of all Raise Zombie Gems"]]
+        },
+        "purpose": "craft_plan"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["+2 to Level of all Raise Zombie Gems"],
+            "filters": [
+              {
+                "id": "explicit.stat_2739830820",
+                "value": {
+                  "min": 2
+                }
+              },
+              {
+                "id": "explicit.indexable_skill_16",
+                "value": {
+                  "min": 2
+                }
+              }
+            ],
+            "roll": 2,
+            "kind": "explicit",
+            "tag": "explicit"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "twoModsOneStat": {
+      "comment": "Two mods of one kind feeding one stat answer ONE entry: the rolls sum and `lines` names every line of both source mods, in source order.",
+      "request": {
+        "rarity": "rare",
+        "category": "Body Armour",
+        "baseType": "Arena Plate",
+        "mods": {
+          "explicit": [["+30 to maximum Life"], ["+20 to maximum Life", "+15 to Armour"]]
+        },
+        "purpose": "craft_plan"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["+30 to maximum Life", "+20 to maximum Life", "+15 to Armour"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 50
+                }
+              }
+            ],
+            "roll": 50,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["+20 to maximum Life", "+15 to Armour"],
+            "filters": [
+              {
+                "id": "explicit.stat_3484657501",
+                "value": {
+                  "min": 15
+                }
+              }
+            ],
+            "roll": 15,
+            "kind": "explicit",
+            "tag": "explicit"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "clusterJewel": {
+      "comment": "A corrupted magic cluster jewel: the small-passive enchant's option rides IN the id (enchant.stat_3948993189|12, as the tables spell it — nothing assembles an id here), and the corrupted implicit is tagged `corrupted`.",
+      "request": {
+        "rarity": "magic",
+        "category": "Cluster Jewel",
+        "baseType": "Large Cluster Jewel",
+        "corrupted": true,
+        "mods": {
+          "enchant": [
+            ["Adds 10 Passive Skills"],
+            ["2 Added Passive Skills are Jewel Sockets"],
+            ["Added Small Passive Skills grant: 12% increased Physical Damage"]
+          ],
+          "implicit": [["Hits have 13% chance to ignore Enemy Physical Damage Reduction"]],
+          "explicit": [
+            ["Added Small Passive Skills have 25% increased Effect"],
+            ["Added Small Passive Skills also grant: 4% increased Mana Regeneration Rate"]
+          ]
+        },
+        "purpose": "price_build"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["Adds 10 Passive Skills"],
+            "filters": [
+              {
+                "id": "enchant.stat_3086156145",
+                "value": {
+                  "min": 10
+                }
+              }
+            ],
+            "roll": 10,
+            "kind": "enchant",
+            "tag": "enchant"
+          },
+          {
+            "lines": ["Added Small Passive Skills grant: 12% increased Physical Damage"],
+            "filters": [
+              {
+                "id": "enchant.stat_3948993189|12",
+                "value": {}
+              }
+            ],
+            "kind": "enchant",
+            "tag": "enchant"
+          },
+          {
+            "lines": ["Hits have 13% chance to ignore Enemy Physical Damage Reduction"],
+            "filters": [
+              {
+                "id": "implicit.stat_2839577586",
+                "value": {
+                  "min": 13
+                }
+              }
+            ],
+            "roll": 13,
+            "kind": "implicit",
+            "tag": "implicit"
+          },
+          {
+            "lines": ["Added Small Passive Skills have 25% increased Effect"],
+            "filters": [
+              {
+                "id": "explicit.stat_2618549697",
+                "value": {
+                  "min": 25
+                }
+              }
+            ],
+            "roll": 25,
+            "kind": "explicit",
+            "tag": "explicit"
+          },
+          {
+            "lines": ["Added Small Passive Skills also grant: 4% increased Mana Regeneration Rate"],
+            "filters": [
+              {
+                "id": "explicit.stat_2474836297",
+                "value": {
+                  "min": 4
+                }
+              }
+            ],
+            "roll": 4,
+            "kind": "explicit",
+            "tag": "explicit"
+          },
+          {
+            "lines": ["2 Added Passive Skills are Jewel Sockets"],
+            "filters": [
+              {
+                "id": "enchant.stat_4079888060",
+                "value": {
+                  "min": 2
+                }
+              }
+            ],
+            "roll": 2,
+            "kind": "enchant",
+            "tag": "enchant",
+            "hidden": "filters.hide_const_roll"
+          }
+        ],
+        "unmapped": []
+      }
+    },
+    "rareWithUnmapped": {
+      "comment": "A rare whose veiled lines carry no stat: they answer `unmapped`, the mapped lines answer as usual.",
+      "request": {
+        "rarity": "rare",
+        "category": "Body Armour",
+        "baseType": "Arena Plate",
+        "mods": {
+          "explicit": [
+            ["+7 to maximum Life"],
+            ["5% additional Physical Damage Reduction"],
+            ["Veiled Suffix"],
+            ["Veiled Prefix"]
+          ]
+        },
+        "purpose": "craft_plan"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["+7 to maximum Life"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 7
+                }
+              }
+            ],
+            "roll": 7,
+            "kind": "explicit",
+            "tag": "pseudo"
+          },
+          {
+            "lines": ["5% additional Physical Damage Reduction"],
+            "filters": [
+              {
+                "id": "explicit.stat_3771516363",
+                "value": {
+                  "min": 5
+                }
+              }
+            ],
+            "roll": 5,
+            "kind": "explicit",
+            "tag": "explicit"
+          }
+        ],
+        "unmapped": [
+          {
+            "line": "Veiled Suffix",
+            "kind": "explicit",
+            "reason": "unrevealed"
+          },
+          {
+            "line": "Veiled Prefix",
+            "kind": "explicit",
+            "reason": "unrevealed"
+          }
+        ]
+      }
+    },
+    "badCategory": {
+      "comment": "Re-recorded 09.12.2026: the door takes the category from the base record (our pipeline, D47), so a category name it does not know is not refused.",
+      "request": {
+        "rarity": "rare",
+        "category": "Trousers",
+        "baseType": "Cloth Belt",
+        "mods": {
+          "explicit": [["+9 to maximum Life"]]
+        },
+        "purpose": "price_build"
+      },
+      "response": {
+        "ok": true,
+        "stats": [
+          {
+            "lines": ["+9 to maximum Life"],
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 9
+                }
+              }
+            ],
+            "roll": 9,
+            "kind": "explicit",
+            "tag": "pseudo"
+          }
+        ],
+        "unmapped": []
+      }
+    }
+  },
+  "emptyStats": {
+    "comment": "Every line unmapped is a 200 with an empty `stats` — the caller's evidence that the tables know none of them — never a 400.",
+    "request": {
+      "rarity": "rare",
+      "category": "Body Armour",
+      "baseType": "Arena Plate",
+      "mods": {
+        "explicit": [["Veiled Suffix"], ["Veiled Prefix"]]
+      },
+      "purpose": "craft_plan"
+    },
+    "response": {
+      "ok": true,
+      "stats": [],
+      "unmapped": [
+        {
+          "line": "Veiled Suffix",
+          "kind": "explicit",
+          "reason": "unrevealed"
+        },
+        {
+          "line": "Veiled Prefix",
+          "kind": "explicit",
+          "reason": "unrevealed"
+        }
+      ]
+    }
+  },
+  "errors": {
+    "unauthorized": {
+      "comment": "X-APT-Token missing or wrong. The gate answers before the body is read, and no row is written: an unauthenticated call is not the agent asking.",
+      "status": 401,
+      "body": {
+        "ok": false,
+        "error": "missing or wrong X-APT-Token"
+      }
+    },
+    "unknownMember": {
+      "comment": "The body is read strictly: an unknown member is a 400.",
+      "status": 400,
+      "request": {
+        "rarity": "rare",
+        "baseType": "Cloth Belt",
+        "mods": {
+          "explicit": [["+9 to maximum Life"]]
+        },
+        "purpose": "price_build",
+        "sockets": 6
+      },
+      "body": {
+        "ok": false,
+        "error": "bad agent item: unknown field \"sockets\""
+      }
+    },
+    "league": {
+      "comment": "Above all `league`: the service never takes the league from a caller (one league, owner 2026-09-12).",
+      "status": 400,
+      "request": {
+        "rarity": "rare",
+        "baseType": "Cloth Belt",
+        "mods": {
+          "explicit": [["+9 to maximum Life"]]
+        },
+        "purpose": "price_build",
+        "league": "Standard"
+      },
+      "body": {
+        "ok": false,
+        "error": "bad agent item: unknown field \"league\""
+      }
+    },
+    "badKind": {
+      "comment": "The kinds are implicit | explicit | enchant | crafted | fractured. The tables hold no scourge trade id, so such a line could only ever be unmapped.",
+      "status": 400,
+      "request": {
+        "rarity": "rare",
+        "baseType": "Cloth Belt",
+        "mods": {
+          "scourge": [["+9 to maximum Life"]]
+        },
+        "purpose": "price_build"
+      },
+      "body": {
+        "ok": false,
+        "error": "bad agent item: unknown field \"mods.scourge\""
+      }
+    },
+    "badRarity": {
+      "comment": "normal | magic | rare | unique. A misspelt rarity would silently answer the NON-unique path, which is why it is refused rather than defaulted.",
+      "status": 400,
+      "request": {
+        "rarity": "legendary",
+        "baseType": "Cloth Belt",
+        "mods": {
+          "explicit": [["+9 to maximum Life"]]
+        },
+        "purpose": "price_build"
+      },
+      "body": {
+        "ok": false,
+        "error": "bad agent item: rarity must be one of \"normal\", \"magic\", \"rare\", \"unique\""
+      }
+    },
+    "bodyTooLarge": {
+      "comment": "1 MiB, the sibling doors' bound, and its wording is theirs: unprefixed, because nothing was read to be bad.",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "request body larger than 1048576 bytes"
+      }
+    }
+  },
+  "categories": [
+    "Map",
+    "Captured Beast",
+    "Metamorph Sample",
+    "Helmet",
+    "Body Armour",
+    "Gloves",
+    "Boots",
+    "Shield",
+    "Amulet",
+    "Belt",
+    "Ring",
+    "Flask",
+    "Abyss Jewel",
+    "Jewel",
+    "Quiver",
+    "Claw",
+    "Bow",
+    "Sceptre",
+    "Wand",
+    "Fishing Rod",
+    "Staff",
+    "Warstaff",
+    "Dagger",
+    "Rune Dagger",
+    "One-Handed Axe",
+    "Two-Handed Axe",
+    "One-Handed Mace",
+    "Two-Handed Mace",
+    "One-Handed Sword",
+    "Two-Handed Sword",
+    "Cluster Jewel",
+    "Heist Blueprint",
+    "Heist Contract",
+    "Heist Tool",
+    "Heist Brooch",
+    "Heist Gear",
+    "Heist Cloak",
+    "Trinket",
+    "Invitation",
+    "Expedition Logbook",
+    "Gem",
+    "Currency",
+    "Divination Card",
+    "Voidstone",
+    "Sentinel",
+    "Memory Line",
+    "Sanctum Relic",
+    "Tincture",
+    "Charm",
+    "Idol",
+    "Graft",
+    "Chart",
+    "Mercenary Warrant"
+  ]
+}

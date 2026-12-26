@@ -1,0 +1,27 @@
+{
+  "step": "search-bogus34f",
+  "ts": 1791745815496,
+  "method": "POST",
+  "path": "/api/trade2/search/poe2/Forbidden%20Rites",
+  "requestBody": {
+    "query": {
+      "status": {
+        "option": "bogus34f"
+      },
+      "type": "Jade Tiara"
+    },
+    "sort": {
+      "price": "asc"
+    }
+  },
+  "status": 400,
+  "headers": {
+    "x-rate-limit-account": "3:5:60",
+    "x-rate-limit-account-state": "2:5:0",
+    "x-rate-limit-ip": "8:10:60,15:60:120,60:300:1800,600:10800:3600",
+    "x-rate-limit-ip-state": "3:10:0,5:60:0,5:300:0,52:10800:0",
+    "x-rate-limit-policy": "trade-search-request-limit",
+    "x-rate-limit-rules": "Account,Ip"
+  },
+  "body": "{\"error\":{\"code\":2,\"message\":\"Unknown status type\"}}"
+}

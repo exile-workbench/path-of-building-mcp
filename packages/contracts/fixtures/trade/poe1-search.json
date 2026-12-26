@@ -1,0 +1,49 @@
+{
+  "source": "hand-written fake of the old pricer's contract test, not a GGG recording: old: service-dotnet/tests/fixtures/agent-trade-search.json#/upstream/search",
+  "method": "POST",
+  "path": "/api/trade/search/Mercenaries",
+  "requestBody": {
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "type": "Opal Ring",
+      "stats": [
+        {
+          "type": "and",
+          "filters": [
+            {
+              "id": "explicit.stat_3299347043",
+              "value": {
+                "min": 50
+              }
+            }
+          ]
+        }
+      ],
+      "filters": {
+        "trade_filters": {
+          "filters": {
+            "price": {
+              "option": "chaos_divine"
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "price": "asc"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-rate-limit-account": "3:5:60",
+    "x-rate-limit-account-state": "2:5:0",
+    "x-rate-limit-ip": "8:10:60,15:60:120,60:300:1800,600:10800:3600",
+    "x-rate-limit-ip-state": "2:10:0,2:60:0,2:300:0,12:10800:0",
+    "x-rate-limit-policy": "trade-search-request-limit",
+    "x-rate-limit-rules": "Account,Ip"
+  },
+  "body": "{\"id\":\"Qm4rXk7bT\",\"complexity\":9,\"result\":[\"a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aabbccddeeff\",\"0f1e2d3c4b5a69788796a5b4c3d2e1f00ffeeddccbbaa99887766554433221100\",\"77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa\"],\"total\":3,\"inexact\":false}"
+}

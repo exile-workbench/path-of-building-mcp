@@ -1,0 +1,57 @@
+What these numbers stand on:
+Config assumptions with no source on the character: not checked, `check-config` does it
+Build: b91c3d5e7f001 "CI Winter Orb", loaded from an export code
+Game: Path of Exile 1
+Path of Building: 2.69.1, commit 55021d35f0
+Passive tree version: 3_29
+Character: level 100 Witch, Occultist
+Tree: "Uber Pcharge", one of 7
+Item set: "Uber Pcharge", one of 7
+Skill set: "Uber Pcharge", one of 7
+Config set: "Uber Pcharge", one of 7
+Main skill: Winter Orb, part "Channelling", counted at 11 stages
+Flasks and charms counted as on: Rumi's Concoction, Granite Flask (Flask 1); Alchemist's Quicksilver Flask of Incision (Flask 2); Stormblood, Topaz Flask (Flask 3); Brewer's Silver Flask of the Owl (Flask 4); Dying Sun, Ruby Flask (Flask 5)
+Flasks and charms that are off and give nothing: none
+Enemy: level 83, boss preset "Boss"
+Enemy states set in the config: conditionEnemyChilled; conditionEnemyChilledEffect = 30; conditionEnemyFrozen; conditionEnemyShocked; conditionEnemyUnnerved
+
+Warnings:
+- You do not have enough Mana to use: Frostbite
+
+Damage:
+- Winter Orb, everything the skill does per second: 23,541,832
+- Winter Orb, hit damage per second: 23,541,832, counted in the line above
+- Sum over the marked skills per second: 117,709,160, counted in it: Winter Orb x5, xN is the count set on the gem in the build
+
+Cost of Winter Orb:
+- Mana cost of one use: 9, against 62 unreserved mana to pay it
+- Mana cost per second: 93.24, against 75.4 mana regenerated per second
+
+Pool:
+- Lives mostly on energy shield. Whole pool against physical damage: 11,051
+- Energy shield: 11,050, loses 409 per second, leech and recharge not counted
+- Life: 1, fixed at 1 by Chaos Inoculation
+- Mana: 1,355, only 62 of it is unreserved, takes no part of a hit
+- Effective hit pool: 158,048, damage of this enemy's hits until death, avoidance and mitigation counted
+
+Biggest single hit survived from a full pool, its size before mitigation, lowest first:
+- Biggest physical hit survived: 22,839
+- Biggest cold hit survived: 62,541
+- Biggest lightning hit survived: 78,176
+- Biggest fire hit survived: 97,721
+- Biggest chaos hit survived: infinite, immune
+- Counted in them beyond the whole pool (ward, an aegis, a guard skill, an ally or life loss held back): physical and fire and cold and lightning 11,961 against 11,051
+
+Resistances:
+- Fire resistance: 80%, 45 points above the cap give nothing
+- Cold resistance: 75%, 26 points above the cap give nothing
+- Lightning resistance: 80%, 54 points above the cap give nothing
+- Chaos resistance: -35%, does not matter, immune by Chaos Inoculation
+
+Avoidance and mitigation:
+- Armour: 2,473
+- Physical damage reduction against the enemy's hit: 34%
+- Evasion rating: 1,032
+- Attack block chance: 41%
+- Spell block chance: 75%, 11 points above the cap give nothing
+- Computed and 0: Chance to evade; Spell suppression chance; Attack dodge chance; Spell dodge chance

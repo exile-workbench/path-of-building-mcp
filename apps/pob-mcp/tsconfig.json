@@ -1,0 +1,8 @@
+{
+  "extends": "../../packages/config/tsconfig/app.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*.ts", "tsdown.config.ts"]
+}

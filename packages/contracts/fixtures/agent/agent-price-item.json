@@ -1,0 +1,746 @@
+{
+  "comment": "Wire contract of POST /v1/agent/price/item (stage (c), #336, the old PoB client FR-4). Owned by the pricer; the old PoB client copies it verbatim and scripts/check-agent-fixture.mjs diffs the copy. Header X-APT-Token (401 before the body is read). Body { item?: GGG item JSON, itemText?: Advanced Mod Descriptions, maxAgeMinutes?: int >= 0 (default 60, 0 = never replay), purpose: string, build?: string }, exactly one of item / itemText; an unknown member is a 400. `run` is the ladder's scripted outcome for that case (the route's own tests drive it); `response` is the bytes the caller reads. Every null member of an answer is written. `form` names the input form whose ladder produced the answer; a replay keeps the stored one and warns when the ask came in the other form. Errors are { ok: false, error, retryAfterSec?, spend? }; a 429 also carries the Retry-After header. `spend` is on every refusal of a run that paid for a search or a fetch, whatever its status (#479). #536: when the answering search fetched stranger asks no poe.ninja rate converts, they are left out of the band and `warnings` carries one line `<n> fetched ask(s) left out of the band, no poe.ninja rate for their currency: <currency> (<count>), ...`, currencies in ordinal order; the user's own asks are never counted.",
+  "league": "Allflame",
+  "cases": {
+    "jsonItem": {
+      "comment": "A GGG item JSON (the trade fetch's shape; the character door's { description } mods read the same). Only mod text, flags and the item fields are read. The shell's own warnings come first (#385 c5c: each mod line the mod table cannot name alone, then the F11 tier warning when one is unknown); the run's own warnings follow.",
+      "requests": [
+        {
+          "item": {
+            "verified": true,
+            "w": 1,
+            "h": 1,
+            "league": "Allflame",
+            "id": "054f496b9afc404c1878bc17ea7160d1af1900f82ba236f6645237e4dda8be4f",
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "baseType": "Organic Ring",
+            "rarity": "Rare",
+            "ilvl": 85,
+            "identified": true,
+            "note": "~b/o 15 chaos",
+            "requirements": [
+              { "name": "Level", "values": [["67", 0]], "displayMode": 0, "type": 62 }
+            ],
+            "implicitMods": [
+              { "description": "3% additional Physical Damage Reduction" },
+              { "description": "Cannot roll Modifiers of Non-Physical Damage Types" }
+            ],
+            "explicitMods": [
+              { "description": "+54 to Dexterity" },
+              { "description": "+400 to Accuracy Rating" },
+              { "description": "+6 to maximum Energy Shield" },
+              { "description": "26% increased Rarity of Items found" }
+            ],
+            "flavourText": ["Our flesh longs to move as one."],
+            "frameType": 2,
+            "frameTypeId": "Rare"
+          },
+          "purpose": "price_build",
+          "build": "Character2"
+        }
+      ],
+      "run": {
+        "status": 200,
+        "searches": 3,
+        "fetches": 2,
+        "answer": {
+          "ok": true,
+          "league": "Allflame",
+          "status": "ok",
+          "price": { "amount": 14, "currency": "chaos" },
+          "divine": 0.07,
+          "basis": "band",
+          "band": { "low": 14, "high": 22 },
+          "floor": null,
+          "comparables": 11,
+          "queryId": "Lq9Xz3",
+          "rung": 3,
+          "spend": { "searches": 3, "fetches": 2 },
+          "cached": false,
+          "ageMinutes": 0,
+          "warnings": []
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "ok",
+        "price": { "amount": 14, "currency": "chaos" },
+        "divine": 0.07,
+        "basis": "band",
+        "band": { "low": 14, "high": 22 },
+        "floor": null,
+        "comparables": 11,
+        "queryId": "Lq9Xz3",
+        "rung": 3,
+        "spend": { "searches": 3, "fetches": 2 },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "item",
+        "warnings": [
+          "mod unknown: +# to Dexterity: 2 table rows explain the value (Dexterity9, DexterityEssence7)",
+          "mod unknown: #% increased Rarity of Items found: 2 table rows explain the value (ItemFoundRarityIncrease4, ItemFoundRarityIncreasePrefix4_)",
+          "mod tiers and roll ranges unknown (item JSON): the drop order ranks without them"
+        ]
+      }
+    },
+    "eldritchItem": {
+      "comment": "#385 c5c: an eldritch item prices from JSON (D8's eldritch refusal lifted); the mod table names each line, and an eldritch item carries the tables warning while the eldritch gate pairs are under 3. #428: an influenced item prices too, refused only when an unknown line could be one of its own influence mods (errors.influenced).",
+      "requests": [
+        {
+          "item": {
+            "league": "Allflame",
+            "name": "Dread Tread",
+            "typeLine": "Wyvernscale Boots",
+            "ilvl": 86,
+            "identified": true,
+            "searing": true,
+            "tangled": true,
+            "implicitMods": [
+              { "description": "+1% to maximum Fire Resistance" },
+              { "description": "7% increased Life Regeneration rate" }
+            ],
+            "explicitMods": [{ "description": "+26% to Fire Resistance" }],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 200,
+        "searches": 2,
+        "fetches": 1,
+        "answer": {
+          "ok": true,
+          "league": "Allflame",
+          "status": "ok",
+          "price": { "amount": 30, "currency": "chaos" },
+          "divine": 0.15,
+          "basis": "band",
+          "band": { "low": 30, "high": 45 },
+          "floor": null,
+          "comparables": 10,
+          "queryId": "Hx4Ee9",
+          "rung": 2,
+          "spend": { "searches": 2, "fetches": 1 },
+          "cached": false,
+          "ageMinutes": 0,
+          "warnings": []
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "ok",
+        "price": { "amount": 30, "currency": "chaos" },
+        "divine": 0.15,
+        "basis": "band",
+        "band": { "low": 30, "high": 45 },
+        "floor": null,
+        "comparables": 10,
+        "queryId": "Hx4Ee9",
+        "rung": 2,
+        "spend": { "searches": 2, "fetches": 1 },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "item",
+        "warnings": ["eldritch implicits identified from tables (0 gate pairs)"]
+      }
+    },
+    "itemText": {
+      "comment": "Advanced Mod Descriptions (Ctrl+Alt+C) text; the anchor applied over 3+ stranger asks (#366 item 2: over 1-2 the door answers no price), so `basis` is `anchor`.",
+      "requests": [
+        {
+          "itemText": "Item Class: Boots\nRarity: Rare\nDread Stride\nTwo-Toned Boots\n--------\nQuality: +20% (augmented)\nArmour: 154 (augmented)\nEnergy Shield: 32 (augmented)\n--------\nRequirements:\nLevel: 70\nStr: 62\nDex: 62\n--------\nSockets: R-R-B-B\n--------\nItem Level: 84\n--------\n{ Implicit Modifier — Elemental, Fire, Cold, Resistance }\n+12% to Fire and Cold Resistances (implicit)\n--------\n{ Prefix Modifier \"Rotund\" (Tier: 3) — Life }\n+93 to maximum Life\n{ Suffix Modifier \"of the Magma\" (Tier: 2) — Elemental, Fire, Resistance }\n+45% to Fire Resistance\n{ Suffix Modifier \"of the Walrus\" (Tier: 4) — Elemental, Cold, Resistance }\n+31% to Cold Resistance\n{ Suffix Modifier \"of Exile\" (Tier: 2) — Chaos, Resistance }\n+29% to Chaos Resistance\n{ Suffix Modifier \"of the Cheetah\" (Tier: 2) — Speed }\n30% increased Movement Speed\n",
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 200,
+        "searches": 5,
+        "fetches": 3,
+        "answer": {
+          "ok": true,
+          "league": "Allflame",
+          "status": "ok",
+          "price": { "amount": 120, "currency": "chaos" },
+          "divine": 0.6,
+          "basis": "anchor",
+          "band": { "low": 120, "high": 180 },
+          "floor": null,
+          "comparables": 9,
+          "queryId": "b7Kp2W",
+          "rung": 5,
+          "spend": { "searches": 5, "fetches": 3 },
+          "cached": false,
+          "ageMinutes": 0,
+          "warnings": ["count oracle skipped (budget): the drop order is the blended guess"]
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "ok",
+        "price": { "amount": 120, "currency": "chaos" },
+        "divine": 0.6,
+        "basis": "anchor",
+        "band": { "low": 120, "high": 180 },
+        "floor": null,
+        "comparables": 9,
+        "queryId": "b7Kp2W",
+        "rung": 5,
+        "spend": { "searches": 5, "fetches": 3 },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [
+          "unmapped implicit line: +12% to Fire and Cold Resistances (implicit)",
+          "count oracle skipped (budget): the drop order is the blended guess"
+        ]
+      }
+    },
+    "replay": {
+      "comment": "The same rung-0 question asked again 7 minutes later inside maxAgeMinutes: the stored answer, cached, at its own age and 0 spend; the call is its own row naming replay_of.",
+      "minutesBetween": 7,
+      "requests": [
+        {
+          "itemText": "Item Class: Boots\nRarity: Rare\nDread Stride\nTwo-Toned Boots\n--------\nQuality: +20% (augmented)\nArmour: 154 (augmented)\nEnergy Shield: 32 (augmented)\n--------\nRequirements:\nLevel: 70\nStr: 62\nDex: 62\n--------\nSockets: R-R-B-B\n--------\nItem Level: 84\n--------\n{ Implicit Modifier — Elemental, Fire, Cold, Resistance }\n+12% to Fire and Cold Resistances (implicit)\n--------\n{ Prefix Modifier \"Rotund\" (Tier: 3) — Life }\n+93 to maximum Life\n{ Suffix Modifier \"of the Magma\" (Tier: 2) — Elemental, Fire, Resistance }\n+45% to Fire Resistance\n{ Suffix Modifier \"of the Walrus\" (Tier: 4) — Elemental, Cold, Resistance }\n+31% to Cold Resistance\n{ Suffix Modifier \"of Exile\" (Tier: 2) — Chaos, Resistance }\n+29% to Chaos Resistance\n{ Suffix Modifier \"of the Cheetah\" (Tier: 2) — Speed }\n30% increased Movement Speed\n",
+          "purpose": "price_build"
+        },
+        {
+          "itemText": "Item Class: Boots\nRarity: Rare\nDread Stride\nTwo-Toned Boots\n--------\nQuality: +20% (augmented)\nArmour: 154 (augmented)\nEnergy Shield: 32 (augmented)\n--------\nRequirements:\nLevel: 70\nStr: 62\nDex: 62\n--------\nSockets: R-R-B-B\n--------\nItem Level: 84\n--------\n{ Implicit Modifier — Elemental, Fire, Cold, Resistance }\n+12% to Fire and Cold Resistances (implicit)\n--------\n{ Prefix Modifier \"Rotund\" (Tier: 3) — Life }\n+93 to maximum Life\n{ Suffix Modifier \"of the Magma\" (Tier: 2) — Elemental, Fire, Resistance }\n+45% to Fire Resistance\n{ Suffix Modifier \"of the Walrus\" (Tier: 4) — Elemental, Cold, Resistance }\n+31% to Cold Resistance\n{ Suffix Modifier \"of Exile\" (Tier: 2) — Chaos, Resistance }\n+29% to Chaos Resistance\n{ Suffix Modifier \"of the Cheetah\" (Tier: 2) — Speed }\n30% increased Movement Speed\n",
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 200,
+        "searches": 5,
+        "fetches": 3,
+        "answer": {
+          "ok": true,
+          "league": "Allflame",
+          "status": "ok",
+          "price": { "amount": 120, "currency": "chaos" },
+          "divine": 0.6,
+          "basis": "band",
+          "band": { "low": 120, "high": 180 },
+          "floor": null,
+          "comparables": 9,
+          "queryId": "b7Kp2W",
+          "rung": 5,
+          "spend": { "searches": 5, "fetches": 3 },
+          "cached": false,
+          "ageMinutes": 0,
+          "warnings": []
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "ok",
+        "price": { "amount": 120, "currency": "chaos" },
+        "divine": 0.6,
+        "basis": "band",
+        "band": { "low": 120, "high": 180 },
+        "floor": null,
+        "comparables": 9,
+        "queryId": "b7Kp2W",
+        "rung": 5,
+        "spend": { "searches": 0, "fetches": 0 },
+        "cached": true,
+        "ageMinutes": 7,
+        "form": "itemText",
+        "warnings": ["unmapped implicit line: +12% to Fire and Cold Resistances (implicit)"]
+      }
+    },
+    "floor": {
+      "comment": "The identity floor: insufficient_data, so no band and price null; the floor rides in `floor`, never in `price` (D185-1).",
+      "requests": [
+        {
+          "item": {
+            "verified": true,
+            "w": 1,
+            "h": 1,
+            "league": "Allflame",
+            "id": "054f496b9afc404c1878bc17ea7160d1af1900f82ba236f6645237e4dda8be4f",
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "baseType": "Organic Ring",
+            "rarity": "Rare",
+            "ilvl": 85,
+            "identified": true,
+            "implicitMods": [
+              { "description": "3% additional Physical Damage Reduction" },
+              { "description": "Cannot roll Modifiers of Non-Physical Damage Types" }
+            ],
+            "explicitMods": [
+              { "description": "+54 to Dexterity" },
+              { "description": "+400 to Accuracy Rating" },
+              { "description": "+6 to maximum Energy Shield" },
+              { "description": "26% increased Rarity of Items found" }
+            ],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 200,
+        "searches": 8,
+        "fetches": 4,
+        "answer": {
+          "ok": true,
+          "league": "Allflame",
+          "status": "insufficient_data",
+          "price": null,
+          "divine": null,
+          "basis": null,
+          "band": null,
+          "floor": { "low": 35, "high": 60 },
+          "comparables": 2,
+          "queryId": "Fq1Rt8",
+          "rung": 1,
+          "spend": { "searches": 8, "fetches": 4 },
+          "cached": false,
+          "ageMinutes": 0,
+          "warnings": []
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "insufficient_data",
+        "price": null,
+        "divine": null,
+        "basis": null,
+        "band": null,
+        "floor": { "low": 35, "high": 60 },
+        "comparables": 2,
+        "queryId": "Fq1Rt8",
+        "rung": 1,
+        "spend": { "searches": 8, "fetches": 4 },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "item",
+        "warnings": [
+          "mod unknown: +# to Dexterity: 2 table rows explain the value (Dexterity9, DexterityEssence7)",
+          "mod unknown: #% increased Rarity of Items found: 2 table rows explain the value (ItemFoundRarityIncrease4, ItemFoundRarityIncreasePrefix4_)",
+          "mod tiers and roll ranges unknown (item JSON): the drop order ranks without them"
+        ]
+      }
+    },
+    "noMarket": {
+      "comment": "No rung answered: status no-market with the ladder's own message and the spend.",
+      "requests": [
+        {
+          "item": {
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "ilvl": 85,
+            "identified": true,
+            "explicitMods": [
+              { "description": "+54 to Dexterity" },
+              { "description": "+400 to Accuracy Rating" }
+            ],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 200,
+        "searches": 5,
+        "fetches": 0,
+        "answer": {
+          "ok": true,
+          "league": "Allflame",
+          "status": "no-market",
+          "price": null,
+          "divine": null,
+          "basis": null,
+          "band": null,
+          "floor": null,
+          "comparables": 0,
+          "queryId": null,
+          "rung": null,
+          "spend": { "searches": 5, "fetches": 0 },
+          "cached": false,
+          "ageMinutes": 0,
+          "warnings": ["No market: nothing comparable is listed right now."]
+        }
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "no-market",
+        "price": null,
+        "divine": null,
+        "basis": null,
+        "band": null,
+        "floor": null,
+        "comparables": 0,
+        "queryId": null,
+        "rung": null,
+        "spend": { "searches": 5, "fetches": 0 },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "item",
+        "warnings": [
+          "mod unknown: +# to Dexterity: 2 table rows explain the value (Dexterity9, DexterityEssence7)",
+          "mod tiers and roll ranges unknown (item JSON): the drop order ranks without them",
+          "No market: nothing comparable is listed right now."
+        ]
+      }
+    },
+    "noMods": {
+      "comment": "No stat survives rung 0: status no-mods before any search, spend 0, the unmapped lines in warnings.",
+      "requests": [
+        {
+          "item": {
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "ilvl": 85,
+            "identified": true,
+            "explicitMods": [{ "description": "Grants the wearer a feeling of warmth" }],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Allflame",
+        "status": "no-mods",
+        "price": null,
+        "divine": null,
+        "basis": null,
+        "band": null,
+        "floor": null,
+        "comparables": 0,
+        "queryId": null,
+        "rung": null,
+        "spend": { "searches": 0, "fetches": 0 },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "item",
+        "warnings": [
+          "unmapped explicit line: Grants the wearer a feeling of warmth",
+          "No trade-matchable mods on this item."
+        ]
+      }
+    },
+    "budgetFirstSearch": {
+      "comment": "The bank refused the FIRST search (it holds an Agent call up to 30 s, so a refusal means a longer wait): 429 at 0 spend, no spend member.",
+      "requests": [
+        {
+          "item": {
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "ilvl": 85,
+            "identified": true,
+            "explicitMods": [{ "description": "+54 to Dexterity" }],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 429,
+        "searches": 0,
+        "fetches": 0,
+        "refusal": { "ok": false, "error": "budget", "retryAfterSec": 41 }
+      },
+      "status": 429,
+      "response": { "ok": false, "error": "budget", "retryAfterSec": 41 }
+    },
+    "budgetInsideTheRun": {
+      "comment": "The run waited out one refusal (<= 120 s); the second ended it: 429 with the spend so far, its pages archived.",
+      "requests": [
+        {
+          "item": {
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "ilvl": 85,
+            "identified": true,
+            "explicitMods": [{ "description": "+54 to Dexterity" }],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 429,
+        "searches": 3,
+        "fetches": 1,
+        "refusal": {
+          "ok": false,
+          "error": "budget",
+          "retryAfterSec": 64,
+          "spend": { "searches": 3, "fetches": 1 }
+        }
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "error": "budget",
+        "retryAfterSec": 64,
+        "spend": { "searches": 3, "fetches": 1 }
+      }
+    },
+    "rateLimited": {
+      "comment": "GGG's own 429: the bank's gate on that family.",
+      "requests": [
+        {
+          "item": {
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "ilvl": 85,
+            "identified": true,
+            "explicitMods": [{ "description": "+54 to Dexterity" }],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 429,
+        "searches": 2,
+        "fetches": 0,
+        "refusal": {
+          "ok": false,
+          "error": "rate limited",
+          "retryAfterSec": 60,
+          "spend": { "searches": 2, "fetches": 0 }
+        }
+      },
+      "status": 429,
+      "response": {
+        "ok": false,
+        "error": "rate limited",
+        "retryAfterSec": 60,
+        "spend": { "searches": 2, "fetches": 0 }
+      }
+    },
+    "sessionRefused": {
+      "comment": "GGG refused the trade session: 503. #479: the refused search was sent, so the refusal says what the run spent - `spend` rides every refusal of a run that paid for a search or a fetch (502, 503, 400 as well as 429) and is absent at 0 spend.",
+      "requests": [
+        {
+          "item": {
+            "name": "Rift Spiral",
+            "typeLine": "Organic Ring",
+            "ilvl": 85,
+            "identified": true,
+            "explicitMods": [{ "description": "+54 to Dexterity" }],
+            "frameType": 2
+          },
+          "purpose": "price_build"
+        }
+      ],
+      "run": {
+        "status": 503,
+        "searches": 1,
+        "fetches": 0,
+        "refusal": {
+          "ok": false,
+          "error": "trade session refused (401)",
+          "spend": { "searches": 1, "fetches": 0 }
+        }
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "trade session refused (401)",
+        "spend": { "searches": 1, "fetches": 0 }
+      }
+    }
+  },
+  "errors": {
+    "unauthorized": {
+      "status": 401,
+      "body": { "ok": false, "error": "missing or wrong X-APT-Token" }
+    },
+    "unknownMember": {
+      "request": { "itemText": "{ Prefix Modifier }", "purpose": "p", "hash": "x" },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: unknown field \"hash\"" }
+    },
+    "league": {
+      "request": { "itemText": "{ Prefix Modifier }", "purpose": "p", "league": "Standard" },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: unknown field \"league\"" }
+    },
+    "bothForms": {
+      "request": { "item": { "frameType": 2 }, "itemText": "{ Prefix Modifier }", "purpose": "p" },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent price: exactly one of item and itemText is required"
+      }
+    },
+    "neitherForm": {
+      "request": { "purpose": "p" },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent price: exactly one of item and itemText is required"
+      }
+    },
+    "notAdvanced": {
+      "request": {
+        "itemText": "Item Class: Rings\nRarity: Rare\nRift Spiral\nOrganic Ring\n--------\n+54 to Dexterity",
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent price: itemText must be Advanced Mod Descriptions (Ctrl+Alt+C)"
+      }
+    },
+    "notRare": {
+      "request": {
+        "item": {
+          "name": "",
+          "typeLine": "Tabula Rasa",
+          "ilvl": 80,
+          "identified": true,
+          "frameType": 3,
+          "influences": { "shaper": true }
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: not a rare item" }
+    },
+    "influenced": {
+      "request": {
+        "item": {
+          "name": "Spirit Cord",
+          "typeLine": "Chain Belt",
+          "ilvl": 82,
+          "identified": true,
+          "influences": { "shaper": true },
+          "implicitMods": [{ "description": "+13 to maximum Energy Shield" }],
+          "explicitMods": [
+            { "description": "24% increased Energy Shield from Equipped Body Armour" }
+          ],
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent price: influenced item: \"#% increased Energy Shield from Equipped Body Armour\" could be a Shaper mod; needs itemText (Advanced Mod Descriptions)"
+      }
+    },
+    "veiled": {
+      "request": {
+        "item": {
+          "name": "Rift Spiral",
+          "typeLine": "Organic Ring",
+          "ilvl": 85,
+          "identified": true,
+          "veiledMods": ["Prefix01"],
+          "explicitMods": [{ "description": "+54 to Dexterity" }],
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: veiled mods need itemText" }
+    },
+    "unidentified": {
+      "request": {
+        "item": {
+          "name": "",
+          "typeLine": "Organic Ring",
+          "ilvl": 85,
+          "identified": false,
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: unidentified item" }
+    },
+    "synthesised": {
+      "request": {
+        "item": {
+          "name": "Rift Spiral",
+          "typeLine": "Synthesised Organic Ring",
+          "ilvl": 85,
+          "identified": true,
+          "synthesised": true,
+          "explicitMods": [{ "description": "+54 to Dexterity" }],
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent price: synthesised item needs itemText (Advanced Mod Descriptions)"
+      }
+    },
+    "unknownBase": {
+      "request": {
+        "item": {
+          "name": "Rift Spiral",
+          "typeLine": "Imaginary Ring",
+          "ilvl": 85,
+          "identified": true,
+          "explicitMods": [{ "description": "+54 to Dexterity" }],
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: unknown base type" }
+    },
+    "badItemJson": {
+      "request": {
+        "item": {
+          "name": "Rift Spiral",
+          "typeLine": "Organic Ring",
+          "ilvl": 85,
+          "identified": true,
+          "explicitMods": "+54 to Dexterity",
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent price: bad item JSON: explicitMods" }
+    },
+    "noLeague": {
+      "request": { "itemText": "{ Prefix Modifier }", "purpose": "p" },
+      "league": "",
+      "status": 503,
+      "body": { "ok": false, "error": "no league configured" }
+    },
+    "archiveUnreachable": {
+      "request": {
+        "item": {
+          "name": "Rift Spiral",
+          "typeLine": "Organic Ring",
+          "ilvl": 85,
+          "identified": true,
+          "explicitMods": [{ "description": "+54 to Dexterity" }],
+          "frameType": 2
+        },
+        "purpose": "p"
+      },
+      "replayFails": true,
+      "status": 503,
+      "body": { "ok": false, "error": "archive unreachable" }
+    }
+  }
+}

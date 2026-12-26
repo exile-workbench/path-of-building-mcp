@@ -1,0 +1,32 @@
+{
+  "n": 9,
+  "name": "E2",
+  "tSend": 1792159769379,
+  "ts": 1792159769605,
+  "method": "POST",
+  "path": "/api/trade2/exchange/Forbidden%20Rites",
+  "requestBody": {
+    "engine": "new",
+    "query": {
+      "status": {
+        "option": "online"
+      },
+      "have": ["divine"],
+      "want": ["exalted"]
+    },
+    "sort": {
+      "have": "asc"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-rate-limit-account": "3:5:60",
+    "x-rate-limit-account-state": "1:5:0",
+    "x-rate-limit-ip": "7:15:60,15:90:120,45:300:1800",
+    "x-rate-limit-ip-state": "1:15:0,1:90:0,1:300:0",
+    "x-rate-limit-policy": "trade-exchange-request-limit",
+    "x-rate-limit-rules": "Account,Ip"
+  },
+  "body": "{\"id\":\"H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUsrPy8nMS1Wq1VHKSCxLVbKKVkrJLAOJxOoolSfmlYBEUisSc0pSU5RiawEzsCTxQwAAAA\",\"complexity\":null,\"result\":{\"845088dce0a8372112d69a3938df014a4c2ffb666b3b06e7307715\":{\"id\":\"358aae7b10845088dce0a8372112d69a3938df014a4c2ffb666b3b06e7307715\",\"item\":null,\"listing\":{\"indexed\":\"2026-10-16T14:08:57+00:00\",\"account\":{\"name\":\"Seller30#0030\",\"online\":{\"league\":\"Forbidden Rites\"},\"lastCharacterName\":\"Seller30Char\",\"language\":\"ko_KR\",\"realm\":\"poe2\"},\"offers\":[{\"exchange\":{\"currency\":\"divine\",\"amount\":1,\"whisper\":\"fixture whisper\"},\"item\":{\"currency\":\"exalted\",\"amount\":100,\"stock\":1950,\"id\":\"358aae7b10845088dce0a8372112d69a3938df014a4c2ffb666b3b06e7307715\",\"whisper\":\"fixture whisper\"}}],\"whisper\":\"fixture whisper\",\"whisper_token\":\"fixture-token\"}},\"f08e0cf10122ab71c3775a0ee5eff0151d290ff5b89a751e4c06e3\":{\"id\":\"a7f371979df08e0cf10122ab71c3775a0ee5eff0151d290ff5b89a751e4c06e3\",\"item\":null,\"listing\":{\"indexed\":\"2026-10-16T13:36:58+00:00\",\"account\":{\"name\":\"Seller31#0031\",\"online\":{\"league\":\"Forbidden Rites\",\"status\":\"afk\"},\"lastCharacterName\":\"Seller31Char\",\"language\":\"zh_TW\",\"realm\":\"poe2\"},\"offers\":[{\"exchange\":{\"currency\":\"divine\",\"amount\":1,\"whisper\":\"fixture whisper\"},\"item\":{\"currency\":\"exalted\",\"amount\":1,\"stock\":2469,\"id\":\"a7f371979df08e0cf10122ab71c3775a0ee5eff0151d290ff5b89a751e4c06e3\",\"whisper\":\"fixture whisper\"}}],\"whisper\":\"fixture whisper\",\"whisper_token\":\"fixture-token\"}},\"2dda688c26f4772092d30058ee7e4672704488bd135f07db22874f\":{\"id\":\"fe16410f5e2dda688c26f4772092d30058ee7e4672704488bd135f07db22874f\",\"item\":null,\"listing\":{\"indexed\":\"2026-10-16T13:37:36+00:00\",\"account\":{\"name\":\"Seller32#0032\",\"online\":{\"league\":\"Forbidden Rites\"},\"lastCharacterName\":\"Seller32Char\",\"language\":\"ru_RU\",\"realm\":\"poe2\"},\"offers\":[{\"exchange\":{\"currency\":\"divine\",\"amount\":5,\"whisper\":\"fixture whisper\"},\"item\":{\"currency\":\"exalted\",\"amount\":1,\"stock\":855,\"id\":\"fe16410f5e2dda688c26f4772092d30058ee7e4672704488bd135f07db22874f\",\"whisper\":\"fixture whisper\"}}],\"whisper\":\"fixture whisper\",\"whisper_token\":\"fixture-token\"}},\"8c297e03dffe3591304f542e063e8fd533049f8a0d6514f830589d\":{\"id\":\"441d8182208c297e03dffe3591304f542e063e8fd533049f8a0d6514f830589d\",\"item\":null,\"listing\":{\"indexed\":\"2026-10-10T19:32:20+00:00\",\"account\":{\"name\":\"Seller33#0033\",\"online\":{\"league\":\"Forbidden Rites\",\"status\":\"afk\"},\"lastCharacterName\":\"Seller33Char\",\"language\":\"en_US\",\"realm\":\"poe2\"},\"offers\":[{\"exchange\":{\"currency\":\"divine\",\"amount\":1000,\"whisper\":\"fixture whisper\"},\"item\":{\"currency\":\"exalted\",\"amount\":1,\"stock\":1277,\"id\":\"441d8182208c297e03dffe3591304f542e063e8fd533049f8a0d6514f830589d\",\"whisper\":\"fixture whisper\"}}],\"whisper\":\"fixture whisper\",\"whisper_token\":\"fixture-token\"}},\"0ac374d5876ded8bd218ffe041d2f47c511ada85d4e866f39a5311\":{\"id\":\"aebfa8281a0ac374d5876ded8bd218ffe041d2f47c511ada85d4e866f39a5311\",\"item\":null,\"listing\":{\"indexed\":\"2026-10-13T00:11:44+00:00\",\"account\":{\"name\":\"Seller34#0034\",\"online\":{\"league\":\"Forbidden Rites\",\"status\":\"afk\"},\"lastCharacterName\":\"Seller34Char\",\"language\":\"en_US\",\"realm\":\"poe2\"},\"offers\":[{\"exchange\":{\"currency\":\"divine\",\"amount\":10000,\"whisper\":\"fixture whisper\"},\"item\":{\"currency\":\"exalted\",\"amount\":1,\"stock\":711,\"id\":\"aebfa8281a0ac374d5876ded8bd218ffe041d2f47c511ada85d4e866f39a5311\",\"whisper\":\"fixture whisper\"}}],\"whisper\":\"fixture whisper\",\"whisper_token\":\"fixture-token\"}}},\"total\":5}"
+}

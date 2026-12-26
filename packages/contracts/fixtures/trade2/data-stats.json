@@ -1,0 +1,33 @@
+{
+  "result": [
+    {
+      "id": "pseudo",
+      "label": "Pseudo",
+      "entries": [
+        { "id": "pseudo.pseudo_total_life", "text": "+# total maximum Life", "type": "pseudo" },
+        {
+          "id": "pseudo.pseudo_total_elemental_resistance",
+          "text": "+#% total Elemental Resistance",
+          "type": "pseudo"
+        }
+      ]
+    },
+    {
+      "id": "explicit",
+      "label": "Explicit",
+      "entries": [
+        {
+          "id": "explicit.stat_3299347043",
+          "text": "# to maximum Life",
+          "type": "explicit"
+        },
+        {
+          "id": "explicit.stat_1671376347",
+          "text": "#% to Lightning Resistance",
+          "type": "explicit",
+          "option": { "options": [{ "id": 1, "text": "Example" }] }
+        }
+      ]
+    }
+  ]
+}

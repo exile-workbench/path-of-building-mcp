@@ -1,0 +1,20 @@
+{
+  "starting": {
+    "ok": false,
+    "error": "the daemon is starting (23 s so far)",
+    "detail": null,
+    "daemon": { "state": "starting", "elapsedSec": 23, "attempt": null, "of": null }
+  },
+  "restarting": {
+    "ok": false,
+    "error": "the daemon stopped (exit code 1) and is restarting, attempt 2 of 3 (4 s so far)",
+    "detail": null,
+    "daemon": { "state": "restarting", "elapsedSec": 4, "attempt": 2, "of": 3 }
+  },
+  "failed": {
+    "ok": false,
+    "error": "The daemon stopped 4 times in a row and was not restarted. Press the price key again to start it.",
+    "detail": "last: exit code 0xC0000005 (STATUS_ACCESS_VIOLATION)",
+    "daemon": { "state": "failed", "elapsedSec": 0, "attempt": null, "of": null }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "comment": "#491 item 2: POST /v1/agent/ninja/prices with game poe2. The archived pass is Poe2Exchange.Archive(league, the ninja/poe2-* fixtures), stamped overviewTs; lines are in divine, chaos and exalted come from the pass's own perDivine rates. AgentPoe2PricesTests pins the response bytes. #560: `listingCount` is the unique line's own count (null where the line carries none: exchange lines, a missing line); an uncut gem is asked by its level-less name and its `level`, and matches only the UncutGems line of that level (`Uncut Skill Gem (Level 20)`), never another level: a name that names another level than `level` is `none` with a `warning` naming both (absent on every other entry). A candidate carries its own `listingCount` too.",
+  "league": "Forbidden Rites",
+  "overviewTs": 1786000000000,
+  "request": {
+    "game": "poe2",
+    "purpose": "price_build",
+    "build": "pob2 test",
+    "items": [
+      { "key": "weapon", "kind": "unique", "name": "Rampart Raptor", "baseType": "Tense Crossbow" },
+      {
+        "key": "weapon-swap",
+        "kind": "unique",
+        "name": "Rampart Raptor",
+        "baseType": "Siege Crossbow"
+      },
+      {
+        "key": "flask",
+        "kind": "unique",
+        "name": "Olroth's Resolve",
+        "baseType": "Ultimate Life Flask"
+      },
+      { "key": "support", "kind": "gem", "name": "Ahn's Citadel", "level": 1 },
+      { "key": "ring", "kind": "unique", "name": "No Such Ring", "baseType": "Gold Ring" },
+      { "key": "uncut", "kind": "gem", "name": "Uncut Skill Gem", "level": 20 },
+      { "key": "uncut-unlisted", "kind": "gem", "name": "Uncut Skill Gem", "level": 2 },
+      {
+        "key": "uncut-other-level",
+        "kind": "gem",
+        "name": "Uncut Skill Gem (Level 20)",
+        "level": 7
+      }
+    ]
+  },
+  "response": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "fetchedAt": "2026-08-06T07:06:40.000Z",
+    "unit": "divine",
+    "perDivine": { "chaos": 10.67, "exalted": 761.1 },
+    "prices": [
+      {
+        "key": "weapon",
+        "divine": 0.00424,
+        "chaos": 0.0452408,
+        "exalted": 3.227064,
+        "variant": "Tense Crossbow",
+        "listingCount": 3295,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "weapon-swap",
+        "divine": 0.00424,
+        "chaos": 0.0452408,
+        "exalted": 3.227064,
+        "variant": "Tense Crossbow",
+        "listingCount": 3295,
+        "match": "name-only",
+        "candidates": [
+          {
+            "variant": "Runeforged Tense Crossbow",
+            "divine": 0.1832,
+            "chaos": 1.954744,
+            "exalted": 139.43352000000002,
+            "listingCount": 207
+          },
+          {
+            "variant": "Runemastered Tense Crossbow",
+            "divine": 3,
+            "chaos": 32.01,
+            "exalted": 2283.3,
+            "listingCount": 54
+          }
+        ]
+      },
+      {
+        "key": "flask",
+        "divine": 5,
+        "chaos": 53.35,
+        "exalted": 3805.5,
+        "variant": null,
+        "listingCount": 472,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "support",
+        "divine": 0.06119,
+        "chaos": 0.6528973,
+        "exalted": 46.571709000000006,
+        "variant": null,
+        "listingCount": null,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "ring",
+        "divine": null,
+        "chaos": null,
+        "exalted": null,
+        "variant": null,
+        "listingCount": null,
+        "match": "none",
+        "candidates": []
+      },
+      {
+        "key": "uncut",
+        "divine": 7.97,
+        "chaos": 85.0399,
+        "exalted": 6065.967,
+        "variant": null,
+        "listingCount": null,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "uncut-unlisted",
+        "divine": null,
+        "chaos": null,
+        "exalted": null,
+        "variant": null,
+        "listingCount": null,
+        "match": "none",
+        "candidates": []
+      },
+      {
+        "key": "uncut-other-level",
+        "divine": null,
+        "chaos": null,
+        "exalted": null,
+        "variant": null,
+        "listingCount": null,
+        "match": "none",
+        "candidates": [],
+        "warning": "Uncut Skill Gem (Level 20) names level 20 but level 7 was asked: another level's line never answers"
+      }
+    ]
+  }
+}

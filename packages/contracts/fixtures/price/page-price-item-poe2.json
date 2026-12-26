@@ -1,0 +1,863 @@
+{
+  "comment": "Wire contract of POST /price-suggest/poe2/price-item (#497), the PoE2 price-check page's door, served behind the /price-suggest token check. Body { itemText, unit, refresh? }: itemText Advanced Mod Descriptions, unit exactly \"exalted\" | \"chaos\" (absent or anything else is a 400 naming unit and the value, before any spend), refresh a boolean (absent = false); any other member is a 400. The ask runs the PoE2 pipeline of POST /v1/agent/price/item with game: \"poe2\" (agent-price-item-poe2.json): its refusals are answered with the same status and error text; its row is an apt_archive_poe2.agent_price_items row with purpose \"panel\"; its searches go at the interactive priority. The same rung-0 question answered within 48 h (by either door) is answered from its row with cached true, its ageMinutes and spend 0; refresh: true asks again and appends a row. An answer is the agent door's poe2 members (ratesFrom included: where its rates came from, #531; a replay keeps the stored one) plus shown: { unit, price, band: { low, high } | null, info: { low, high, unit?, reason, asks? } | null }, every number converted from the answer's chaos by its own rates (a replay: the stored ones), in divine when the headline (price, else the cheapest of info.asks, else info.low) is at least rates.divine chaos, else in the requested unit, except that a chaos headline above 0 and under one chaos (ShownPrice.ExaltedBelowChaos) is shown in exalted (#529, #533; one decimal of chaos there is up to 2x off); rounded one decimal under 10, an integer from 10, divine always one decimal; a positive amount never shows 0 (one step, 0.1, at least). info is the band the run holds as information (a strict anchor over too few stranger asks, no fresh ask) with its reason; over too few stranger asks (D-173) its band is the similar items' market in its own unit (info.unit, picked by info.low like a headline) and asks the identical stranger asks, cheapest first, in unit; price and band are then null. In a test entry, itemTextFixture names a file under tests/fixtures/poe2/ that stands for itemText; market scripts trade2 (anchor = the first search's exalted asks, relaxed = every later search's, listedDaysAgo = their age; absent = anchor [40, 44, 48], relaxed twenty asks of 8 to 12, fresh); poe2League, noRates and poe2Unavailable set the service's state as in agent-price-item-poe2.json; askedMinutesAgo asks the same request first, that many minutes earlier; firstFill asks it first with no pass archived (refused), then lets the PoE2 refresher take one tick of the league's first fill from a poe.ninja double (the Currency overview downloaded and held, nothing archived) before the pinned ask. Every response is pinned whole; shape names every member an answer carries, and no other.",
+  "league": "Forbidden Rites",
+  "shape": {
+    "ok": true,
+    "league": true,
+    "game": true,
+    "status": true,
+    "price": true,
+    "divine": true,
+    "rates": true,
+    "ratesFrom": true,
+    "basis": true,
+    "band": true,
+    "floor": true,
+    "comparables": true,
+    "queryId": true,
+    "rung": true,
+    "spend": true,
+    "cached": true,
+    "ageMinutes": true,
+    "form": true,
+    "warnings": true,
+    "stack": false,
+    "thin": false,
+    "shown": true
+  },
+  "cases": {
+    "ringExalted": {
+      "comment": "A rare ring over a market whose first rung answers three stranger asks: shown in exalted, integers from 10.",
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.5607673104716857,
+          "currency": "chaos"
+        },
+        "divine": 0.05255551175929576,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "anchor",
+        "band": {
+          "low": 0.5607673104716857,
+          "high": 0.5607673104716857
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "exalted",
+          "price": 40,
+          "band": {
+            "low": 40,
+            "high": 40
+          },
+          "info": null
+        }
+      }
+    },
+    "ringHeldRates": {
+      "comment": "#535: the ring asked during the league's first fill, once the Currency overview is downloaded and held and nothing is archived yet: priced off the held rates (ratesFrom source held, no overviewId).",
+      "firstFill": true,
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.5607673104716857,
+          "currency": "chaos"
+        },
+        "divine": 0.05255551175929576,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "held",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1"
+        },
+        "basis": "anchor",
+        "band": {
+          "low": 0.5607673104716857,
+          "high": 0.5607673104716857
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "exalted",
+          "price": 40,
+          "band": {
+            "low": 40,
+            "high": 40
+          },
+          "info": null
+        }
+      }
+    },
+    "ringChaos": {
+      "comment": "A ring worth over one chaos on a chaos page: shown in chaos, under 10 one decimal.",
+      "market": {
+        "anchor": [150, 165, 180]
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "chaos"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 2.1028774142688214,
+          "currency": "chaos"
+        },
+        "divine": 0.19708316909735907,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "anchor",
+        "band": {
+          "low": 2.1028774142688214,
+          "high": 2.1028774142688214
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "chaos",
+          "price": 2.1,
+          "band": {
+            "low": 2.1,
+            "high": 2.1
+          },
+          "info": null
+        }
+      }
+    },
+    "ringDivine": {
+      "comment": "A ring whose price is worth more than one divine: every shown number in divine, one decimal.",
+      "market": {
+        "anchor": [900, 990, 1080],
+        "relaxed": [
+          800, 820, 840, 860, 880, 800, 820, 840, 860, 880, 800, 820, 840, 860, 880, 800, 820, 840,
+          860, 880
+        ]
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 11.43965313362239,
+          "currency": "chaos"
+        },
+        "divine": 1.0721324398896335,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "band",
+        "band": {
+          "low": 11.43965313362239,
+          "high": 11.888266981999738
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "divine",
+          "price": 1.1,
+          "band": {
+            "low": 1.1,
+            "high": 1.1
+          },
+          "info": null
+        }
+      }
+    },
+    "ringTenthChaos": {
+      "comment": "#533: a ring priced at about 0.1 chaos on a chaos page: one decimal of chaos would be up to 2x off, so it is shown and copied in exalted.",
+      "market": {
+        "anchor": [7, 7, 7],
+        "relaxed": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "chaos"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.098134279332545,
+          "currency": "chaos"
+        },
+        "divine": 0.009197214557876757,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "band",
+        "band": {
+          "low": 0.098134279332545,
+          "high": 0.098134279332545
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "exalted",
+          "price": 7,
+          "band": {
+            "low": 7,
+            "high": 7
+          },
+          "info": null
+        }
+      }
+    },
+    "ringSubStepChaos": {
+      "comment": "#529: a ring priced under one chaos step (0.05 chaos) on a chaos page: shown in exalted, the page's smaller unit, never 0.",
+      "market": {
+        "anchor": [1, 1, 1],
+        "relaxed": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "chaos"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.014019182761792143,
+          "currency": "chaos"
+        },
+        "divine": 0.0013138877939823938,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "band",
+        "band": {
+          "low": 0.014019182761792143,
+          "high": 0.014019182761792143
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "exalted",
+          "price": 1,
+          "band": {
+            "low": 1,
+            "high": 1
+          },
+          "info": null
+        }
+      }
+    },
+    "staleBand": {
+      "comment": "Every comparable listed ten days ago: insufficient_data, no price, the band as information with its reason.",
+      "market": {
+        "listedDaysAgo": 10
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "insufficient_data",
+        "price": null,
+        "divine": null,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": null,
+        "band": null,
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [
+          "no fresh asks: none of the 20 comparables was listed or repriced in the last 2 days — the band 40 exalted is information, not a price"
+        ],
+        "shown": {
+          "unit": "exalted",
+          "price": null,
+          "band": null,
+          "info": {
+            "low": 40,
+            "high": 40,
+            "reason": "no fresh asks: none listed or repriced in the last 2 days"
+          }
+        }
+      }
+    },
+    "thinAnchor": {
+      "comment": "Two stranger asks match every mod: insufficient_data, no range built from them (D-173): info names the identical asks (asks, shown unit) beside the similar items' market (low, high: the relaxed band), with its reason. Regenerated by hand for D-173 from S4's own pipeline over this market script; the old door answered the anchored band 40-40 and a longer warning.",
+      "market": {
+        "anchor": [40, 44]
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "insufficient_data",
+        "price": null,
+        "divine": null,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": null,
+        "band": null,
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 2,
+          "fetches": 3
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": ["too few identical asks: 2 stranger asks match every mod"],
+        "shown": {
+          "unit": "exalted",
+          "price": null,
+          "band": null,
+          "info": {
+            "low": 8.8,
+            "high": 10,
+            "unit": "exalted",
+            "reason": "too few identical asks: 2 stranger asks match every mod",
+            "asks": [40, 44]
+          }
+        }
+      }
+    },
+    "noMarket": {
+      "comment": "No listing at any rung: no-market, no number.",
+      "market": {
+        "anchor": [],
+        "relaxed": []
+      },
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "no-market",
+        "price": null,
+        "divine": null,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": null,
+        "band": null,
+        "floor": null,
+        "comparables": 0,
+        "queryId": null,
+        "rung": null,
+        "spend": {
+          "searches": 5,
+          "fetches": 0
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": ["No market: nothing comparable is listed right now."],
+        "shown": {
+          "unit": "exalted",
+          "price": null,
+          "band": null,
+          "info": null
+        }
+      }
+    },
+    "uncutGemExchange": {
+      "comment": "#558: an uncut gem as the game copies it with plain Ctrl+C, priced off its line in the archived pass's poe.ninja UncutGems exchange overview (1 divine) at 0 searches: basis exchange, no band, no rung, shown in divines (the headline is worth one).",
+      "request": {
+        "itemTextFixture": "uncut-skill-gem.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 10.67,
+          "currency": "chaos"
+        },
+        "divine": 1,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "exchange",
+        "band": null,
+        "floor": null,
+        "comparables": 0,
+        "queryId": null,
+        "rung": null,
+        "spend": {
+          "searches": 0,
+          "fetches": 0
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [
+          "priced off poe.ninja's exchange line, no trade search: Uncut Skill Gem (Level 7) at 1 divine"
+        ],
+        "shown": {
+          "unit": "divine",
+          "price": 1,
+          "band": null,
+          "info": null
+        }
+      }
+    },
+    "thinExchange": {
+      "comment": "#561 review: an Essence of Command (constructed copy) whose line in the archived pass's Essences overview is thin (volume 0.001447 divine under its 0.002893 divine price, Poe2Rates.IsThinLine): still ok, `thin: true` (shape false: present only on such an answer) and the thin warning.",
+      "request": {
+        "itemTextFixture": "exchange-essence.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.030868310000000003,
+          "currency": "chaos"
+        },
+        "divine": 0.002893,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "exchange",
+        "band": null,
+        "floor": null,
+        "comparables": 0,
+        "queryId": null,
+        "rung": null,
+        "spend": {
+          "searches": 0,
+          "fetches": 0
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [
+          "priced off poe.ninja's exchange line, no trade search: Essence of Command at 0.002893 divine",
+          "thin exchange line: poe.ninja saw less than one unit traded at this price, so it may not sell there"
+        ],
+        "thin": true,
+        "shown": {
+          "unit": "exalted",
+          "price": 2.2,
+          "band": null,
+          "info": null
+        }
+      }
+    },
+    "currencyStack": {
+      "comment": "#561: a stack of seven Orbs of Alchemy as the game copies it with plain Ctrl+C (constructed from EE2's spec layout), priced per unit off the Currency overview's line at 0 searches; `stack` names the size and the total (chaos), `shown.stack` the total in the shown unit. `stack` (shape false) is present only on such an answer.",
+      "request": {
+        "itemTextFixture": "exchange-currency-alchemy.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.05514256,
+          "currency": "chaos"
+        },
+        "divine": 0.005168,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "exchange",
+        "band": null,
+        "floor": null,
+        "comparables": 0,
+        "queryId": null,
+        "rung": null,
+        "spend": {
+          "searches": 0,
+          "fetches": 0
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText",
+        "warnings": [
+          "priced off poe.ninja's exchange line, no trade search: Orb of Alchemy at 0.005168 divine",
+          "the price is per unit; the copy shows a stack of 7"
+        ],
+        "stack": {
+          "size": 7,
+          "total": 0.38599792
+        },
+        "shown": {
+          "unit": "exalted",
+          "price": 3.9,
+          "band": null,
+          "info": null,
+          "stack": {
+            "size": 7,
+            "total": 28
+          }
+        }
+      }
+    },
+    "replayed": {
+      "comment": "The same ring asked 30 minutes earlier: answered from its row, cached, at its age, 0 spend, shown in this ask's unit.",
+      "askedMinutesAgo": 30,
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 0.5607673104716857,
+          "currency": "chaos"
+        },
+        "divine": 0.05255551175929576,
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "basis": "anchor",
+        "band": {
+          "low": 0.5607673104716857,
+          "high": 0.5607673104716857
+        },
+        "floor": null,
+        "comparables": 20,
+        "queryId": "search-2",
+        "rung": 2,
+        "spend": {
+          "searches": 0,
+          "fetches": 0
+        },
+        "cached": true,
+        "ageMinutes": 30,
+        "form": "itemText",
+        "warnings": [],
+        "shown": {
+          "unit": "exalted",
+          "price": 40,
+          "band": {
+            "low": 40,
+            "high": 40
+          },
+          "info": null
+        }
+      }
+    }
+  },
+  "errors": {
+    "unitAbsent": {
+      "request": {
+        "itemTextFixture": "ring-rare.txt"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad page price: unit must be \"exalted\" or \"chaos\", not absent"
+      }
+    },
+    "unitUnknown": {
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "divine"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad page price: unit must be \"exalted\" or \"chaos\", not \"divine\""
+      }
+    },
+    "unknownField": {
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted",
+        "league": "Standard"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad page price: unknown field \"league\""
+      }
+    },
+    "notAdvanced": {
+      "request": {
+        "itemText": "Item Class: Rings\nRarity: Rare\nRune Loop\nPrismatic Ring\n",
+        "unit": "exalted"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad page price: itemText must be Advanced Mod Descriptions (Ctrl+Alt+C)"
+      }
+    },
+    "kindNotPorted": {
+      "request": {
+        "itemTextFixture": "logbook-normal.txt",
+        "unit": "exalted"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: item kind not ported: ExpeditionLogbook"
+      }
+    },
+    "noMods": {
+      "comment": "A ring whose one modifier is a built-in skill line (consumed with no stat): nothing the ladder can search, refused before any spend. The PoE2 door never answers status no-mods.",
+      "request": {
+        "itemText": "Item Class: Rings\nRarity: Rare\nRune Loop\nPrismatic Ring\n--------\nItem Level: 79\n--------\n{ Prefix Modifier \"Parrying\" (Tier: 1) }\nGrants Skill: Parry\n",
+        "unit": "exalted"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: no stat the ladder can search"
+      }
+    },
+    "noLeague": {
+      "poe2League": "",
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "/v1/agent/price/item game poe2: no poe2 league configured"
+      }
+    },
+    "noRates": {
+      "noRates": true,
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "/v1/agent/price/item game poe2: no fresh poe2 rates (divine, exalted): no servable PoE2 overview of the league"
+      }
+    },
+    "storeUnavailable": {
+      "poe2Unavailable": "connection refused",
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "unit": "exalted"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "/v1/agent/price/item game poe2: the poe2 archive is unavailable: connection refused"
+      }
+    }
+  }
+}

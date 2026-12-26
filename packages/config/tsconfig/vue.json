@@ -1,0 +1,10 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom"],
+    "jsx": "preserve"
+  },
+  "vueCompilerOptions": {
+    "strictTemplates": true
+  }
+}

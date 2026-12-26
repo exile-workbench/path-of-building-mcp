@@ -1,0 +1,214 @@
+{
+  "comment": "Wire contract of POST /v1/agent/price/item with game: \"poe2\" (#509 increment 1). Owned by the pricer, beside agent-price-item.json, which stays the contract of a body without game (absent game = poe1; nothing new is serialised for it). Body as there plus game: \"poe1\" | \"poe2\" (exactly; any other value, null included, is a 400 quoting it, cut to 64 characters). A poe2 ask is the itemText form (a rare ring in increment 1; amulets and belts, #510; armour and weapons, #511) or, the JSON form item: { shape: \"trade2\", listing: <a trade2 fetch result row> } | { shape: \"character\", item: <a GGG character item> }, answered with form \"json\"; a JSON mod line no stat is mapped for is left out of the search and named in warnings (the text form refuses it). excludeListingIds (poe2 bodies only; on any other body an unknown field) is an array of at most 50 string listing ids kept out of the comparables, the anchor and the band, and part of the replay key, priced over ServiceConfig.poe2League, the trade2 market and the archived poe.ninja PoE2 overview of that league; its row goes to the PoE2 archive, never the PoE1 one, and a repeat of the same ask inside its replay window (maxAgeMinutes) is answered from that row at 0 searches (#497). A poe2 answer is the poe1 answer plus game: \"poe2\" and rates: { divine, exalted } (chaos per unit, the two rates the run converted through); ratesFrom: { source, downloadedMs, bodySha256, overviewId? } names where those rates came from (#531): source \"archived\" = the newest servable poeninja_snapshots row (overviewId its id, downloadedMs its stamp), \"held\" = the Currency overview of a pass still downloading (downloadedMs its download, no overviewId); bodySha256 = sha256, lower-case hex, of the Currency overview JSON text as an archived pass holds it; price and band are in chaos; divine = price / rates.divine. A body that names game: \"poe1\" is answered as without it, plus game: \"poe1\". #558: quivers are ported; an uncut gem (an Uncut Skill, Spirit or Support Gem of one level) is accepted as a plain copy and priced off its poe.ninja exchange line (basis \"exchange\"), never searched. Refusals before any spend: a kind outside the ported set, an unread line, an unmapped line, a stat trade2 has no id for, an unidentified rare (its exact path is not ported), a malformed JSON form (an unknown shape or wrapper member, a carried member that is not an object, an item member of the wrong type, named by its path) or excludeListingIds - 400, each naming the door, the game and what stopped it. No poe2 league and no fresh PoE2 overview (both rates required) are designed 503s; a PoE2 archive that did not open is a 503 with no row. In a test entry, itemTextFixture names a file under tests/fixtures/poe2/ that stands for itemText; poe2League, noRates and poe2Unavailable set the service's state; a case's response pins the members it lists, shape names every member a priced answer carries. #536: when the answering search fetched stranger asks no poe.ninja rate converts, they are left out of the band and `warnings` carries one line `<n> fetched ask(s) left out of the band, no poe.ninja rate for their currency: <currency> (<count>), ...`, currencies in ordinal order; the user's own asks are never counted.",
+  "league": "Forbidden Rites",
+  "shape": {
+    "ok": true,
+    "league": true,
+    "game": true,
+    "status": true,
+    "price": true,
+    "divine": true,
+    "rates": true,
+    "ratesFrom": true,
+    "basis": true,
+    "band": true,
+    "floor": true,
+    "comparables": true,
+    "queryId": true,
+    "rung": true,
+    "spend": true,
+    "cached": true,
+    "ageMinutes": true,
+    "form": true,
+    "warnings": true
+  },
+  "cases": {
+    "ringText": {
+      "comment": "A rare PoE2 ring, Advanced Mod Descriptions, over a market whose first rung answers three stranger asks: priced in chaos, the rates echoed.",
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "purpose": "price_build",
+        "game": "poe2"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "league": "Forbidden Rites",
+        "game": "poe2",
+        "status": "ok",
+        "rates": {
+          "divine": 10.67,
+          "exalted": 0.014019182761792143
+        },
+        "ratesFrom": {
+          "source": "archived",
+          "downloadedMs": 1791756000000,
+          "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+          "overviewId": 41
+        },
+        "cached": false,
+        "ageMinutes": 0,
+        "form": "itemText"
+      }
+    },
+    "uncutGemText": {
+      "comment": "#558: an uncut gem as the game copies it with plain Ctrl+C (no modifier in either copy mode), priced off its line in the archived pass's poe.ninja UncutGems exchange overview (1 divine at 10.67 chaos) at 0 searches; basis exchange, no band, no rung. A level with no line is status no-market, the name in its warning.",
+      "request": {
+        "itemTextFixture": "uncut-skill-gem.txt",
+        "purpose": "price_build",
+        "game": "poe2"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "game": "poe2",
+        "status": "ok",
+        "price": {
+          "amount": 10.67,
+          "currency": "chaos"
+        },
+        "divine": 1,
+        "basis": "exchange",
+        "band": null,
+        "comparables": 0,
+        "rung": null,
+        "spend": {
+          "searches": 0,
+          "fetches": 0
+        },
+        "cached": false,
+        "form": "itemText"
+      }
+    }
+  },
+  "errors": {
+    "itemForm": {
+      "request": {
+        "item": {
+          "frameType": 2
+        },
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: item.shape must be \"trade2\" or \"character\""
+      }
+    },
+    "itemFormMember": {
+      "request": {
+        "item": {
+          "shape": "trade2",
+          "listing": "x"
+        },
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: item.listing must be an object"
+      }
+    },
+    "kindNotPorted": {
+      "request": {
+        "itemTextFixture": "logbook-normal.txt",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: item kind not ported: ExpeditionLogbook"
+      }
+    },
+    "lineNotRead": {
+      "request": {
+        "itemTextFixture": "poe1-ring-rare.txt",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: line not read: Requirements:"
+      }
+    },
+    "unidentified": {
+      "request": {
+        "itemText": "Item Class: Rings\nRarity: Rare\nPrismatic Ring\n--------\nRequires: Level 45\n--------\nItem Level: 79\n--------\n{ Implicit Modifier — Elemental, Fire, Cold, Lightning, Resistance }\n+8(7-10)% to all Elemental Resistances\n--------\nUnidentified\n",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: an unidentified rare is priced by the exact path, which is not ported for poe2"
+      }
+    },
+    "unmappedLine": {
+      "request": {
+        "itemText": "Item Class: Rings\nRarity: Rare\nRune Loop\nPrismatic Ring\n--------\nRequires: Level 45\n--------\nItem Level: 79\n--------\n{ Implicit Modifier — Elemental, Fire, Cold, Lightning, Resistance }\n+8(7-10)% to all Elemental Resistances\n--------\n{ Prefix Modifier \"Vaporous\" (Tier: 3) — Defences }\n+143(124-151) to Evasion Rating\n{ Suffix Modifier \"of Range\" (Tier: 1) }\n12% increased Projectile Range\n",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: /v1/agent/price/item game poe2: unmapped lines: explicit line: 12% increased Projectile Range"
+      }
+    },
+    "badGame": {
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "purpose": "p",
+        "game": "poe3"
+      },
+      "status": 400,
+      "response": {
+        "ok": false,
+        "error": "bad agent price: game must be \"poe1\" or \"poe2\", not \"poe3\""
+      }
+    },
+    "noLeague": {
+      "poe2League": "",
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "/v1/agent/price/item game poe2: no poe2 league configured"
+      }
+    },
+    "noRates": {
+      "noRates": true,
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "/v1/agent/price/item game poe2: no fresh poe2 rates (divine, exalted): no servable PoE2 overview of the league"
+      }
+    },
+    "storeUnavailable": {
+      "poe2Unavailable": "connection refused",
+      "request": {
+        "itemTextFixture": "ring-rare.txt",
+        "purpose": "p",
+        "game": "poe2"
+      },
+      "status": 503,
+      "response": {
+        "ok": false,
+        "error": "/v1/agent/price/item game poe2: the poe2 archive is unavailable: connection refused"
+      }
+    }
+  }
+}

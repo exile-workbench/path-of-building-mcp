@@ -1,0 +1,318 @@
+{
+  "v": 1,
+  "runId": "5f0c3a9e7b214d68a1c4e9f2b7d03a6c",
+  "game": "poe2",
+  "league": "Forbidden Rites",
+  "form": "itemText",
+  "status": "ok",
+  "price": {
+    "amount": 0.5607673104716857,
+    "currency": "chaos"
+  },
+  "divine": 0.05255551175929576,
+  "basis": "anchor",
+  "band": {
+    "low": 0.5607673104716857,
+    "high": 0.5607673104716857
+  },
+  "info": null,
+  "floor": null,
+  "marketAsks": 0.11215346209433714,
+  "mode": {
+    "amount": 40,
+    "currency": "exalted",
+    "count": 2,
+    "chaos": 0.5607673104716857
+  },
+  "medianChaos": 0.14019182761792143,
+  "medianAgeDays": 0.5,
+  "priceFixing": false,
+  "outliersRemoved": 0,
+  "comparables": 20,
+  "freshCount": 20,
+  "stale": false,
+  "totalMatching": 20,
+  "droppedMine": 0,
+  "identified": true,
+  "rates": {
+    "divine": 10.67,
+    "exalted": 0.014019182761792143
+  },
+  "ratesFrom": {
+    "source": "archived",
+    "downloadedMs": 1791756000000,
+    "bodySha256": "e36aedc27fe80e8dd151923d12b4422ad8a89b23d4938d9cf3e097f64f2c02e1",
+    "overviewId": 41
+  },
+  "strictAnchor": {
+    "rung": 0,
+    "total": 3,
+    "asks": [0.5607673104716857, 0.6168440415188543, 0.6729207725660229],
+    "ownAsks": [],
+    "applied": true,
+    "relaxedLow": 0.11215346209433714,
+    "separatedBy": []
+  },
+  "countOracle": {
+    "skipped": "total under the fetch window",
+    "guess": "20",
+    "spent": 0
+  },
+  "queryBody": "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"Prismatic Ring\",\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_3299347043\",\"value\":{\"min\":60}}]}]},\"sort\":{\"price\":\"asc\"}}",
+  "modVector": [
+    {
+      "id": "explicit.stat_3299347043",
+      "text": "+# to maximum Life",
+      "min": 60
+    },
+    {
+      "id": "explicit.stat_3372524247",
+      "text": "+#% to Fire Resistance",
+      "min": 30
+    },
+    {
+      "id": "explicit.stat_4220027924",
+      "text": "+#% to Cold Resistance",
+      "min": 28
+    }
+  ],
+  "droppedMods": ["+#% to Cold Resistance", "+#% to Fire Resistance"],
+  "loweredMins": false,
+  "soften": null,
+  "relaxedIdentity": [],
+  "unimposedMods": [],
+  "populationSwap": null,
+  "steps": [
+    {
+      "index": 1,
+      "kind": "search",
+      "mods": 3,
+      "total": 3,
+      "dropped": null,
+      "softened": null,
+      "factor": null,
+      "verdict": "anchor"
+    },
+    {
+      "index": 2,
+      "kind": "drop",
+      "mods": 2,
+      "total": 9,
+      "dropped": ["+#% to Cold Resistance"],
+      "softened": null,
+      "factor": null,
+      "verdict": "thin"
+    },
+    {
+      "index": 3,
+      "kind": "drop",
+      "mods": 1,
+      "total": 20,
+      "dropped": ["+#% to Fire Resistance"],
+      "softened": null,
+      "factor": null,
+      "verdict": "band"
+    }
+  ],
+  "rungs": [
+    {
+      "droppedId": "explicit.stat_4220027924",
+      "droppedText": "+#% to Cold Resistance",
+      "totalBefore": 3,
+      "totalAfter": 9
+    },
+    {
+      "droppedId": "explicit.stat_3372524247",
+      "droppedText": "+#% to Fire Resistance",
+      "totalBefore": 9,
+      "totalAfter": 20
+    }
+  ],
+  "dropOrderPreview": [
+    {
+      "text": "+#% to Cold Resistance",
+      "key": 1,
+      "source": "tier"
+    },
+    {
+      "text": "+#% to Fire Resistance",
+      "key": 2,
+      "source": "tier"
+    },
+    {
+      "text": "+# to maximum Life",
+      "key": 3,
+      "source": "tier"
+    }
+  ],
+  "spend": {
+    "searches": 2,
+    "fetches": 3
+  },
+  "queryId": "search-2",
+  "rung": 2,
+  "listings": [
+    {
+      "id": "f1x700a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.5607673104716857,
+      "amount": 40,
+      "currency": "exalted",
+      "indexed": "2026-10-25T10:00:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x701a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.6168440415188543,
+      "amount": 44,
+      "currency": "exalted",
+      "indexed": "2026-10-25T11:07:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x702a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.6729207725660229,
+      "amount": 48,
+      "currency": "exalted",
+      "indexed": "2026-10-25T12:14:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x703a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.11215346209433714,
+      "amount": 8,
+      "currency": "exalted",
+      "indexed": "2026-10-25T13:21:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x704a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.12617264485612928,
+      "amount": 9,
+      "currency": "exalted",
+      "indexed": "2026-10-25T14:28:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x705a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.14019182761792143,
+      "amount": 10,
+      "currency": "exalted",
+      "indexed": "2026-10-25T15:35:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x706a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.15421101037971358,
+      "amount": 11,
+      "currency": "exalted",
+      "indexed": "2026-10-25T16:42:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x707a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.16823019314150572,
+      "amount": 12,
+      "currency": "exalted",
+      "indexed": "2026-10-25T17:49:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x708a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.11215346209433714,
+      "amount": 8,
+      "currency": "exalted",
+      "indexed": "2026-10-25T18:56:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x709a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.12617264485612928,
+      "amount": 9,
+      "currency": "exalted",
+      "indexed": "2026-10-25T19:03:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x710a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.14019182761792143,
+      "amount": 10,
+      "currency": "exalted",
+      "indexed": "2026-10-25T10:10:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x711a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.15421101037971358,
+      "amount": 11,
+      "currency": "exalted",
+      "indexed": "2026-10-25T11:17:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x712a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.16823019314150572,
+      "amount": 12,
+      "currency": "exalted",
+      "indexed": "2026-10-25T12:24:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x713a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.11215346209433714,
+      "amount": 8,
+      "currency": "exalted",
+      "indexed": "2026-10-25T13:31:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x714a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.12617264485612928,
+      "amount": 9,
+      "currency": "exalted",
+      "indexed": "2026-10-25T14:38:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x715a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.14019182761792143,
+      "amount": 10,
+      "currency": "exalted",
+      "indexed": "2026-10-25T15:45:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x716a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.15421101037971358,
+      "amount": 11,
+      "currency": "exalted",
+      "indexed": "2026-10-25T16:52:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x717a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.16823019314150572,
+      "amount": 12,
+      "currency": "exalted",
+      "indexed": "2026-10-25T17:59:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x718a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.11215346209433714,
+      "amount": 8,
+      "currency": "exalted",
+      "indexed": "2026-10-25T18:06:00Z",
+      "online": true
+    },
+    {
+      "id": "f1x719a9c4e2b8d6f0a1c3e5b7d9f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0",
+      "chaos": 0.12617264485612928,
+      "amount": 9,
+      "currency": "exalted",
+      "indexed": "2026-10-25T19:13:00Z",
+      "online": true
+    }
+  ],
+  "outliers": [],
+  "warnings": []
+}

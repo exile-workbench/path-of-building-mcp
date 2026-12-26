@@ -1,0 +1,40 @@
+{
+  "league": "Mercenaries",
+  "snapshots": [
+    {
+      "id": 3,
+      "takenAtMs": 1796001200000,
+      "closedAtMs": null,
+      "complete": null,
+      "totalChaos": null,
+      "divineChaos": null,
+      "passAtMs": null,
+      "tabsWalked": null,
+      "error": null
+    },
+    {
+      "id": 2,
+      "takenAtMs": 1796000600000,
+      "closedAtMs": 1796000660000,
+      "complete": false,
+      "totalChaos": null,
+      "divineChaos": null,
+      "passAtMs": null,
+      "tabsWalked": 1,
+      "error": "trade-error 429"
+    },
+    {
+      "id": 1,
+      "takenAtMs": 1796000000000,
+      "closedAtMs": 1796000060000,
+      "complete": true,
+      "totalChaos": 4258.8,
+      "divineChaos": 349.9,
+      "passAtMs": 1796000000000,
+      "tabsWalked": 3,
+      "error": null,
+      "itemCounts": { "priced": 12, "total": 1472 }
+    }
+  ],
+  "next": 1
+}

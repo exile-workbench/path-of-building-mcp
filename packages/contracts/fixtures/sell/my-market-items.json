@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "league": "Rise of the Abyssal",
+  "items": [
+    {
+      "listingId": "a859c6b1ffc1e5518ef509b6984fff1077e424398844ff93f3c980da2e1826f7",
+      "item": {
+        "label": "Grim Bite",
+        "sub": "Ultimate Leather",
+        "mods": ["+42 to maximum Life"]
+      }
+    },
+    {
+      "listingId": "114ed54b199caafa5b312553eb4ae48eadd5876236ade7c00f5f0e1c18d94240",
+      "item": null
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "comment": "The pricer's contract for GET /v1/agent/characters?game=poe2 and GET /v1/agent/character?game=poe2&name=…. ONE owner: this file. The old PoB client copies it verbatim as tests/fixtures/apt-agent-character-poe2.json; scripts/check-agent-fixture.mjs proves the copy equal. The service reads GGG's OAuth API (GET https://api.pathofexile.com/character/poe2 and /character/poe2/<name>, scope account:characters) on the default identity only, bank family character at the agent priority, with the access token Path of Building 2 keeps in its Settings.xml (<Accounts lastToken tokenExpiry>). The token is read at call time, never refreshed (a refresh would log PoB2 out), never logged, never answered, never archived. The upstream bodies are SYNTHETIC, written by the field names PoB2's ImportTab.lua reads; no successful live call is on record. Rows go to the PoE2 archive's agent_characters: a list row carries the list body in `characters`, a character row the whole character body in `items` (`passives` stays NULL).",
+  "upstream": {
+    "comment": "What the fake GGG serves on /character/poe2 and /character/poe2/<name>. SYNTHETIC.",
+    "characters": {
+      "characters": [
+        {
+          "id": "synthetic-0001",
+          "name": "Character1",
+          "realm": "poe2",
+          "class": "Gemling Legionnaire",
+          "league": "Standard",
+          "level": 92,
+          "experience": 2000000000,
+          "current": true
+        },
+        {
+          "id": "synthetic-0002",
+          "name": "Character2",
+          "realm": "poe2",
+          "class": "Witch",
+          "league": "Standard",
+          "level": 2,
+          "experience": 525
+        }
+      ]
+    },
+    "character": {
+      "character": {
+        "id": "synthetic-0001",
+        "name": "Character1",
+        "realm": "poe2",
+        "class": "Gemling Legionnaire",
+        "league": "Standard",
+        "level": 92,
+        "experience": 2000000000,
+        "equipment": [
+          {
+            "id": "synthetic-item-0001",
+            "inventoryId": "Boots",
+            "x": 0,
+            "y": 0,
+            "w": 2,
+            "h": 2,
+            "ilvl": 80,
+            "identified": true,
+            "frameType": 2,
+            "name": "Synthetic Stride",
+            "typeLine": "Iron Greaves",
+            "baseType": "Iron Greaves",
+            "properties": [
+              { "name": "Armour", "values": [["120", 1]], "displayMode": 0, "type": 16 }
+            ],
+            "requirements": [{ "name": "Level", "values": [["27", 0]], "displayMode": 0 }],
+            "explicitMods": ["+30 to maximum Life", "25% increased Movement Speed"]
+          }
+        ],
+        "inventory": [],
+        "rucksack": [],
+        "jewels": [],
+        "skills": [],
+        "passives": {
+          "hashes": [],
+          "specialisations": { "set1": [], "set2": [] },
+          "skill_overrides": {},
+          "mastery_effects": {},
+          "jewel_data": {},
+          "alternate_ascendancy": 0,
+          "quest_stats": []
+        }
+      }
+    }
+  },
+  "listRequest": {
+    "comment": "GET /v1/agent/characters?game=poe2 — `game` defaults to poe1; with poe2 `account` is refused (the PoB2 login's own account answers) and `maxAgeMinutes` defaults to 5. The answer's `account` is the configured accountName, a label only.",
+    "game": "poe2"
+  },
+  "listResponse": {
+    "ok": true,
+    "account": "Account1#0001",
+    "cached": false,
+    "ageMinutes": 0,
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "characters": [
+      {
+        "name": "Character1",
+        "league": "Standard",
+        "class": "Gemling Legionnaire",
+        "level": 92,
+        "current": true
+      },
+      { "name": "Character2", "league": "Standard", "class": "Witch", "level": 2 }
+    ]
+  },
+  "request": {
+    "comment": "GET /v1/agent/character?game=poe2&name=… — `name` is required. The answer is PoE1's envelope plus `game`, with `items` = the character's `equipment`, `passives` = its `passives`, and `body` = GGG's whole answer verbatim (what PoB2's importer reads).",
+    "game": "poe2",
+    "name": "Character1"
+  },
+  "response": {
+    "ok": true,
+    "game": "poe2",
+    "account": "Account1#0001",
+    "cached": false,
+    "ageMinutes": 0,
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "character": {
+      "name": "Character1",
+      "league": "Standard",
+      "class": "Gemling Legionnaire",
+      "level": 92
+    },
+    "items": [
+      {
+        "id": "synthetic-item-0001",
+        "inventoryId": "Boots",
+        "x": 0,
+        "y": 0,
+        "w": 2,
+        "h": 2,
+        "ilvl": 80,
+        "identified": true,
+        "frameType": 2,
+        "name": "Synthetic Stride",
+        "typeLine": "Iron Greaves",
+        "baseType": "Iron Greaves",
+        "properties": [{ "name": "Armour", "values": [["120", 1]], "displayMode": 0, "type": 16 }],
+        "requirements": [{ "name": "Level", "values": [["27", 0]], "displayMode": 0 }],
+        "explicitMods": ["+30 to maximum Life", "25% increased Movement Speed"]
+      }
+    ],
+    "passives": {
+      "hashes": [],
+      "specialisations": { "set1": [], "set2": [] },
+      "skill_overrides": {},
+      "mastery_effects": {},
+      "jewel_data": {},
+      "alternate_ascendancy": 0,
+      "quest_stats": []
+    },
+    "body": "<upstream.character, verbatim>"
+  },
+  "cachedResponse": {
+    "comment": "The same call three minutes later, inside the 5-minute window: zero GGG calls (no token is read either), and still an archived row naming the replayed one. Every other member as `response`.",
+    "cached": true,
+    "ageMinutes": 3
+  },
+  "errors": {
+    "loginMissing": {
+      "comment": "PoB2's Settings.xml holds no access token. Nothing reaches GGG.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "PoB2 holds no GGG login: open Path of Building 2, Import tab, log in once"
+      }
+    },
+    "loginUnreadable": {
+      "comment": "PoB2's Settings.xml is missing or is not XML. Nothing reaches GGG.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "PoB2's GGG login could not be read: open Path of Building 2, Import tab, log in once"
+      }
+    },
+    "loginExpired": {
+      "comment": "tokenExpiry (unix seconds) is not after now, or is not a number: refused WITHOUT calling GGG. Also GGG's 401: the same body, one call, never a refresh and never a second try. A token GGG revoked before tokenExpiry is not refreshed by PoB2 on its own, so the fix named is a log out and a new log in.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "PoB2's GGG login expired: open Path of Building 2, Import tab, log out and log in again, then press Import"
+      }
+    },
+    "loginRefused": {
+      "comment": "GGG answered 403 (any body, JSON or a web page): the login lacks the account:characters scope or was refused. One call, never retried; GGG's text goes to the archived row, not the answer.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "GGG refused PoB2's login (403): open Path of Building 2, Import tab, log out and log in again, then press Import"
+      }
+    },
+    "budget": {
+      "comment": "The bank refused the call, or GGG answered 429 and the bank now gates the character family: Retry-After is the bank's gate, also sent as the header.",
+      "status": 429,
+      "body": { "ok": false, "error": "budget", "retryAfterSec": 60 }
+    },
+    "cap": {
+      "comment": "The character door's own ceiling, shared with PoE1's character door (one allowance).",
+      "status": 429,
+      "body": { "ok": false, "error": "agent cap", "retryAfterSec": 3600 }
+    },
+    "notFound": {
+      "comment": "GGG answered 404 on /character/poe2/<name>.",
+      "status": 404,
+      "body": { "ok": false, "error": "character not found" }
+    },
+    "upstream": {
+      "comment": "GGG answered 5xx, could not be reached, or answered a body that is not the documented shape. The message names GGG; its tail is GGG's own text and varies.",
+      "status": 502,
+      "body": { "ok": false, "error": "egress: GGG's PoE2 character API answered 503: …" }
+    },
+    "archiveUnreachable": {
+      "comment": "The PoE2 archive could not answer the replay read (or did not open); nothing is spent.",
+      "status": 503,
+      "body": { "ok": false, "error": "archive unreachable" }
+    },
+    "badRequest": {
+      "comment": "As PoE1's door, plus: `game` other than poe1 / poe2, and `account` given with game=poe2.",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent character: account is not taken with game=poe2: the PoB2 login's own account answers"
+      }
+    }
+  }
+}

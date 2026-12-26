@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "name": "list",
+      "exit": 0,
+      "stdout": [
+        "{\"x\":12,\"y\":30,\"w\":210.5,\"h\":18,\"words\":[{\"x\":12,\"y\":30,\"w\":20,\"h\":18,\"text\":\"1x\"},{\"x\":40,\"y\":30,\"w\":182.5,\"h\":18,\"text\":\"Artificer's\"}]}",
+        "{\"done\":true,\"w\":2560,\"h\":1440}"
+      ]
+    },
+    { "name": "nothing-read", "exit": 0, "stdout": ["{\"done\":true,\"w\":800,\"h\":600}"] },
+    { "name": "ready", "exit": 0, "stdout": ["{\"ready\":true}"] },
+    {
+      "name": "kept",
+      "exit": 0,
+      "stdout": ["{\"done\":true,\"w\":800,\"h\":600}", "{\"kept\":true}"]
+    },
+    {
+      "name": "bad-picture-kept",
+      "exit": 1,
+      "stdout": [
+        "{\"error\":\"bad-picture\",\"detail\":\"the picture is too flat to read\"}",
+        "{\"kept\":true}"
+      ]
+    }
+  ],
+  "errors": [
+    { "error": "not-in-front", "exit": 1 },
+    { "error": "bad-picture", "exit": 1 },
+    { "error": "no-english-ocr", "exit": 2 },
+    { "error": "bad-args", "exit": 2 },
+    { "error": "bad-image", "exit": 2 },
+    { "error": "capture-failed", "exit": 2 },
+    { "error": "reader-failed", "exit": 2 },
+    { "error": "keep-failed", "exit": 2 }
+  ],
+  "invalidLines": [
+    "",
+    "{}",
+    "not json",
+    "{\"done\":false,\"w\":1,\"h\":1}",
+    "{\"x\":1,\"y\":1,\"w\":1,\"h\":1,\"words\":[]}",
+    "{\"error\":\"unknown-code\",\"detail\":\"\"}"
+  ]
+}

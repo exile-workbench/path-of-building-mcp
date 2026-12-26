@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "jobs": [
+    {
+      "status": {
+        "name": "ninja-poe2",
+        "game": "poe2",
+        "enabled": true,
+        "lastTick": 1789990000000,
+        "nextTick": 1789990900000,
+        "lastOutcome": "changed",
+        "consecutiveFailures": 0,
+        "standDownUntilMs": null,
+        "degraded": false,
+        "kind": "in-process",
+        "progress": null
+      },
+      "owner": "ninja",
+      "last": null
+    },
+    {
+      "status": {
+        "name": "backup",
+        "game": "poe2",
+        "enabled": true,
+        "lastTick": 1789990000000,
+        "nextTick": 1790076400000,
+        "lastOutcome": "changed",
+        "consecutiveFailures": 0,
+        "standDownUntilMs": null,
+        "degraded": false,
+        "kind": "child",
+        "progress": { "n": 2, "m": 3 }
+      },
+      "owner": "backup",
+      "last": {
+        "id": 7,
+        "job": "backup",
+        "game": "poe2",
+        "trigger": "schedule",
+        "pid": 4120,
+        "startedAt": 1789990000000,
+        "endedAt": 1789990042000,
+        "outcome": "changed",
+        "exitCode": 0,
+        "stoppedBy": null,
+        "error": null,
+        "progress": { "n": 3, "m": 3 },
+        "logTail": ""
+      }
+    }
+  ]
+}

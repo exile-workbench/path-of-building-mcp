@@ -1,0 +1,6 @@
+[submodule "vendor/pob1"]
+	path = vendor/pob1
+	url = https://github.com/PathOfBuildingCommunity/PathOfBuilding.git
+[submodule "vendor/pob2"]
+	path = vendor/pob2
+	url = https://github.com/exile-workbench/PathOfBuilding-PoE2.git

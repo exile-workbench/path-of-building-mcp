@@ -1,0 +1,36 @@
+{
+  "name": "@exile-workbench/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./eslint": "./eslint/index.js",
+    "./prettier": "./prettier.json",
+    "./depcruise": "./depcruise.cjs",
+    "./knip": "./knip.json",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/package.json": "./tsconfig/package.json",
+    "./tsconfig/app.json": "./tsconfig/app.json",
+    "./tsconfig/vue.json": "./tsconfig/vue.json",
+    "./testing": "./testing/index.ts",
+    "./testing/network-guard": "./testing/network-guard.ts",
+    "./testing/children": "./testing/children.ts",
+    "./testing/game-processes": "./testing/game-processes.ts",
+    "./testing/source-literals": "./testing/source-literals.ts"
+  },
+  "dependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "10.0.1",
+    "@types/node": "catalog:",
+    "@vitest/eslint-plugin": "1.6.28",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "eslint-plugin-vue": "10.11.1",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.72.0",
+    "vitest": "catalog:",
+    "vue-eslint-parser": "10.4.1"
+  }
+}

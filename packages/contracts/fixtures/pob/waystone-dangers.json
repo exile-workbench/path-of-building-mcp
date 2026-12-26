@@ -1,0 +1,28 @@
+{
+  "answer": {
+    "status": "ok",
+    "build": {
+      "name": "Oracle, Comet",
+      "level": 92,
+      "importedAt": "2026-12-24T07:00:00.000Z",
+      "refresh": "running"
+    },
+    "modifiers": [
+      {
+        "line": "Monsters deal 24% of Damage as Extra Chaos",
+        "search": "Damage as Extra Chaos",
+        "hitsLostPct": 32.1,
+        "atLeast": true
+      },
+      {
+        "line": "Monsters have 300% increased Critical Hit Chance\n+30% to Monster Critical Damage Bonus",
+        "search": "increased Critical Hit",
+        "hitsLostPct": 0
+      }
+    ],
+    "unmeasured": 25
+  },
+  "measuring": { "status": "measuring", "done": 3, "all": 19 },
+  "noBuild": { "status": "no-build" },
+  "failed": { "status": "failed" }
+}

@@ -1,0 +1,41 @@
+{
+  "core": {
+    "items": [
+      {
+        "id": "divine",
+        "name": "Divine Orb",
+        "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2986e220b3/CurrencyModValues.png",
+        "category": "Currency",
+        "detailsId": "divine-orb"
+      }
+    ],
+    "rates": { "exalted": 761.1, "chaos": 10.67 },
+    "primary": "divine",
+    "secondary": "chaos"
+  },
+  "lines": [
+    {
+      "id": "divine",
+      "primaryValue": 1,
+      "volumePrimaryValue": 125676,
+      "maxVolumeCurrency": "chaos",
+      "maxVolumeRate": 0.09371,
+      "sparkline": { "totalChange": 0.8, "data": [-1.46, -1.17, -0.2, 1.34, 1.25, 0.68, 0.8] }
+    },
+    {
+      "id": "exalted",
+      "primaryValue": 0.001314,
+      "volumePrimaryValue": 1740,
+      "maxVolumeCurrency": "divine",
+      "maxVolumeRate": 761.1,
+      "sparkline": {
+        "totalChange": -12.3,
+        "data": [-0.9, -3.29, -8.2, -11.74, -12.94, -12.39, -12.3]
+      }
+    }
+  ],
+  "items": [
+    { "id": "divine", "name": "Divine Orb", "category": "Currency", "detailsId": "divine-orb" },
+    { "id": "exalted", "name": "Exalted Orb", "category": "Currency", "detailsId": "exalted-orb" }
+  ]
+}

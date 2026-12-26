@@ -1,0 +1,16 @@
+{
+  "cases": [
+    { "dir": "backups", "dataDir": "D:\\ew\\data", "rule": "not-absolute" },
+    { "dir": "B:\\", "dataDir": "D:\\ew\\data", "rule": "root" },
+    { "dir": "b:\\", "dataDir": "D:\\ew\\data", "rule": "root" },
+    { "dir": "\\\\host\\share\\", "dataDir": "D:\\ew\\data", "rule": "root" },
+    { "dir": "D:\\ew\\data", "dataDir": "D:\\ew\\data", "rule": "is-data-dir" },
+    { "dir": "D:\\EW\\DATA\\", "dataDir": "D:\\ew\\data", "rule": "is-data-dir" },
+    { "dir": "D:\\ew", "dataDir": "D:\\ew\\data", "rule": "contains-data-dir" },
+    { "dir": "D:\\ew\\data\\archive\\x", "dataDir": "D:\\ew\\data", "rule": "under-archive" },
+    { "dir": "D:\\ew\\data\\vision", "dataDir": "D:\\ew\\data", "rule": "under-vision" },
+    { "dir": "D:\\ew\\data\\backups", "dataDir": "D:\\ew\\data", "rule": null },
+    { "dir": "D:\\ew\\Backups", "dataDir": "D:\\ew\\data", "rule": null },
+    { "dir": "E:\\Backups", "dataDir": "D:\\ew\\data", "rule": null }
+  ]
+}

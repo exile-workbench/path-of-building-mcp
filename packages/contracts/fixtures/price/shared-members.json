@@ -1,0 +1,36 @@
+{
+  "comment": "Hand-written values of the S1 price building blocks no recording holds (R25). itemHash is itemHash('Item Class: Rings').",
+  "floor": {
+    "low": 0.42,
+    "high": 0.56,
+    "droppedIdentity": ["+#% to Cold Resistance"],
+    "subsets": [
+      {
+        "dropped": "+#% to Cold Resistance",
+        "total": 4,
+        "comparables": 3,
+        "low": 0.42
+      }
+    ],
+    "asks": [
+      {
+        "chaos": 0.42,
+        "amount": 30,
+        "currency": "exalted",
+        "indexed": "2026-10-25T08:00:00Z"
+      }
+    ]
+  },
+  "info": {
+    "low": 0.5,
+    "high": 0.6,
+    "reason": "no fresh asks: none listed or repriced in the last 2 days"
+  },
+  "lowerRolls": [
+    { "text": "+2 to Level of all Comet Skills", "min": 1 },
+    { "text": "+3 to Level of all Spell Skills", "min": null }
+  ],
+  "uniqueCandidates": ["Andvarius", "Ventor's Gamble"],
+  "itemHash": "14f92b3e7107397e5f683090b8f32d6c17604704",
+  "reason": "no-rates"
+}

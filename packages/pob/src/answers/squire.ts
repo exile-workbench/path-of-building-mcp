@@ -1,0 +1,155 @@
+// What an answer says of the Squire, PoE2's companion with gear of his own (S40 R16a): whose slot is his, the conditions his numbers take from the config, and what they leave out.
+import type { BuildFacts, Change, ConfigFacts, PobValue } from '../engine/protocol.ts';
+import type { SquireFacts } from '../engine/squire-facts.ts';
+import { numberText, valueOf, valueText } from './value.ts';
+
+/** Before PoB's name of a slot he wears an item in, and before each of his outputs with a point. */
+export const HIS_SLOT = 'Squire ';
+export const HIS_OUTPUT = 'Squire.';
+
+export const isHisSlot = (slot: string): boolean => slot.startsWith(HIS_SLOT);
+
+/** Whether a change is of what he wears. */
+export const isOnHim = (change: Change): boolean => 'slot' in change && isHisSlot(change.slot);
+
+export const HIS_SLOTS =
+  '`Squire Weapon 1`, `Squire Weapon 2`, `Squire Helmet`, `Squire Body Armour`, `Squire Gloves`, `Squire Boots`';
+
+export const NO_GEAR = 'the build gives the Squire no gear of his own';
+
+/** PoB's option for how many different skills he used. Not set, or 0, PoB counts those of his own group. */
+export const SKILLS_USED = 'squireSkillsUsed';
+
+/** Our fork's option for the hits of one use. Not set, or 0, it counts them by the time of the use. */
+const WHIRLING_HITS = 'whirlingAssaultHits';
+
+/** What his numbers hang on, by PoB's option. The player's config is his too, he has none of his own. */
+const CONDITIONS = [
+  { option: 'linkedToMinion', words: 'a link of the player is on him' },
+  { option: 'bannerPlanted', words: 'the banner is planted' },
+  { option: 'minionsConditionFullLife', words: 'he is on full life' },
+  { option: 'minionsConditionLowLife', words: 'he is on low life' },
+  {
+    option: 'squireLowMana',
+    words:
+      'he is on low mana, though he has none: that he is not is likely, not proven in the game',
+  },
+  {
+    option: 'playerInSquirePresence',
+    words:
+      "the player stands in his Presence, where the 'Allies in your Presence' lines of his gear count for the player, likely, not proven in the game",
+  },
+  {
+    option: 'squireNotDamagedRecently',
+    words:
+      'no damage taken for 8 seconds, without which he does not regenerate his 20% of life a second, likely, not proven in the game',
+  },
+  { option: WHIRLING_HITS, words: 'hits of one Whirling Assault on one target' },
+  { option: SKILLS_USED, words: 'different skills used in the past 8 seconds' },
+] as const;
+
+/** The options that hold a count: one that is not set is never off. */
+const COUNTS: readonly string[] = [SKILLS_USED, WHIRLING_HITS] as const;
+
+type SquireCondition = {
+  readonly option: string;
+  readonly words: string;
+  readonly value: PobValue;
+  /** PoB assumes the value: the build does not set it, or sets a count of 0. */
+  readonly isAssumed: boolean;
+};
+
+export type SquireBasis = Omit<SquireFacts, 'read'> & {
+  /** Those the build or his own pass reads, with the value counted. */
+  readonly conditions: readonly SquireCondition[];
+};
+
+const isNothing = (value: PobValue | undefined): boolean =>
+  value === undefined || value === false || value === 0;
+
+// PoB takes a count of 0 in the config as one that is not set (`vendor/pob2/src/Classes/ConfigTab.lua`, BuildModList).
+const counted = (
+  option: string,
+  { input, placeholder }: ConfigFacts,
+): Pick<SquireCondition, 'value' | 'isAssumed'> => {
+  const [set, assumed] = [input.get(option), placeholder.get(option)];
+  return isNothing(set) && assumed !== undefined
+    ? { value: assumed, isAssumed: true }
+    : { value: set ?? false, isAssumed: false };
+};
+
+/** Whether a number of the build hangs on the option, one of the Squire's too. */
+export const isRead = (
+  { config, squire }: Pick<BuildFacts, 'config' | 'squire'>,
+  option: string,
+): boolean => config.read.includes(option) || squire?.read.includes(option) === true;
+
+/** The part of the basis that is his, empty without him. */
+export const squireBasis = (facts: BuildFacts): { readonly squire?: SquireBasis } => {
+  const { squire, config } = facts;
+  if (squire === undefined) {
+    return {};
+  }
+  const { itemSetId, itemSet, skill, disabled } = squire;
+  const conditions = CONDITIONS.filter(({ option }) => isRead(facts, option)).map((each) => ({
+    ...each,
+    ...counted(each.option, config),
+  }));
+  return { squire: { itemSetId, itemSet, skill, disabled, conditions } };
+};
+
+const NOT_COUNTED = [
+  "charges his gear shares ('Share Charges with Allies in your Presence')",
+  'powers taken from killed rare monsters',
+  "conditions of his own: he takes the player's config",
+  "Soul Eater of The Master's Reach, Parry of Greentusk, Molten Shower",
+  'whether he meets what his items ask for',
+] as const;
+
+const ESTIMATES: Readonly<Record<string, string>> = {
+  'Whirling Assault':
+    'one Whirling Assault is counted at 9 hits on a target that stays in reach, at 8 when the use takes less than 1.7 seconds. The two counts are read out of the game, the limit of 1.7 seconds is likely, and a target that starts out of reach takes fewer: whirlingAssaultHits sets them',
+} as const;
+
+const assumedText = ({ option, words, value }: SquireCondition): string => {
+  const which =
+    value === 0
+      ? 'it takes no skill for him'
+      : 'every different skill it takes for him, also one his weapon cannot use';
+  return `${words} = ${valueText(valueOf(value))}, ${which} (${option} is not set, or 0)`;
+};
+
+/** His rows of the basis: no row at all in a build without him. */
+export const squireBasisRows = (squire: SquireBasis | undefined): readonly string[] => {
+  if (squire === undefined) {
+    return [];
+  }
+  const { itemSet, skill, disabled, conditions } = squire;
+  if (itemSet === null) {
+    return [
+      `Squire: not measured, ${NO_GEAR}. A \`change\` of the kind \`item\` puts it on him: ${HIS_SLOTS}`,
+    ];
+  }
+  const textOf = ({ option, words, value }: SquireCondition): string => {
+    const amount = typeof value === 'number' ? ` = ${numberText(value)}` : '';
+    return `${words} (${option}${amount})`;
+  };
+  const listed = (all: readonly SquireCondition[]): string =>
+    all.length === 0 ? 'none' : all.map(textOf).join('; ');
+  const assumed = conditions.filter(({ isAssumed }) => isAssumed);
+  const set = conditions.filter(({ isAssumed }) => !isAssumed);
+  const off = set.filter(({ option, value }) => isNothing(value) && !COUNTS.includes(option));
+  const hasOwnHits = set.some(({ option, value }) => option === WHIRLING_HITS && !isNothing(value));
+  const unusable = disabled === null ? '' : `, which he cannot use: ${disabled}`;
+  const estimate = hasOwnHits ? undefined : ESTIMATES[skill ?? ''];
+  return [
+    `Squire: his own item set "${itemSet}", measured with ${skill ?? 'no skill'}${unusable}. Path of Building counts him in no release yet, only in an open change (pull request 3009), here with our own corrections read out of the game`,
+    `Conditions assumed for the Squire by the config: ${listed(set.filter(({ value }) => !isNothing(value)))}`,
+    ...assumed.map((each) => `Assumed for the Squire by Path of Building: ${assumedText(each)}`),
+    ...(off.length === 0
+      ? []
+      : [`Off for the Squire, what hangs on them gives nothing: ${listed(off)}`]),
+    `Not counted for the Squire: ${NOT_COUNTED.join('; ')}`,
+    ...(estimate === undefined ? [] : [`Rough for the Squire: ${estimate}`]),
+  ];
+};

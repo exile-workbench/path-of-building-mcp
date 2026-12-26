@@ -1,0 +1,130 @@
+{
+  "status": {
+    "ok": true,
+    "version": "0.1.0",
+    "revision": "1638d16",
+    "protocol": 1,
+    "uptimeMs": 360000,
+    "ready": true,
+    "config": {
+      "port": 17860,
+      "poe2League": "Standard",
+      "accountName": ""
+    },
+    "session": true,
+    "store": {
+      "writable": true,
+      "lastWriteError": null,
+      "queued": 2,
+      "rejected": 0,
+      "refusedOps": 0,
+      "tornTails": 0,
+      "unreadableLines": 0,
+      "longReads": 1,
+      "meta": {
+        "stored": 14,
+        "failed": 0,
+        "lastError": null
+      },
+      "cleanStart": true,
+      "quickCheck": "ok",
+      "path": "data/workbench.db",
+      "bytes": 1048576,
+      "reachable": true,
+      "checkedAtMs": 1789990030000,
+      "error": null
+    },
+    "modules": [
+      {
+        "name": "status",
+        "state": "ready",
+        "error": null
+      },
+      {
+        "name": "presence",
+        "state": "ready",
+        "error": null
+      },
+      {
+        "name": "bank",
+        "state": "ready",
+        "error": null
+      }
+    ],
+    "workers": [
+      {
+        "name": "rates",
+        "game": "poe2",
+        "enabled": true,
+        "lastTick": 1789990000000,
+        "nextTick": 1789990300000,
+        "lastOutcome": "changed",
+        "consecutiveFailures": 0,
+        "standDownUntilMs": null,
+        "degraded": false,
+        "kind": "in-process",
+        "progress": null
+      }
+    ],
+    "ninja": null,
+    "liquidity": null,
+    "budget": {
+      "identity": "workbench",
+      "families": {
+        "search": {
+          "windows": [
+            {
+              "max": 5,
+              "periodSec": 10,
+              "used": 1,
+              "rule": "Ip",
+              "backgroundMax": 2
+            }
+          ],
+          "queued": 0,
+          "gatedMs": 0,
+          "spend": {
+            "overlay": 1
+          },
+          "tooManyRequests": 0,
+          "foreignSpend": 0,
+          "nextSlotMs": 0
+        }
+      },
+      "backgroundSearches": {
+        "max": 8,
+        "periodSec": 3600,
+        "used": 0,
+        "reserved": 0,
+        "resetMs": 3600000
+      },
+      "incidents": [],
+      "persisted": {
+        "lastStoredMs": 1789990020000,
+        "consecutiveFailures": 0
+      },
+      "guard": {
+        "verdict": "allow",
+        "atMs": 1789990025000
+      }
+    },
+    "paused": {
+      "reason": "old-service-running",
+      "sinceMs": 1789990000000
+    },
+    "game": {
+      "running": true,
+      "reportedAtMs": 1789990010000,
+      "game": "poe2"
+    },
+    "contracts": {
+      "violations": {
+        "Trade2FetchAnswer": {
+          "count": 2,
+          "lastAtMs": 1789990015000,
+          "lastPath": "result.0.listing.price.amount"
+        }
+      }
+    }
+  }
+}

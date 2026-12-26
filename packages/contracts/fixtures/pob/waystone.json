@@ -1,0 +1,28 @@
+{
+  "request": { "itemText": "Item Class: Waystones\nRarity: Normal\nWaystone (Tier 15)\n" },
+  "answer": {
+    "status": "ok",
+    "build": {
+      "name": "Oracle, Comet",
+      "level": 92,
+      "importedAt": "2026-12-24T07:00:00.000Z",
+      "penaltyEstimate": -60
+    },
+    "modifiers": [
+      {
+        "kind": "measured",
+        "line": "28% increased Monster Damage",
+        "hitsLostPct": 24.1,
+        "damageLostPct": 0,
+        "recoveryLostPct": -1.5
+      },
+      { "kind": "no-effect", "line": "Monsters have 10% increased Accuracy Rating" },
+      { "kind": "not-measured", "line": "Monsters fire 2 additional Projectiles" },
+      { "kind": "loot", "line": "12% increased Pack Size" }
+    ],
+    "whole": { "hitsLostPct": 24.1, "damageLostPct": 0, "unmeasured": 1, "atLeast": true }
+  },
+  "noBuild": { "status": "no-build" },
+  "unidentified": { "status": "unidentified" },
+  "failed": { "status": "failed", "reason": "Path of Building is off in this Exile Workbench." }
+}

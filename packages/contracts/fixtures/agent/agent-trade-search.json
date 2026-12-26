@@ -1,0 +1,1558 @@
+{
+  "request": {
+    "query": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "type": "Opal Ring",
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 50
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "price": {
+                "option": "chaos_divine"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "top": 2,
+    "maxAgeMinutes": 60,
+    "purpose": "find_upgrades_for_slot Ring1",
+    "build": "Character2"
+  },
+  "upstream": {
+    "search": {
+      "id": "Qm4rXk7bT",
+      "complexity": 9,
+      "result": [
+        "a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aabbccddeeff",
+        "0f1e2d3c4b5a69788796a5b4c3d2e1f00ffeeddccbbaa99887766554433221100",
+        "77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa"
+      ],
+      "total": 3,
+      "inexact": false
+    },
+    "fetch": {
+      "result": [
+        {
+          "id": "a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aabbccddeeff",
+          "listing": {
+            "method": "psapi",
+            "indexed": "2026-09-17T07:41:12Z",
+            "stash": {
+              "name": "~b/o 50 chaos",
+              "x": 3,
+              "y": 0
+            },
+            "whisper": "fixture whisper",
+            "whisper_token": "fixture-token",
+            "account": {
+              "name": "Seller35#0035",
+              "online": {
+                "league": "Allflame"
+              },
+              "lastCharacterName": "Seller35Char",
+              "language": "en_US",
+              "realm": "pc"
+            },
+            "price": {
+              "type": "~b/o",
+              "amount": 50,
+              "currency": "chaos"
+            }
+          },
+          "item": {
+            "verified": false,
+            "w": 1,
+            "h": 1,
+            "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvT3BhbFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3a5d4b1c1e/OpalRing.png",
+            "league": "Allflame",
+            "id": "5f0c1d2e3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5",
+            "name": "Doom Loop",
+            "typeLine": "Opal Ring",
+            "baseType": "Opal Ring",
+            "rarity": "Rare",
+            "ilvl": 84,
+            "identified": true,
+            "requirements": [
+              {
+                "name": "Level",
+                "values": [["80", 0]],
+                "displayMode": 0,
+                "type": 62
+              }
+            ],
+            "implicitMods": ["20% increased Elemental Damage"],
+            "explicitMods": [
+              "+62 to maximum Life",
+              "+41% to Fire Resistance",
+              "+37% to Cold Resistance",
+              "Adds 9 to 18 Fire Damage to Attacks",
+              "+28 to Intelligence"
+            ],
+            "craftedMods": ["+18% to Chaos Resistance"],
+            "frameType": 2,
+            "extended": {
+              "prefixes": 2,
+              "suffixes": 3
+            }
+          }
+        },
+        {
+          "id": "0f1e2d3c4b5a69788796a5b4c3d2e1f00ffeeddccbbaa99887766554433221100",
+          "listing": {
+            "method": "psapi",
+            "indexed": "2026-09-16T22:05:48Z",
+            "stash": {
+              "name": "~price 1.5 divine",
+              "x": 0,
+              "y": 5
+            },
+            "whisper": "fixture whisper",
+            "whisper_token": "fixture-token",
+            "account": {
+              "name": "Seller36#0036",
+              "online": null,
+              "lastCharacterName": "Seller36Char",
+              "language": "en_US",
+              "realm": "pc"
+            },
+            "price": {
+              "type": "~price",
+              "amount": 1.5,
+              "currency": "divine"
+            }
+          },
+          "item": {
+            "verified": false,
+            "w": 1,
+            "h": 1,
+            "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0e1d2c3b4a/TopazRuby.png",
+            "league": "Allflame",
+            "id": "9e8d7c6b5a4938271605f4e3d2c1b0a99e8d7c6b5a4938271605f4e3d2c1b0a9",
+            "influences": {
+              "shaper": true
+            },
+            "shaper": true,
+            "name": "Rune Band",
+            "typeLine": "Two-Stone Ring",
+            "baseType": "Two-Stone Ring",
+            "rarity": "Rare",
+            "ilvl": 86,
+            "identified": true,
+            "corrupted": true,
+            "fractured": true,
+            "requirements": [
+              {
+                "name": "Level",
+                "values": [["68", 0]],
+                "displayMode": 0,
+                "type": 62
+              }
+            ],
+            "implicitMods": ["+14% to Fire and Cold Resistances"],
+            "fracturedMods": ["+42 to maximum Life"],
+            "explicitMods": [
+              "+39% to Cold Resistance",
+              "+35% to Lightning Resistance",
+              "Adds 4 to 9 Physical Damage to Attacks",
+              "+5% to all Elemental Resistances"
+            ],
+            "frameType": 2,
+            "extended": {
+              "prefixes": 2,
+              "suffixes": 3
+            }
+          }
+        }
+      ]
+    },
+    "fetchPage": {
+      "comment": "GGG's answer for the search's THIRD id, which only a paged request reaches. The fake upstream answers a fetch with these listings plus `fetch`'s, by the ids it was asked for and in that order — as GGG does.",
+      "result": [
+        {
+          "id": "77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa",
+          "listing": {
+            "method": "psapi",
+            "indexed": "2026-09-16T11:30:04Z",
+            "stash": {
+              "name": "~b/o 120 chaos",
+              "x": 7,
+              "y": 2
+            },
+            "whisper": "fixture whisper",
+            "whisper_token": "fixture-token",
+            "account": {
+              "name": "Seller37#0037",
+              "online": {
+                "league": "Allflame"
+              },
+              "lastCharacterName": "Seller37Char",
+              "language": "en_US",
+              "realm": "pc"
+            },
+            "price": {
+              "type": "~b/o",
+              "amount": 120,
+              "currency": "chaos"
+            }
+          },
+          "item": {
+            "verified": false,
+            "w": 1,
+            "h": 1,
+            "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvT3BhbFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3a5d4b1c1e/OpalRing.png",
+            "league": "Allflame",
+            "id": "3c3c3c3c2b2b2b2b1a1a1a1a09090909f8f8f8f8e7e7e7e7d6d6d6d6c5c5c5c5",
+            "name": "Grim Circle",
+            "typeLine": "Opal Ring",
+            "baseType": "Opal Ring",
+            "rarity": "Rare",
+            "ilvl": 82,
+            "identified": true,
+            "requirements": [
+              {
+                "name": "Level",
+                "values": [["74", 0]],
+                "displayMode": 0,
+                "type": 62
+              }
+            ],
+            "implicitMods": ["16% increased Elemental Damage"],
+            "explicitMods": [
+              "+55 to maximum Life",
+              "+30% to Fire Resistance",
+              "+21 to Intelligence"
+            ],
+            "frameType": 2,
+            "extended": {
+              "prefixes": 1,
+              "suffixes": 2
+            }
+          }
+        }
+      ]
+    }
+  },
+  "ratesLookup": {
+    "divine": 200
+  },
+  "response": {
+    "ok": true,
+    "league": "Allflame",
+    "queryId": "Qm4rXk7bT",
+    "total": 3,
+    "offset": 0,
+    "idsAvailable": 3,
+    "cached": false,
+    "ageMinutes": 0,
+    "spend": {
+      "searches": 1,
+      "fetches": 1
+    },
+    "partial": false,
+    "listings": [
+      {
+        "id": "a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aabbccddeeff",
+        "price": {
+          "amount": 50,
+          "currency": "chaos"
+        },
+        "divine": 0.25,
+        "age": "2026-09-17T07:41:12Z",
+        "seller": "Seller35#0035",
+        "online": true,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvT3BhbFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3a5d4b1c1e/OpalRing.png",
+          "league": "Allflame",
+          "id": "5f0c1d2e3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5",
+          "name": "Doom Loop",
+          "typeLine": "Opal Ring",
+          "baseType": "Opal Ring",
+          "rarity": "Rare",
+          "ilvl": 84,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["80", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["20% increased Elemental Damage"],
+          "explicitMods": [
+            "+62 to maximum Life",
+            "+41% to Fire Resistance",
+            "+37% to Cold Resistance",
+            "Adds 9 to 18 Fire Damage to Attacks",
+            "+28 to Intelligence"
+          ],
+          "craftedMods": ["+18% to Chaos Resistance"],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 2,
+            "suffixes": 3
+          }
+        }
+      },
+      {
+        "id": "0f1e2d3c4b5a69788796a5b4c3d2e1f00ffeeddccbbaa99887766554433221100",
+        "price": {
+          "amount": 1.5,
+          "currency": "divine"
+        },
+        "divine": 1.5,
+        "age": "2026-09-16T22:05:48Z",
+        "seller": "Seller36#0036",
+        "online": false,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0e1d2c3b4a/TopazRuby.png",
+          "league": "Allflame",
+          "id": "9e8d7c6b5a4938271605f4e3d2c1b0a99e8d7c6b5a4938271605f4e3d2c1b0a9",
+          "influences": {
+            "shaper": true
+          },
+          "shaper": true,
+          "name": "Rune Band",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 86,
+          "identified": true,
+          "corrupted": true,
+          "fractured": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["68", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["+14% to Fire and Cold Resistances"],
+          "fracturedMods": ["+42 to maximum Life"],
+          "explicitMods": [
+            "+39% to Cold Resistance",
+            "+35% to Lightning Resistance",
+            "Adds 4 to 9 Physical Damage to Attacks",
+            "+5% to all Elemental Resistances"
+          ],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 2,
+            "suffixes": 3
+          }
+        }
+      }
+    ]
+  },
+  "partialResponse": {
+    "comment": "The same request when the fetch was refused by the bank after a paid search: the ids are archived, and the same call within maxAgeMinutes fetches them without searching again.",
+    "ok": true,
+    "league": "Allflame",
+    "queryId": "Qm4rXk7bT",
+    "total": 3,
+    "offset": 0,
+    "idsAvailable": 3,
+    "cached": false,
+    "ageMinutes": 0,
+    "spend": {
+      "searches": 1,
+      "fetches": 0
+    },
+    "partial": true,
+    "fetchError": "Retry after 120 seconds",
+    "listings": []
+  },
+  "pageRequest": {
+    "query": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "type": "Opal Ring",
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 50
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "price": {
+                "option": "chaos_divine"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "top": 2,
+    "offset": 1,
+    "maxAgeMinutes": 60,
+    "purpose": "find_upgrades_for_slot Ring1",
+    "build": "Character2"
+  },
+  "pageResponse": {
+    "comment": "`pageRequest` is the SAME question as `request` (the same canonical query, so the same archive key) asking the next page of the ids that search archived: top 2 from offset 1 — it carries no `comment` member, because a request is POSTed verbatim and the body is read strictly. This is its answer after `request` was answered: the archived search's ids [1, 3), fetched once, at no search. `queryId`, `total` and the search's age are the original search's, carried forward.",
+    "ok": true,
+    "league": "Allflame",
+    "queryId": "Qm4rXk7bT",
+    "total": 3,
+    "offset": 1,
+    "idsAvailable": 3,
+    "cached": true,
+    "ageMinutes": 0,
+    "match": "exact",
+    "replayOf": 1,
+    "spend": {
+      "searches": 0,
+      "fetches": 1
+    },
+    "partial": false,
+    "listings": [
+      {
+        "id": "0f1e2d3c4b5a69788796a5b4c3d2e1f00ffeeddccbbaa99887766554433221100",
+        "price": {
+          "amount": 1.5,
+          "currency": "divine"
+        },
+        "divine": 1.5,
+        "age": "2026-09-16T22:05:48Z",
+        "seller": "Seller36#0036",
+        "online": false,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0e1d2c3b4a/TopazRuby.png",
+          "league": "Allflame",
+          "id": "9e8d7c6b5a4938271605f4e3d2c1b0a99e8d7c6b5a4938271605f4e3d2c1b0a9",
+          "influences": {
+            "shaper": true
+          },
+          "shaper": true,
+          "name": "Rune Band",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 86,
+          "identified": true,
+          "corrupted": true,
+          "fractured": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["68", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["+14% to Fire and Cold Resistances"],
+          "fracturedMods": ["+42 to maximum Life"],
+          "explicitMods": [
+            "+39% to Cold Resistance",
+            "+35% to Lightning Resistance",
+            "Adds 4 to 9 Physical Damage to Attacks",
+            "+5% to all Elemental Resistances"
+          ],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 2,
+            "suffixes": 3
+          }
+        }
+      },
+      {
+        "id": "77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa",
+        "price": {
+          "amount": 120,
+          "currency": "chaos"
+        },
+        "divine": 0.6,
+        "age": "2026-09-16T11:30:04Z",
+        "seller": "Seller37#0037",
+        "online": true,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvT3BhbFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3a5d4b1c1e/OpalRing.png",
+          "league": "Allflame",
+          "id": "3c3c3c3c2b2b2b2b1a1a1a1a09090909f8f8f8f8e7e7e7e7d6d6d6d6c5c5c5c5",
+          "name": "Grim Circle",
+          "typeLine": "Opal Ring",
+          "baseType": "Opal Ring",
+          "rarity": "Rare",
+          "ilvl": 82,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["74", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["16% increased Elemental Damage"],
+          "explicitMods": ["+55 to maximum Life", "+30% to Fire Resistance", "+21 to Intelligence"],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 1,
+            "suffixes": 2
+          }
+        }
+      }
+    ]
+  },
+  "pageAgainResponse": {
+    "comment": "`pageRequest` asked a second time inside maxAgeMinutes: that page is archived whole, so it costs neither a search nor a fetch and the listings are the same.",
+    "ok": true,
+    "league": "Allflame",
+    "queryId": "Qm4rXk7bT",
+    "total": 3,
+    "offset": 1,
+    "idsAvailable": 3,
+    "cached": true,
+    "ageMinutes": 0,
+    "match": "exact",
+    "replayOf": 2,
+    "spend": {
+      "searches": 0,
+      "fetches": 0
+    },
+    "partial": false,
+    "listings": [
+      {
+        "id": "0f1e2d3c4b5a69788796a5b4c3d2e1f00ffeeddccbbaa99887766554433221100",
+        "price": {
+          "amount": 1.5,
+          "currency": "divine"
+        },
+        "divine": 1.5,
+        "age": "2026-09-16T22:05:48Z",
+        "seller": "Seller36#0036",
+        "online": false,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVG9wYXpSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0e1d2c3b4a/TopazRuby.png",
+          "league": "Allflame",
+          "id": "9e8d7c6b5a4938271605f4e3d2c1b0a99e8d7c6b5a4938271605f4e3d2c1b0a9",
+          "influences": {
+            "shaper": true
+          },
+          "shaper": true,
+          "name": "Rune Band",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 86,
+          "identified": true,
+          "corrupted": true,
+          "fractured": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["68", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["+14% to Fire and Cold Resistances"],
+          "fracturedMods": ["+42 to maximum Life"],
+          "explicitMods": [
+            "+39% to Cold Resistance",
+            "+35% to Lightning Resistance",
+            "Adds 4 to 9 Physical Damage to Attacks",
+            "+5% to all Elemental Resistances"
+          ],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 2,
+            "suffixes": 3
+          }
+        }
+      },
+      {
+        "id": "77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa77aa",
+        "price": {
+          "amount": 120,
+          "currency": "chaos"
+        },
+        "divine": 0.6,
+        "age": "2026-09-16T11:30:04Z",
+        "seller": "Seller37#0037",
+        "online": true,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvT3BhbFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3a5d4b1c1e/OpalRing.png",
+          "league": "Allflame",
+          "id": "3c3c3c3c2b2b2b2b1a1a1a1a09090909f8f8f8f8e7e7e7e7d6d6d6d6c5c5c5c5",
+          "name": "Grim Circle",
+          "typeLine": "Opal Ring",
+          "baseType": "Opal Ring",
+          "rarity": "Rare",
+          "ilvl": 82,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["74", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["16% increased Elemental Damage"],
+          "explicitMods": ["+55 to maximum Life", "+30% to Fire Resistance", "+21 to Intelligence"],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 1,
+            "suffixes": 2
+          }
+        }
+      }
+    ]
+  },
+  "emptyPage": {
+    "comment": "`pageRequest` at offset 3, past the 3 ids this search archived: an empty page is the right answer, not a new search. Free, and still an archived call. A caller pages until `offset >= idsAvailable`.",
+    "ok": true,
+    "league": "Allflame",
+    "queryId": "Qm4rXk7bT",
+    "total": 3,
+    "offset": 3,
+    "idsAvailable": 3,
+    "cached": true,
+    "ageMinutes": 0,
+    "match": "exact",
+    "replayOf": 2,
+    "spend": {
+      "searches": 0,
+      "fetches": 0
+    },
+    "partial": false,
+    "listings": []
+  },
+  "weightedRequest": {
+    "query": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "weight",
+            "value": {
+              "min": 200
+            },
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "weight": 1.25
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_fire_resistance",
+                "value": {
+                  "weight": 0.8
+                }
+              },
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "weight": 0.5
+                }
+              },
+              {
+                "id": "explicit.stat_1050105434",
+                "value": {
+                  "weight": 0.02
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "top": 1,
+    "maxAgeMinutes": 60,
+    "purpose": "price_build: Ring 1",
+    "build": "Character2"
+  },
+  "nearRequest": {
+    "query": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "weight",
+            "value": {
+              "min": 200
+            },
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "weight": 1.256
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_fire_resistance",
+                "value": {
+                  "weight": 0.804
+                }
+              },
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "weight": 0.5
+                }
+              },
+              {
+                "id": "explicit.stat_2511217560",
+                "value": {
+                  "weight": 0.021
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "top": 1,
+    "maxAgeMinutes": 60,
+    "purpose": "price_build: Ring 1",
+    "build": "Character2"
+  },
+  "nearResponse": {
+    "comment": "NEAR REPLAY (FR-7): `nearRequest` after `weightedRequest` was answered. Not the same bytes — one marginal id swapped (2 of the allowed 4 differing ids) and two weights moved under 1 % — but the same shape: everything outside the weighted-sum group's filter list (type/status filters, `armour_filters` such as the ES builds' `es.min`, sort, the group's `value.min` floor) is identical. It is answered from `weightedRequest`'s archived search at no spend and never meets the bank; `match` says `near` (`exact` on a byte-identical replay) and `replayOf` names the archived row. Everything else is the anchor's, carried forward. `build` / `purpose` take no part in the match.",
+    "ok": true,
+    "league": "Allflame",
+    "queryId": "Qm4rXk7bT",
+    "total": 3,
+    "offset": 0,
+    "idsAvailable": 3,
+    "cached": true,
+    "ageMinutes": 0,
+    "match": "near",
+    "replayOf": 1,
+    "spend": {
+      "searches": 0,
+      "fetches": 0
+    },
+    "partial": false,
+    "listings": [
+      {
+        "id": "a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aabbccddeeff",
+        "price": {
+          "amount": 50,
+          "currency": "chaos"
+        },
+        "divine": 0.25,
+        "age": "2026-09-17T07:41:12Z",
+        "seller": "Seller35#0035",
+        "online": true,
+        "item": {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvT3BhbFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3a5d4b1c1e/OpalRing.png",
+          "league": "Allflame",
+          "id": "5f0c1d2e3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5",
+          "name": "Doom Loop",
+          "typeLine": "Opal Ring",
+          "baseType": "Opal Ring",
+          "rarity": "Rare",
+          "ilvl": 84,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["80", 0]],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": ["20% increased Elemental Damage"],
+          "explicitMods": [
+            "+62 to maximum Life",
+            "+41% to Fire Resistance",
+            "+37% to Cold Resistance",
+            "Adds 9 to 18 Fire Damage to Attacks",
+            "+28 to Intelligence"
+          ],
+          "craftedMods": ["+18% to Chaos Resistance"],
+          "frameType": 2,
+          "extended": {
+            "prefixes": 2,
+            "suffixes": 3
+          }
+        }
+      }
+    ]
+  },
+  "poe2Upstream": {
+    "comment": "trade2 as the live door saw it (Forbidden Rites, 20.10.2026, apt_archive_poe2 agent_searches row 1): the search id is trade2's long base64 form; two fetched entries with sellers, hideout tokens, prices and properties replaced. Exalted has no rate in `ratesLookup`, so the second listing's `divine` is null.",
+    "search": {
+      "id": "H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VEqqSxIBYp5JaakKoRkJhYlKtUCAAiLYMM1AAAA",
+      "complexity": 4,
+      "result": [
+        "ed5aa14caaae8ecaeffd64237a0712849a2d5dfb593148722b7f0a026548aee7",
+        "719b70f63532c647ad90445ec6d1b6ba6801616f509723f48dc03accb1f68b0b",
+        "f00dfacecafe0000000000000000000000000000000000000000000000000001"
+      ],
+      "total": 10000
+    },
+    "fetch": {
+      "result": [
+        {
+          "id": "ed5aa14caaae8ecaeffd64237a0712849a2d5dfb593148722b7f0a026548aee7",
+          "listing": {
+            "method": "psapi",
+            "indexed": "2026-10-18T07:19:17Z",
+            "stash": {
+              "name": "5",
+              "x": 3,
+              "y": 0
+            },
+            "price": {
+              "type": "~b/o",
+              "amount": 1,
+              "currency": "divine"
+            },
+            "fee": 6129,
+            "account": {
+              "name": "Seller35#0035",
+              "online": null
+            },
+            "hideout_token": "fixture-token"
+          },
+          "item": {
+            "realm": "poe2",
+            "verified": true,
+            "w": 2,
+            "h": 2,
+            "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRJbnQwOCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6e0502ce1f/HelmetInt08.png",
+            "league": "Forbidden Rites",
+            "id": "ed5aa14caaae8ecaeffd64237a0712849a2d5dfb593148722b7f0a026548aee7",
+            "name": "Apocalypse Visor",
+            "typeLine": "Jade Tiara",
+            "baseType": "Jade Tiara",
+            "rarity": "Rare",
+            "ilvl": 56,
+            "identified": true,
+            "note": "~b/o 1 divine",
+            "requirements": [
+              {
+                "name": "Level",
+                "values": [["50", 0]],
+                "displayMode": 0,
+                "type": 62
+              },
+              {
+                "name": "[Intelligence|Int]",
+                "values": [["71", 0]],
+                "displayMode": 1,
+                "type": 65
+              }
+            ],
+            "explicitMods": [
+              {
+                "description": "26% increased [EnergyShield|Energy Shield]",
+                "domain": "explicit",
+                "hash": "stat.explicit.stat_4015621042",
+                "mods": [
+                  {
+                    "name": "Protective",
+                    "tier": "P7",
+                    "level": 2,
+                    "magnitudes": [
+                      {
+                        "min": "15",
+                        "max": "26"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "description": "+38 to maximum Life",
+                "domain": "explicit",
+                "hash": "stat.explicit.stat_3299347043",
+                "mods": [
+                  {
+                    "name": "Sanguine",
+                    "tier": "P8",
+                    "level": 16,
+                    "magnitudes": [
+                      {
+                        "min": "30",
+                        "max": "39"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "description": "12% increased [ItemRarity|Rarity of Items] found",
+                "domain": "explicit",
+                "hash": "stat.explicit.stat_3917489142",
+                "mods": [
+                  {
+                    "name": "of Raiding",
+                    "tier": "S2",
+                    "level": 24,
+                    "magnitudes": [
+                      {
+                        "min": "11",
+                        "max": "14"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "description": "6.1 Life Regeneration per second",
+                "domain": "explicit",
+                "hash": "stat.explicit.stat_3325883026",
+                "mods": [
+                  {
+                    "name": "of the Hydra",
+                    "tier": "S4",
+                    "level": 26,
+                    "magnitudes": [
+                      {
+                        "min": "6.1",
+                        "max": "9"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "frameType": 2,
+            "frameTypeId": "Rare",
+            "extended": {
+              "es": 110,
+              "es_aug": true,
+              "hashes": {
+                "explicit": [
+                  ["explicit.stat_4015621042", [1]],
+                  ["explicit.stat_3299347043", [3]],
+                  ["explicit.stat_3917489142", [0]],
+                  ["explicit.stat_3325883026", [2]]
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "719b70f63532c647ad90445ec6d1b6ba6801616f509723f48dc03accb1f68b0b",
+          "listing": {
+            "method": "psapi",
+            "indexed": "2026-09-27T19:08:40Z",
+            "stash": {
+              "name": "8",
+              "x": 0,
+              "y": 5
+            },
+            "price": {
+              "type": "~b/o",
+              "amount": 3,
+              "currency": "exalted"
+            },
+            "fee": 1777,
+            "account": {
+              "name": "Seller36#0036",
+              "online": {
+                "league": "Forbidden Rites"
+              }
+            },
+            "hideout_token": "fixture-token"
+          },
+          "item": {
+            "realm": "poe2",
+            "verified": true,
+            "w": 2,
+            "h": 2,
+            "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRJbnQwOCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6e0502ce1f/HelmetInt08.png",
+            "league": "Forbidden Rites",
+            "id": "719b70f63532c647ad90445ec6d1b6ba6801616f509723f48dc03accb1f68b0b",
+            "sockets": [
+              {
+                "group": 0,
+                "type": "rune"
+              }
+            ],
+            "name": "",
+            "typeLine": "Jade Tiara of the Yeti",
+            "baseType": "Jade Tiara",
+            "rarity": "Magic",
+            "ilvl": 67,
+            "identified": true,
+            "note": "~b/o 3 exalted",
+            "requirements": [
+              {
+                "name": "Level",
+                "values": [["50", 0]],
+                "displayMode": 0,
+                "type": 62
+              },
+              {
+                "name": "[Intelligence|Int]",
+                "values": [["71", 0]],
+                "displayMode": 1,
+                "type": 65
+              }
+            ],
+            "explicitMods": [
+              {
+                "description": "+24% to [Resistances|Cold Resistance]",
+                "domain": "explicit",
+                "hash": "stat.explicit.stat_4220027924",
+                "mods": [
+                  {
+                    "name": "of the Yeti",
+                    "tier": "S5",
+                    "level": 38,
+                    "magnitudes": [
+                      {
+                        "min": "21",
+                        "max": "25"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "frameType": 1,
+            "frameTypeId": "Magic",
+            "socketedItems": [],
+            "extended": {
+              "es": 88,
+              "es_aug": true,
+              "hashes": {
+                "explicit": [["explicit.stat_4220027924", [0]]]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "poe2Request": {
+    "query": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "type": "Opal Ring",
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 50
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "price": {
+                "option": "chaos_divine"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    },
+    "top": 2,
+    "maxAgeMinutes": 60,
+    "purpose": "find_upgrades_for_slot Ring1",
+    "build": "Character2",
+    "game": "poe2"
+  },
+  "poe2Response": {
+    "comment": "The answer to `poe2Request` with GGG answering `poe2Upstream`: the shape of `response`, under the service's PoE2 league (`config.poe2League`), trade2's long search id, the PoE2 listings as trade2 fetches them. Archived only in apt_archive_poe2; a replay of a PoE2 call reads that archive alone.",
+    "ok": true,
+    "league": "Forbidden Rites",
+    "queryId": "H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VEqqSxIBYp5JaakKoRkJhYlKtUCAAiLYMM1AAAA",
+    "total": 10000,
+    "offset": 0,
+    "idsAvailable": 3,
+    "cached": false,
+    "ageMinutes": 0,
+    "spend": {
+      "searches": 1,
+      "fetches": 1
+    },
+    "partial": false,
+    "listings": [
+      {
+        "id": "ed5aa14caaae8ecaeffd64237a0712849a2d5dfb593148722b7f0a026548aee7",
+        "price": {
+          "amount": 1,
+          "currency": "divine"
+        },
+        "divine": 1,
+        "age": "2026-10-18T07:19:17Z",
+        "seller": "Seller35#0035",
+        "online": true,
+        "item": {
+          "realm": "poe2",
+          "verified": true,
+          "w": 2,
+          "h": 2,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRJbnQwOCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6e0502ce1f/HelmetInt08.png",
+          "league": "Forbidden Rites",
+          "id": "ed5aa14caaae8ecaeffd64237a0712849a2d5dfb593148722b7f0a026548aee7",
+          "name": "Apocalypse Visor",
+          "typeLine": "Jade Tiara",
+          "baseType": "Jade Tiara",
+          "rarity": "Rare",
+          "ilvl": 56,
+          "identified": true,
+          "note": "~b/o 1 divine",
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["50", 0]],
+              "displayMode": 0,
+              "type": 62
+            },
+            {
+              "name": "[Intelligence|Int]",
+              "values": [["71", 0]],
+              "displayMode": 1,
+              "type": 65
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "26% increased [EnergyShield|Energy Shield]",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_4015621042",
+              "mods": [
+                {
+                  "name": "Protective",
+                  "tier": "P7",
+                  "level": 2,
+                  "magnitudes": [
+                    {
+                      "min": "15",
+                      "max": "26"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+38 to maximum Life",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3299347043",
+              "mods": [
+                {
+                  "name": "Sanguine",
+                  "tier": "P8",
+                  "level": 16,
+                  "magnitudes": [
+                    {
+                      "min": "30",
+                      "max": "39"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "12% increased [ItemRarity|Rarity of Items] found",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3917489142",
+              "mods": [
+                {
+                  "name": "of Raiding",
+                  "tier": "S2",
+                  "level": 24,
+                  "magnitudes": [
+                    {
+                      "min": "11",
+                      "max": "14"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "6.1 Life Regeneration per second",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3325883026",
+              "mods": [
+                {
+                  "name": "of the Hydra",
+                  "tier": "S4",
+                  "level": 26,
+                  "magnitudes": [
+                    {
+                      "min": "6.1",
+                      "max": "9"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "es": 110,
+            "es_aug": true,
+            "hashes": {
+              "explicit": [
+                ["explicit.stat_4015621042", [1]],
+                ["explicit.stat_3299347043", [3]],
+                ["explicit.stat_3917489142", [0]],
+                ["explicit.stat_3325883026", [2]]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "719b70f63532c647ad90445ec6d1b6ba6801616f509723f48dc03accb1f68b0b",
+        "price": {
+          "amount": 3,
+          "currency": "exalted"
+        },
+        "divine": null,
+        "age": "2026-09-27T19:08:40Z",
+        "seller": "Seller36#0036",
+        "online": true,
+        "item": {
+          "realm": "poe2",
+          "verified": true,
+          "w": 2,
+          "h": 2,
+          "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Jhc2V0eXBlcy9IZWxtZXRJbnQwOCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6e0502ce1f/HelmetInt08.png",
+          "league": "Forbidden Rites",
+          "id": "719b70f63532c647ad90445ec6d1b6ba6801616f509723f48dc03accb1f68b0b",
+          "sockets": [
+            {
+              "group": 0,
+              "type": "rune"
+            }
+          ],
+          "name": "",
+          "typeLine": "Jade Tiara of the Yeti",
+          "baseType": "Jade Tiara",
+          "rarity": "Magic",
+          "ilvl": 67,
+          "identified": true,
+          "note": "~b/o 3 exalted",
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [["50", 0]],
+              "displayMode": 0,
+              "type": 62
+            },
+            {
+              "name": "[Intelligence|Int]",
+              "values": [["71", 0]],
+              "displayMode": 1,
+              "type": 65
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "+24% to [Resistances|Cold Resistance]",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_4220027924",
+              "mods": [
+                {
+                  "name": "of the Yeti",
+                  "tier": "S5",
+                  "level": 38,
+                  "magnitudes": [
+                    {
+                      "min": "21",
+                      "max": "25"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 1,
+          "frameTypeId": "Magic",
+          "socketedItems": [],
+          "extended": {
+            "es": 88,
+            "es_aug": true,
+            "hashes": {
+              "explicit": [["explicit.stat_4220027924", [0]]]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sparse": {
+    "comment": "A fetched listing with no price, no account and no indexed stamp, and the entry the answer carries for it.",
+    "upstream": {
+      "id": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "listing": {
+        "method": "psapi",
+        "stash": {
+          "name": "Sale",
+          "x": 0,
+          "y": 0
+        }
+      },
+      "item": {
+        "verified": false,
+        "w": 1,
+        "h": 1,
+        "league": "Allflame",
+        "name": "",
+        "typeLine": "Coral Ring",
+        "baseType": "Coral Ring",
+        "rarity": "Normal",
+        "ilvl": 12,
+        "identified": true,
+        "frameType": 0
+      }
+    },
+    "listing": {
+      "id": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "price": null,
+      "divine": null,
+      "age": null,
+      "seller": null,
+      "online": null,
+      "item": {
+        "verified": false,
+        "w": 1,
+        "h": 1,
+        "league": "Allflame",
+        "name": "",
+        "typeLine": "Coral Ring",
+        "baseType": "Coral Ring",
+        "rarity": "Normal",
+        "ilvl": 12,
+        "identified": true,
+        "frameType": 0
+      }
+    }
+  },
+  "errors": {
+    "rateLimited": {
+      "comment": "GGG answered the search with 429; the search counts (`searchesThisHour`) and is archived. retryAfterSec is the gate the bank applied. Also sent as the Retry-After header.",
+      "status": 429,
+      "body": {
+        "ok": false,
+        "error": "rate limited",
+        "retryAfterSec": 60
+      }
+    },
+    "sessionRefused": {
+      "comment": "GGG refused the service's session cookie on the search (401 or 403); the user must log in again. Not the agent's query.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "trade session refused (401)"
+      }
+    },
+    "stopping": {
+      "comment": "The service is stopping; nothing reached GGG.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "service stopping"
+      }
+    },
+    "noLeague": {
+      "comment": "The service has no league configured (first start, or a rollover in flight); nothing reached GGG and nothing was counted. Retry once the user has set one.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "no league configured"
+      }
+    },
+    "noPoe2League": {
+      "comment": "`game: \"poe2\"` with the service's PoE2 league unset: nothing reached GGG and nothing was counted. Retry once the user has set one.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "no poe2 league configured"
+      }
+    },
+    "poe2StoreDown": {
+      "comment": "`game: \"poe2\"` while the PoE2 archive did not open (GameStoreUnavailableException's text: `the poe2 archive is unavailable: <reason>`, the reason varies): refused before the replay read and any spend; nothing reached GGG and nothing was counted.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "the poe2 archive is unavailable: connection refused"
+      }
+    },
+    "badGame": {
+      "comment": "`game` is exactly \"poe1\" or \"poe2\" (a JSON null is not an absent member); nothing reached GGG.",
+      "request": {
+        "query": {
+          "query": {
+            "status": {
+              "option": "securable"
+            },
+            "type": "Opal Ring"
+          }
+        },
+        "purpose": "find_upgrades_for_slot Ring1",
+        "game": "POE2"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent search: game must be \"poe1\" or \"poe2\", not \"POE2\""
+      }
+    },
+    "archiveUnreachable": {
+      "comment": "The archive could not answer the replay read; no search is spent. Retry later.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "archive unreachable"
+      }
+    },
+    "budget": {
+      "comment": "The bank refused the search (a 429 gate, or a wait past 30 s). Nothing reached GGG. The door's one pacing refusal since FR-6 (the `agent cap` body is retired); a replay never meets it. Also sent as the Retry-After header.",
+      "status": 429,
+      "body": {
+        "ok": false,
+        "error": "budget",
+        "retryAfterSec": 120
+      }
+    },
+    "unauthorized": {
+      "comment": "X-APT-Token missing or wrong; both /v1/agent/* routes.",
+      "status": 401,
+      "body": {
+        "ok": false,
+        "error": "missing or wrong X-APT-Token"
+      }
+    },
+    "badRequest": {
+      "comment": "The body is read strictly; `league` is never accepted (the service searches its one configured league).",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent search: unknown field \"league\""
+      }
+    },
+    "badOffset": {
+      "comment": "offset is an integer 0..99 — the archive holds the search's first page of ids, and GGG caps that page at 100.",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent search: offset must be an integer 0..99"
+      }
+    },
+    "noRates": {
+      "comment": "GET /v1/agent/rates with no archived overview for the configured league: use the poe.ninja fallback.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "no rates archived for the configured league"
+      }
+    }
+  },
+  "ratesResponse": {
+    "comment": "GET /v1/agent/rates: chaos per unit by trade currency code, chaos first at 1; fetchedAt is when the overview was archived (JS toISOString).",
+    "ok": true,
+    "league": "Allflame",
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "rates": {
+      "chaos": 1,
+      "divine": 200,
+      "exalted": 11.5
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "comment": "The pricer's contract for GET /v1/agent/builds and GET /v1/agent/builds/summary (the build-demand archive read by the old PoB client). ONE owner: this file. The old PoB client copies it verbatim to tests/fixtures/apt-agent-builds.json. AgentBuildsPgTests seeds a scratch PostgreSQL archive with `archive` (each run in order: BeginSnapshot, its characters through WriteCharacterIfChangedAsync with `payload` serialised as the stored poe.ninja answer, then EndSnapshot when `ok` is set; ids 1, 2, 3 in a fresh database), drives every `*Request` through the real route and store and requires the answer to equal the paired `*Response`; `errors` the same way. Every request carries X-APT-Token (the service-token file). READ ONLY: the doors read the archive the daily build-demand harvest wrote; they never call poe.ninja or GGG and spend no budget. `game` (poe1 | poe2) is required and names the archive and its configured league. LIST: each (account, name) once at its NEWEST row (a new row is written only when the item set changed), and every filter applies to that row, so an old row's gem never matches (`usesOldRowRequest`). Filters: `account` and `name` (exact, case-sensitive: one character for load_ladder_build), `class` (as stored; PoE2 holds the ascendancy), `skill` (the harvest's main skill), `uses` (a gem name that must appear in the payload's skills[].allGems[].name), all case-insensitive equality; `minLevel` / `maxLevel` (1..100); `limit` 1..500 (default 50), `offset` 0..100000; `includePob` true|false (default false): only with true does each row carry `pob`, the bare `pathOfBuildingExport` code (null when the payload has none). Order: level desc (null last), name, account. `total` counts every match, `rows` is the page; nothing matched = `rows: []` with `total: 0` (the read ran). `snapshotId` / `lastSeen` = the newest harvest run that saw the character and when; `asOf` = when the harvest first saw that row's item set: `class`, `mainSkill`, `level`, the gems and `pob` are as of that sighting (a sighting of an unchanged item set only moves `lastSeen`, `unchangedRequest`), and the level filters read that as-of level; the list spans the whole league archive, not only the newest run. SUMMARY: counts per class and per main skill over the characters the league's newest OK run saw (`snapshot`, null with zero counts when no run closed ok), each character once; `latestRun` is the newest run in any state (`ok` null = still open, false = failed). Refusals: an unknown or repeated query member, a missing game or a value out of range is 400 prefixed `bad agent builds: `; no league configured for the game, or that game's archive not open, is 503 naming the game; a store error is a 500, never an empty list.",
+  "league": "Forbidden Rites",
+  "archive": [
+    {
+      "version": "0.3.1",
+      "startedAt": 1786000000000,
+      "endedAt": 1786003600000,
+      "ok": true,
+      "characters": [
+        {
+          "account": "Account1#0001",
+          "name": "Character3",
+          "class": "Gemling Legionnaire",
+          "mainSkill": "Spark",
+          "level": 95,
+          "itemSetHash": "sparky-1",
+          "seenAt": 1786001000000,
+          "payload": {
+            "account": "Account1#0001",
+            "name": "Character3",
+            "class": "Gemling Legionnaire",
+            "level": 95,
+            "skills": [{ "allGems": [{ "name": "Spark" }, { "name": "Archmage" }] }],
+            "pathOfBuildingExport": "eNpOLDSPARKY"
+          }
+        },
+        {
+          "account": "Account4#0004",
+          "name": "Character2",
+          "class": "Deadeye",
+          "mainSkill": "Ice Shot",
+          "level": 80,
+          "itemSetHash": "oldie-1",
+          "seenAt": 1786001000000,
+          "payload": {
+            "account": "Account4#0004",
+            "name": "Character2",
+            "class": "Deadeye",
+            "level": 80,
+            "skills": [{ "allGems": [{ "name": "Ice Shot" }] }],
+            "pathOfBuildingExport": "eNpOLDIE"
+          }
+        },
+        {
+          "account": "Account5#0005",
+          "name": "Character4",
+          "class": "Deadeye",
+          "mainSkill": "Ice Shot",
+          "level": 84,
+          "itemSetHash": "steady-1",
+          "seenAt": 1786001000000,
+          "payload": {
+            "account": "Account5#0005",
+            "name": "Character4",
+            "class": "Deadeye",
+            "level": 84,
+            "skills": [{ "allGems": [{ "name": "Ice Shot" }] }],
+            "pathOfBuildingExport": "eNpSTEADY"
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.1b",
+      "startedAt": 1786086400000,
+      "endedAt": 1786090000000,
+      "ok": true,
+      "characters": [
+        {
+          "account": "Account1#0001",
+          "name": "Character3",
+          "class": "Gemling Legionnaire",
+          "mainSkill": "Spark",
+          "level": 97,
+          "itemSetHash": "sparky-2",
+          "seenAt": 1786087400000,
+          "payload": {
+            "account": "Account1#0001",
+            "name": "Character3",
+            "class": "Gemling Legionnaire",
+            "level": 97,
+            "skills": [{ "allGems": [{ "name": "Spark" }, { "name": "Cast on Dodge" }] }],
+            "pathOfBuildingExport": "eNpNEWSPARKY"
+          }
+        },
+        {
+          "account": "Account2#0002",
+          "name": "Character5",
+          "class": "Gemling Legionnaire",
+          "mainSkill": "Twister",
+          "level": 97,
+          "itemSetHash": "twisty-1",
+          "seenAt": 1786087400000,
+          "payload": {
+            "account": "Account2#0002",
+            "name": "Character5",
+            "class": "Gemling Legionnaire",
+            "level": 97,
+            "skills": [
+              { "allGems": [{ "name": "Twister" }] },
+              { "allGems": [{ "name": "Blasphemy" }, { "name": "Temporal Chains" }] }
+            ],
+            "pathOfBuildingExport": "eNpTWISTY"
+          }
+        },
+        {
+          "account": "Account3#0003",
+          "name": "Character1",
+          "class": "Deadeye",
+          "mainSkill": "Ice Shot",
+          "level": 90,
+          "itemSetHash": "iceman-1",
+          "seenAt": 1786087400000,
+          "payload": {
+            "account": "Account3#0003",
+            "name": "Character1",
+            "class": "Deadeye",
+            "level": 90,
+            "skills": [{ "allGems": [{ "name": "Ice Shot" }] }]
+          }
+        },
+        {
+          "account": "Account5#0005",
+          "name": "Character4",
+          "class": "Deadeye",
+          "mainSkill": "Ice Shot",
+          "level": 86,
+          "itemSetHash": "steady-1",
+          "seenAt": 1786087400000,
+          "payload": {
+            "account": "Account5#0005",
+            "name": "Character4",
+            "class": "Deadeye",
+            "level": 86,
+            "skills": [{ "allGems": [{ "name": "Ice Shot" }] }],
+            "pathOfBuildingExport": "eNpSTEADY86"
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.3.1c",
+      "startedAt": 1786172800000,
+      "endedAt": null,
+      "ok": null,
+      "characters": []
+    }
+  ],
+  "request": "?game=poe2",
+  "response": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 5,
+    "offset": 0,
+    "limit": 50,
+    "includePob": false,
+    "rows": [
+      {
+        "account": "Account1#0001",
+        "name": "Character3",
+        "class": "Gemling Legionnaire",
+        "mainSkill": "Spark",
+        "level": 97,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2
+      },
+      {
+        "account": "Account2#0002",
+        "name": "Character5",
+        "class": "Gemling Legionnaire",
+        "mainSkill": "Twister",
+        "level": 97,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2
+      },
+      {
+        "account": "Account3#0003",
+        "name": "Character1",
+        "class": "Deadeye",
+        "mainSkill": "Ice Shot",
+        "level": 90,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2
+      },
+      {
+        "account": "Account5#0005",
+        "name": "Character4",
+        "class": "Deadeye",
+        "mainSkill": "Ice Shot",
+        "level": 84,
+        "asOf": "2026-08-06T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2
+      },
+      {
+        "account": "Account4#0004",
+        "name": "Character2",
+        "class": "Deadeye",
+        "mainSkill": "Ice Shot",
+        "level": 80,
+        "asOf": "2026-08-06T07:23:20.000Z",
+        "lastSeen": "2026-08-06T07:23:20.000Z",
+        "snapshotId": 1
+      }
+    ]
+  },
+  "pobRequest": "?game=poe2&class=gemling%20legionnaire&uses=BLASPHEMY&includePob=true",
+  "pobResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 1,
+    "offset": 0,
+    "limit": 50,
+    "includePob": true,
+    "rows": [
+      {
+        "account": "Account2#0002",
+        "name": "Character5",
+        "class": "Gemling Legionnaire",
+        "mainSkill": "Twister",
+        "level": 97,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2,
+        "pob": "eNpTWISTY"
+      }
+    ]
+  },
+  "levelRequest": "?game=poe2&minLevel=85&maxLevel=96&includePob=true",
+  "levelResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 1,
+    "offset": 0,
+    "limit": 50,
+    "includePob": true,
+    "rows": [
+      {
+        "account": "Account3#0003",
+        "name": "Character1",
+        "class": "Deadeye",
+        "mainSkill": "Ice Shot",
+        "level": 90,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2,
+        "pob": null
+      }
+    ]
+  },
+  "pageRequest": "?game=poe2&limit=1&offset=1",
+  "pageResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 5,
+    "offset": 1,
+    "limit": 1,
+    "includePob": false,
+    "rows": [
+      {
+        "account": "Account2#0002",
+        "name": "Character5",
+        "class": "Gemling Legionnaire",
+        "mainSkill": "Twister",
+        "level": 97,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2
+      }
+    ]
+  },
+  "accountRequest": "?game=poe2&account=Account1%230001&name=Character3&includePob=true",
+  "accountResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 1,
+    "offset": 0,
+    "limit": 50,
+    "includePob": true,
+    "rows": [
+      {
+        "account": "Account1#0001",
+        "name": "Character3",
+        "class": "Gemling Legionnaire",
+        "mainSkill": "Spark",
+        "level": 97,
+        "asOf": "2026-08-07T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2,
+        "pob": "eNpNEWSPARKY"
+      }
+    ]
+  },
+  "unchangedRequest": "?game=poe2&account=Account5%230005&name=Character4&includePob=true",
+  "unchangedResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 1,
+    "offset": 0,
+    "limit": 50,
+    "includePob": true,
+    "rows": [
+      {
+        "account": "Account5#0005",
+        "name": "Character4",
+        "class": "Deadeye",
+        "mainSkill": "Ice Shot",
+        "level": 84,
+        "asOf": "2026-08-06T07:23:20.000Z",
+        "lastSeen": "2026-08-07T07:23:20.000Z",
+        "snapshotId": 2,
+        "pob": "eNpSTEADY"
+      }
+    ]
+  },
+  "usesOldRowRequest": "?game=poe2&uses=archmage",
+  "usesOldRowResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 0,
+    "offset": 0,
+    "limit": 50,
+    "includePob": false,
+    "rows": []
+  },
+  "emptyRequest": "?game=poe2&skill=No%20Such%20Skill",
+  "emptyResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "total": 0,
+    "offset": 0,
+    "limit": 50,
+    "includePob": false,
+    "rows": []
+  },
+  "summaryRequest": "?game=poe2",
+  "summaryResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "snapshot": {
+      "id": 2,
+      "version": "0.3.1b",
+      "startedAt": "2026-08-07T07:06:40.000Z",
+      "endedAt": "2026-08-07T08:06:40.000Z",
+      "ok": true
+    },
+    "latestRun": {
+      "id": 3,
+      "version": "0.3.1c",
+      "startedAt": "2026-08-08T07:06:40.000Z",
+      "endedAt": null,
+      "ok": null
+    },
+    "characters": 4,
+    "classes": [
+      { "name": "Deadeye", "characters": 2 },
+      { "name": "Gemling Legionnaire", "characters": 2 }
+    ],
+    "skills": [
+      { "name": "Ice Shot", "characters": 2 },
+      { "name": "Spark", "characters": 1 },
+      { "name": "Twister", "characters": 1 }
+    ]
+  },
+  "emptySummaryResponse": {
+    "ok": true,
+    "game": "poe2",
+    "league": "Forbidden Rites",
+    "snapshot": null,
+    "latestRun": null,
+    "characters": 0,
+    "classes": [],
+    "skills": []
+  },
+  "errors": {
+    "noGame": {
+      "request": "",
+      "status": 400,
+      "response": { "ok": false, "error": "bad agent builds: game is required: poe1 or poe2" }
+    },
+    "badLimit": {
+      "request": "?game=poe2&limit=501",
+      "status": 400,
+      "response": { "ok": false, "error": "bad agent builds: limit must be an integer 1..500" }
+    },
+    "unknownMember": {
+      "request": "?game=poe2&league=Standard",
+      "status": 400,
+      "response": { "ok": false, "error": "bad agent builds: unknown query member \"league\"" }
+    },
+    "noArchive": {
+      "request": "?game=poe1",
+      "status": 503,
+      "response": { "ok": false, "error": "the poe1 archive is unavailable: not opened" }
+    }
+  }
+}

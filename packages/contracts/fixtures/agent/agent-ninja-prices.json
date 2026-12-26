@@ -1,0 +1,377 @@
+{
+  "comment": "The pricer's contract for POST /v1/agent/ninja/prices (the old PoB client FR-5a, issue #335). ONE owner: this file. The old PoB client copies it verbatim to tests/fixtures/apt-agent-ninja-prices.json (scripts/check-agent-fixture.mjs diffs both copies). AgentNinjaRoutesTests drives `request` through the real route over `overview` (archived at `overviewFetchedAtMs`) with `divineChaos` as the rate owner's answer, and requires the body to equal `response`; the error bodies are asserted the same way. Every request carries X-APT-Token (the service-token file). Zero GGG spend and zero poe.ninja requests: the prices come from the newest archived dense overview (poeninja_snapshots) read through the ONE index that prices the user's stash (Stash/StashPricer NinjaIndex), and `divine` converts through the rate's owner (Ninja Refresher.DivineChaosAsync over the same archive), never a reciprocal computed here. `listingCount` is ALWAYS null: a dense overview line carries no listing count (measured 2026-09-12, the poe-ninja notes). `match`: `exact` · `nearest-lower` (a gem priced at the best published tier at or below its own; corruption is never approximated) · `name-only` (several unique lines survive the base/link/relic rules — the cheapest is the answer and `candidates` lists the rest) · `variant-guessed` (the item's own `text` / `mutated` lines picked ONE of those lines: it is the answer whatever it costs, and `candidates` lists the rest, cheapest first) · `approx` (the spike guard replaced the blob's number with the dearest price the prior blobs carried — for the answered line OR for a line the text elected, and a guarded election is `approx`, never `variant-guessed`) · `none` (the overview has no line; chaos, divine and variant are null). The guess (#337) reads a line's variant tokens (comma-separated; the base type and 5L/6L are not mod text): every word of a token must stand in one of the item's lines. It decides nothing — `name-only` stands — when no line or two lines fit, and when a line that did NOT match names everything the winner names and more (live tokens are abbreviations — `Strength` vs `Strength, Int Accuracy` — so the winner would be the cheap subset of a line the text could not spell). A line with NO mod token at all — its variant is the base type alone — is never a candidate for that election (the poe-ninja notes): it fits every text by showing zero mismatches, so leaving it in made it a second winner and turned the guess off for the whole unique, quoting the item at the cheapest line. It still travels as one of `candidates`. The `Boots` item is that case: its pool carries a bare `Riveted Boots` line beside the three that name a charge, and the text still elects `Endurance, Riveted Boots`. An item's PROSE is bounded as a whole — `text` plus every `mutated` line, at most 4000 characters together, else 400 `item <key> carries more than 4000 characters of mod text` — and the body at 1 MiB. Bounded that way the three documented bounds can be used together (200 items is ~900 KB), and `items` is what binds first; without the prose bound, 16 items at every field bound were 1.09 MB and the body cap refused a request inside every one of them. No caller league — the service prices its one configured league. Every call is one agent_ninja_prices row (0021).",
+  "overview": {
+    "_source": "A TRIMMED dense overview. Every line's name, variant and chaos under `verbatim` below is byte-identical to poeninja_snapshots id=805 (league Allflame), the row service-dotnet/tests/fixtures/stash/ninja-dense-trimmed.json was cut from; the `graph` arrays are dropped, because NinjaIndex never reads them. verbatim: Chaos Orb, Empower Support 1/2/3, Kingmaker (both lines), The Original Scripture, ClusterJewel 12% increased Fire Damage (8 passives, 75 and 84). ADDED for this contract, and therefore NOT market data: Divine Orb at a round 200 (so every `divine` here divides exactly and stays readable), the four Vaal Righteous Fire lines, Kalandra's Touch. The variant guess's own pools (#337) are cut VERBATIM — name and variant, every token — from poeninja_snapshots id=971 (league Allflame, ts 1789653697933, read 2026-09-17 through POST /v1/dev/query): Mageblood 2/3/4/5 Flasks, Foulborn Hand of Thought and Motion (the subset pool), Ralakesh's Impatience (the three charge variants), Foulborn The Squire, Foulborn Astramentis (its `Onyx Amulet` line carries NO mod token) and Impresence. Their chaos is the archived number, except where a round one reads better: Foulborn Astramentis 400 (archived 399.1) and Impresence 8 / 10 / 150 (archived 8.3 / 10 / 148.6), whose Cold and Physical lines are left out. ADDED beside them, and therefore NOT market data: Ralakesh's Impatience `Riveted Boots` at a round 500 — a mod-less line beside named ones (#341), the shape three of the blob's 1407 unique names carry, priced above the charge variants so the pool's cheapest line is unchanged. The request items' `text` and `mutated` lines are illustrative item text, not archived rows.",
+    "currencyOverviews": [
+      {
+        "type": "Currency",
+        "lines": [
+          { "name": "Chaos Orb", "chaos": 1 },
+          { "name": "Divine Orb", "chaos": 200 }
+        ]
+      }
+    ],
+    "itemOverviews": [
+      {
+        "type": "SkillGem",
+        "lines": [
+          { "name": "Empower Support", "variant": "1", "chaos": 352.2 },
+          { "name": "Empower Support", "variant": "2", "chaos": 659.8 },
+          { "name": "Empower Support", "variant": "3", "chaos": 704.4 },
+          { "name": "Vaal Righteous Fire", "variant": "1", "chaos": 2 },
+          { "name": "Vaal Righteous Fire", "variant": "20", "chaos": 8 },
+          { "name": "Vaal Righteous Fire", "variant": "20/20", "chaos": 40 },
+          { "name": "Vaal Righteous Fire", "variant": "21/20c", "chaos": 2000 }
+        ]
+      },
+      {
+        "type": "UniqueWeapon",
+        "lines": [
+          { "name": "Kingmaker", "variant": "Despot Axe", "chaos": 19723 },
+          { "name": "Kingmaker", "variant": "Despot Axe, 6L", "chaos": 35748 },
+          {
+            "name": "Foulborn Hand of Thought and Motion",
+            "variant": "Int Accuracy, Imperial Claw",
+            "chaos": 2
+          },
+          {
+            "name": "Foulborn Hand of Thought and Motion",
+            "variant": "Strength, Imperial Claw",
+            "chaos": 2
+          },
+          {
+            "name": "Foulborn Hand of Thought and Motion",
+            "variant": "Strength, Int Accuracy, Imperial Claw",
+            "chaos": 7982
+          }
+        ]
+      },
+      {
+        "type": "UniqueArmour",
+        "lines": [
+          { "name": "Ralakesh's Impatience", "variant": "Frenzy, Riveted Boots", "chaos": 362.8 },
+          { "name": "Ralakesh's Impatience", "variant": "Power, Riveted Boots", "chaos": 362.8 },
+          {
+            "name": "Ralakesh's Impatience",
+            "variant": "Endurance, Riveted Boots",
+            "chaos": 725.6
+          },
+          { "name": "Ralakesh's Impatience", "variant": "Riveted Boots", "chaos": 500 },
+          {
+            "name": "Foulborn The Squire",
+            "variant": "No Requirements, Elegant Round Shield",
+            "chaos": 2975
+          },
+          {
+            "name": "Foulborn The Squire",
+            "variant": "Gem Level, Elegant Round Shield",
+            "chaos": 317450
+          }
+        ]
+      },
+      {
+        "type": "UniqueAccessory",
+        "lines": [
+          { "name": "Mageblood", "variant": "2 Flasks, Heavy Belt", "chaos": 12698 },
+          { "name": "Mageblood", "variant": "3 Flasks, Heavy Belt", "chaos": 43536 },
+          { "name": "Mageblood", "variant": "4 Flasks, Heavy Belt", "chaos": 80904 },
+          { "name": "Mageblood", "variant": "5 Flasks, Heavy Belt", "chaos": 506106 },
+          { "name": "Foulborn Astramentis", "variant": "Chaos Resist, Onyx Amulet", "chaos": 15 },
+          { "name": "Foulborn Astramentis", "variant": "Onyx Amulet", "chaos": 400 },
+          { "name": "Impresence", "variant": "Fire, Onyx Amulet", "chaos": 8 },
+          { "name": "Impresence", "variant": "Lightning, Onyx Amulet", "chaos": 10 },
+          { "name": "Impresence", "variant": "Chaos, Onyx Amulet", "chaos": 150 }
+        ]
+      },
+      {
+        "type": "UniqueRelic",
+        "lines": [
+          { "name": "The Original Scripture", "variant": "Relic", "chaos": 281408 },
+          { "name": "Kalandra's Touch", "variant": "Relic", "chaos": 5000 }
+        ]
+      },
+      {
+        "type": "ClusterJewel",
+        "lines": [
+          { "name": "12% increased Fire Damage", "variant": "8 passives, 75", "chaos": 19.1 },
+          { "name": "12% increased Fire Damage", "variant": "8 passives, 84", "chaos": 20 }
+        ]
+      }
+    ]
+  },
+  "overviewFetchedAtMs": 1789632000000,
+  "divineChaos": 200,
+  "request": {
+    "items": [
+      {
+        "key": "Weapon",
+        "kind": "unique",
+        "name": "Kingmaker",
+        "baseType": "Despot Axe",
+        "links": 6
+      },
+      { "key": "Ring 2", "kind": "relic", "name": "Kalandra's Touch", "baseType": "Ring" },
+      {
+        "key": "gem 7",
+        "kind": "gem",
+        "name": "Vaal Righteous Fire",
+        "level": 21,
+        "quality": 20,
+        "corrupted": true
+      },
+      { "key": "gem 3", "kind": "gem", "name": "Vaal Righteous Fire", "level": 20, "quality": 23 },
+      {
+        "key": "Jewel 7960",
+        "kind": "cluster",
+        "baseType": "Large Cluster Jewel",
+        "passives": 8,
+        "itemLevel": 84,
+        "enchant": "Added Small Passive Skills grant: 12% increased Fire Damage"
+      },
+      {
+        "key": "Belt",
+        "kind": "unique",
+        "name": "Mageblood",
+        "baseType": "Heavy Belt",
+        "text": "Leftmost 4 Magic Utility Flasks constantly apply their Flask Effects to you"
+      },
+      {
+        "key": "Jewel 26725",
+        "kind": "unique",
+        "name": "The Red Dream",
+        "baseType": "Crimson Jewel",
+        "mutated": ["Historic"]
+      },
+      {
+        "key": "Offhand",
+        "kind": "unique",
+        "name": "Foulborn The Squire",
+        "baseType": "Elegant Round Shield",
+        "mutated": ["Has no Attribute Requirements"]
+      },
+      {
+        "key": "Boots",
+        "kind": "unique",
+        "name": "Ralakesh's Impatience",
+        "baseType": "Riveted Boots",
+        "text": "+24 to Dexterity\nYou have Onslaught while you have at least one Endurance Charge"
+      },
+      {
+        "key": "Amulet",
+        "kind": "unique",
+        "name": "Foulborn Astramentis",
+        "baseType": "Onyx Amulet",
+        "text": "+118 to all Attributes"
+      },
+      {
+        "key": "Amulet 2",
+        "kind": "unique",
+        "name": "Impresence",
+        "baseType": "Onyx Amulet",
+        "text": "+40 to all Attributes"
+      }
+    ],
+    "purpose": "price_build",
+    "build": "Character2"
+  },
+  "response": {
+    "ok": true,
+    "league": "Allflame",
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "prices": [
+      {
+        "key": "Weapon",
+        "chaos": 35748,
+        "divine": 178.74,
+        "variant": "Despot Axe, 6L",
+        "listingCount": null,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "Ring 2",
+        "chaos": 5000,
+        "divine": 25,
+        "variant": "Relic",
+        "listingCount": null,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "gem 7",
+        "chaos": 2000,
+        "divine": 10,
+        "variant": "21/20c",
+        "listingCount": null,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "gem 3",
+        "chaos": 40,
+        "divine": 0.2,
+        "variant": "20/20",
+        "listingCount": null,
+        "match": "nearest-lower",
+        "candidates": []
+      },
+      {
+        "key": "Jewel 7960",
+        "chaos": 20,
+        "divine": 0.1,
+        "variant": "8 passives, 84",
+        "listingCount": null,
+        "match": "exact",
+        "candidates": []
+      },
+      {
+        "key": "Belt",
+        "chaos": 80904,
+        "divine": 404.52,
+        "variant": "4 Flasks, Heavy Belt",
+        "listingCount": null,
+        "match": "variant-guessed",
+        "candidates": [
+          { "variant": "2 Flasks, Heavy Belt", "chaos": 12698, "divine": 63.49 },
+          { "variant": "3 Flasks, Heavy Belt", "chaos": 43536, "divine": 217.68 },
+          { "variant": "5 Flasks, Heavy Belt", "chaos": 506106, "divine": 2530.53 }
+        ]
+      },
+      {
+        "key": "Jewel 26725",
+        "chaos": null,
+        "divine": null,
+        "variant": null,
+        "listingCount": null,
+        "match": "none",
+        "candidates": []
+      },
+      {
+        "key": "Offhand",
+        "chaos": 2975,
+        "divine": 14.875,
+        "variant": "No Requirements, Elegant Round Shield",
+        "listingCount": null,
+        "match": "variant-guessed",
+        "candidates": [
+          { "variant": "Gem Level, Elegant Round Shield", "chaos": 317450, "divine": 1587.25 }
+        ]
+      },
+      {
+        "key": "Boots",
+        "chaos": 725.6,
+        "divine": 3.628,
+        "variant": "Endurance, Riveted Boots",
+        "listingCount": null,
+        "match": "variant-guessed",
+        "candidates": [
+          { "variant": "Frenzy, Riveted Boots", "chaos": 362.8, "divine": 1.814 },
+          { "variant": "Power, Riveted Boots", "chaos": 362.8, "divine": 1.814 },
+          { "variant": "Riveted Boots", "chaos": 500, "divine": 2.5 }
+        ]
+      },
+      {
+        "key": "Amulet",
+        "chaos": 15,
+        "divine": 0.075,
+        "variant": "Chaos Resist, Onyx Amulet",
+        "listingCount": null,
+        "match": "name-only",
+        "candidates": [{ "variant": "Onyx Amulet", "chaos": 400, "divine": 2 }]
+      },
+      {
+        "key": "Amulet 2",
+        "chaos": 8,
+        "divine": 0.04,
+        "variant": "Fire, Onyx Amulet",
+        "listingCount": null,
+        "match": "name-only",
+        "candidates": [
+          { "variant": "Lightning, Onyx Amulet", "chaos": 10, "divine": 0.05 },
+          { "variant": "Chaos, Onyx Amulet", "chaos": 150, "divine": 0.75 }
+        ]
+      }
+    ]
+  },
+  "spike": {
+    "comment": "The `approx` answer, which the main request cannot carry: it needs prior blobs. `history` is three earlier dense overviews (oldest last, as PoeninjaHistoryAsync answers), each pricing Mageblood's `4 Flasks, Heavy Belt` line around a hundred chaos; the current overview's 80904 is more than ten times the dearest of them, so NinjaIndex's spike guard answers the DEAREST prior price (104) and the match is `approx` rather than `exact` or `name-only` — the ambiguity is still reported through `candidates`, and the guarded number is the louder fact about the price. The guard needs three priced points; two would leave it disarmed and the answer would be `name-only` at the cheapest line. This request carries no `text`, and a guarded line is never guessed anyway (#337).",
+    "history": [
+      {
+        "itemOverviews": [
+          {
+            "type": "UniqueAccessory",
+            "lines": [{ "name": "Mageblood", "variant": "4 Flasks, Heavy Belt", "chaos": 104 }]
+          }
+        ]
+      },
+      {
+        "itemOverviews": [
+          {
+            "type": "UniqueAccessory",
+            "lines": [{ "name": "Mageblood", "variant": "4 Flasks, Heavy Belt", "chaos": 96 }]
+          }
+        ]
+      },
+      {
+        "itemOverviews": [
+          {
+            "type": "UniqueAccessory",
+            "lines": [{ "name": "Mageblood", "variant": "4 Flasks, Heavy Belt", "chaos": 100 }]
+          }
+        ]
+      }
+    ],
+    "request": {
+      "items": [{ "key": "Belt", "kind": "unique", "name": "Mageblood", "baseType": "Heavy Belt" }],
+      "purpose": "price_build",
+      "build": "Character2"
+    },
+    "response": {
+      "ok": true,
+      "league": "Allflame",
+      "fetchedAt": "2026-09-17T08:00:00.000Z",
+      "prices": [
+        {
+          "key": "Belt",
+          "chaos": 104,
+          "divine": 0.52,
+          "variant": "4 Flasks, Heavy Belt",
+          "listingCount": null,
+          "match": "approx",
+          "candidates": [
+            { "variant": "2 Flasks, Heavy Belt", "chaos": 12698, "divine": 63.49 },
+            { "variant": "3 Flasks, Heavy Belt", "chaos": 43536, "divine": 217.68 },
+            { "variant": "5 Flasks, Heavy Belt", "chaos": 506106, "divine": 2530.53 }
+          ]
+        }
+      ]
+    }
+  },
+  "errors": {
+    "unauthorized": {
+      "comment": "X-APT-Token missing or wrong. The gate answers before the body is read.",
+      "status": 401,
+      "body": { "ok": false, "error": "missing or wrong X-APT-Token" }
+    },
+    "badRequest": {
+      "comment": "The body is read strictly; `league` is never accepted (the service prices its one configured league). Every refusal is `bad agent ninja prices: ` plus the reason.",
+      "status": 400,
+      "body": { "ok": false, "error": "bad agent ninja prices: unknown field \"league\"" }
+    },
+    "noLeague": {
+      "comment": "The service has no configured league, so there is nothing to price.",
+      "status": 503,
+      "body": { "ok": false, "error": "no league configured" }
+    },
+    "noRates": {
+      "comment": "No archived overview for the configured league (or one that will not parse): nothing prices anything. The rates door's body.",
+      "status": 503,
+      "body": { "ok": false, "error": "no rates archived for the configured league" }
+    },
+    "archiveUnreachable": {
+      "comment": "The archive could not answer the overview read, or could not write the call's row. Nothing was spent. Retry later.",
+      "status": 503,
+      "body": { "ok": false, "error": "archive unreachable" }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@exile-workbench/pob-corpus",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@exile-workbench/contracts": "workspace:*",
+    "@exile-workbench/pob": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

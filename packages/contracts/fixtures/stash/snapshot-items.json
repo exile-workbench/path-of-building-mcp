@@ -1,0 +1,30 @@
+{
+  "id": 1,
+  "items": [
+    {
+      "tabId": "tab-a",
+      "itemId": "item-1",
+      "typeLine": "Divine Orb",
+      "baseType": "Divine Orb",
+      "name": "",
+      "frameType": 5,
+      "stackSize": 12,
+      "ilvl": null,
+      "unitChaos": 349.9,
+      "matchKind": "exact"
+    },
+    {
+      "tabId": "tab-d",
+      "itemId": "item-2",
+      "typeLine": "Vaal Regalia",
+      "baseType": "Vaal Regalia",
+      "name": "Grim Bite",
+      "frameType": 2,
+      "stackSize": null,
+      "ilvl": 86,
+      "unitChaos": null,
+      "matchKind": "none"
+    }
+  ],
+  "next": "tab-d/item-2"
+}

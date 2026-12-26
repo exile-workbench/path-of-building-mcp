@@ -1,0 +1,54 @@
+{
+  "request": { "game": "poe2", "cursor": { "x": 1280, "y": -4 } },
+  "item": {
+    "kind": "item",
+    "game": "poe1",
+    "read": "REPLICA BLOODPLAY",
+    "name": "Replica Bloodplay",
+    "score": 100,
+    "price": { "chaos": 12.5, "divine": 0.0625 },
+    "why": null,
+    "warnings": ["by name: its rolls were not read"]
+  },
+  "list": {
+    "kind": "list",
+    "game": "poe2",
+    "rows": [
+      {
+        "text": "2x Artificer's Orb",
+        "box": { "x": 120, "y": 80.5, "w": 210, "h": 18 },
+        "count": 2,
+        "level": null,
+        "item": {
+          "name": "Artificer's Orb",
+          "score": 100,
+          "price": {
+            "chaos": 1.5,
+            "divine": 0.0075,
+            "exalted": 3,
+            "stack": { "size": 2, "total": 3 }
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of Nowhere",
+        "box": { "x": 120, "y": 120, "w": 210, "h": 18 },
+        "count": 1,
+        "level": null,
+        "item": null
+      }
+    ],
+    "isWhole": true,
+    "best": { "row": 0, "mark": "best of the rows read" },
+    "unpriced": 1
+  },
+  "notSure": {
+    "kind": "not-sure",
+    "game": "poe1",
+    "reason": "no-card",
+    "text": "not sure: no item card under the cursor",
+    "read": null
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "copies": "synthetic",
+  "shape": "packages/contracts/fixtures/trade2/r9-E2.json",
+  "method": "POST",
+  "path": "/api/trade/exchange/Mercenaries",
+  "requestBody": {
+    "engine": "new",
+    "query": {
+      "status": {
+        "option": "securable"
+      },
+      "have": ["chaos"],
+      "want": ["divine"]
+    },
+    "sort": {
+      "have": "asc"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-rate-limit-account": "3:5:60",
+    "x-rate-limit-account-state": "1:5:0",
+    "x-rate-limit-ip": "7:15:60,15:90:120,45:300:1800",
+    "x-rate-limit-ip-state": "1:15:0,1:90:0,1:300:0",
+    "x-rate-limit-policy": "trade-exchange-request-limit",
+    "x-rate-limit-rules": "Account,Ip"
+  },
+  "body": "{\"id\":\"Ex1PoE1synthQ\",\"complexity\":null,\"result\":{\"a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aa\":{\"id\":\"0123456789a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aa\",\"item\":null,\"listing\":{\"indexed\":\"2026-11-20T10:00:00+00:00\",\"account\":{\"name\":\"Seller40#0040\",\"online\":{\"league\":\"Mercenaries\"},\"lastCharacterName\":\"Seller40Char\",\"language\":\"en_US\",\"realm\":\"pc\"},\"offers\":[{\"exchange\":{\"currency\":\"chaos\",\"amount\":190,\"whisper\":\"fixture whisper\"},\"item\":{\"currency\":\"divine\",\"amount\":1,\"stock\":12,\"id\":\"0123456789a1b2c3d4e5f6071829304a5b6c7d8e9f00112233445566778899aa\",\"whisper\":\"fixture whisper\"}}],\"whisper\":\"fixture whisper\",\"whisper_token\":\"fixture-token\"}}},\"total\":1}"
+}

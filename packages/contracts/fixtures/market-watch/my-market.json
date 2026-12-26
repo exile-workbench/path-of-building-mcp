@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "league": "Rise of the Abyssal",
+  "rows": [
+    {
+      "listingId": "a1b2c3d4e5f6",
+      "firstSeenMs": 1793016000000,
+      "ask": { "amount": 9, "currency": "exalted", "priceType": "~price" },
+      "band": { "low": 3, "high": 5, "currency": "exalted" },
+      "status": "ok",
+      "checkTs": 1793102400000,
+      "comparablesN": 14,
+      "verdict": {
+        "action": "overpriced",
+        "reason": "",
+        "target": { "amount": 3, "currency": "exalted" }
+      },
+      "nextCut": { "listedHours": 24, "dueInHours": 0, "due": true, "target": 8.1 },
+      "deferredUntil": null,
+      "priced": "replay",
+      "sold": { "at": 1793106000000, "amount": 3, "currency": "exalted" }
+    },
+    {
+      "listingId": "f6e5d4c3b2a1",
+      "firstSeenMs": 1793019600000,
+      "ask": { "amount": 2, "currency": "divine", "priceType": "~b/o" },
+      "band": null,
+      "status": null,
+      "checkTs": null,
+      "comparablesN": null,
+      "verdict": { "action": "silent", "reason": "not priced yet", "target": null },
+      "nextCut": { "listedHours": 23, "dueInHours": 0, "due": true, "target": 1.8 },
+      "deferredUntil": 1793106000000,
+      "priced": "never",
+      "sold": null
+    }
+  ]
+}

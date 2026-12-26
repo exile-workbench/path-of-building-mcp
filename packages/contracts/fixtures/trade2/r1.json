@@ -1,0 +1,14 @@
+{
+  "n": 1,
+  "step": "0",
+  "ts": 1791651357909,
+  "method": "GET",
+  "path": "/api/trade2/data/leagues",
+  "requestBody": null,
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"result\":[{\"id\":\"Forbidden Rites\",\"realm\":\"poe2\",\"text\":\"Forbidden Rites\"},{\"id\":\"HC Forbidden Rites\",\"realm\":\"poe2\",\"text\":\"HC Forbidden Rites\"},{\"id\":\"Runes of Aldur\",\"realm\":\"poe2\",\"text\":\"Runes of Aldur\"},{\"id\":\"HC Runes of Aldur\",\"realm\":\"poe2\",\"text\":\"HC Runes of Aldur\"},{\"id\":\"Standard\",\"realm\":\"poe2\",\"text\":\"Standard\"},{\"id\":\"Hardcore\",\"realm\":\"poe2\",\"text\":\"Hardcore\"}]}",
+  "class": "ok"
+}

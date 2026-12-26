@@ -1,0 +1,61 @@
+What these numbers stand on:
+Config assumptions with no source on the character: not checked, `check-config` does it
+Modifiers typed into the config by hand, not on the character: 620% more ignite magnitude; Cat Charm; 100% increased critical hit chance; 30% increased skill speed; 15% increased movement speed
+Build: b5f0a11ce2b01 "Flameblast Gemling", loaded from an export code
+Game: Path of Exile 2
+Path of Building: 0.28.1, commit df582e3d0f
+Passive tree version: 0_5
+Character: level 97 Mercenary, Gemling Legionnaire
+Tree: "Default", the only one
+Item set: "Default", the only one
+Skill set: "Default", the only one
+Config set: "Default", the only one
+Main skill: Flameblast, counted at 10 stages, on weapon set 1
+Flasks and charms: the build holds none
+Enemy: level 85, boss preset "Pinnacle"
+Enemy states set in the config: none
+
+Warnings:
+- Ignite DPS exceeds in game limit
+- You are exceeding augment limit with: Farrul's Rune of the Chase
+- You are exceeding augment limit with: Soul Core of Zalatl
+- 14 passives of the build are unknown to this PoB and give nothing here
+
+Damage:
+- Flameblast, damage of one use: 2,121,481, not per second
+- Flameblast, damage over time per second: 35,791,394, not counted in the damage of one use
+- Sum over the marked skills per second: not measured: no skill of this build is marked for it
+
+Cost of Flameblast:
+- Mana cost per second: 794, against 1,311 mana regenerated per second
+
+Pool:
+- Lives mostly on mana. Whole pool against physical damage: 9,033
+- Mana: 9,032, takes 100% of the damage before life
+- Life: 1, fixed at 1 by Chaos Inoculation
+- Energy shield: 0
+- Effective hit pool: 19,504, damage of this enemy's hits until death, avoidance and mitigation counted
+
+Biggest single hit survived from a full pool, its size before mitigation, lowest first:
+- Biggest physical hit survived: 9,132
+- Biggest lightning hit survived: 15,847
+- Biggest fire hit survived: 26,568
+- Biggest cold hit survived: 32,261
+- Biggest chaos hit survived: infinite, immune
+
+Resistances:
+- Fire resistance: 69%
+- Cold resistance: 75%, 26 points above the cap give nothing
+- Lightning resistance: 46%
+- Chaos resistance: 0%, does not matter, immune by Chaos Inoculation
+
+Avoidance, mitigation and spirit:
+- Armour: 1,005
+- Physical damage reduction against the enemy's hit: 9%
+- Evasion rating: 373
+- Chance to evade: 4%
+- Chance to deflect: 0%
+- Deflection rating: 0
+- Spirit: 50
+- Spirit left unreserved: 50
+- Computed and 0: Attack block chance; Spell block chance

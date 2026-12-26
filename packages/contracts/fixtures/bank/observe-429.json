@@ -1,0 +1,14 @@
+{
+  "request": {
+    "family": "search",
+    "origin": "agent",
+    "status": 429,
+    "headers": {
+      "retry-after": "60",
+      "x-rate-limit-ip": "8:10:60,15:60:120,60:300:1800,600:10800:3600",
+      "x-rate-limit-ip-state": "9:10:60,1:60:0,1:300:0,13:10800:0",
+      "x-rate-limit-rules": "Ip"
+    }
+  },
+  "answer": { "ok": true, "observed": true, "burned": 1 }
+}

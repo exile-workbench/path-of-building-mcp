@@ -1,0 +1,13 @@
+{
+  "badRequest": {
+    "code": "bad_request",
+    "message": "the request does not match the route schema",
+    "details": { "where": "body" }
+  },
+  "internal": { "code": "internal_error", "message": "the daemon failed to answer" },
+  "conflict": {
+    "code": "conflict",
+    "message": "the job cannot do that now",
+    "details": { "job": "backup", "reason": "job.running" }
+  }
+}

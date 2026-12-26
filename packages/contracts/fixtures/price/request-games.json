@@ -1,0 +1,32 @@
+{
+  "comment": "S25 R10, AC6: POST /price bodies per game. `parse` holds the bodies PriceRequestSchema accepts, `violations` each refused body with the path its one issue names.",
+  "parse": {
+    "poe2Exalted": { "game": "poe2", "itemText": "Item Class: Rings", "unit": "exalted" },
+    "poe2Chaos": { "game": "poe2", "itemText": "Item Class: Rings", "unit": "chaos" },
+    "poe1Chaos": { "game": "poe1", "itemText": "Item Class: Rings", "unit": "chaos" },
+    "poe1Divine": { "game": "poe1", "itemText": "Item Class: Rings", "unit": "divine" }
+  },
+  "violations": {
+    "poe1Exalted": {
+      "request": { "game": "poe1", "itemText": "Item Class: Rings", "unit": "exalted" },
+      "path": ["unit"]
+    },
+    "poe2Divine": {
+      "request": { "game": "poe2", "itemText": "Item Class: Rings", "unit": "divine" },
+      "path": ["unit"]
+    },
+    "unknownGame": {
+      "request": { "game": "poe3", "itemText": "Item Class: Rings", "unit": "chaos" },
+      "path": ["game"]
+    },
+    "extraMember": {
+      "request": {
+        "game": "poe1",
+        "itemText": "Item Class: Rings",
+        "unit": "chaos",
+        "league": "Mercenaries"
+      },
+      "path": ["league"]
+    }
+  }
+}

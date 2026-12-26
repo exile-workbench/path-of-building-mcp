@@ -1,0 +1,93 @@
+{
+  "manifest": {
+    "name": "sample-plugin",
+    "version": "1.2.0",
+    "api": 1,
+    "entry": "index.mjs",
+    "migrations": "migrations",
+    "hub": {
+      "page": "hub/page.js",
+      "assets": ["hub/page.css"],
+      "title": "Sample",
+      "section": "run"
+    },
+    "slots": [
+      {
+        "slot": "market.meta",
+        "games": ["poe2"],
+        "page": "hub/meta.js",
+        "assets": ["hub/meta.css"]
+      }
+    ],
+    "description": "A neutral sample plugin of the contract fixtures."
+  },
+  "manifestBare": {
+    "name": "bare",
+    "version": "0.1.0",
+    "api": 1,
+    "entry": "index.mjs"
+  },
+  "row": {
+    "name": "sample-plugin",
+    "version": "1.2.0",
+    "api": 1,
+    "state": "ready",
+    "error": null,
+    "notice": "version changed: 1.1.0 -> 1.2.0",
+    "hub": {
+      "title": "Sample",
+      "section": "run",
+      "page": "/hub/plugins/sample-plugin/0123456789ab/hub/page.js"
+    },
+    "overlay": null,
+    "dataDir": "C:\\data\\plugin-data\\sample-plugin",
+    "writes": 3,
+    "slots": [
+      {
+        "slot": "market.meta",
+        "game": "poe2",
+        "page": "/hub/plugins/sample-plugin/0123456789ab/hub/meta.js",
+        "takenBy": "another-plugin"
+      }
+    ]
+  },
+  "answer": {
+    "ok": true,
+    "plugins": [
+      {
+        "name": "broken-folder",
+        "version": null,
+        "api": null,
+        "state": "failed",
+        "error": "manifest missing",
+        "notice": null,
+        "hub": null,
+        "overlay": { "title": "Panel", "games": ["poe2"] },
+        "dataDir": "C:\\data\\plugin-data\\broken-folder",
+        "writes": 0
+      }
+    ],
+    "dataDir": "C:\\data"
+  },
+  "settings": {
+    "enabled": { "sample-plugin": { "version": "1.2.0" } },
+    "safeStart": { "atUtc": "2026-12-19T05:00:00.000Z" }
+  },
+  "panels": {
+    "ok": true,
+    "panels": [
+      {
+        "name": "sample-plugin",
+        "title": "Panel",
+        "panel": { "file": "panel.js", "hash": "0123456789ab" },
+        "assets": [{ "file": "panel.css", "hash": "ba9876543210" }]
+      }
+    ]
+  },
+  "signInList": { "identities": [{ "id": "second", "title": "second" }] },
+  "signInPrepared": { "ok": true, "proxyPort": 18101, "account": "Second#4321" },
+  "signInRefused": { "ok": false, "why": "Its tunnel is not up." },
+  "signInSession": { "value": "0123456789abcdef0123456789abcdef" },
+  "signInSaved": { "ok": true },
+  "signInAsk": { "identity": "second" }
+}

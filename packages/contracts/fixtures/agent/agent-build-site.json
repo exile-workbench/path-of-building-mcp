@@ -1,0 +1,60 @@
+{
+  "comment": "GET /v1/agent/build-site (S43 R15, R19, R20), written by hand: no site was asked, the ids are made up, each code is an empty build of its game in the export form.",
+  "request": { "link": "https://pobb.in/Example_Id-1" },
+  "response": {
+    "ok": true,
+    "site": "pobbin",
+    "game": "poe2",
+    "id": "Example_Id-1",
+    "code": "eJyzCUgsyfBPcyrNzEnJzEs3srMBMxVKEovSU0vCUouKM_PzbJUM4g2VFHJSy1JzbJUMlfTtbPTR9QEAqdcYuQ",
+    "fetchedAt": "2026-12-14T07:00:00.000Z"
+  },
+  "otherGameResponse": {
+    "ok": true,
+    "site": "poeninja",
+    "game": "poe1",
+    "id": "1a2b3c",
+    "code": "eJyzCUgsyfBPcyrNzEnJzEu3swGzFEoSi9JTS8JSi4oz8_NslYzjDZQUclLLUnNslQyV9O1s9NG0AQCAnxhX",
+    "fetchedAt": "2026-12-14T07:00:00.000Z",
+    "linkGame": "poe2",
+    "askedAs": "poe1"
+  },
+  "refusals": {
+    "link-unknown": {
+      "ok": false,
+      "code": "link-unknown",
+      "message": "This is no link to a build site that is read here. Nothing was sent. Read are pobb.in, poe.ninja."
+    },
+    "needs-browser": {
+      "ok": false,
+      "code": "needs-browser",
+      "message": "This page of the site is no single build. Nothing was sent."
+    },
+    "not-found": {
+      "ok": false,
+      "code": "not-found",
+      "message": "pobb.in has no build of that id."
+    },
+    "site-wait": {
+      "ok": false,
+      "code": "site-wait",
+      "message": "pobb.in asked to wait. Until then it is sent nothing.",
+      "retryAfterS": 60
+    },
+    "site-down": {
+      "ok": false,
+      "code": "site-down",
+      "message": "pobb.in gave no build: it answered 503."
+    },
+    "not-a-build": {
+      "ok": false,
+      "code": "not-a-build",
+      "message": "pobb.in answered a text that is no build."
+    },
+    "off": {
+      "ok": false,
+      "code": "off",
+      "message": "The call ended before the site answered."
+    }
+  }
+}

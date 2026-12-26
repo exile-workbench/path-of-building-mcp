@@ -1,0 +1,33 @@
+{
+  "name": "path-of-building-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/exile-workbench/path-of-building-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/exile-workbench/path-of-building-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/exile-workbench/path-of-building-mcp/issues"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.10.1",
+  "scripts": {
+    "build": "pnpm -C apps/pob-mcp run build",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json && tsc --noEmit -p packages/pob/tsconfig.json && tsc --noEmit -p tools/pob-corpus/tsconfig.json && tsc --noEmit -p apps/pob-mcp/tsconfig.json"
+  },
+  "devDependencies": {
+    "@exile-workbench/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2",
+    "vitest": "catalog:"
+  }
+}

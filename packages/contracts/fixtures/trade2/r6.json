@@ -1,0 +1,20 @@
+{
+  "n": 6,
+  "step": "5",
+  "ts": 1791651359075,
+  "method": "GET",
+  "path": "/api/trade2/fetch/cddf277f754c56b885e00bb9e575221af177a81ebbacfb6bd8448c74372f5fae,978ac403fdad59986c0b1bdf9b9269f8d9854b5d72808708a356b2af8f3b8cd5,9a50e9a35b149e9ad911992587af43652572124d4a07c7de53c675a8f0461e5c,0410a7d8656555d6b5a6f300714cd184610f62dea275577c7ca0762d9b35eb89,65b03c7fcb7168e6ce9bd13eb3e6c7b619e9d14620437bcee8f4363b80661d2d,a859c6b1ffc1e5518ef509b6984fff1077e424398844ff93f3c980da2e1826f7,0349b1e6b80900399347a3acb3cfdac783b20e96ba2b9bdd9e986068e99c8bc3,2300732c0c58df4a4d9f9a022a5f74a645f70ef738ad9d1fbfb2c9d2ed2ed1e5,b77607a0f10acd8d8640159e34b6c3fbec3e34b82e9f4aad8dbbe13a87b50371,b82009794b81c6d0317c027f9a1fd9689a2ed45471612c8564a11e92210023cc,6d8efff9e1cf996895af76633b1421ae470d3f7ba4413df67c871c37fdacf97e?query=H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VEqqSxIBYp5JaakKoRkJhYlKtUCAAiLYMM1AAAA",
+  "requestBody": null,
+  "status": 400,
+  "headers": {
+    "content-type": "application/json",
+    "x-rate-limit-account": "6:4:10",
+    "x-rate-limit-account-state": "2:4:0",
+    "x-rate-limit-ip": "12:4:60,16:12:60,100:300:300,1000:10800:1800",
+    "x-rate-limit-ip-state": "2:4:0,2:12:0,2:300:0,51:10800:0",
+    "x-rate-limit-policy": "trade-fetch-request-limit",
+    "x-rate-limit-rules": "Account,Ip"
+  },
+  "body": "{\"error\":{\"code\":2,\"message\":\"Invalid query\"}}",
+  "class": "trade-error"
+}

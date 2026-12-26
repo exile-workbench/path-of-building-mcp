@@ -1,0 +1,41 @@
+{
+  "name": "@exile-workbench/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./account-name": "./src/trade/account-name.ts",
+    "./account-page": "./src/trade/account-page.ts",
+    "./browser-ext": "./src/browser-ext/index.ts",
+    "./challenge-league": "./src/trade/challenge-league.ts",
+    "./coarse-roll": "./src/price/coarse-roll.ts",
+    "./daemon-place": "./src/daemon-place.ts",
+    "./foulborn": "./src/common/foulborn.ts",
+    "./header-league": "./src/settings/header-league.ts",
+    "./hub/bus-client": "./src/hub/bus-client.ts",
+    "./league-notice": "./src/settings/league-notice.ts",
+    "./league-watch": "./src/settings/league-watch.ts",
+    "./lines-vary": "./src/price/lines-vary.ts",
+    "./my-market-load": "./src/market-watch/my-market-load.ts",
+    "./my-market-view": "./src/market-watch/my-market-view.ts",
+    "./number-text": "./src/common/number-text.ts",
+    "./plugins": "./src/plugins/index.ts",
+    "./pob": "./src/pob/index.ts",
+    "./session-id": "./src/trade/session-id.ts",
+    "./session-login": "./src/trade/session-login.ts",
+    "./shown-amount": "./src/price/shown-amount.ts",
+    "./status": "./src/status/status.ts",
+    "./time-text": "./src/common/time-text.ts",
+    "./vision": "./src/vision/index.ts",
+    "./watch-off": "./src/market-watch/watch-off.ts"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

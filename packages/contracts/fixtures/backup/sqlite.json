@@ -1,0 +1,14 @@
+{
+  "store": { "package": "better-sqlite3", "version": "13.1.1", "sqlite": "3.54.1" },
+  "backup": { "crate": "rusqlite", "version": "0.43.0", "sys": "0.40.0", "sqlite": "3.54.1" },
+  "schemaOptions": [
+    "ENABLE_FTS4",
+    "ENABLE_FTS5",
+    "ENABLE_RTREE",
+    "ENABLE_GEOPOLY",
+    "ENABLE_MATH_FUNCTIONS",
+    "ENABLE_PERCENTILE",
+    "ENABLE_STAT4",
+    "ENABLE_UPDATE_DELETE_LIMIT"
+  ]
+}

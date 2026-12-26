@@ -1,0 +1,36 @@
+{
+  "v": 2,
+  "source": "poe.ninja/poe2/api/economy",
+  "league": "Forbidden Rites",
+  "firstDownloadMs": 1760000000000,
+  "overviews": [
+    {
+      "type": "Currency",
+      "overview": {
+        "core": {
+          "primary": "divine",
+          "secondary": "chaos",
+          "rates": { "exalted": 761.1, "chaos": 10.67 }
+        },
+        "lines": [{ "id": "exalted", "primaryValue": 0.001314, "volumePrimaryValue": 1740 }]
+      }
+    },
+    { "type": "Fragments", "overview": { "lines": [] } },
+    {
+      "type": "UniqueFlasks",
+      "overview": {
+        "core": { "primary": "divine", "rates": { "exalted": 761.1, "chaos": 10.67 } },
+        "lines": [
+          {
+            "id": 375,
+            "name": "Olroth's Resolve",
+            "baseType": "Ultimate Life Flask",
+            "primaryValue": 5,
+            "listingCount": 472
+          }
+        ]
+      }
+    }
+  ],
+  "missing": ["UniqueJewels"]
+}

@@ -1,0 +1,5 @@
+{
+  "request": { "family": "search", "origin": "overlay", "priority": "click" },
+  "answer": { "granted": false, "waitMs": 1500 },
+  "refusal": { "ok": false, "error": "unknown priority" }
+}

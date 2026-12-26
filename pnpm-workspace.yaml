@@ -1,0 +1,37 @@
+# Every version here is Exile Workbench's own: change it there (parts/ in its repository).
+packages:
+  - apps/pob-mcp
+  - packages/pob
+  - packages/config
+  - packages/contracts
+  - tools/pob-corpus
+
+catalog:
+  '@modelcontextprotocol/client': 2.5.0
+  '@modelcontextprotocol/server': 2.5.0
+  '@types/node': 24.19.2
+  eslint: 10.13.0
+  koffi: 3.3.4
+  pino: 10.4.0
+  tsdown: 0.23.2
+  vitest: 5.0.5
+  zod: 4.6.7
+
+overrides:
+  # '@typescript/typescript6' asks for typescript@^6, the alias pins it.
+  '@typescript/old': npm:typescript@6.0.3
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f. Only eslint brings cross-spawn.
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.2
+  # GHSA-rfgr-cjwv-66j6, a range parsed in quadratic time.
+  'semver@>=7.0.0 <7.8.6': 7.8.6
+
+# TypeScript 7 has no JS API: this plugin gets the compiler that has one.
+packageExtensions:
+  eslint-plugin-vue:
+    dependencies:
+      typescript: npm:typescript@6.0.3
+
+# koffi ships prebuilt binaries (@koromix/koffi-<platform>), esbuild its own as @esbuild/<platform>: no script is needed.
+allowBuilds:
+  koffi: false
+  esbuild: false

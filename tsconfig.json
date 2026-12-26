@@ -1,0 +1,10 @@
+{
+  "extends": "./packages/config/tsconfig/app.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["packages/config/testing/**/*.ts", "vitest.config.ts", "scripts/**/*"]
+}

@@ -1,0 +1,59 @@
+What these numbers stand on:
+Config assumptions with no source on the character: not checked, `check-config` does it
+Build: b2a77e0c91d34 "made two sets", loaded from the file C:\Builds\made two sets.xml
+Game: Path of Exile 2
+Path of Building: 0.28.1, commit df582e3d0f
+Passive tree version: 1_0
+Character: level 88 Ranger, Deadeye
+Tree: "Default", the only one
+Item set: "Default", the only one
+Skill set: "Default", the only one
+Config set: "Default", the only one
+Main skill: Lightning Arrow, on weapon set 1
+Flasks and charms counted as on: none
+Flasks and charms that are off and give nothing: Staunching Charm (Charm 1)
+Enemy: level 85, boss preset "Pinnacle"
+Enemy states set in the config: none
+
+Warnings:
+- You do not meet the Dexterity requirement of Corpus Bow, Warmonger Bow
+- You have 4 Weapon set 1 passives available
+
+Damage:
+- Lightning Arrow, everything the skill does per second: 1,217
+- Lightning Arrow, hit damage per second: 1,217, counted in the line above
+- Sum over the marked skills per second: not measured: no skill of this build is marked for it
+
+Cost of Lightning Arrow:
+- Mana cost of one use: 47, against 516 unreserved mana to pay it
+- Mana cost per second: 79.35, against 26.8 mana regenerated per second
+
+Pool:
+- Lives mostly on life. Whole pool against physical damage: 1,639
+- Whole pool against chaos damage: 1,639
+- Life: 1,639
+- Energy shield: 0
+- Mana: 516, takes no part of a hit
+- Effective hit pool: 1,890, damage of this enemy's hits until death, avoidance and mitigation counted
+
+Biggest single hit survived from a full pool, its size before mitigation, lowest first:
+- Biggest lightning hit survived: 1,366
+- Biggest physical hit survived: 1,639
+- Biggest fire hit survived: 1,639
+- Biggest cold hit survived: 1,672
+- Biggest chaos hit survived: 1,821
+
+Resistances:
+- Fire resistance: 3%
+- Cold resistance: 5%
+- Lightning resistance: -20%
+- Chaos resistance: 10%
+
+Avoidance, mitigation and spirit:
+- Evasion rating: 1,765
+- Chance to evade: 16%
+- Chance to deflect: 3%
+- Deflection rating: 353
+- Spirit: 112
+- Spirit left unreserved: 82
+- Computed and 0: Armour; Physical damage reduction against the enemy's hit; Attack block chance; Spell block chance

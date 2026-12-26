@@ -1,0 +1,682 @@
+{
+  "filled": {
+    "kind": "list",
+    "game": "poe2",
+    "rows": [
+      {
+        "text": "1x Ancient Rune of Dueling",
+        "box": {
+          "x": 588,
+          "y": 189,
+          "w": 312,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Ancient Rune of Dueling",
+          "score": 100,
+          "price": {
+            "chaos": 220.00000000000003,
+            "divine": 1.1,
+            "exalted": 440.00000000000006
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "2x Artificer's Orb",
+        "box": {
+          "x": 684,
+          "y": 239,
+          "w": 216,
+          "h": 22
+        },
+        "count": 2,
+        "level": null,
+        "item": {
+          "name": "Artificer's Orb",
+          "score": 100,
+          "price": {
+            "chaos": 1.5,
+            "divine": 0.0075,
+            "exalted": 3,
+            "stack": {
+              "size": 2,
+              "total": 3
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of Vitality",
+        "box": {
+          "x": 672,
+          "y": 289,
+          "w": 228,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Rune of Vitality",
+          "score": 100,
+          "price": {
+            "chaos": 10,
+            "divine": 0.05,
+            "exalted": 20
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "6x Armourer's Scrap",
+        "box": {
+          "x": 672,
+          "y": 339,
+          "w": 228,
+          "h": 22
+        },
+        "count": 6,
+        "level": null,
+        "item": {
+          "name": "Armourer's Scrap",
+          "score": 100,
+          "price": {
+            "chaos": 0.3,
+            "divine": 0.0015,
+            "exalted": 0.6,
+            "stack": {
+              "size": 6,
+              "total": 1.7999999999999998
+            }
+          },
+          "why": null,
+          "warnings": ["thin market"]
+        }
+      },
+      {
+        "text": "1x Greater Adept Rune",
+        "box": {
+          "x": 648,
+          "y": 389,
+          "w": 252,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Greater Adept Rune",
+          "score": 100,
+          "price": {
+            "chaos": 12,
+            "divine": 0.06,
+            "exalted": 24
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of the Blossom",
+        "box": {
+          "x": 636,
+          "y": 439,
+          "w": 264,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Rune of the Blossom",
+          "score": 100,
+          "price": {
+            "chaos": 35,
+            "divine": 0.175,
+            "exalted": 70
+          },
+          "why": null,
+          "warnings": ["after a spike"]
+        }
+      },
+      {
+        "text": "1x Lesser Ward Rune",
+        "box": {
+          "x": 672,
+          "y": 489,
+          "w": 228,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Lesser Ward Rune",
+          "score": 100,
+          "price": {
+            "chaos": 0.004,
+            "divine": 0.00002,
+            "exalted": 0.008
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of Foundations",
+        "box": {
+          "x": 636,
+          "y": 539,
+          "w": 264,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Rune of Foundations",
+          "score": 100,
+          "price": {
+            "chaos": 4,
+            "divine": 0.02,
+            "exalted": 8
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "3x Rune of Reach",
+        "box": {
+          "x": 708,
+          "y": 589,
+          "w": 192,
+          "h": 22
+        },
+        "count": 3,
+        "level": null,
+        "item": {
+          "name": "Rune of Reach",
+          "score": 100,
+          "price": {
+            "chaos": 4,
+            "divine": 0.02,
+            "exalted": 8,
+            "stack": {
+              "size": 3,
+              "total": 12
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "4x Chaos Orb",
+        "box": {
+          "x": 756,
+          "y": 639,
+          "w": 144,
+          "h": 22
+        },
+        "count": 4,
+        "level": null,
+        "item": {
+          "name": "Chaos Orb",
+          "score": 100,
+          "price": {
+            "chaos": 1,
+            "divine": 0.005,
+            "exalted": 2,
+            "stack": {
+              "size": 4,
+              "total": 4
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      }
+    ],
+    "isWhole": false,
+    "best": {
+      "row": 0,
+      "mark": "best of the rows read"
+    },
+    "unpriced": 0
+  },
+  "gaps": {
+    "kind": "list",
+    "game": "poe2",
+    "rows": [
+      {
+        "text": "1x Ancient Rune of Dueling",
+        "box": {
+          "x": 588,
+          "y": 189,
+          "w": 312,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Ancient Rune of Dueling",
+          "score": 100,
+          "price": {
+            "chaos": 220.00000000000003,
+            "divine": 1.1,
+            "exalted": 440.00000000000006
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "2x Artificer's Orb",
+        "box": {
+          "x": 684,
+          "y": 239,
+          "w": 216,
+          "h": 22
+        },
+        "count": 2,
+        "level": null,
+        "item": {
+          "name": "Artificer's Orb",
+          "score": 100,
+          "price": {
+            "chaos": 1.5,
+            "divine": 0.0075,
+            "exalted": 3,
+            "stack": {
+              "size": 2,
+              "total": 3
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of Nowhere",
+        "box": {
+          "x": 684,
+          "y": 289,
+          "w": 216,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": null
+      },
+      {
+        "text": "6x Armourer's Scrap",
+        "box": {
+          "x": 672,
+          "y": 339,
+          "w": 228,
+          "h": 22
+        },
+        "count": 6,
+        "level": null,
+        "item": {
+          "name": "Armourer's Scrap",
+          "score": 100,
+          "price": {
+            "chaos": 0.3,
+            "divine": 0.0015,
+            "exalted": 0.6,
+            "stack": {
+              "size": 6,
+              "total": 1.7999999999999998
+            }
+          },
+          "why": null,
+          "warnings": ["thin market"]
+        }
+      },
+      {
+        "text": "1x Greater Adept Rune",
+        "box": {
+          "x": 648,
+          "y": 389,
+          "w": 252,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Greater Adept Rune",
+          "score": 100,
+          "price": {
+            "chaos": 12,
+            "divine": 0.06,
+            "exalted": 24
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of the Blossom",
+        "box": {
+          "x": 636,
+          "y": 439,
+          "w": 264,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Rune of the Blossom",
+          "score": 100,
+          "price": {
+            "chaos": 35,
+            "divine": 0.175,
+            "exalted": 70
+          },
+          "why": null,
+          "warnings": ["after a spike"]
+        }
+      },
+      {
+        "text": "1x Ward Rune",
+        "box": {
+          "x": 756,
+          "y": 489,
+          "w": 144,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Ward Rune",
+          "score": 100,
+          "price": null,
+          "why": "no price known",
+          "warnings": []
+        }
+      },
+      {
+        "text": "1x Rune of Foundations",
+        "box": {
+          "x": 636,
+          "y": 539,
+          "w": 264,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Rune of Foundations",
+          "score": 100,
+          "price": {
+            "chaos": 4,
+            "divine": 0.02,
+            "exalted": 8
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "3x Rune of Reach",
+        "box": {
+          "x": 708,
+          "y": 589,
+          "w": 192,
+          "h": 22
+        },
+        "count": 3,
+        "level": null,
+        "item": {
+          "name": "Rune of Reach",
+          "score": 100,
+          "price": {
+            "chaos": 4,
+            "divine": 0.02,
+            "exalted": 8,
+            "stack": {
+              "size": 3,
+              "total": 12
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "4x Chaos Orb",
+        "box": {
+          "x": 756,
+          "y": 639,
+          "w": 144,
+          "h": 22
+        },
+        "count": 4,
+        "level": null,
+        "item": {
+          "name": "Chaos Orb",
+          "score": 100,
+          "price": {
+            "chaos": 1,
+            "divine": 0.005,
+            "exalted": 2,
+            "stack": {
+              "size": 4,
+              "total": 4
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      }
+    ],
+    "isWhole": false,
+    "best": {
+      "row": 0,
+      "mark": "best of the rows read"
+    },
+    "unpriced": 2
+  },
+  "gems": {
+    "kind": "list",
+    "game": "poe2",
+    "rows": [
+      {
+        "text": "Verisium Pile",
+        "box": {
+          "x": 744,
+          "y": 189,
+          "w": 156,
+          "h": 22
+        },
+        "count": null,
+        "level": null,
+        "item": null
+      },
+      {
+        "text": "Skill: Rain of Blades",
+        "box": {
+          "x": 648,
+          "y": 239,
+          "w": 252,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Rain of Blades",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Skill Gems\nRarity: Gem\nRain of Blades\n",
+          "floor": true
+        }
+      },
+      {
+        "text": "Support: Runic Infusion",
+        "box": {
+          "x": 624,
+          "y": 289,
+          "w": 276,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Runic Infusion",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Support Gems\nRarity: Gem\nRunic Infusion\n"
+        }
+      },
+      {
+        "text": "Support: Runic Extraction",
+        "box": {
+          "x": 600,
+          "y": 339,
+          "w": 300,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Runic Extraction",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Support Gems\nRarity: Gem\nRunic Extraction\n"
+        }
+      },
+      {
+        "text": "Support: Fist Of Kalguur",
+        "box": {
+          "x": 612,
+          "y": 389,
+          "w": 288,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Fist Of Kalguur",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Support Gems\nRarity: Gem\nFist Of Kalguur\n"
+        }
+      },
+      {
+        "text": "Skill: Wardbound Minions",
+        "box": {
+          "x": 612,
+          "y": 439,
+          "w": 288,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Wardbound Minions",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Skill Gems\nRarity: Gem\nWardbound Minions\n",
+          "floor": true
+        }
+      },
+      {
+        "text": "Skill: Voltaic Barrier",
+        "box": {
+          "x": 636,
+          "y": 489,
+          "w": 264,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Voltaic Barrier",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Skill Gems\nRarity: Gem\nVoltaic Barrier\n",
+          "floor": true
+        }
+      },
+      {
+        "text": "Skill: Hollow Shell",
+        "box": {
+          "x": 672,
+          "y": 539,
+          "w": 228,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Hollow Shell",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Skill Gems\nRarity: Gem\nHollow Shell\n",
+          "floor": true
+        }
+      },
+      {
+        "text": "Skill: Explosive Transmutation",
+        "box": {
+          "x": 540,
+          "y": 589,
+          "w": 360,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Explosive Transmutation",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Skill Gems\nRarity: Gem\nExplosive Transmutation\n",
+          "floor": true
+        }
+      },
+      {
+        "text": "Skill: Animus Splinters",
+        "box": {
+          "x": 624,
+          "y": 639,
+          "w": 276,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Animus Splinters",
+          "score": 100,
+          "price": null,
+          "why": null,
+          "warnings": [],
+          "ask": "Item Class: Skill Gems\nRarity: Gem\nAnimus Splinters\n",
+          "floor": true
+        }
+      }
+    ],
+    "isWhole": false,
+    "best": null,
+    "unpriced": 10
+  }
+}

@@ -1,0 +1,60 @@
+What these numbers stand on:
+Config assumptions with no source on the character: not checked, `check-config` does it
+Build: b77aa0e4c1d20 "Spectre starter", loaded from an export code
+Game: Path of Exile 1
+Path of Building: 2.69.1, commit 55021d35f0
+Passive tree version: 3_29
+Character: level 92 Witch, Necromancer
+Tree: "Early lvl 92 +1 Spectre {2}", one of 2
+Item set: "Early 6L +1 Spectre {2}", one of 2
+Skill set: "Early +1 Spectre {2}", one of 2
+Config set: "Early {2}", one of 2
+Main skill: Raise Spectre, minion Frostbearer
+Flasks and charms counted as on: Rumi's Concoction, Granite Flask (Flask 3)
+Flasks and charms that are off and give nothing: none
+Enemy: level 84, boss preset "Pinnacle"
+Enemy states set in the config: conditionEnemyColdExposure
+
+Warnings:
+- You have too many gems in your Helmet slot
+
+Damage:
+- Raise Spectre by one Frostbearer, everything the skill does per second: 351,723, the build can have 5 of them
+- Raise Spectre by one Frostbearer, hit damage per second: 351,723, counted in the line above
+- Raise Spectre by the character itself, everything the skill does per second: 0, PoB counts no damage for it as the build is set up
+- Sum over the marked skills per second: 8,995,160, counted in it: Raise Spectre x25 + Raise Zombie x8, xN is the count set on the gem in the build
+
+Cost of Raise Spectre:
+- Mana cost of one use: 115, against 143 unreserved mana to pay it
+- Mana cost per second: 173.85, against 37 mana regenerated per second
+
+Pool:
+- Lives mostly on life. Whole pool against physical damage: 6,264
+- Whole pool against chaos damage: 5,485
+- Life: 5,485
+- Energy shield: 779
+- Mana: 971, only 143 of it is unreserved, takes no part of a hit
+- Effective hit pool: 191,244, damage of this enemy's hits until death, avoidance and mitigation counted
+
+Biggest single hit survived from a full pool, its size before mitigation, lowest first:
+- Biggest physical hit survived: 15,903
+- Biggest chaos hit survived: 28,215
+- Biggest fire hit survived: 44,712
+- Biggest cold hit survived: 44,712
+- Biggest lightning hit survived: 44,712
+- Counted in them beyond the whole pool (ward, an aegis, a guard skill, an ally or life loss held back): physical and fire and cold and lightning 6,960 against 6,264, chaos 6,094 against 5,485
+
+Resistances:
+- Fire resistance: 80%, 19 points above the cap give nothing
+- Cold resistance: 80%, 19 points above the cap give nothing
+- Lightning resistance: 80%, 20 points above the cap give nothing
+- Chaos resistance: 76%
+
+Avoidance and mitigation:
+- Armour: 7,744
+- Physical damage reduction against the enemy's hit: 81%
+- Evasion rating: 21
+- Attack block chance: 75%
+- Spell block chance: 78%, 2 points above the cap give nothing
+- Spell suppression chance: 10%
+- Computed and 0: Chance to evade; Attack dodge chance; Spell dodge chance

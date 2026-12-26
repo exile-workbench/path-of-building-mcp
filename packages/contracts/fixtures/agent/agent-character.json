@@ -1,0 +1,1147 @@
+{
+  "comment": "The pricer's contract for GET /v1/agent/characters and GET /v1/agent/character (the old PoB client FR-2b, issue #334). ONE owner: this file. The old PoB client copies it verbatim to tests/fixtures/apt-agent-character.json. AgentCharacterRoutesTests drives `listRequest` and `request` through the real routes, door and egress against a fake GGG serving `upstream`, and requires the answers to equal `listResponse` / `response`; the error bodies are asserted the same way. Every request carries X-APT-Token (the service-token file). `upstream` is the 17.09 live probe trimmed to 2-3 entries per array, except where a consumer runs the body through PoB (#344): every socketed gem keeps GGG's `properties` (GGG always sends them on a gem; PoB's ImportSocketedItems reads them unguarded), and `passives.hashes` is the character's WHOLE allocated list (a connected tree from the class start; a sample leaves PoB only the start nodes) (recordings/32-character-window-probe-2026-09-17.md): get-characters answers a BARE ARRAY, get-items `{items, character, inventory}`, get-passive-skills `{character, ascendancy, alternate_ascendancy, hashes, hashes_ex, mastery_effects, skill_overrides, items, jewel_data}`. An equipped item's `implicitMods`/`explicitMods` are arrays of OBJECTS {description, flags?} here, NOT the plain strings get-stash-items returns: a consumer reusing a stash parser reads empty mods. The route ships both bodies VERBATIM. `character` in the answer is read from get-items' own `character` object — the /character route never calls get-characters. Spend: get-items on the stash family (backend-item-request-limit), get-characters + get-passive-skills on the character family (backend-character-request-limit, 50 per 30 min); origin `agent`, priority Agent; the agent SEARCH cap is not involved. `maxAgeMinutes` (0..1440, default 5) is the archive replay window per (account, character): a repeat inside it answers from the archive at ZERO GGG calls with cached=true and ageMinutes. Every call, replay included, is an archived row (0022). `ageMinutes`/`fetchedAt` describe the OLDEST half of the answer, so a half re-fetched now cannot make a stale half look fresh. A partial character (get-items answered, get-passive-skills did not) is NEVER half-answered: the items half is archived with its error, the call answers 503 with the egress message, and the next call inside the window re-fetches only the missing half. The door has its OWN ceiling: 20 GGG calls per rolling hour (a list costs 1, a character 2), admitted whole or not at all, constant and not a config surface; over it the answer is `cap` and nothing reaches GGG. A replay is never gated. `/v1/status.agent` carries `characterCallsThisHour` and `characterCap` beside the search door's two members. UNMEASURED (the 17.09 probe ran 3 successful requests and nothing else): what GGG answers for an unknown account or character, or a private profile. `notFound` / `accountNotFound` map a 404 and a trade `error` body (the character route names the character, the list route the account); `profilePrivate` maps a 403 (#332 keeps a 403 a plain refusal for these endpoints, never a dead cookie); a 401 or an HTML 200 is the cookie itself and answers `sessionRefused` — the status in the body is the one GGG actually used, so the login PAGE reads `trade session refused (200)` (`sessionRefusedHtml`) and is never reported as 401. A 404 on get-passive-skills AFTER a good get-items is NOT `character not found` — that answer proved the character exists — it is the `partial` 503 with the items half banked.",
+  "upstream": {
+    "comment": "What the fake GGG serves on /character-window/get-characters, /get-items and /get-passive-skills.",
+    "characters": [
+      {
+        "name": "Character1",
+        "realm": "pc",
+        "class": "Hierophant",
+        "league": "Standard",
+        "level": 92,
+        "lastLoginTime": 1776271430,
+        "pinnable": true
+      },
+      {
+        "name": "Character2",
+        "realm": "pc",
+        "class": "Chieftain",
+        "league": "Allflame",
+        "level": 100,
+        "lastLoginTime": 1789646230,
+        "pinnable": true
+      },
+      {
+        "name": "Character3",
+        "realm": "pc",
+        "class": "Witch",
+        "league": "Allflame",
+        "level": 43,
+        "lastLoginTime": 1789648380,
+        "pinnable": true
+      }
+    ],
+    "items": {
+      "items": [
+        {
+          "verified": false,
+          "w": 2,
+          "h": 3,
+          "league": "Allflame",
+          "id": "4e0a6ee8eeff54bb8407174d612044c116ae1769037e1d975ef5832dca69c236",
+          "synthesised": true,
+          "sockets": [
+            {
+              "group": 0,
+              "attr": "S",
+              "sColour": "R"
+            },
+            {
+              "group": 0,
+              "attr": "S",
+              "sColour": "R"
+            },
+            {
+              "group": 0,
+              "attr": "G",
+              "sColour": "W"
+            }
+          ],
+          "name": "Nebulis",
+          "typeLine": "Synthesised Void Sceptre",
+          "baseType": "Void Sceptre",
+          "rarity": "Unique",
+          "ilvl": 87,
+          "identified": true,
+          "enchantMods": [
+            "Quality does not increase Physical Damage",
+            "Grants 1% increased Elemental Damage per 2% Quality"
+          ],
+          "implicitMods": [
+            {
+              "description": "48% increased Damage"
+            },
+            {
+              "description": "57% increased Fire Damage"
+            },
+            {
+              "description": "Gain 24 Life per Enemy Killed"
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "120% increased Implicit Modifier magnitudes"
+            },
+            {
+              "description": "20% increased Cast Speed"
+            },
+            {
+              "description": "8% increased Elemental Damage per 1% Fire, Cold, or Lightning Resistance above 75%"
+            }
+          ],
+          "frameType": 3,
+          "frameTypeId": "Unique",
+          "x": 0,
+          "y": 0,
+          "inventoryId": "Weapon",
+          "socketedItems": [
+            {
+              "verified": false,
+              "w": 1,
+              "h": 1,
+              "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9FbmR1cmluZ0NyeSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/289ef19ddf/EnduringCry.png",
+              "support": false,
+              "league": "Allflame",
+              "id": "47f8937ef4210b78adc9a8e6ce9e827ea08d9d80872c62584609d6cfe2f95884",
+              "name": "",
+              "typeLine": "Enduring Cry",
+              "baseType": "Enduring Cry",
+              "ilvl": 0,
+              "identified": true,
+              "corrupted": true,
+              "properties": [
+                {
+                  "name": "Warcry, AoE, Duration",
+                  "values": [],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Level",
+                  "values": [["21 (Max)", 0]],
+                  "displayMode": 0,
+                  "type": 5
+                },
+                {
+                  "name": "Cost",
+                  "values": [["20 Mana", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Cooldown Time",
+                  "values": [["8.00 sec", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Use Time",
+                  "values": [["0.80 sec", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Quality",
+                  "values": [["+20%", 1]],
+                  "displayMode": 0,
+                  "type": 6
+                }
+              ],
+              "requirements": [
+                {
+                  "name": "Level",
+                  "values": [["72", 0]],
+                  "displayMode": 0,
+                  "type": 62
+                },
+                {
+                  "name": "Str",
+                  "values": [["159", 0]],
+                  "displayMode": 1,
+                  "type": 63
+                }
+              ],
+              "secDescrText": "Performs a warcry, taunting all nearby enemies to attack the user and granting a buff to the user and nearby allies. The user and allied players also gain endurance charges.",
+              "explicitMods": [
+                {
+                  "description": "Base duration is 3.50 seconds"
+                },
+                {
+                  "description": "40% increased Warcry Speed"
+                },
+                {
+                  "description": "40% increased Cooldown Recovery Rate"
+                },
+                {
+                  "description": "Counts total Power of Enemies in Range"
+                },
+                {
+                  "description": "Grants 1 Endurance Charge per 5 Power to you and Allied Players"
+                },
+                {
+                  "description": "Buff grants 2% of Life Regenerated per second per\n5 power, counting a maximum of 25 Power"
+                }
+              ],
+              "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+              "frameType": 4,
+              "frameTypeId": "Gem",
+              "socket": 0,
+              "colour": "S"
+            }
+          ]
+        },
+        {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "league": "Allflame",
+          "id": "bde3e690636a367c9cc81c129510e21f0e39b4581ad44563f0378cc6d7d7d3a8",
+          "fractured": true,
+          "name": "Honour Band",
+          "typeLine": "Cogwork Ring",
+          "baseType": "Cogwork Ring",
+          "rarity": "Rare",
+          "ilvl": 85,
+          "identified": true,
+          "implicitMods": [
+            {
+              "description": "-1 Prefix Modifier allowed"
+            },
+            {
+              "description": "+1 Suffix Modifier allowed"
+            },
+            {
+              "description": "Implicit Modifiers Cannot Be Changed"
+            },
+            {
+              "description": "25% increased Suffix Modifier magnitudes"
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "42% increased Fire Damage"
+            },
+            {
+              "description": "+136 to maximum Life"
+            },
+            {
+              "description": "+60% to Fire Resistance"
+            },
+            {
+              "description": "+43% to Chaos Resistance"
+            },
+            {
+              "description": "17% increased Damage",
+              "flags": {
+                "crafted": true
+              }
+            },
+            {
+              "description": "+18% to Damage over Time Multiplier",
+              "flags": {
+                "fractured": true
+              }
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "x": 0,
+          "y": 0,
+          "inventoryId": "Ring"
+        }
+      ],
+      "character": {
+        "name": "Character2",
+        "realm": "pc",
+        "class": "Chieftain",
+        "league": "Allflame",
+        "level": 100,
+        "lastLoginTime": 1789646230
+      },
+      "inventory": {
+        "gold": 12512761
+      }
+    },
+    "passives": {
+      "character": 1,
+      "ascendancy": 3,
+      "alternate_ascendancy": 12,
+      "hashes": [
+        1731, 2550, 3533, 4139, 4367, 4713, 5152, 5368, 5643, 5743, 5916, 5935, 6446, 6712, 7374,
+        7444, 7960, 8198, 9052, 9971, 10031, 10221, 10238, 11088, 11505, 11730, 11924, 12125, 12382,
+        12536, 13164, 13559, 13714, 14936, 15064, 15117, 15405, 15631, 15868, 20987, 21958, 21974,
+        22285, 22627, 23027, 24383, 25831, 25970, 26196, 26270, 26725, 27166, 28475, 29049, 29061,
+        30733, 31080, 31462, 31931, 32241, 32249, 32738, 32932, 33287, 33435, 33631, 33755, 34171,
+        34423, 36047, 36678, 36949, 37326, 38119, 38508, 39713, 39841, 40653, 40907, 40927, 41415,
+        41472, 42659, 42760, 43374, 44184, 44298, 44429, 44799, 44967, 46578, 47197, 48118, 48267,
+        48480, 48505, 49178, 49412, 50422, 50862, 50904, 52502, 53118, 53793, 54396, 55332, 55485,
+        55649, 55993, 58218, 60472, 61198, 61308, 61355, 61419, 61804, 62017, 62363, 63048, 63447,
+        64210, 64406, 65108
+      ],
+      "hashes_ex": [1, 3, 5],
+      "mastery_effects": {
+        "4139": 21468,
+        "5368": 4500
+      },
+      "skill_overrides": {
+        "4367": {
+          "name": "Tattoo of the Rongokurai Turtle",
+          "icon": "Art/2DArt/SkillIcons/passives/dmgreduction.png",
+          "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/RongokuraiTribePassiveBG.png",
+          "isTattoo": true,
+          "stats": ["You take 5% reduced Extra Damage from Critical Strikes"]
+        }
+      },
+      "items": [
+        {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "league": "Allflame",
+          "id": "0294e362cab9d7f6796cddaeaebc129f00b317ae24bdf26331d3588745b02398",
+          "fractured": true,
+          "name": "Cataclysm Spark",
+          "typeLine": "Large Cluster Jewel",
+          "baseType": "Large Cluster Jewel",
+          "rarity": "Rare",
+          "ilvl": 84,
+          "identified": true,
+          "enchantMods": [
+            "Adds 8 Passive Skills",
+            "2 Added Passive Skills are Jewel Sockets",
+            "Added Small Passive Skills grant: 12% increased Fire Damage"
+          ],
+          "explicitMods": [
+            {
+              "description": "Added Small Passive Skills also grant: +5% to Chaos Resistance"
+            },
+            {
+              "description": "Added Small Passive Skills also grant: +6 to Intelligence"
+            },
+            {
+              "description": "Added Small Passive Skills have 35% increased Effect"
+            },
+            {
+              "description": "Added Small Passive Skills also grant: +10 to Maximum Life",
+              "flags": {
+                "fractured": true
+              }
+            }
+          ],
+          "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "x": 11,
+          "y": 0,
+          "inventoryId": "PassiveJewels"
+        }
+      ],
+      "jewel_data": {
+        "0": {
+          "type": "JewelStr",
+          "radius": 1800
+        },
+        "7": {
+          "type": "JewelStr"
+        }
+      }
+    }
+  },
+  "listRequest": {
+    "comment": "GET /v1/agent/characters?account=…  — every member optional; `account` defaults to the configured accountName.",
+    "account": "Account1#0001"
+  },
+  "listResponse": {
+    "ok": true,
+    "account": "Account1#0001",
+    "cached": false,
+    "ageMinutes": 0,
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "characters": [
+      {
+        "name": "Character1",
+        "league": "Standard",
+        "class": "Hierophant",
+        "level": 92
+      },
+      {
+        "name": "Character2",
+        "league": "Allflame",
+        "class": "Chieftain",
+        "level": 100
+      },
+      {
+        "name": "Character3",
+        "league": "Allflame",
+        "class": "Witch",
+        "level": 43
+      }
+    ]
+  },
+  "request": {
+    "comment": "GET /v1/agent/character?account=…&name=… — `name` is required; `maxAgeMinutes` defaults to 5.",
+    "account": "Account1#0001",
+    "name": "Character2"
+  },
+  "response": {
+    "ok": true,
+    "account": "Account1#0001",
+    "cached": false,
+    "ageMinutes": 0,
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "character": {
+      "name": "Character2",
+      "league": "Allflame",
+      "class": "Chieftain",
+      "level": 100
+    },
+    "items": {
+      "items": [
+        {
+          "verified": false,
+          "w": 2,
+          "h": 3,
+          "league": "Allflame",
+          "id": "4e0a6ee8eeff54bb8407174d612044c116ae1769037e1d975ef5832dca69c236",
+          "synthesised": true,
+          "sockets": [
+            {
+              "group": 0,
+              "attr": "S",
+              "sColour": "R"
+            },
+            {
+              "group": 0,
+              "attr": "S",
+              "sColour": "R"
+            },
+            {
+              "group": 0,
+              "attr": "G",
+              "sColour": "W"
+            }
+          ],
+          "name": "Nebulis",
+          "typeLine": "Synthesised Void Sceptre",
+          "baseType": "Void Sceptre",
+          "rarity": "Unique",
+          "ilvl": 87,
+          "identified": true,
+          "enchantMods": [
+            "Quality does not increase Physical Damage",
+            "Grants 1% increased Elemental Damage per 2% Quality"
+          ],
+          "implicitMods": [
+            {
+              "description": "48% increased Damage"
+            },
+            {
+              "description": "57% increased Fire Damage"
+            },
+            {
+              "description": "Gain 24 Life per Enemy Killed"
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "120% increased Implicit Modifier magnitudes"
+            },
+            {
+              "description": "20% increased Cast Speed"
+            },
+            {
+              "description": "8% increased Elemental Damage per 1% Fire, Cold, or Lightning Resistance above 75%"
+            }
+          ],
+          "frameType": 3,
+          "frameTypeId": "Unique",
+          "x": 0,
+          "y": 0,
+          "inventoryId": "Weapon",
+          "socketedItems": [
+            {
+              "verified": false,
+              "w": 1,
+              "h": 1,
+              "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9FbmR1cmluZ0NyeSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/289ef19ddf/EnduringCry.png",
+              "support": false,
+              "league": "Allflame",
+              "id": "47f8937ef4210b78adc9a8e6ce9e827ea08d9d80872c62584609d6cfe2f95884",
+              "name": "",
+              "typeLine": "Enduring Cry",
+              "baseType": "Enduring Cry",
+              "ilvl": 0,
+              "identified": true,
+              "corrupted": true,
+              "properties": [
+                {
+                  "name": "Warcry, AoE, Duration",
+                  "values": [],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Level",
+                  "values": [["21 (Max)", 0]],
+                  "displayMode": 0,
+                  "type": 5
+                },
+                {
+                  "name": "Cost",
+                  "values": [["20 Mana", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Cooldown Time",
+                  "values": [["8.00 sec", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Use Time",
+                  "values": [["0.80 sec", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Quality",
+                  "values": [["+20%", 1]],
+                  "displayMode": 0,
+                  "type": 6
+                }
+              ],
+              "requirements": [
+                {
+                  "name": "Level",
+                  "values": [["72", 0]],
+                  "displayMode": 0,
+                  "type": 62
+                },
+                {
+                  "name": "Str",
+                  "values": [["159", 0]],
+                  "displayMode": 1,
+                  "type": 63
+                }
+              ],
+              "secDescrText": "Performs a warcry, taunting all nearby enemies to attack the user and granting a buff to the user and nearby allies. The user and allied players also gain endurance charges.",
+              "explicitMods": [
+                {
+                  "description": "Base duration is 3.50 seconds"
+                },
+                {
+                  "description": "40% increased Warcry Speed"
+                },
+                {
+                  "description": "40% increased Cooldown Recovery Rate"
+                },
+                {
+                  "description": "Counts total Power of Enemies in Range"
+                },
+                {
+                  "description": "Grants 1 Endurance Charge per 5 Power to you and Allied Players"
+                },
+                {
+                  "description": "Buff grants 2% of Life Regenerated per second per\n5 power, counting a maximum of 25 Power"
+                }
+              ],
+              "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+              "frameType": 4,
+              "frameTypeId": "Gem",
+              "socket": 0,
+              "colour": "S"
+            }
+          ]
+        },
+        {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "league": "Allflame",
+          "id": "bde3e690636a367c9cc81c129510e21f0e39b4581ad44563f0378cc6d7d7d3a8",
+          "fractured": true,
+          "name": "Honour Band",
+          "typeLine": "Cogwork Ring",
+          "baseType": "Cogwork Ring",
+          "rarity": "Rare",
+          "ilvl": 85,
+          "identified": true,
+          "implicitMods": [
+            {
+              "description": "-1 Prefix Modifier allowed"
+            },
+            {
+              "description": "+1 Suffix Modifier allowed"
+            },
+            {
+              "description": "Implicit Modifiers Cannot Be Changed"
+            },
+            {
+              "description": "25% increased Suffix Modifier magnitudes"
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "42% increased Fire Damage"
+            },
+            {
+              "description": "+136 to maximum Life"
+            },
+            {
+              "description": "+60% to Fire Resistance"
+            },
+            {
+              "description": "+43% to Chaos Resistance"
+            },
+            {
+              "description": "17% increased Damage",
+              "flags": {
+                "crafted": true
+              }
+            },
+            {
+              "description": "+18% to Damage over Time Multiplier",
+              "flags": {
+                "fractured": true
+              }
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "x": 0,
+          "y": 0,
+          "inventoryId": "Ring"
+        }
+      ],
+      "character": {
+        "name": "Character2",
+        "realm": "pc",
+        "class": "Chieftain",
+        "league": "Allflame",
+        "level": 100,
+        "lastLoginTime": 1789646230
+      },
+      "inventory": {
+        "gold": 12512761
+      }
+    },
+    "passives": {
+      "character": 1,
+      "ascendancy": 3,
+      "alternate_ascendancy": 12,
+      "hashes": [
+        1731, 2550, 3533, 4139, 4367, 4713, 5152, 5368, 5643, 5743, 5916, 5935, 6446, 6712, 7374,
+        7444, 7960, 8198, 9052, 9971, 10031, 10221, 10238, 11088, 11505, 11730, 11924, 12125, 12382,
+        12536, 13164, 13559, 13714, 14936, 15064, 15117, 15405, 15631, 15868, 20987, 21958, 21974,
+        22285, 22627, 23027, 24383, 25831, 25970, 26196, 26270, 26725, 27166, 28475, 29049, 29061,
+        30733, 31080, 31462, 31931, 32241, 32249, 32738, 32932, 33287, 33435, 33631, 33755, 34171,
+        34423, 36047, 36678, 36949, 37326, 38119, 38508, 39713, 39841, 40653, 40907, 40927, 41415,
+        41472, 42659, 42760, 43374, 44184, 44298, 44429, 44799, 44967, 46578, 47197, 48118, 48267,
+        48480, 48505, 49178, 49412, 50422, 50862, 50904, 52502, 53118, 53793, 54396, 55332, 55485,
+        55649, 55993, 58218, 60472, 61198, 61308, 61355, 61419, 61804, 62017, 62363, 63048, 63447,
+        64210, 64406, 65108
+      ],
+      "hashes_ex": [1, 3, 5],
+      "mastery_effects": {
+        "4139": 21468,
+        "5368": 4500
+      },
+      "skill_overrides": {
+        "4367": {
+          "name": "Tattoo of the Rongokurai Turtle",
+          "icon": "Art/2DArt/SkillIcons/passives/dmgreduction.png",
+          "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/RongokuraiTribePassiveBG.png",
+          "isTattoo": true,
+          "stats": ["You take 5% reduced Extra Damage from Critical Strikes"]
+        }
+      },
+      "items": [
+        {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "league": "Allflame",
+          "id": "0294e362cab9d7f6796cddaeaebc129f00b317ae24bdf26331d3588745b02398",
+          "fractured": true,
+          "name": "Cataclysm Spark",
+          "typeLine": "Large Cluster Jewel",
+          "baseType": "Large Cluster Jewel",
+          "rarity": "Rare",
+          "ilvl": 84,
+          "identified": true,
+          "enchantMods": [
+            "Adds 8 Passive Skills",
+            "2 Added Passive Skills are Jewel Sockets",
+            "Added Small Passive Skills grant: 12% increased Fire Damage"
+          ],
+          "explicitMods": [
+            {
+              "description": "Added Small Passive Skills also grant: +5% to Chaos Resistance"
+            },
+            {
+              "description": "Added Small Passive Skills also grant: +6 to Intelligence"
+            },
+            {
+              "description": "Added Small Passive Skills have 35% increased Effect"
+            },
+            {
+              "description": "Added Small Passive Skills also grant: +10 to Maximum Life",
+              "flags": {
+                "fractured": true
+              }
+            }
+          ],
+          "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "x": 11,
+          "y": 0,
+          "inventoryId": "PassiveJewels"
+        }
+      ],
+      "jewel_data": {
+        "0": {
+          "type": "JewelStr",
+          "radius": 1800
+        },
+        "7": {
+          "type": "JewelStr"
+        }
+      }
+    }
+  },
+  "cachedResponse": {
+    "comment": "The same call three minutes later, inside the 5-minute window: zero GGG calls, and still an archived row.",
+    "ok": true,
+    "account": "Account1#0001",
+    "cached": true,
+    "ageMinutes": 3,
+    "fetchedAt": "2026-09-17T08:00:00.000Z",
+    "character": {
+      "name": "Character2",
+      "league": "Allflame",
+      "class": "Chieftain",
+      "level": 100
+    },
+    "items": {
+      "items": [
+        {
+          "verified": false,
+          "w": 2,
+          "h": 3,
+          "league": "Allflame",
+          "id": "4e0a6ee8eeff54bb8407174d612044c116ae1769037e1d975ef5832dca69c236",
+          "synthesised": true,
+          "sockets": [
+            {
+              "group": 0,
+              "attr": "S",
+              "sColour": "R"
+            },
+            {
+              "group": 0,
+              "attr": "S",
+              "sColour": "R"
+            },
+            {
+              "group": 0,
+              "attr": "G",
+              "sColour": "W"
+            }
+          ],
+          "name": "Nebulis",
+          "typeLine": "Synthesised Void Sceptre",
+          "baseType": "Void Sceptre",
+          "rarity": "Unique",
+          "ilvl": 87,
+          "identified": true,
+          "enchantMods": [
+            "Quality does not increase Physical Damage",
+            "Grants 1% increased Elemental Damage per 2% Quality"
+          ],
+          "implicitMods": [
+            {
+              "description": "48% increased Damage"
+            },
+            {
+              "description": "57% increased Fire Damage"
+            },
+            {
+              "description": "Gain 24 Life per Enemy Killed"
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "120% increased Implicit Modifier magnitudes"
+            },
+            {
+              "description": "20% increased Cast Speed"
+            },
+            {
+              "description": "8% increased Elemental Damage per 1% Fire, Cold, or Lightning Resistance above 75%"
+            }
+          ],
+          "frameType": 3,
+          "frameTypeId": "Unique",
+          "x": 0,
+          "y": 0,
+          "inventoryId": "Weapon",
+          "socketedItems": [
+            {
+              "verified": false,
+              "w": 1,
+              "h": 1,
+              "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9FbmR1cmluZ0NyeSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/289ef19ddf/EnduringCry.png",
+              "support": false,
+              "league": "Allflame",
+              "id": "47f8937ef4210b78adc9a8e6ce9e827ea08d9d80872c62584609d6cfe2f95884",
+              "name": "",
+              "typeLine": "Enduring Cry",
+              "baseType": "Enduring Cry",
+              "ilvl": 0,
+              "identified": true,
+              "corrupted": true,
+              "properties": [
+                {
+                  "name": "Warcry, AoE, Duration",
+                  "values": [],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Level",
+                  "values": [["21 (Max)", 0]],
+                  "displayMode": 0,
+                  "type": 5
+                },
+                {
+                  "name": "Cost",
+                  "values": [["20 Mana", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Cooldown Time",
+                  "values": [["8.00 sec", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Use Time",
+                  "values": [["0.80 sec", 0]],
+                  "displayMode": 0
+                },
+                {
+                  "name": "Quality",
+                  "values": [["+20%", 1]],
+                  "displayMode": 0,
+                  "type": 6
+                }
+              ],
+              "requirements": [
+                {
+                  "name": "Level",
+                  "values": [["72", 0]],
+                  "displayMode": 0,
+                  "type": 62
+                },
+                {
+                  "name": "Str",
+                  "values": [["159", 0]],
+                  "displayMode": 1,
+                  "type": 63
+                }
+              ],
+              "secDescrText": "Performs a warcry, taunting all nearby enemies to attack the user and granting a buff to the user and nearby allies. The user and allied players also gain endurance charges.",
+              "explicitMods": [
+                {
+                  "description": "Base duration is 3.50 seconds"
+                },
+                {
+                  "description": "40% increased Warcry Speed"
+                },
+                {
+                  "description": "40% increased Cooldown Recovery Rate"
+                },
+                {
+                  "description": "Counts total Power of Enemies in Range"
+                },
+                {
+                  "description": "Grants 1 Endurance Charge per 5 Power to you and Allied Players"
+                },
+                {
+                  "description": "Buff grants 2% of Life Regenerated per second per\n5 power, counting a maximum of 25 Power"
+                }
+              ],
+              "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+              "frameType": 4,
+              "frameTypeId": "Gem",
+              "socket": 0,
+              "colour": "S"
+            }
+          ]
+        },
+        {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "league": "Allflame",
+          "id": "bde3e690636a367c9cc81c129510e21f0e39b4581ad44563f0378cc6d7d7d3a8",
+          "fractured": true,
+          "name": "Honour Band",
+          "typeLine": "Cogwork Ring",
+          "baseType": "Cogwork Ring",
+          "rarity": "Rare",
+          "ilvl": 85,
+          "identified": true,
+          "implicitMods": [
+            {
+              "description": "-1 Prefix Modifier allowed"
+            },
+            {
+              "description": "+1 Suffix Modifier allowed"
+            },
+            {
+              "description": "Implicit Modifiers Cannot Be Changed"
+            },
+            {
+              "description": "25% increased Suffix Modifier magnitudes"
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "42% increased Fire Damage"
+            },
+            {
+              "description": "+136 to maximum Life"
+            },
+            {
+              "description": "+60% to Fire Resistance"
+            },
+            {
+              "description": "+43% to Chaos Resistance"
+            },
+            {
+              "description": "17% increased Damage",
+              "flags": {
+                "crafted": true
+              }
+            },
+            {
+              "description": "+18% to Damage over Time Multiplier",
+              "flags": {
+                "fractured": true
+              }
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "x": 0,
+          "y": 0,
+          "inventoryId": "Ring"
+        }
+      ],
+      "character": {
+        "name": "Character2",
+        "realm": "pc",
+        "class": "Chieftain",
+        "league": "Allflame",
+        "level": 100,
+        "lastLoginTime": 1789646230
+      },
+      "inventory": {
+        "gold": 12512761
+      }
+    },
+    "passives": {
+      "character": 1,
+      "ascendancy": 3,
+      "alternate_ascendancy": 12,
+      "hashes": [
+        1731, 2550, 3533, 4139, 4367, 4713, 5152, 5368, 5643, 5743, 5916, 5935, 6446, 6712, 7374,
+        7444, 7960, 8198, 9052, 9971, 10031, 10221, 10238, 11088, 11505, 11730, 11924, 12125, 12382,
+        12536, 13164, 13559, 13714, 14936, 15064, 15117, 15405, 15631, 15868, 20987, 21958, 21974,
+        22285, 22627, 23027, 24383, 25831, 25970, 26196, 26270, 26725, 27166, 28475, 29049, 29061,
+        30733, 31080, 31462, 31931, 32241, 32249, 32738, 32932, 33287, 33435, 33631, 33755, 34171,
+        34423, 36047, 36678, 36949, 37326, 38119, 38508, 39713, 39841, 40653, 40907, 40927, 41415,
+        41472, 42659, 42760, 43374, 44184, 44298, 44429, 44799, 44967, 46578, 47197, 48118, 48267,
+        48480, 48505, 49178, 49412, 50422, 50862, 50904, 52502, 53118, 53793, 54396, 55332, 55485,
+        55649, 55993, 58218, 60472, 61198, 61308, 61355, 61419, 61804, 62017, 62363, 63048, 63447,
+        64210, 64406, 65108
+      ],
+      "hashes_ex": [1, 3, 5],
+      "mastery_effects": {
+        "4139": 21468,
+        "5368": 4500
+      },
+      "skill_overrides": {
+        "4367": {
+          "name": "Tattoo of the Rongokurai Turtle",
+          "icon": "Art/2DArt/SkillIcons/passives/dmgreduction.png",
+          "activeEffectImage": "Art/2DArt/UIImages/InGame/AncestralTrial/PassiveTreeTattoos/RongokuraiTribePassiveBG.png",
+          "isTattoo": true,
+          "stats": ["You take 5% reduced Extra Damage from Critical Strikes"]
+        }
+      },
+      "items": [
+        {
+          "verified": false,
+          "w": 1,
+          "h": 1,
+          "league": "Allflame",
+          "id": "0294e362cab9d7f6796cddaeaebc129f00b317ae24bdf26331d3588745b02398",
+          "fractured": true,
+          "name": "Cataclysm Spark",
+          "typeLine": "Large Cluster Jewel",
+          "baseType": "Large Cluster Jewel",
+          "rarity": "Rare",
+          "ilvl": 84,
+          "identified": true,
+          "enchantMods": [
+            "Adds 8 Passive Skills",
+            "2 Added Passive Skills are Jewel Sockets",
+            "Added Small Passive Skills grant: 12% increased Fire Damage"
+          ],
+          "explicitMods": [
+            {
+              "description": "Added Small Passive Skills also grant: +5% to Chaos Resistance"
+            },
+            {
+              "description": "Added Small Passive Skills also grant: +6 to Intelligence"
+            },
+            {
+              "description": "Added Small Passive Skills have 35% increased Effect"
+            },
+            {
+              "description": "Added Small Passive Skills also grant: +10 to Maximum Life",
+              "flags": {
+                "fractured": true
+              }
+            }
+          ],
+          "descrText": "Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "x": 11,
+          "y": 0,
+          "inventoryId": "PassiveJewels"
+        }
+      ],
+      "jewel_data": {
+        "0": {
+          "type": "JewelStr",
+          "radius": 1800
+        },
+        "7": {
+          "type": "JewelStr"
+        }
+      }
+    }
+  },
+  "errors": {
+    "unauthorized": {
+      "comment": "X-APT-Token missing or wrong; both routes, answered before the query is read.",
+      "status": 401,
+      "body": {
+        "ok": false,
+        "error": "missing or wrong X-APT-Token"
+      }
+    },
+    "badRequest": {
+      "comment": "The query is read strictly: an unknown member, a member given twice, a name over 500 characters or with a control character, or maxAgeMinutes outside 0..1440. Also `bad agent character: account is required` when nothing is configured and none was given, and `bad agent character: name is required` on /v1/agent/character.",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "bad agent character: unknown query member \"league\""
+      }
+    },
+    "notFound": {
+      "comment": "GGG answered get-items with a 404 or a trade `error` body: no such character on that account. UNMEASURED shape — see the file comment. Never after a good get-items answer: that case is `partial`.",
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "character not found"
+      }
+    },
+    "accountNotFound": {
+      "comment": "The same two shapes on get-characters: GGG knows no such account. UNMEASURED.",
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "account not found"
+      }
+    },
+    "profilePrivate": {
+      "comment": "GGG answered 403: the account hides its characters, or it is not this session's. The cookie is fine — never a login banner.",
+      "status": 403,
+      "body": {
+        "ok": false,
+        "error": "profile private"
+      }
+    },
+    "sessionRefused": {
+      "comment": "GGG refused the service's session cookie with a 401. The user must log in again.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "trade session refused (401)"
+      }
+    },
+    "sessionRefusedHtml": {
+      "comment": "The same thing said differently: GGG served the login PAGE under a 200 instead of refusing. The number in the body is the one it used, never a fabricated 401.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "trade session refused (200)"
+      }
+    },
+    "cap": {
+      "comment": "The character door's own ceiling (20 GGG calls per rolling hour, constant) is spent, or too little of it is left for this request — a character needs two calls and is admitted whole or not at all. Nothing reached GGG. Also sent as the Retry-After header; the seconds are the wait until enough of the hour frees.",
+      "status": 429,
+      "body": {
+        "ok": false,
+        "error": "agent cap",
+        "retryAfterSec": 3600
+      }
+    },
+    "upstream": {
+      "comment": "GGG could not be reached, or answered something that is not the documented shape (a transport fault, an unparseable body, a 5xx). The SHAPE is the contract; the message is the egress's own prose and varies.",
+      "status": 502,
+      "body": {
+        "ok": false,
+        "error": "egress: stash-items answered 500: {\"error\":{\"code\":1,\"message\":\"Internal error\"}}"
+      }
+    },
+    "upstreamRefused": {
+      "comment": "GGG refused the request itself with a 4xx that is none of 401 / 403 / 404 — the caller asked for something it will not answer. Message as above. A GGG 429 lands here too: this door has no rate-limited body of its own, the bank paces it.",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "egress: stash-items answered 400: {\"error\":{\"code\":2,\"message\":\"Invalid query\"}}"
+      }
+    },
+    "budget": {
+      "comment": "The bank refused the call (a 429 gate, or a wait past its ceiling). Nothing reached GGG. Also sent as the Retry-After header.",
+      "status": 429,
+      "body": {
+        "ok": false,
+        "error": "budget",
+        "retryAfterSec": 120
+      }
+    },
+    "stopping": {
+      "comment": "The service is stopping; nothing reached GGG.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "service stopping"
+      }
+    },
+    "archiveUnreachable": {
+      "comment": "The archive could not answer the replay read; nothing is spent (fail closed — an archive that cannot say \"already asked\" must not buy a call).",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "archive unreachable"
+      }
+    },
+    "partial": {
+      "comment": "get-items answered and get-passive-skills did not: the items half is archived, the answer is 503 carrying the egress message verbatim, and the next call inside the window fetches only get-passive-skills. The message below is one example, not a fixed string. A 404 there is this case too, never `character not found` — get-items proved the character exists. The other named failures (budget, cap, sessionRefused, profilePrivate) keep their own status and body, and still bank the items half.",
+      "status": 503,
+      "body": {
+        "ok": false,
+        "error": "egress: character answered 500: {\"error\":{\"code\":1,\"message\":\"Internal error\"}}"
+      }
+    }
+  }
+}

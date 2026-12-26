@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "divineChaos": 10,
+  "exaltedPerDivine": 400,
+  "exaltedChaos": 0.025,
+  "byTradeId": { "alch": 0.05, "chaos": 1, "divine": 10, "exalted": 0.025 },
+  "lines": {
+    "Orb of Alchemy": { "type": "Currency", "divines": 0.005, "chaos": 0.05, "thin": false },
+    "Uncut Skill Gem (Level 7)": {
+      "type": "UncutGems",
+      "divines": 1,
+      "chaos": 10,
+      "thin": true,
+      "spike": { "raw": 20, "dearest": 1 }
+    }
+  },
+  "readTypes": ["Currency", "UncutGems"],
+  "currencySha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

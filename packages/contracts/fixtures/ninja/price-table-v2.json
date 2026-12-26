@@ -1,0 +1,25 @@
+{
+  "v": 2,
+  "divineChaos": 10,
+  "exaltedPerDivine": 400,
+  "exaltedChaos": 0.025,
+  "byTradeId": { "alch": 0.05, "chaos": 1, "divine": 10, "exalted": 0.025 },
+  "lines": {
+    "Orb of Alchemy": { "type": "Currency", "divines": 0.005, "chaos": 0.05, "thin": false }
+  },
+  "readTypes": ["Currency", "UniqueFlasks"],
+  "currencySha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "uniques": {
+    "Olroth's Resolve": [
+      {
+        "type": "UniqueFlasks",
+        "variant": null,
+        "divines": 5,
+        "chaos": 50,
+        "listingCount": 472,
+        "thin": false
+      }
+    ]
+  },
+  "core": { "chaos": { "raw": 107, "bound": 10 } }
+}

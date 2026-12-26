@@ -1,0 +1,62 @@
+{
+  "searching": {
+    "ask": "0123456789abcdef",
+    "phase": "searching",
+    "search": { "n": 1, "of": 5 },
+    "wait": null,
+    "provisional": null
+  },
+  "waiting": {
+    "ask": "0123456789abcdef",
+    "phase": "searching",
+    "search": { "n": 2, "of": 5 },
+    "wait": { "family": "search", "ms": 32000 },
+    "provisional": {
+      "unit": "exalted",
+      "price": 40,
+      "band": { "low": 40, "high": 52 },
+      "info": null,
+      "alt": { "amount": 0.3, "unit": "divine" },
+      "market": { "asks": 41, "comparables": 12, "outliers": 2, "own": 1 },
+      "chaos": {
+        "price": 0.56,
+        "band": { "low": 0.56, "high": 0.728 },
+        "rates": { "divine": 74.7, "exalted": 0.014 },
+        "marketAsks": 0.574
+      }
+    }
+  },
+  "noSearch": {
+    "ask": "fedcba9876543210",
+    "phase": "fetching",
+    "search": null,
+    "wait": null,
+    "provisional": null
+  },
+  "largest": {
+    "ask": "ffffffffffffffff",
+    "phase": "searching",
+    "search": { "n": 12, "of": 12 },
+    "wait": { "family": "search", "ms": 9007199254740991 },
+    "provisional": {
+      "unit": "exalted",
+      "price": 1.2345678901234567e300,
+      "band": { "low": 1.2345678901234567e300, "high": 1.2345678901234567e300 },
+      "info": null,
+      "stack": { "size": 9007199254740991, "total": 1.2345678901234567e300 },
+      "alt": { "amount": 1.2345678901234567e300, "unit": "divine" },
+      "market": {
+        "asks": 1.2345678901234567e300,
+        "comparables": 9007199254740991,
+        "outliers": 9007199254740991,
+        "own": 9007199254740991
+      },
+      "chaos": {
+        "price": 1.2345678901234567e300,
+        "band": { "low": 1.2345678901234567e300, "high": 1.2345678901234567e300 },
+        "rates": { "divine": 1.2345678901234567e300, "exalted": 1.2345678901234567e300 },
+        "marketAsks": 1.2345678901234567e300
+      }
+    }
+  }
+}

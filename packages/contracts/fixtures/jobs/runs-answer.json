@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "runs": [
+    {
+      "id": 7,
+      "job": "backup",
+      "game": "poe2",
+      "trigger": "run-now",
+      "pid": 4120,
+      "startedAt": 1789990000000,
+      "endedAt": 1789990042000,
+      "outcome": "changed",
+      "exitCode": 0,
+      "stoppedBy": null,
+      "error": null,
+      "progress": { "n": 3, "m": 3 },
+      "logTail": ""
+    },
+    {
+      "id": 6,
+      "job": "backup",
+      "game": "poe2",
+      "trigger": "schedule",
+      "pid": 3988,
+      "startedAt": 1789903600000,
+      "endedAt": 1789903612000,
+      "outcome": "yielded",
+      "exitCode": null,
+      "stoppedBy": "game",
+      "error": null,
+      "progress": { "n": 1, "m": 3 },
+      "logTail": "copying state-poe2.db\nstopped: the game started"
+    }
+  ]
+}

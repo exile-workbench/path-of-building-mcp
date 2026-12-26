@@ -1,0 +1,112 @@
+// Test kit of the Squire (S40 R16a): the build of the pull request that brought him, the same build with him changed, and his gear in GGG's JSON.
+// Test code only: nothing in the package imports it.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Outputs } from '../src/engine/protocol.ts';
+import { gem, item, support, type GemJson, type ItemJson } from './import.testkit.ts';
+
+/** Level 96, the Squire is the main skill. Not in the corpus: its cases are PoB's own names, and his `Squire.` ones are this module's. */
+export const squireXml = (): string =>
+  readFileSync(
+    join(import.meta.dirname, '../../../tools/pob-corpus/builds/p2-squire.xml'),
+    'utf8',
+  ).replaceAll('\r\n', '\n');
+
+/** `text` with each pair put in place, or an error where the build does not hold the first of it. */
+const swapped = (text: string, ...pairs: readonly (readonly [string, string])[]): string =>
+  pairs.reduce((now, [from, to]) => {
+    if (!now.includes(from)) {
+      throw new Error(`the build holds no ${from}`);
+    }
+    return now.replaceAll(from, to);
+  }, text);
+
+/** The same character with his Tornado as the main skill. */
+export const otherMainXml = (): string =>
+  swapped(squireXml(), ['mainSocketGroup="2"', 'mainSocketGroup="4"']);
+
+/** The same with the group switched off that his passive grants: PoB switches the gem in it on again by itself. */
+export const hisGroupOffXml = (): string =>
+  otherMainXml().replace(
+    /<Skill enabled="true"(?=[^>]*source="Tree:52006")/u,
+    '<Skill enabled="false"',
+  );
+
+/** Two different skills in him, and the config says how many he used, or nothing of it. */
+export const twoSkillsXml = (used: number | null): string => {
+  const xml = squireXml();
+  const [first = ''] = /<Gem [^>]*nameSpec="Whirling Assault"[^>]*\/>/u.exec(xml) ?? [];
+  const second = swapped(
+    first,
+    ['Whirling Assault', 'Ice Strike'],
+    ['WhirlingAssault', 'IceStrike'],
+  );
+  const option = used === null ? '' : `<Input name="squireSkillsUsed" number="${String(used)}"/>`;
+  return swapped(
+    xml,
+    [first, `${first}${second}`],
+    ['<Input name="squireSkillsUsed" number="1"/>', option],
+  );
+};
+
+/** The gem names no set, as in a code of a site that does not know him: PoB takes the player's then. */
+export const noGearXml = (): string =>
+  squireXml()
+    .replaceAll(/ skillMinionItemSet(?:Calcs)?="2"/gu, '')
+    .replace(/<ItemSet id="2" [^>]*>[\s\S]*?<\/ItemSet>/u, '');
+
+/** No gear on him, and his group counted in PoB's sum over the marked skills. */
+export const noGearInSumXml = (): string =>
+  noGearXml().replace(
+    /includeInFullDPS="false"(?=[^>]*source="Tree:52006")/u,
+    'includeInFullDPS="true"',
+  );
+
+/** His gem names a set that is the player's: the one in use, or the first of the list while another one is in use. */
+export const playersSetXml = (named: 'in use' | 'first'): string =>
+  named === 'in use'
+    ? swapped(squireXml(), ['activeItemSet="1"', 'activeItemSet="2"'])
+    : swapped(
+        squireXml(),
+        ['activeItemSet="1"', 'activeItemSet="2"'],
+        ['skillMinionItemSet="2"', 'skillMinionItemSet="1"'],
+      );
+
+/** What PoB itself counts on this pin, read off its own pass (the engine-facts spec, E16). */
+export const HIS = {
+  'Squire.TotalDPS': 2_575_937.363_263_48,
+  'Squire.CombinedDPS': 2_628_818.384_854_26,
+  'Squire.Speed': 0.745_289_256_198_35,
+  'Squire.Life': 2180,
+  'Squire.Toughness': 48,
+  'Squire.StunThreshold': 1832.8,
+  'Squire.LifeRegenRecovery': 0,
+  'Squire.MovementSpeedMod': 2.8,
+  'Squire.TotalEHP': 122_187.345_683_91,
+} as const;
+
+export const hisOutputs = (outputs: Outputs): Outputs =>
+  new Map([...outputs].filter(([name]) => name.startsWith('Squire.')));
+
+export const playersOutputs = (outputs: Outputs): Outputs =>
+  new Map([...outputs].filter(([name]) => !/^(?:Squire|Minion)\./u.test(name)));
+
+export const normalItem = (base: string): string =>
+  ['Rarity: NORMAL', base, 'Implicits: 0'].join('\n');
+
+export const PLAIN_GLOVES = 'Rarity: NORMAL\nKnightly Mitts\nImplicits: 0';
+
+/** The skill in GGG's JSON, by the shape of its other skills. */
+export const summonSquire = (): GemJson =>
+  gem('Summon Squire', [gem('Whirling Assault'), support('Rage III')]);
+
+/** His gear as PoB's importer reads it (`vendor/pob2/src/Classes/ImportTab.lua`, `charData.squire`). No answer of GGG with a Squire was seen yet. */
+export const hisGear = (): readonly ItemJson[] => [
+  item('his-staff', 'Bolting Quarterstaff', {
+    inventoryId: 'MercenaryCompanionWeapon',
+    frameType: 2,
+    name: 'Some Post',
+    explicitMods: ['Adds 100 to 200 Physical Damage', 'A line nobody knows'],
+  }),
+  item('his-gloves', 'Knightly Mitts', { inventoryId: 'MercenaryCompanionGloves' }),
+];

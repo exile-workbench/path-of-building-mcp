@@ -1,0 +1,192 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs",
+        "scripts/live/{install,stage}.mjs",
+        "scripts/parts/{publish,relock}.mjs"
+      ],
+      "project": ["scripts/**/*.{mjs,ts}"]
+    },
+    "apps/daemon": {
+      "entry": ["src/main.ts", "src/modules/grading/worker/main.ts", "scripts/*.ts"],
+      "project": ["src/**/*.{ts,vue}", "scripts/**/*.ts"]
+    },
+    "apps/overlay": {
+      "entry": [
+        "build/*.mjs",
+        "src/main/mount.ts",
+        "src/main/installed/boot.ts",
+        "src/main/proxy-routes.ts",
+        "src/main/host-config.ts",
+        "src/main/set-clipboard.ts",
+        "src/main/item-copy.ts",
+        "src/adapters/clipboard-changes.ts",
+        "src/main/tray-title.ts",
+        "src/main/launcher/tray-actions.ts",
+        "src/poe2-panel/index.ts",
+        "src/poe2-panel/english-only.ts",
+        "src/poe2-panel/lines-vary.ts",
+        "src/poe2-panel/trade-data-retry.ts",
+        "src/poe2-panel/quick/*",
+        "src/poe2-panel/my-market/{MyMarketWidget.vue,my-market-config.ts}",
+        "src/poe1-adapter/Poe1QuickWidget.vue",
+        "src/poe1-adapter/register.ts",
+        "src/poe1-adapter/index.ts",
+        "src/currency-name/index.ts"
+      ],
+      "project": ["src/**/*.{ts,vue}", "build/**/*.{ts,mjs}"],
+      "ignoreDependencies": [
+        "@fontsource/philosopher",
+        "@fortawesome/fontawesome-free",
+        "@sindresorhus/fnv1a",
+        "@vueuse/core",
+        "animate.css",
+        "apexcharts",
+        "dot-prop",
+        "electron-overlay-window",
+        "fast-deep-equal",
+        "fastest-levenshtein",
+        "luxon",
+        "neverthrow",
+        "object-hash",
+        "sockette",
+        "tailwindcss-v4",
+        "tippy.js",
+        "uiohook-napi",
+        "vue-i18n",
+        "vue3-apexcharts",
+        "vuedraggable",
+        "@vitejs/plugin-vue",
+        "vue-tsc",
+        "@wokwi/bmp-ts",
+        "comlink",
+        "electron-updater",
+        "ini",
+        "ws"
+      ]
+    },
+    "apps/browser-ext": {
+      "entry": ["src/entrypoints/**/*.{ts,html}", "wxt.config.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts", "build/**/*.ts"]
+    },
+    "apps/daemon/hub": {
+      "entry": ["src/main.ts", "index.html", "src/launcher/main.ts", "launcher.html"],
+      "project": ["src/**/*.{ts,vue}"],
+      "ignoreDependencies": ["tailwindcss", "vue-tsc"]
+    },
+    "packages/price-panel": {
+      "entry": [
+        "src/adapter.ts",
+        "src/PriceCheck.vue",
+        "src/QuickPrice.vue",
+        "src/limits.ts",
+        "src/panel-style.ts",
+        "src/auto-copy.ts"
+      ],
+      "project": ["src/**/*.{ts,vue}"],
+      "ignoreDependencies": ["vue-tsc"]
+    },
+    "packages/ui": {
+      "entry": ["src/components/*/index.ts", "src/lib/*.ts", "src/recipes.ts"],
+      "project": ["src/**/*.{ts,vue}"],
+      "ignoreDependencies": ["vue-tsc"]
+    },
+    "packages/game-data": {
+      "entry": [
+        "src/index.ts",
+        "build/bundle-ee2-core.ts",
+        "build/bundle-apt-core.ts",
+        "build/inject-globals.ts",
+        "build/stubs/*.ts",
+        "build/stubs-apt/*.ts"
+      ],
+      "project": ["src/**/*.ts", "build/**/*.ts"],
+      "ignoreDependencies": [
+        "@vueuse/core",
+        "dot-prop",
+        "fast-deep-equal",
+        "fastest-levenshtein",
+        "luxon",
+        "neverthrow",
+        "object-hash",
+        "sockette",
+        "vue",
+        "vue-i18n"
+      ]
+    },
+    "apps/*": {
+      "entry": ["src/main.ts", "scripts/*.ts"],
+      "project": ["src/**/*.{ts,vue}", "scripts/**/*.ts"]
+    },
+    "packages/pob": {
+      "entry": [
+        "src/index.ts",
+        "src/engine/{child,lua-host,lua-literal}.ts",
+        "src/host/{disk,index,settings}.ts",
+        "build/index.ts",
+        "test/watched-engine.ts"
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts", "build/**/*.ts"]
+    },
+    "packages/config": {
+      "entry": [
+        "depcruise.cjs",
+        "testing/{index,network-guard,children,unit-layer-guard,shared-worker-guard}.ts"
+      ],
+      "project": ["**/*.{ts,js,cjs}", "!fitness/fixtures/**"]
+    },
+    "packages/store": {
+      "entry": [
+        "src/index.ts",
+        "testing/fixtures/typecheck/*.mts",
+        "src/read-worker/worker.ts",
+        "bench/put-durable-full.ts"
+      ],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/*": { "entry": ["src/index.ts"], "project": ["src/**/*.ts"] },
+    "tools/refusal-count": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
+    "tools/pob-corpus": { "entry": ["src/{main,measure}.ts"], "project": ["src/**/*.ts"] },
+    "tools/vision-grade": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
+    "tools/export-pg": { "entry": ["src/main.ts"], "project": ["src/**/*.ts", "test/**/*.ts"] }
+  },
+  "ignore": ["vendor/**"],
+  "includeEntryExports": true,
+  "ignoreExportsUsedInFile": false,
+  "ignoreDependencies": ["fast-check", "jscpd", "kysely", "kysely-codegen"],
+  "ignoreIssues": {
+    "apps/browser-ext/src/entrypoints/**": ["exports"],
+    "apps/browser-ext/wxt.config.ts": ["exports"],
+    "apps/daemon/src/http/guards.ts": ["exports"],
+    "apps/overlay/build/electron-updater-stub.mjs": ["exports"],
+    "apps/overlay/src/currency-name/index.ts": ["exports"],
+    "apps/overlay/src/poe2-panel/index.ts": ["exports", "types"],
+    "apps/overlay/src/poe2-panel/quick/quick-config.ts": ["exports"],
+    "apps/overlay/src/poe1-adapter/register.ts": ["exports", "types"],
+    "packages/config/depcruise.cjs": ["exports"],
+    "packages/config/testing/index.ts": ["types"],
+    "packages/contracts/src/index.ts": ["exports", "types"],
+    "packages/game-data/build/inject-globals.ts": ["exports"],
+    "packages/game-data/src/index.ts": ["types"],
+    "packages/game-data/build/stubs/*.ts": ["exports"],
+    "packages/game-data/build/stubs-apt/*.ts": ["exports"],
+    "packages/pob/src/engine/{protocol,try-notes}.ts": ["types"],
+    "packages/pob/src/index.ts": ["types"],
+    "packages/store/src/generated/db.generated.ts": ["types"],
+    "packages/store/src/generated/module-tables.ts": ["exports"],
+    "packages/store/src/index.ts": ["types"],
+    "packages/store/testing/fixtures/typecheck/*.mts": ["exports"]
+  },
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "unlisted": "error",
+    "unresolved": "error",
+    "exports": "error",
+    "types": "error",
+    "duplicates": "error",
+    "binaries": "error"
+  }
+}

@@ -1,0 +1,269 @@
+// What both runs of `upgrades` are made of (S42 R18 to R21): the opening with the rates, the must lines and the base, and a slot weighed and ready to be searched.
+import type { Result } from '@exile-workbench/contracts';
+import type { Refusal } from '../answers/answer.ts';
+import { numberText } from '../answers/value.ts';
+import type { EquippedItem, Outputs } from '../engine/protocol.ts';
+import { guideLines } from '../measure/guide.ts';
+import { endText } from './end-text.ts';
+import { capOf } from './cap.ts';
+import { createSlotSearch } from './looks.ts';
+import { shownParts } from './shown.ts';
+import {
+  blankOf,
+  outputsAfter,
+  planSlot,
+  type PlanBase,
+  type PlannedSlot,
+} from './plan/slot-plan.ts';
+import type { MarketCaller } from './port.ts';
+import type { SlotLooks, SlotSearch } from './slot-looks.ts';
+import type { Cap, SlotRow, SpendLimit } from './types.ts';
+import { bestUniques, uniquePrices, type MeasureRows } from './uniques.ts';
+import type {
+  LookedSlot,
+  SlotOutcome,
+  UpgradeAsk,
+  UpgradeParts,
+  UpgradeRun,
+  Upgrades,
+} from './upgrade-types.ts';
+import { createAsker, type Asker } from './waits.ts';
+
+/** What every slot of a run shares. */
+export type Opened = {
+  readonly ask: UpgradeAsk;
+  readonly run: UpgradeRun;
+  readonly parts: UpgradeParts;
+  readonly asker: Asker;
+  readonly plan: PlanBase;
+  /** Everything of the answer but the slots, the shown parts and the spend. */
+  readonly head: Omit<Upgrades, 'slots' | 'shown' | 'spend' | 'ended' | 'done'>;
+};
+
+/** A slot with the search that is opened for it. */
+export type OpenSlot = {
+  readonly search: SlotSearch;
+  readonly outcome: (looks: SlotLooks) => LookedSlot;
+};
+
+const capFor = async (
+  { build, cap }: UpgradeAsk,
+  caller: MarketCaller,
+  { parts, signal }: { readonly parts: UpgradeParts; readonly signal: AbortSignal },
+): Promise<
+  Result<Pick<Upgrades, 'rates' | 'ratesRefused'> & { readonly cap: Cap | null }, Refusal>
+> => {
+  const answer = await parts.port.rates(caller, signal);
+  const rates = answer.ok ? answer : null;
+  const ratesRefused = answer.ok ? null : answer;
+  if (cap === null) {
+    return { ok: true, value: { rates, ratesRefused, cap: null } };
+  }
+  const held = capOf(cap, rates, build.game);
+  if (held.ok) {
+    return { ok: true, value: { rates, ratesRefused, cap: held.value } };
+  }
+  const why = ratesRefused === null ? '' : ` ${ratesRefused.text}.`;
+  return {
+    ok: false,
+    error: {
+      code: 'no-rates',
+      message: `Nothing was searched: there are no rates, so a budget of ${numberText(cap)} divine cannot be held.${why}`,
+      hint: 'ask again without `cap`, or once the rates are there',
+    },
+  };
+};
+
+type OpenAsk = {
+  readonly ask: UpgradeAsk;
+  readonly run: UpgradeRun;
+  readonly scope: Upgrades['scope'];
+  readonly purpose: string;
+  readonly limits: SpendLimit;
+  /** For the guide's item. */
+  readonly slots: readonly string[];
+};
+
+export const openRun = async (
+  parts: UpgradeParts,
+  { ask, run, scope, purpose, limits, slots }: OpenAsk,
+): Promise<Result<Opened, Refusal>> => {
+  const { build, by, must, top, later, skipGuide } = ask;
+  const { signal } = run;
+  const caller = { purpose, build: build.id, game: build.game };
+  run.step('reading the rates and the build');
+  const priced = await capFor(ask, caller, { parts, signal });
+  if (!priced.ok) {
+    return priced;
+  }
+  const guide = await parts.guide.planOf({
+    ...{ build, slots },
+    ...(skipGuide === undefined ? {} : { skip: skipGuide }),
+  });
+  if (!guide.ok) {
+    return guide;
+  }
+  const measured = await parts.measure({
+    ...{ build, candidates: [], guide: guide.value.candidates, signal },
+    ...(by === undefined ? {} : { by }),
+  });
+  if (!measured.ok) {
+    return measured;
+  }
+  const { base, control, ruler, guide: rows } = measured.value;
+  const { cap, rates, ratesRefused } = priced.value;
+  const asker = createAsker({
+    ...{ port: parts.port, clock: parts.clock, limits, rates },
+    report: run.wait,
+  });
+  return {
+    ok: true,
+    value: {
+      ...{ ask, run, parts, asker },
+      plan: {
+        ...{ build, caller, base, cap, later, must },
+        ...(by === undefined ? {} : { by }),
+      },
+      head: {
+        ...{ scope, build: { id: build.id, game: build.game }, top, cap, must },
+        ...{ rates, ratesRefused, base, control, ruler },
+        guide: { first: guideLines(guide.value, rows), rows },
+      },
+    },
+  };
+};
+
+/** The answer with these slots. */
+export const upgradesOf = (
+  { head, asker }: Opened,
+  slots: readonly SlotOutcome[],
+  state: Pick<Upgrades, 'ended' | 'done'>,
+): Upgrades => ({ ...head, slots, shown: [], spend: asker.spend(), ...state });
+
+/** The answer at its end, with what only its printed rows get. Never rejects for the run's own end. */
+export const finishedOf = async (
+  opened: Opened,
+  slots: readonly SlotOutcome[],
+): Promise<Upgrades> => {
+  const { run, parts, plan } = opened;
+  const { signal } = run;
+  const answer = upgradesOf(opened, slots, { ended: null, done: true });
+  if (!signal.aborted) {
+    run.step('measuring the shown items with the worn runes and anoint');
+  }
+  const shown = await shownParts(answer, { parts, caller: plan.caller, ask: opened.ask, signal });
+  return { ...answer, shown, ended: signal.aborted ? endText(signal, signal.reason) : null };
+};
+
+type SlotAsked = {
+  readonly row: SlotRow;
+  readonly worn: EquippedItem | null;
+  readonly caller: MarketCaller;
+};
+
+/** The build with a blank item in the slot, or why it was not measured. */
+const blankOutputs = async (
+  { ask: { build, by }, run: { signal }, parts, plan: { base } }: Opened,
+  { row: { slot }, worn }: SlotAsked,
+): Promise<Result<Outputs, Refusal>> => {
+  const blank = blankOf(worn);
+  if (blank === null) {
+    return { ok: true, value: base.outputs };
+  }
+  const measured = await parts.measure({
+    ...{ build, candidates: [blank], signal },
+    ...(by === undefined ? {} : { by }),
+  });
+  if (!measured.ok) {
+    return measured;
+  }
+  signal.throwIfAborted();
+  const [row] = measured.value.rows;
+  if (row === undefined || row.reason !== null) {
+    const why = row?.reason.message ?? 'no row came back';
+    const message = `${slot} was not searched: a blank item in it was not measured, ${why}.`;
+    return { ok: false, error: { code: 'not-applied', message } };
+  }
+  return { ok: true, value: outputsAfter(base, row) };
+};
+
+type SearchOf = {
+  readonly slot: string;
+  readonly caller: MarketCaller;
+  readonly report: (looks: SlotLooks) => void;
+};
+
+const searchFor = (
+  { ask: { build, by, top, must }, run, parts, asker }: Opened,
+  { slot, caller, report }: SearchOf,
+  { plan, worn, notes }: Extract<PlannedSlot, { readonly kind: 'planned' }>,
+): ReturnType<typeof createSlotSearch> => {
+  const measure: MeasureRows = async (candidates, signal) =>
+    parts.measure({ ...{ build, candidates, signal }, ...(by === undefined ? {} : { by }) });
+  return createSlotSearch({
+    ...{ plan, caller, asker, top, worn, measure, report, signal: run.signal },
+    onlyUniques: notes.mustNotOfKind.length > 0,
+    read: async (listing, signal) => parts.read(build, { slot, listing }, signal),
+    uniques: async (signal) => {
+      run.step(`measuring the uniques for ${slot}`);
+      const list = await parts.uniqueList(build, slot, signal);
+      const prices = uniquePrices({ port: parts.port, caller });
+      const entries = { prices, measure, plan, must };
+      return list.ok ? bestUniques({ ...entries, entries: list.value }, signal) : list;
+    },
+  });
+};
+
+/** Weighs a slot and opens its search, or says why there is none. Rejects with the signal's reason. */
+export const openSlot = async (
+  opened: Opened,
+  asked: SlotAsked,
+  report: (soFar: LookedSlot) => void,
+): Promise<OpenSlot | SlotOutcome> => {
+  const { row, worn, caller } = asked;
+  const { run, parts, plan: shared } = opened;
+  const { slot } = row;
+  const place = { slot, worn };
+  const blank = await blankOutputs(opened, asked);
+  if (!blank.ok) {
+    return { ...place, kind: 'refused', refusal: blank.error };
+  }
+  run.step(`weighing the lines of ${slot}`);
+  const planned = await planSlot(
+    { row, worn, blank: blank.value },
+    { ...shared, caller },
+    { parts, signal: run.signal },
+  );
+  if (planned.kind !== 'planned') {
+    return { ...place, ...planned };
+  }
+  const { plan, notes } = planned;
+  const outcome = (looks: SlotLooks): LookedSlot => ({
+    ...place,
+    ...{ kind: 'looked', plan, notes, looks },
+  });
+  const search = searchFor(
+    opened,
+    {
+      ...{ slot, caller },
+      report: (looks) => {
+        report(outcome(looks));
+      },
+    },
+    planned,
+  );
+  if (!search.ok) {
+    const { code, reason } = search.error;
+    const message = `${slot} was not searched: ${reason}.`;
+    return { ...place, kind: 'refused', refusal: { code, message } };
+  }
+  return { search: search.value, outcome };
+};
+
+export const isOpen = (slot: OpenSlot | SlotOutcome): slot is OpenSlot => 'search' in slot;
+
+/** A slot's outcome when the run ends before it was searched. */
+export const endedOutcome = (
+  place: Pick<SlotOutcome, 'slot' | 'worn'>,
+  ended: string,
+): SlotOutcome => ({ ...place, kind: 'skipped', why: `the run ended before it, ${ended}` });

@@ -1,0 +1,19 @@
+{
+  "core": {
+    "primary": "divine",
+    "secondary": "chaos",
+    "rates": { "exalted": 704.0, "chaos": 10.1 }
+  },
+  "lines": [
+    {
+      "id": 375,
+      "detailsId": "olroths-resolve-ultimate-life-flask",
+      "name": "Olroth's Resolve",
+      "baseType": "Ultimate Life Flask",
+      "primaryValue": 5,
+      "listingCount": 472,
+      "corrupted": false,
+      "sparkLine": { "totalChange": 0, "data": [0, -20, -20, null, -20, 0, 0] }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "commands": {
+    "commands": [
+      {
+        "name": "builds",
+        "purpose": "Lists the held builds, newest first.",
+        "args": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "check-config",
+        "purpose": "Says which config assumptions hold the numbers up.",
+        "args": {
+          "type": "object",
+          "properties": { "build": { "type": "string", "maxLength": 13 } },
+          "required": ["build"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "request": {
+    "command": "change",
+    "args": { "build": "b0123456789ab", "config": { "enemyLevel": 80 }, "main_skill": "Spark" }
+  },
+  "answer": {
+    "ok": true,
+    "text": "Spark, hits per second: infinite",
+    "data": { "build": "b0123456789ab", "values": [{ "name": "TotalDPS", "value": "infinite" }] }
+  },
+  "answerNull": { "ok": true, "text": "No build is held.", "data": null },
+  "refusal": {
+    "ok": false,
+    "code": "unknown-build",
+    "message": "No build b0123456789ab is held.",
+    "hint": "bba9876543210"
+  },
+  "refusalNoHint": {
+    "ok": false,
+    "code": "engine-timeout",
+    "message": "Path of Building did not answer in 60 s."
+  },
+  "status": {
+    "engines": { "poe1": 0, "poe2": 1 },
+    "builds": 12,
+    "brokenFiles": ["b0123456789ab.json"],
+    "brokenItems": ["i0123456789ab.txt"],
+    "commits": {
+      "poe1": "55021d35f0c4c60a34a5abc3408966fe219a4174",
+      "poe2": "868135ae474ee4014a32e3bd6a4a1d7a6e1ad4e9"
+    },
+    "lastDeath": { "atMs": 1797222000000, "game": "poe2", "reason": "engine-timeout" },
+    "cap": { "engines": 2, "setBy": "game" },
+    "runs": [
+      {
+        "runId": "r0123456789ab",
+        "command": "rank",
+        "state": "running",
+        "done": 340,
+        "steps": 0,
+        "left": 726
+      },
+      {
+        "runId": "rba9876543210",
+        "command": "upgrades",
+        "state": "running",
+        "done": 0,
+        "steps": 2,
+        "left": null
+      },
+      {
+        "runId": "r00112233445a",
+        "command": "check-config",
+        "state": "cancelled",
+        "done": 5,
+        "steps": 0,
+        "left": 9
+      }
+    ],
+    "lines": 3,
+    "saves": 2,
+    "copies": { "files": 1, "bytes": 48211 }
+  },
+  "statusIdle": {
+    "engines": { "poe1": 0, "poe2": 0 },
+    "builds": null,
+    "brokenFiles": null,
+    "commits": {
+      "poe1": "55021d35f0c4c60a34a5abc3408966fe219a4174",
+      "poe2": "868135ae474ee4014a32e3bd6a4a1d7a6e1ad4e9"
+    },
+    "lastDeath": null
+  }
+}

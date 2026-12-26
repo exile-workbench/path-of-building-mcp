@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "source": "poe.ninja/poe2/api/economy/exchange/current/overview",
+  "league": "Forbidden Rites",
+  "firstDownloadMs": 1760000000000,
+  "overviews": [
+    {
+      "type": "Currency",
+      "overview": {
+        "core": {
+          "primary": "divine",
+          "secondary": "chaos",
+          "rates": { "exalted": 761.1, "chaos": 10.67 }
+        },
+        "lines": [{ "id": "exalted", "primaryValue": 0.001314, "volumePrimaryValue": 1740 }]
+      }
+    },
+    { "type": "Fragments", "overview": { "lines": [] } }
+  ],
+  "missing": ["Abyss"]
+}

@@ -1,0 +1,25 @@
+{
+  "league": "Mercenaries",
+  "tabs": [
+    {
+      "id": "tab-a",
+      "name": "Currency",
+      "type": "CurrencyStash",
+      "tabIndex": 0,
+      "colour": "#ff8000",
+      "tracked": true,
+      "firstSeenAtMs": 1796000000000,
+      "lastSeenAtMs": 1796000600000
+    },
+    {
+      "id": "tab-c",
+      "name": "Junk",
+      "type": "NormalStash",
+      "tabIndex": 2,
+      "colour": null,
+      "tracked": false,
+      "firstSeenAtMs": 1796000000000,
+      "lastSeenAtMs": 1796000600000
+    }
+  ]
+}

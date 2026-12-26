@@ -1,0 +1,194 @@
+{
+ "itemOverviews": [
+  {
+   "type": "Currency",
+   "lines": [
+    {
+     "name": "Chaos Orb",
+     "chaos": 1,
+     "graph": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      0
+     ]
+    },
+    {
+     "name": "Divine Orb",
+     "chaos": 349.9,
+     "graph": [
+      -3.45,
+      -9.73,
+      -16.32,
+      -18.47,
+      -20.98,
+      -18.88,
+      -19.44
+     ]
+    },
+    {
+     "name": "Mirror of Kalandra",
+     "chaos": 388265,
+     "graph": [
+      -11.69,
+      -15.23,
+      -17.35,
+      -23.53,
+      -26.26,
+      -23.93,
+      -22.27
+     ]
+    }
+   ],
+   "source": "poe.ninja"
+  },
+  {
+   "type": "DivinationCard",
+   "lines": [
+    {
+     "name": "A Chilling Wind",
+     "chaos": 4.5,
+     "graph": [
+      45.1,
+      -52.94,
+      -41.18,
+      null,
+      -41.18,
+      -54.9,
+      -47.06
+     ]
+    },
+    {
+     "name": "Arrogance of the Vaal",
+     "chaos": 15.51,
+     "graph": [
+      -10.71,
+      -4.61,
+      -6.54,
+      -15.99,
+      11.57,
+      -0.36,
+      33.82
+     ]
+    }
+   ],
+   "source": "poe.ninja"
+  },
+  {
+   "type": "SkillGem",
+   "lines": [
+    {
+     "name": "Awakened Enlighten Support",
+     "chaos": 53955,
+     "graph": [
+      0,
+      -10.46,
+      -13.99,
+      -16.26,
+      -21.41,
+      -14.19,
+      -12.61
+     ],
+     "variant": "1"
+    },
+    {
+     "name": "Awakened Enlighten Support",
+     "chaos": 55984,
+     "graph": [
+      null,
+      null,
+      0,
+      -2.07,
+      0.79,
+      0.27,
+      null
+     ],
+     "variant": "1/20"
+    },
+    {
+     "name": "Greater Multistrike Support",
+     "chaos": 7698,
+     "graph": [],
+     "variant": "1/23c"
+    }
+   ],
+   "source": "poe.ninja"
+  },
+  {
+   "type": "BaseType",
+   "lines": [
+    {
+     "name": "Stygian Vise",
+     "chaos": 5000,
+     "graph": [
+      1.1,
+      2.2
+     ],
+     "variant": "84"
+    },
+    {
+     "name": "Vermillion Ring",
+     "chaos": 12,
+     "graph": [],
+     "variant": "84 / Shaper"
+    }
+   ],
+   "source": "poe.ninja"
+  },
+  {
+   "type": "Coffin",
+   "lines": [],
+   "source": "poe.ninja"
+  }
+ ],
+ "currencyOverviews": [
+  {
+   "type": "Currency",
+   "lines": [
+    {
+     "name": "Chaos Orb",
+     "chaos": 1,
+     "graph": [
+      3.58,
+      10.8,
+      19.49,
+      22.64,
+      26.58,
+      23.27,
+      24.1
+     ]
+    },
+    {
+     "name": "Divine Orb",
+     "chaos": 349.9,
+     "graph": [
+      -3.45,
+      -9.73,
+      -16.32,
+      -18.47,
+      -20.98,
+      -18.88,
+      -19.44
+     ]
+    },
+    {
+     "name": "Mirror of Kalandra",
+     "chaos": 388265,
+     "graph": [
+      -11.69,
+      -15.23,
+      -17.35,
+      -23.53,
+      -26.26,
+      -23.93,
+      -22.27
+     ]
+    }
+   ],
+   "source": "poe.ninja"
+  }
+ ]
+}
