@@ -1,4 +1,4 @@
-// The held runs: a piece of work that outlives the call that started it, read by its id until it is dropped. A registry of runs that own their state, and no job queue: live runs go side by side.
+// The held runs: a piece of work that outlives the call that started it, read by its id until it is dropped. A registry of runs that own their state: four of a kind work side by side, the next ones wait in the order they came.
 import { serialize } from 'node:v8';
 import type { Result } from '@exile-workbench/contracts';
 import type { PobRunStatus } from '@exile-workbench/contracts/pob';
@@ -24,7 +24,7 @@ export class RunEnd extends Error {
   }
 }
 
-/** What the work of a run gets. It has to settle soon after `signal` falls: it holds one of the four places until then. */
+/** What the work of a run gets. It has to settle soon after `signal` falls: it holds one of the four places of its kind until then. */
 type RunContext = {
   /** The id the pool knows this run by. */
   readonly runId: string;
@@ -40,15 +40,23 @@ type RunContext = {
   readonly expectRows: (count: number) => void;
 };
 
+/** 'quick' = a few measurements, or a wait for somebody outside: such a run never waits behind the long ones. */
+type Kind = 'long' | 'quick';
+
 type RunAsk = {
   readonly command: string;
-  /** The call's own. `wait_s` and `rows` only say how it is read: two calls that differ in them alone are equal. */
+  /** Absent = 'long'. */
+  readonly kind?: Kind;
+  /** The call's own. `wait_s`, `rows` and `page` only say how it is read: two calls that differ in them alone are equal. */
   readonly args: Readonly<Record<string, unknown>>;
+  /** From the start of the work, never while the run waits for its turn. */
   readonly limit: {
     readonly ms: number;
     /** 'first-row' = from the first `report`: what the run waits for before that is not counted. */
     readonly from: 'start' | 'first-row';
   };
+  /** Keeps what the work will need, from the call until the work settled. Answers how it is let go. */
+  readonly pin?: () => () => void;
   /** Its value is plain data too. */
   readonly work: (context: RunContext) => Promise<unknown>;
 };
@@ -60,6 +68,8 @@ export type HeldRun = {
   /** Of the call that started it. */
   readonly args: RunAsk['args'];
   readonly state: PobRunStatus['state'];
+  /** Only while it is 'queued': the runs of its kind that came before it, at work or waiting. */
+  readonly behind?: number;
   /** What cut it short. Null for a run that goes on or came to its own end. */
   readonly endedBy: EndCode | null;
   /** What the work opened it with, null until then. */
@@ -82,7 +92,7 @@ type ReadOptions = {
 
 type Started = {
   readonly runId: string;
-  /** True = an equal call was running already, and this is its id. */
+  /** True = this is the live run of an equal call. */
   readonly attached: boolean;
 };
 
@@ -108,7 +118,10 @@ type RunsDeps = {
   readonly newId: () => string;
 };
 
-const MAX_LIVE = 4;
+const MAX_AT_WORK = 4;
+/** Of one kind. A build has some 20 slots and each may be asked alone, so three assistants fit. A waiting run holds its build, 100 KB as a rule. */
+const MAX_QUEUED = 64;
+const KINDS = ['long', 'quick'] as const satisfies readonly Kind[];
 const MAX_FINISHED = 20;
 const MAX_FINISHED_BYTES = 64 * 1024 * 1024;
 
@@ -119,9 +132,12 @@ class Run {
   readonly runId: string;
   /** Equal for two equal calls. */
   readonly key: string;
+  readonly kind: Kind;
   readonly #ask: RunAsk;
   readonly #clock: RunClock;
   readonly #stop = new AbortController();
+  readonly #turn = Promise.withResolvers<undefined>();
+  #place: 'waits' | 'taken' | 'none' = 'waits';
   readonly #rows: unknown[] = [];
   readonly #steps: string[] = [];
   #head: unknown = null;
@@ -135,6 +151,7 @@ class Run {
   constructor(ids: Readonly<Record<'runId' | 'key', string>>, ask: RunAsk, clock: RunClock) {
     this.runId = ids.runId;
     this.key = ids.key;
+    this.kind = ask.kind ?? 'long';
     this.#ask = ask;
     this.#clock = clock;
   }
@@ -147,21 +164,28 @@ class Run {
     return this.#endedBy;
   }
 
-  get status(): PobRunStatus {
+  /** 'none' = it was ended before its turn came. */
+  get place(): 'waits' | 'taken' | 'none' {
+    return this.#place;
+  }
+
+  status(behind: number): PobRunStatus {
     return {
       runId: this.runId,
       command: this.#ask.command,
       state: this.state(),
+      ...(this.#place === 'waits' ? { behind } : {}),
       done: this.#rows.length,
       steps: this.#steps.length,
       left: this.#expected === null ? null : Math.max(0, this.#expected - this.#rows.length),
     };
   }
 
-  get view(): HeldRun {
-    const { runId, command, state, left } = this.status;
+  view(ahead: number): HeldRun {
+    const { runId, command, state, left, behind } = this.status(ahead);
     return {
       ...{ runId, command, state, left, args: this.#ask.args, endedBy: this.#endedBy },
+      ...(behind === undefined ? {} : { behind }),
       head: this.#head,
       rows: [...this.#rows],
       steps: [...this.#steps],
@@ -169,14 +193,23 @@ class Run {
     };
   }
 
-  /** Runs the work to its end. Never rejects: what the work throws is the run's result. */
+  /** Its turn has come. */
+  enter(): void {
+    this.#place = 'taken';
+    this.#turn.resolve(undefined);
+  }
+
+  /** Waits for its turn and runs the work to its end. Never rejects: what the work throws is the run's result. */
   async run(): Promise<void> {
-    const { limit, work } = this.#ask;
-    if (limit.from === 'start') {
-      this.armLimit();
-    }
+    const { limit, pin, work } = this.#ask;
+    let release: (() => void) | undefined;
     try {
+      release = pin?.();
+      await this.#turn.promise;
       this.#stop.signal.throwIfAborted();
+      if (limit.from === 'start') {
+        this.armLimit();
+      }
       const value = await work(this.context());
       this.#bytes += bytesOf(value);
       this.#result = { ok: true, value };
@@ -185,6 +218,7 @@ class Run {
       this.#result = { ok: false, error };
     } finally {
       this.#cancelLimit?.();
+      release?.();
     }
   }
 
@@ -195,6 +229,10 @@ class Run {
     }
     this.#endedBy = code;
     this.#stop.abort(new RunEnd(code));
+    if (this.#place === 'waits') {
+      this.#place = 'none';
+      this.#turn.resolve(undefined);
+    }
   }
 
   // A settled run is never moved: it was read as it is, and its bytes are counted.
@@ -246,6 +284,9 @@ class Run {
     if (this.#endedBy === 'cancelled' || this.#endedBy === 'off') {
       return 'cancelled';
     }
+    if (this.#place === 'waits') {
+      return 'queued';
+    }
     return this.#result === null ? 'running' : 'finished';
   }
 }
@@ -255,8 +296,11 @@ const inKeyOrder = (_: string, value: unknown): unknown =>
     ? Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => ordinal(a, b)))
     : value;
 
+/** The arguments that say how a run is read, never what it does. */
+export const HOW_READ: readonly string[] = ['wait_s', 'rows', 'page'] as const;
+
 const keyOf = ({ command, args }: RunAsk): string => {
-  const asked = Object.entries(args).filter(([name]) => name !== 'wait_s' && name !== 'rows');
+  const asked = Object.entries(args).filter(([name]) => !HOW_READ.includes(name));
   return JSON.stringify([command, Object.fromEntries(asked)], inKeyOrder);
 };
 
@@ -277,7 +321,7 @@ const refused = (error: Refusal): { readonly ok: false; readonly error: Refusal 
 class RunRegistry {
   readonly #deps: RunsDeps;
   readonly #startedAtMs: number;
-  /** In the order they started, each with the promise of its end. */
+  /** At work and waiting, in the order they came, each with the promise of its end. */
   readonly #live = new Map<Run, Promise<void>>();
   /** In the order they ended. */
   #finished: readonly Run[] = [];
@@ -289,7 +333,7 @@ class RunRegistry {
   }
 
   get statuses(): readonly PobRunStatus[] {
-    return [...this.#finished, ...this.#live.keys()].map((run) => run.status);
+    return [...this.#finished, ...this.#live.keys()].map((run) => run.status(this.behind(run)));
   }
 
   start(ask: RunAsk): Result<Started, Refusal> {
@@ -298,22 +342,17 @@ class RunRegistry {
       return refused({ code: 'off', message });
     }
     const key = keyOf(ask);
-    const live = [...this.#live.keys()];
     // A run that is being ended takes no new caller: it would hand him the cancel of somebody else.
-    const equal = live.find((run) => run.key === key && run.endedBy === null);
+    const equal = [...this.#live.keys()].find((run) => run.key === key && run.endedBy === null);
     if (equal !== undefined) {
       return { ok: true, value: { runId: equal.runId, attached: true } };
     }
-    if (live.length >= MAX_LIVE) {
-      const atWork = live.map((run) => progressText(run.status)).join('; ');
-      return refused({
-        code: 'busy',
-        message: `\`${ask.command}\` was not started, ${String(MAX_LIVE)} runs are at work: ${atWork}.`,
-        hint: '`run` with one of these ids reads it, with `cancel` it ends it',
-      });
-    }
     const run = new Run({ runId: this.#deps.newId(), key }, ask, this.#deps.clock);
+    if (this.ofKind(run.kind, 'waits').length >= MAX_QUEUED) {
+      return this.full(run.kind, ask.command);
+    }
     this.#live.set(run, this.hold(run));
+    this.fill();
     return { ok: true, value: { runId: run.runId, attached: false } };
   }
 
@@ -333,7 +372,7 @@ class RunRegistry {
     if (ended !== undefined && waitMs > 0) {
       await this.wait(ended, waitMs, signal);
     }
-    return { ok: true, value: run.view };
+    return { ok: true, value: run.view(this.behind(run)) };
   }
 
   async stop(): Promise<void> {
@@ -344,12 +383,42 @@ class RunRegistry {
     await Promise.all(this.#live.values());
   }
 
+  private ofKind(kind: Kind, place: Run['place']): readonly Run[] {
+    return [...this.#live.keys()].filter((run) => run.kind === kind && run.place === place);
+  }
+
+  private behind(run: Run): number {
+    const live = [...this.#live.keys()];
+    return live
+      .slice(0, Math.max(0, live.indexOf(run)))
+      .filter(({ kind, place }) => kind === run.kind && place !== 'none').length;
+  }
+
+  /** Gives the free places to those that wait. In one breath with what freed them, so a new call never passes one that waits. */
+  private fill(): void {
+    for (const kind of KINDS) {
+      const free = MAX_AT_WORK - this.ofKind(kind, 'taken').length;
+      for (const run of this.ofKind(kind, 'waits').slice(0, Math.max(0, free))) {
+        run.enter();
+      }
+    }
+  }
+
+  private full(kind: Kind, command: string): Result<never, Refusal> {
+    const atWork = this.ofKind(kind, 'taken').map((run) => progressText(run.status(0)));
+    return refused({
+      code: 'busy',
+      message: `\`${command}\` was not started: ${String(atWork.length)} runs are at work and ${String(MAX_QUEUED)} wait behind them, no more fit. At work: ${atWork.join('; ')}.`,
+      hint: '`run` with one of these ids waits for it, with `cancel` it ends it. Then ask the same again',
+    });
+  }
+
   private async hold(run: Run): Promise<void> {
-    // The run has to stand in the list before its work reports, ends or throws.
-    await Promise.resolve();
+    // Its work begins at its turn, so after the run stands in the list.
     await run.run();
     this.#live.delete(run);
     this.#finished = this.kept([...this.#finished, run]);
+    this.fill();
   }
 
   // The newest one stays whatever its size: whoever waited for it has not read it yet.

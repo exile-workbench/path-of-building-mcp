@@ -191,3 +191,10 @@ export const buildOf = (game: Game, over: Partial<PobBuild> = {}): PobBuild => (
   measured: null,
   ...over,
 });
+
+/** Every output name the states hold, and the ones the engine adds to PoB's only where both weapons hit in each use. */
+export const namesHeld = (states: readonly CorpusState[]): ReadonlySet<string> =>
+  new Set([
+    ...['HitsWithBothWeapons', 'Minion.HitsWithBothWeapons'],
+    ...states.flatMap(({ outputs }) => [...outputs.keys()]),
+  ]);

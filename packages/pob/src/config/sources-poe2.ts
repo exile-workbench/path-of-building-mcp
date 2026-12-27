@@ -1,6 +1,7 @@
 // What can produce a config option's state in PoE2, as data.
 // Names and lines come from PoB's own files at the pinned commit. The table grows by rows: an option without a row is answered 'not-checked'.
 import type { LinePattern, SourceRule, SourceTable } from './source-rule.ts';
+import { ENEMY_DEBUFFS_POE2 } from './sources-poe2-debuffs.ts';
 
 export const ONLY_PLAY: SourceRule = { play: [false, true], temporary: true } as const;
 
@@ -256,25 +257,6 @@ const CURSE = {
   pobCounts: 'all',
 } as const satisfies SourceRule;
 
-const ELEMENTAL_EXPOSURE = {
-  pattern: /^(?:inflicts? elemental|enemies in your presence have) exposure\b/i,
-  example: 'Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by 25%',
-} as const satisfies LinePattern;
-
-export const EXPOSES: LinePattern = {
-  pattern: /^(?!.*\bexposure you inflict\b).*\b(?:inflicts?|apply|have)\b.*\bexposure\b/i,
-  example:
-    'Skills which require Glory generate 5 Glory every 2 seconds Enemies in your Presence have Exposure',
-} as const;
-
-// Frost Bomb "inflicts Elemental Exposure" in PoB's words. The others say "Exposure" and name no element, so they stay open.
-const EXPOSURE = {
-  gems: 'Frost Bomb',
-  maybeGems: "Candlemaker's Incinerate, Molten Blast, Primal Strikes, Shattering Concoction",
-  supports: 'Fire Exposure, Cold Exposure, Lightning Exposure, Exposing Cry, Subjugation',
-  maybeLines: [EXPOSES],
-} as const satisfies SourceRule;
-
 const WARCRY = {
   gems: 'Ancestral Cry, Arctic Howl, Ferocious Roar, Fervent Cry, Fortifying Cry, Infernal Cry, Intimidate, Seismic Cry',
   maybeGems: 'Lunar Blessing, Whispers of the Damned',
@@ -290,6 +272,19 @@ export const GRANTS_RAGE: LinePattern = {
   pattern: /^(?!.*\brage also grants?\b).*\b(?:gain|grants?|regenerate) (?:\w+ )?rage\b/i,
   example: 'Warcries grant 2 Rage per 5 Power of Enemies in range',
 } as const;
+
+const RAGE = {
+  supports:
+    "Rage I, Rage II, Rage III, Raging Cry, Bloodthirst, Medved's Felling, Inner Rage, Helbrym's Hide, Relentless Rage",
+  lines: [
+    { pattern: /^(?:gain|grants|regenerate) \d+ rage\b/i, example: 'Gain 5 Rage on Melee Hit' },
+    {
+      pattern: /^\d+ rage regenerated for every/i,
+      example: '1 Rage Regenerated for every 25 Mana Regeneration per Second',
+    },
+  ],
+  ...{ maybeLines: [GRANTS_RAGE], play: [0, 10, 20, 30], temporary: true },
+} as const satisfies SourceRule;
 
 export const SOURCES_POE2: SourceTable = {
   usePowerCharges: POWER_CHARGE,
@@ -334,36 +329,7 @@ export const SOURCES_POE2: SourceTable = {
   conditionCursedEnemyRecently: { ...CURSE, pobCounts: 'lines' },
   conditionCastMarkRecently: { gems: MARKS },
 
-  conditionEnemyFireExposure: {
-    ...EXPOSURE,
-    lines: [
-      ELEMENTAL_EXPOSURE,
-      {
-        pattern: /^inflict fire exposure\b/i,
-        example: 'Inflict Fire Exposure on Shocking an Enemy',
-      },
-    ],
-  },
-  conditionEnemyColdExposure: {
-    ...EXPOSURE,
-    lines: [
-      ELEMENTAL_EXPOSURE,
-      {
-        pattern: /^inflict cold exposure\b/i,
-        example: 'Inflict Cold Exposure on Igniting an Enemy',
-      },
-    ],
-  },
-  conditionEnemyLightningExposure: {
-    ...EXPOSURE,
-    lines: [
-      ELEMENTAL_EXPOSURE,
-      {
-        pattern: /^inflict lightning exposure\b/i,
-        example: 'Inflict Lightning Exposure on Critical Hit',
-      },
-    ],
-  },
+  ...ENEMY_DEBUFFS_POE2,
 
   // PoB gives the buff by itself for Savage Fury and for the lines it understands.
   buffOnslaught: {
@@ -384,17 +350,9 @@ export const SOURCES_POE2: SourceTable = {
   multiplierRage: {
     gems: 'Maul, Ferocious Roar, Eternal Rage, Fury of the Mountain, Walking Calamity',
     maybeGems: 'Sanguine Revelry',
-    supports:
-      "Rage I, Rage II, Rage III, Raging Cry, Bloodthirst, Medved's Felling, Inner Rage, Helbrym's Hide, Relentless Rage",
-    lines: [
-      { pattern: /^(?:gain|grants|regenerate) \d+ rage\b/i, example: 'Gain 5 Rage on Melee Hit' },
-      {
-        pattern: /^\d+ rage regenerated for every/i,
-        example: '1 Rage Regenerated for every 25 Mana Regeneration per Second',
-      },
-    ],
-    ...{ maybeLines: [GRANTS_RAGE], play: [0, 10, 20, 30], temporary: true },
+    ...RAGE,
   },
+  multiplierMinionRage: { ...RAGE, of: 'squire', provenByRead: true },
   multiplierWitheredStackCount: {
     gems: 'Wither, Withering Presence',
     maybeGems: 'Covenant of Ghorr, His Foul Emergence',

@@ -413,3 +413,10 @@ export const wrongTrial = (row: CheckedRow | undefined, want: Outputs): readonly
     ...wrongAmong(want, got),
   ];
 };
+
+/** The same build as one PoB imported from a character of the game, made up here. */
+export const ofCharacter = (xml: string): string =>
+  xml.replace(
+    /<Import\b(?:\s+lastCharacterHash="[^"]*")?/u,
+    `<Import lastCharacterHash="${'0a'.repeat(20)}"`,
+  );

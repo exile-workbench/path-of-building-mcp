@@ -25,6 +25,10 @@ const characterHashOf = (xml: string): string | null => {
   return hash !== undefined && SHA_1.test(hash) ? hash.toLowerCase() : null;
 };
 
+/** The line of the character PoB wrote into the text, null where it names none: only that one meets the character's later imports. */
+export const characterLineOf = ({ game, xml }: Pick<LineStart, 'game' | 'xml'>): string | null =>
+  characterHashOf(xml) === null ? null : lineIdOf({ game, xml, file: null, buildId: '' });
+
 /** `l` and 12 hex digits. One path in any letter case is one file on Windows. */
 export const lineIdOf = ({ game, xml, file, buildId }: LineStart): string => {
   const character = characterHashOf(xml);

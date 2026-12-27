@@ -1,4 +1,5 @@
 // One request of one caller on its way through a line: what it may say, what it is answered, and `submit`, which waits for it.
+import { serialize } from 'node:v8';
 import type { Game } from '@exile-workbench/contracts';
 import type { EngineAnswer, EngineRequest, EngineValues } from './protocol.ts';
 
@@ -37,8 +38,14 @@ export type Unchecked = AskOptions & { readonly accept?: never };
 export type Submitted = AskOptions & { readonly accept?: Accept };
 
 export const DEADLINE_MS = 60_000;
-/** Single requests of one game that wait, over all its engines. Each can hold a build of 10 MB. */
-export const WAITING_MAX = 16;
+/** How much may wait for the engines of one game, over all of them. */
+export type WaitingRoom = { readonly requests: number; readonly bytes: number };
+
+/**
+ * Single requests only. The bytes bound the memory: 16 builds of the biggest size, or some 1,500 of a usual one (100 KB).
+ * The number bounds the wait: one assistant sends tens at once, so ten of them fit.
+ */
+export const WAITING_ROOM: WaitingRoom = { requests: 500, bytes: 160 * 1024 * 1024 } as const;
 
 const abortReason = (signal: AbortSignal): Error =>
   signal.reason instanceof Error ? signal.reason : new Error('aborted', { cause: signal.reason });
@@ -52,6 +59,7 @@ export class Ask {
   readonly #reply = Promise.withResolvers<EngineReply | NotAccepted>();
   #spent: readonly ('died' | 'not-accepted')[] = [];
   #abandoned = false;
+  #bytes: number | null = null;
 
   constructor(request: EngineRequest, options: Submitted) {
     this.request = request;
@@ -66,6 +74,12 @@ export class Ask {
 
   get abandoned(): boolean {
     return this.#abandoned;
+  }
+
+  /** What the request holds while it waits. */
+  get bytes(): number {
+    this.#bytes ??= serialize(this.request).byteLength;
+    return this.#bytes;
   }
 
   /** False = another engine has to answer. A fault in the caller's own look goes to the caller. */
@@ -90,10 +104,11 @@ export class Ask {
     this.answer({ ok: false, code, message, printed });
   }
 
-  refuseBusy(game: Game): void {
+  refuseBusy(game: Game, waiting: readonly Ask[]): void {
+    const mb = Math.ceil(bytesOf(waiting) / (1024 * 1024));
     this.lose(
       'busy',
-      `${String(WAITING_MAX)} requests wait for the Path of Building of ${game} already`,
+      `${String(waiting.length)} requests of ${String(mb)} MB wait for the Path of Building of ${game} already, and no more fit`,
     );
   }
 
@@ -108,6 +123,16 @@ export class Ask {
     return this.#spent;
   }
 }
+
+const bytesOf = (asks: readonly Ask[]): number => asks.reduce((sum, ask) => sum + ask.bytes, 0);
+
+/** Whether one more may wait beside `waiting`. An empty line takes a request of any size. */
+export const hasRoom = (
+  waiting: readonly Ask[],
+  ask: Ask,
+  { requests, bytes }: WaitingRoom,
+): boolean =>
+  waiting.length === 0 || (waiting.length < requests && bytesOf(waiting) + ask.bytes <= bytes);
 
 /** Where a request waits. `leave` comes for one whose caller went, wherever the request is by then. */
 type Line = { readonly enter: (ask: Ask) => void; readonly leave: (ask: Ask) => void };

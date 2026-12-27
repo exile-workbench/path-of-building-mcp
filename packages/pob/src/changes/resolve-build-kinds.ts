@@ -129,13 +129,14 @@ const skillChoicesChange = (
   if (!place.ok) {
     return place;
   }
-  const { gem: gemName, on, part, stages, minion, secondEffect } = asked;
+  const { gem: gemName, on, part, stages, minion, minionSkill, secondEffect } = asked;
   const chosen: OpenBy<'skill-choices'> = {
     kind: 'skill-choices',
     ...place.value,
     ...(part === undefined ? {} : { part }),
     ...(stages === undefined ? {} : { stages }),
     ...(minion === undefined ? {} : { minion }),
+    ...(minionSkill === undefined ? {} : { minionSkill }),
     ...(secondEffect === undefined ? {} : { secondEffect: switchOf({ on: secondEffect }) }),
   };
   if (on === undefined) {

@@ -2,6 +2,7 @@
 import { flush } from '@exile-workbench/config/testing';
 import { z } from 'zod';
 import type { Machine } from './cap.ts';
+import type { WaitingRoom } from './ask.ts';
 import { answerOf, rigOf, type Rig } from './fake-process.testkit.ts';
 import { createPool } from './pool.ts';
 import type { EngineAnswer } from './protocol.ts';
@@ -163,11 +164,14 @@ type PoolRig = Rig &
 const names: PoolRig['names'] = (runId, count) =>
   Array.from({ length: count }, (_, i) => `${runId} ${String(i + 1)}`);
 
-/** The game runs at the start, so the cap is 2. */
-export const poolRig = (): PoolRig => {
+/** The game runs at the start, so the cap is 2. `room` absent = the pool's own. */
+export const poolRig = (room?: WaitingRoom): PoolRig => {
   const world = new World();
   const t = rigOf((deps) =>
-    createPool({ ...deps, machine: world.machine(), references: references() }),
+    createPool({
+      ...{ ...deps, machine: world.machine(), references: references() },
+      ...(room === undefined ? {} : { room }),
+    }),
   );
   return {
     ...t,

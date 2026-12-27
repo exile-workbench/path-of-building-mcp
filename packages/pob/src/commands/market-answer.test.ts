@@ -5,6 +5,7 @@ import { marketCommands } from './upgrades.testkit.ts';
 
 const COMMANDS = [
   ['upgrades', { slot: 'Ring 1' }],
+  ['search', { slot: 'Ring 1', query: { type: 'Gold Ring' } }],
   ['outfit', { slots: ['Ring 1'], budget: 3 }],
 ] as const;
 

@@ -1,7 +1,7 @@
 // What a change moves: the figures a row shows in their order, the losses with what breaks first, and every output that moved.
 import type { Game } from '@exile-workbench/contracts';
 import { headlineOf } from '../answers/headline.ts';
-import { valueOf, valueText } from '../answers/value.ts';
+import { figureValue, valueOf, valueText } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import { headlineFigures, movedFigures, otherMoved } from '../commands/moved.ts';
 import type { Figure, MovedFigure } from '../commands/moved.ts';
@@ -122,7 +122,7 @@ export const figuresOf = (game: Game, tried: Tried): readonly MovedFigure[] => {
     skill: facts.mainSkill?.name ?? 'No main skill',
   });
   const inHeadline = headlineFigures(side(tried.base), side(tried.after), (outputs, name) =>
-    isCost(name) ? NO_COST : valueOf(outputs.get(name)),
+    isCost(name) ? NO_COST : figureValue(outputs, name),
   );
   const all = [...inHeadline, ...extraFigures(tried)]
     .filter(({ name }) => !doesNotMatter(name, tried))

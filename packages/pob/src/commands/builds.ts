@@ -26,7 +26,7 @@ const fromText = (source: BuildSource): string => {
     case 'link':
       return `from a link of ${source.site}`;
     case 'ladder':
-      return `from the ladder archive, as of ${source.asOf}`;
+      return `a ladder player, as of ${source.asOf}`;
   }
 };
 
@@ -87,8 +87,9 @@ export const buildsCommand: Command = command({
       held.length === 0
         ? 'No build is held: `load` with `file`, `code` or `xml` reads one'
         : `Held builds: ${String(held.length)}, newest first`;
-    const shown = pageOf([title, ...listed.map(buildRow), ...brokenRows(broken)], page, {
+    const shown = pageOf([...listed.map(buildRow), ...brokenRows(broken)], page, {
       name: 'builds',
+      head: [title],
     });
     return shown.ok
       ? answer(shown.value, '`page`', {

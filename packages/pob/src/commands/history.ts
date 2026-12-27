@@ -1,7 +1,7 @@
 // How the commands keep the lines of builds: each new build joins its line, each named one counts as used. A line that cannot be kept stops no command: it is logged, and a command that needs the line says so itself.
 import type { BuildSource, PobBuild } from '../builds/build.ts';
 import { reasonOf } from '../files/json-file.ts';
-import type { JoinedBy } from '../lines/earlier.ts';
+import { setsState, type JoinedBy } from '../lines/earlier.ts';
 import type { LineBuild, LineStore } from '../lines/line-store.ts';
 
 type Joined = Awaited<ReturnType<LineStore['join']>>;
@@ -31,9 +31,11 @@ export const createHistory = ({ files, lines, log }: HistoryDeps): History => {
   });
   const join = async (build: PobBuild, source: BuildSource): Promise<Joined> => {
     const joining = lineBuild(build, source);
-    return source.kind === 'change'
-      ? lines.join(joining, 'change', source.parent)
-      : lines.join(joining, howOf(source));
+    if (source.kind !== 'change') {
+      return lines.join(joining, howOf(source));
+    }
+    const way = setsState(source.changes) ? 'change' : 'what-if';
+    return lines.join(joining, way, source.parent);
   };
   const lineFor: History['lineFor'] = async (build) => {
     const line = await lines.named(lineBuild(build, build.source));

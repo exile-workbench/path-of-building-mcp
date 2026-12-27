@@ -23,9 +23,12 @@ const life = (): number => {
 };
 
 describe('stats', () => {
-  it('without names is the headline on its basis', async () => {
+  it('without names is the headline, its figures first and its basis under them', async () => {
     const text = await ask({});
-    expect(text).toContain('What these numbers stand on:');
+    expect(text).toMatch(/^Warnings:\n(?:- .*\n)+\nDamage:\n- .*: [\d,]+/u);
+    expect(text.indexOf('What these numbers stand on:')).toBeGreaterThan(
+      text.indexOf('Resistances:'),
+    );
     expect(text).toContain('Lightning Arrow, everything the skill does per second: ');
     expect(text).toContain('Resistances:');
   });
@@ -40,6 +43,56 @@ describe('stats by name', () => {
     expect(text).toContain('- ChaosMaximumHitTaken, ');
     expect(text).toContain('What these numbers stand on:');
     expect(text).toContain('Main skill: Lightning Arrow');
+  });
+
+  it('finds every number of the Squire, looks for a wrong name among his, and has one name for his damage by type', async () => {
+    const his = {
+      hisOutputs: new Map([
+        ['Squire.FireEffMult', 0.69],
+        ['Squire.MainHand.FireHitAverage', 681],
+        ['Squire.MainHand.FireEffMult', 0.69],
+        ['Squire.EnemyFireResist', 31],
+        ['Squire.EnemyFireResistAfterPenetration', 11],
+      ]),
+    };
+    const names = ['Squire.FireEffMult', 'Squire.FireEfMult', 'Squire.DamageByType'];
+    const text = await ask({ names }, { ...world(), his });
+    expect(text).toContain(
+      '- Squire.FireEffMult: 0.69\n- PoB does not compute Squire.FireEfMult here. The closest names: Squire.FireEffMult',
+    );
+    expect(text).toContain(
+      '- Squire.MainHand.FireHitAverage: 681\n- Squire.MainHand.FireEffMult: 0.69\n- Squire.EnemyFireResist: 31\n- Squire.EnemyFireResistAfterPenetration: 11',
+    );
+  });
+
+  it('does not know the damage of a Squire the build has not', async () => {
+    expect(await ask({ names: ['Squire.DamageByType'] })).toContain(
+      'PoB does not compute Squire.DamageByType here',
+    );
+  });
+
+  it('says of the rate that both weapons are in it where each use hits with both', async () => {
+    const both = {
+      ...{ HitsWithBothWeapons: true, TotalDotDPS: 0 },
+      ...{ CombinedDPS: 100, AverageDamage: 100, TotalDPS: 216 },
+    };
+    const text = await ask(
+      { names: ['CombinedDPS', 'AverageDamage', 'TotalDPS'] },
+      {
+        ...world(both),
+        ...twoSetsWorld({
+          mainSkill: mainSkill('Sunder', { showsAverage: true }),
+        }),
+        moved: () => both,
+      },
+    );
+    expect(text).toContain(
+      [
+        '- CombinedDPS, Sunder, damage of one use: 200, not per second, both weapons hit',
+        '- AverageDamage, Sunder, hits of one weapon alone, the mean of the two: one use deals both: 100',
+        '- TotalDPS, Sunder, hit damage per second, the damage of one use with both weapons times the uses per second, PoB itself shows this skill as damage of one use and hides this figure: 216',
+      ].join('\n'),
+    );
   });
 
   it('prints the five kinds of a value in words', async () => {
@@ -72,7 +125,9 @@ describe('stats by name', () => {
     const text = await ask({ names });
     expect(text.length).toBeLessThanOrEqual(TEXT_LIMIT);
     expect(text).toMatch(/PoB does not compute NoSuchOutput0 here/u);
-    expect(text).toMatch(/rows left out: \d+ of \d+\. To see them: fewer `names` in one call$/u);
+    expect(text).toMatch(
+      /rows left out: \d+ of \d+\. To see them: fewer `names` in one call\n\nWhat these numbers stand on:\n[\s\S]*Enemy: level/u,
+    );
     expect(text).toContain('The closest names were not searched, ask fewer in one call');
     expect(await ask({ names: [...names, 'one more'] })).toMatch(/^bad-arguments: .*names/u);
   });

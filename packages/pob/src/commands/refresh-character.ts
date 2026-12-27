@@ -1,10 +1,11 @@
-// The daemon's own import of the character he plays: `load`'s import with the main skill and the config of the earlier state, held as `auto` outside his 200 builds once all of it is made, and which older ones of the same character it stands for.
+// The daemon's own import of the character he plays: `load`'s import with the main skill and the config of the standing or the earlier state, held as `auto` outside his 200 builds once all of it is made, and which older ones of the same character it stands for.
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { MeasuredOutputs, PobBuild } from '../builds/build.ts';
 import type { BuildStore } from '../builds/build-store.ts';
 import { poolAsking } from '../engine/guarded-pool.ts';
 import { lineIdOf } from '../lines/line-id.ts';
+import type { OfLine } from '../lines/line-store.ts';
 import type { Call } from './command.ts';
 import { stored } from './held-build.ts';
 import { importOf } from './load-import.ts';
@@ -61,6 +62,14 @@ const stagedOver = (builds: BuildStore, nowMs: () => number) => {
   return { staged, keep };
 };
 
+/** It may hold his choice, so nothing is imported without it. A broken file will never say it. */
+const readable = <T>(found: OfLine<T>): OfLine<T> => {
+  if (found.kind === 'unreadable') {
+    throw new Error(found.reason);
+  }
+  return found;
+};
+
 /**
  * As the daemon's own work: his commands go before its requests, and no line file and no loaded character is told of it, so
  * an import an hour pushes nothing of his out of them.
@@ -82,15 +91,9 @@ const ownCall = (call: Call, idle: RefreshAsk['idle'], builds: BuildStore): Call
   lines: {
     ...call.lines,
     join: async (build) => Promise.resolve({ ok: true, value: lineOf(build) }),
-    earlier: async (line) => {
-      const earlier = await call.lines.earlier(line);
-      // It may hold his choice, so nothing is imported without it. A broken file will never say it.
-      if (earlier.kind === 'unreadable') {
-        throw new Error(earlier.reason);
-      }
-      return earlier;
-    },
+    earlier: async (line) => readable(await call.lines.earlier(line)),
   },
+  states: { ...call.states, get: async (line) => readable(await call.states.get(line)) },
 });
 
 const olderOf = async (

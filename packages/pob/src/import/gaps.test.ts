@@ -139,6 +139,16 @@ describe('what an import left out', () => {
     ]);
   });
 
+  it('names a line of two worn copies once, with both slots', () => {
+    const sword = { name: 'Greentusk', typeLine: 'Sanctuary Sword' };
+    const equipment = ['Weapon', 'Offhand'].map((id) => ({ ...sword, id, inventoryId: id }));
+    const items = ['Weapon 1', 'Weapon 2'].map((slot) => itemWithLines(slot, ['Returns to you']));
+    const placed = items.map(({ slot }, at) => ({ id: equipment[at]?.id ?? '', slot }));
+    expect(texts(gapsOf(poe2({ equipment }), came({ items }, { placed })))).toEqual([
+      'line "Returns to you" of Greentusk, Sanctuary Sword in Weapon 1 and Weapon 2: Path of Building does not understand the line, it counts for nothing',
+    ]);
+  });
+
   it('names a skill PoB does not know with its supports, and one that is off, unusable or unpaid', () => {
     const prepared = poe2({
       skills: [{ typeLine: 'New Skill', socketedItems: [{ typeLine: 'Martial Tempo' }] }],

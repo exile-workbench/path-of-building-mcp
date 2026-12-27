@@ -206,7 +206,7 @@ class BuildSearch {
     await open.search.firstLook(1);
   }
 
-  /** Page 2 and look 2 for the biggest gains, the earlier slot first where two are equal. */
+  /** Page 2, or page 1 above a higher floor, and look 2 for the biggest gains, the earlier slot first where two are equal. */
   async #deeper(): Promise<void> {
     const { run } = this.#opened;
     const biggest = this.#found
@@ -215,6 +215,8 @@ class BuildSearch {
       .slice(0, DEEPER);
     for (const { found } of biggest) {
       run.step(`searching ${found.place.slot} deeper`);
+      // One raise: a second one would take the search the later steps are left.
+      await found.open.search.raise({ times: 1, pages: 1, instead: 1 });
       await found.open.search.deeper({ bestSum: 2, cheapest: 1 });
     }
   }

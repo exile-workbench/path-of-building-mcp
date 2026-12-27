@@ -2,7 +2,7 @@
 import type { BuildFacts, MainSkill, Outputs, SkillGroup } from '../engine/protocol.ts';
 import type { SquireFacts } from '../engine/squire-facts.ts';
 import { HIS_OUTPUT, NO_GEAR } from './squire.ts';
-import { numberOf, numberText, plainText, valueOf } from './value.ts';
+import { figureValue, isMeanOfBoth, numberOf, numberText, plainText, valueOf } from './value.ts';
 import type { AnswerRow } from './value.ts';
 
 /**
@@ -31,7 +31,7 @@ type Actor = {
 const rowOf = (outputs: Outputs, actor: Actor, kind: keyof typeof KINDS): AnswerRow => {
   const name = `${actor.prefix}${KINDS[kind].name}`;
   const label = `${actor.title}, ${KINDS[kind].words}`;
-  return { name, label, value: valueOf(outputs.get(name)), unit: '', notes: [] };
+  return { name, label, value: figureValue(outputs, name), unit: '', notes: [] };
 };
 
 // CombinedDPS = base x culling x reservation, CullingDPS = base x (culling - 1) (`vendor/pob2/src/Modules/CalcOffence.lua:6816-6819`).
@@ -69,8 +69,9 @@ const actorRows = (outputs: Outputs, actor: Actor): readonly AnswerRow[] => {
       withNotes(rowOf(outputs, actor, 'hits'), ['counted in the line above']),
     ];
   }
+  const both = isMeanOfBoth(outputs, main.name) ? ['both weapons hit'] : [];
   return [
-    withNotes(main, ['not per second', ...notes]),
+    withNotes(main, ['not per second', ...both, ...notes]),
     ...(hasOverTime ? [withNotes(overTime, ['not counted in the damage of one use'])] : []),
   ];
 };

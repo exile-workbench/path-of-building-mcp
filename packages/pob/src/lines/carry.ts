@@ -29,6 +29,8 @@ type CarryAsk = {
   readonly earlier: CarrySide;
   readonly now: CarrySide;
   readonly parts: readonly CarryPart[];
+  /** The weapon set all skills of the earlier build stand on that can run there, for they go in one change then. */
+  readonly setOfAll: 1 | 2 | null;
   /** PoB's config options of the game. */
   readonly options: readonly ConfigOption[];
   /** The options the import read out of the character itself, as the bandit of GGG's own JSON. They stay. */
@@ -75,7 +77,15 @@ const withFlasks = (facts: BuildFacts, { changes }: Carry): BuildFacts => {
 };
 
 /** The changes in the order they have to be made. */
-export const carryPlan = ({ game, earlier, now, parts, options, given }: CarryAsk): Carry => {
+export const carryPlan = ({
+  game,
+  earlier,
+  now,
+  parts,
+  setOfAll,
+  options,
+  given,
+}: CarryAsk): Carry => {
   const flasks = joinCarries(
     parts.includes('flasks')
       ? earlier.facts.flasks.map((flask) => carryFlask(flask, earlier.facts, now.facts))
@@ -93,7 +103,7 @@ export const carryPlan = ({ game, earlier, now, parts, options, given }: CarryAs
     ...(parts.includes('config') ? [carryConfig(config)] : []),
     ...(parts.includes('options') ? [carryOptions(config)] : []),
     carrySkills(
-      { game, earlier, now },
+      { game, earlier, now, setOfAll },
       parts.filter((part) => part !== 'config' && part !== 'options' && part !== 'flasks'),
     ),
   ]);

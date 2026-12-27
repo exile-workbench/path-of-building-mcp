@@ -269,8 +269,9 @@ local function addItemLines(list, items)
 		local slot = squire.slotOf(held.slot)
 		local item = held.use == "on" and build.itemsTab.items[slot.selItemId]
 		for _, line in ipairs(item and facts.modLines(item) or { }) do
-			if line.modLine.extra then
-				list[#list + 1] = { of = StripEscapes(item.name), line = line.text, rest = restOf(line.text, line.modLine.extra) }
+			if not line.isRead then
+				local rest = line.modLine.extra and restOf(line.text, line.modLine.extra) or line.text
+				list[#list + 1] = { of = StripEscapes(item.name), line = line.text, rest = rest }
 			end
 		end
 	end

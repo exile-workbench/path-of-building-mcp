@@ -2,6 +2,7 @@
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
+import { basisRows } from '../answers/basis.ts';
 import type { Basis } from '../answers/basis.ts';
 import type { ItemStore } from '../items/items.ts';
 import { guideLines } from '../measure/guide.ts';
@@ -10,12 +11,14 @@ import type { RankedRow } from '../measure/order.ts';
 import type { Row } from '../measure/row.ts';
 import type { RulerWords } from '../measure/score.ts';
 import type { HeldRun } from '../runs/runs.ts';
+import { answer } from './command.ts';
 import type { Answered } from './command.ts';
 import { fileNoteRows } from './held-build.ts';
 import type { FileNote } from '../builds/build.ts';
 import { answeredOf, emptyAnswer, isOwn, progressText } from './held-run.ts';
 import type { RunText, Show } from './held-run.ts';
-import { answerOnBasis, guideItemRows } from './measured-answer.ts';
+import { guideItemRows } from './measured-answer.ts';
+import { placedPage } from './pages.ts';
 import { after, firstOf, listOf } from './words.ts';
 
 /** What every answer of one `rank` needs beside its rows. */
@@ -186,19 +189,32 @@ type Told = {
 const toldTable = ({ run, head, end, show, idOf }: Told): Result<Answered, Refusal> => {
   const { per, ruler, basis, file, note, buildId } = head;
   const progress = progressText(run, 'rows');
+  const sofar =
+    progress === null
+      ? []
+      : [
+          progress,
+          'The counts and the order below are of the rows that are done, and more of them can move a row to another page',
+        ];
   const rows = [...run.rows.map(rowOf), ...(end?.rest ?? [])];
   const ordered = orderRows(rows, { per });
-  const shown = ordered.slice(0, show.rows);
-  const [counts = '', score = '', ...table] = tableRows(rows, { ruler, per, show: show.rows });
+  const [counts = '', score = '', ...table] = tableRows(rows, { ruler, per, show: rows.length });
   const shared = sharedDetails(rows, idOf);
   const notes = [...guideLines(head, end?.guide ?? []), ...(end?.recordNotes ?? [])];
-  return answerOnBasis(
-    [
+  // One text a row with all that belongs to it, so no page ends within one.
+  const texts = table.map((line, at) => {
+    const row = ordered[at]?.row;
+    const details = row === undefined ? [] : detailLines(row, idOf);
+    const own = details.filter((detail) => !shared.lines.has(detail));
+    return [line, ...own.map((detail) => `   ${detail}`)].join('\n');
+  });
+  const placed = placedPage(texts, show.page, {
+    ...{ name: 'rank', perPage: show.rows, foot: ['', ...basisRows(basis)] },
+    again: `\`run\` with \`run_id\` ${run.runId}, \`rows\` ${String(show.rows)} and`,
+    head: [
       ...notes,
       bestText(ordered, { isDone: progress === null, per, note }),
-      ...(progress === null
-        ? []
-        : [progress, 'The counts and the order below are of the rows that are done']),
+      ...sofar,
       `${counts}. A control row that changes nothing moved nothing`,
       score,
       ...(note === null || rows.length === 0 ? [] : [note]),
@@ -206,25 +222,21 @@ const toldTable = ({ run, head, end, show, idOf }: Told): Result<Answered, Refus
       ...fileNoteRows(file),
       '',
       ...guideItemRows(GUIDE_TITLE, end?.guide ?? []),
-      // One text a row with all that belongs to it, so a cut never goes through one.
-      ...table.map((line, at) => {
-        const row = shown[at]?.row;
-        const details = row === undefined ? [] : detailLines(row, idOf);
-        const own = details.filter((detail) => !shared.lines.has(detail));
-        return [line, ...own.map((detail) => `   ${detail}`)].join('\n');
-      }),
     ],
-    {
-      basis,
-      more: '`rank` with those names as `candidates`, or fewer at once. `try` with the `changes` of one row tells everything it moved',
-      data: {
-        ...{ build_id: buildId, run_id: run.runId, state: run.state },
-        ...{ done: run.rows.length, left: run.left, steps: run.steps },
-        counts: countsOf(rows, shown.length),
-        ...{ ruler, rows: shown, guide: end?.guide ?? [], notes, note, file, basis },
-      },
-    },
-  );
+    later: [...sofar, ...shared.told, ...fileNoteRows(file)],
+  });
+  if (!placed.ok) {
+    return placed;
+  }
+  const { text, page, pages, before } = placed.value;
+  // As many as were asked for, from the first of this page on: a text can hold fewer of them.
+  const shown = ordered.slice(before, before + show.rows);
+  return answer(text, '`page`', {
+    ...{ build_id: buildId, run_id: run.runId, state: run.state, page, pages },
+    ...{ done: run.rows.length, left: run.left, steps: run.steps },
+    counts: countsOf(rows, shown.length),
+    ...{ ruler, rows: shown, guide: end?.guide ?? [], notes, note, file, basis },
+  });
 };
 
 /** A run of `rank` at any moment of it. */

@@ -29,7 +29,7 @@ export type BuildSource =
   | { readonly kind: 'import'; readonly given?: 'json' }
   /** `id` is the last part of the link's id: a longer one can hold its author's name. */
   | { readonly kind: 'link'; readonly site: AgentBuildSiteAnswer['site']; readonly id: string }
-  /** A build of the daemon's ladder archive, as of the row's date. */
+  /** A ladder player out of the daemon's archive or its store of met players, as of the date there. */
   | { readonly kind: 'ladder'; readonly asOf: string };
 
 /** The file as it was at the load: another size or time later means it changed on disk. */

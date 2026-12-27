@@ -26,7 +26,7 @@ describe('listing', () => {
       'Asked by its seller: 1 divine, seen 2026-10-18 07:30 UTC, 14 minutes ago\n',
     );
     folder.advance(2 * MINUTE_MS);
-    expect(await text({ item_id: handle })).toContain('16 minutes ago, may be sold\n');
+    expect(await text({ id: handle })).toContain('16 minutes ago, may be sold\n');
 
     expect(await text({ item_id: 'L0123456789' })).toMatch(
       /^unknown-handle: No listing "L0123456789" is held: /u,

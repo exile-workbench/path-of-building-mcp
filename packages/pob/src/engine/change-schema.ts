@@ -125,6 +125,7 @@ const KINDS = {
     part: z.string().exactOptional(),
     stages: z.number().exactOptional(),
     minion: z.string().exactOptional(),
+    minionSkill: z.string().exactOptional(),
     secondEffect: onOff.exactOptional(),
   }),
   'skill-group': z.strictObject({

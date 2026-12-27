@@ -43,16 +43,54 @@ const useText = ({ use, useCause }: EquippedItem): string => {
   return use === 'on' ? '' : `, ${USE_WORDS[use]}${cause}: it gives nothing`;
 };
 
-const UNREAD = ' [PoB does not understand this line, it counts for nothing]';
+const lineText = (
+  { text, section, understood }: ItemLine,
+  also: readonly string[] = [],
+): string => {
+  const where = also.length === 0 ? '' : ` here and in ${also.join(' and ')}`;
+  const unread = ` [PoB does not understand this line${where}, it counts for nothing]`;
+  return `  - ${section}: ${text}${understood ? '' : unread}`;
+};
 
-const lineText = ({ text, section, understood }: ItemLine): string =>
-  `  - ${section}: ${text}${understood ? '' : UNREAD}`;
+const titleOf = ({ name, base, rarity }: EquippedItem | SpareItem): string =>
+  `${name}${name === '' ? '' : ', '}${base} (${rarity.toLowerCase()})`;
 
-const itemRow = (item: EquippedItem | SpareItem): string => {
-  const { id, slot, name, base, rarity, lines } = item;
-  const title = `${slot ?? 'Not worn'}: ${name}${name === '' ? '' : ', '}${base} (${rarity.toLowerCase()})`;
-  const use = item.slot === null ? '' : useText(item);
-  return [`${title}${use} [id ${id}]`, ...lines.map(lineText)].join('\n');
+const spareRow = (item: SpareItem): string =>
+  [`Not worn: ${titleOf(item)} [id ${item.id}]`, ...item.lines.map((line) => lineText(line))].join(
+    '\n',
+  );
+
+/** The slots of the worn copies of an item that hold the same unread line, in the order they are printed. */
+const slotsOf = (
+  { section, text }: ItemLine,
+  item: EquippedItem,
+  items: readonly EquippedItem[],
+): readonly string[] =>
+  items
+    .filter((other) => titleOf(other) === titleOf(item))
+    .filter(({ lines }) =>
+      lines.some((line) => !line.understood && line.text === text && line.section === section),
+    )
+    .map(({ slot }) => slot);
+
+/** Two worn copies can have other rolls, so each is a row, but a line PoB does not read stands under the first alone. */
+const wornRow = (item: EquippedItem, items: readonly EquippedItem[]): string => {
+  const told = item.lines.map((line) => {
+    const [first = item.slot, ...others] = line.understood ? [] : slotsOf(line, item, items);
+    return { line, first, others };
+  });
+  const under = told.filter(({ first }) => first !== item.slot).map(({ first }) => first);
+  return [
+    `${item.slot}: ${titleOf(item)}${useText(item)} [id ${item.id}]`,
+    ...told.flatMap(({ line, first, others }) =>
+      first === item.slot ? [lineText(line, others)] : [],
+    ),
+    ...(under.length === 0
+      ? []
+      : [
+          `  - unread lines that stand under ${[...new Set(under)].join(' and ')} already: ${String(under.length)}`,
+        ]),
+  ].join('\n');
 };
 
 const lostRow = (item: Lost['items'][number]): string => {
@@ -69,8 +107,12 @@ const itemRows = (
 ): readonly string[] => [
   ...(items.length + lost.items.length + since.length === 0
     ? ['The active item set holds no item']
-    : [...items.map(itemRow), ...lost.items.map(lostRow), ...since.map(sinceRow)]),
-  ...spareItems.map(itemRow),
+    : [
+        ...items.map((item) => wornRow(item, items)),
+        ...lost.items.map(lostRow),
+        ...since.map(sinceRow),
+      ]),
+  ...spareItems.map(spareRow),
 ];
 
 const gemText = ({ name, support, enabled, level, quality, count }: Gem): string =>
@@ -263,6 +305,7 @@ export const showCommand: Command = command({
       ),
     page: pageArgument(),
   }),
+  otherWords: { values: { part: { tree: 'passives' } } },
   run: async ({ build_id: id, part, page }, call) => {
     const read = await readHeld(id, call);
     if (!read.ok) {
@@ -276,7 +319,8 @@ export const showCommand: Command = command({
     const byName = new Map(options?.value.map((option) => [option.name, option]));
     const shown = pageOf(partRows(part, read.value, byName), page, {
       name: 'show',
-      head: [...fileNoteRows(file), ...basisRows(basis), ''],
+      head: fileNoteRows(file),
+      foot: ['', ...basisRows(basis)],
     });
     return shown.ok
       ? answer(shown.value, '`page`', {

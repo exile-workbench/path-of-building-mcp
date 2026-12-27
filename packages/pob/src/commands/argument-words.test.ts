@@ -16,6 +16,27 @@ const told = (name: string, args: unknown): string => {
 const rank = (list: object): string => told('rank', { ...BUILD, list });
 const change = (one: object): string => told('change', { ...BUILD, changes: [one] });
 
+describe('another word for an argument', () => {
+  it('is taken and never listed: `id` of a listing, the tree of `show`', () => {
+    expect(told('listing', { id: 'L0123456789' })).toBe('it fits');
+    expect(told('show', { ...BUILD, part: 'tree' })).toBe('it fits');
+    const listed = JSON.stringify(
+      COMMANDS.filter(({ listed: { name } }) => name === 'listing' || name === 'show'),
+    );
+    expect(listed).not.toMatch(/"id"|"tree"/u);
+  });
+
+  it('is refused beside the first one, and a wrong value names those of the help', () => {
+    expect(told('listing', { id: 'L0123456789', item_id: 'L0123456789' })).toBe(
+      'Unrecognized key: "id"',
+    );
+    expect(told('listing', { id: 5 })).toMatch(/^`item_id` is 5, it takes a text: /u);
+    expect(told('show', { ...BUILD, part: 'constructor' })).toMatch(
+      /^`part` is "constructor", it takes one of "items", "skills", "passives", /u,
+    );
+  });
+});
+
 describe('arguments that do not fit', () => {
   it('say what is missing and what it is', () => {
     expect(rank({ list: 'runes', slot: 'Body Armour' })).toBe(
@@ -36,6 +57,21 @@ describe('arguments that do not fit', () => {
       '`changes.0.notable` is true, which does not fit: the name or the id of a notable passive, null takes the anoint off',
     );
     expect(told('stats', 'all')).toBe('What was given is "all", it takes an object');
+  });
+
+  it('name what an object inside the arguments takes when a name in it is wrong', () => {
+    expect(change({ kind: 'flask', slot: 'Flask 1', on: true, off: 1 })).toBe(
+      'changes.0: Unrecognized key: "off", it takes kind, slot, on',
+    );
+    expect(rank({ list: 'items', slot: 'Gloves', page: 2 })).toBe(
+      'list: Unrecognized key: "page", it takes list, slot',
+    );
+  });
+
+  it('say the form of a value beside an argument that takes one value alone', () => {
+    expect(told('load', { ladder: { account: 'A', name: 'B' }, game: 'poe2' })).toContain(
+      'it takes a text: a ladder player as one text `<account>/<name>`',
+    );
   });
 
   it('keep the words a schema has of its own', () => {

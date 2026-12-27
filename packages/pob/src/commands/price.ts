@@ -364,6 +364,8 @@ export const priceCommand: Command = command({
     return answerOfRun(
       {
         ...{ command: 'price', args, limit: MARKET_LIMIT },
+        // One item is a few searches, a whole build up to 60.
+        kind: value.kind === 'build' ? 'long' : 'quick',
         work: async (context) =>
           priced(value, { ...call, signal: context.signal, runId: context.runId }, context),
       },

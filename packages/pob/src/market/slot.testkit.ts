@@ -219,8 +219,8 @@ type PageParts = {
   readonly divine?: number;
   /** The listings' ids. By default ten of the query's own. */
   readonly ids?: readonly string[];
-  /** What the site writes on the first listing. */
-  readonly sum?: number;
+  /** What the site writes on the first listings, one each. */
+  readonly sums?: readonly number[];
   /** PoE2 writes a mod line as an object with its `description` (`vendor/pob2/src/Classes/TradeQueryRequests.lua:449-450`). */
   readonly sumAs?: 'text' | 'line';
 };
@@ -229,19 +229,21 @@ export const idsOf = (queryId: string, offset = 0, count = 10): readonly string[
   Array.from({ length: count }, (_, i) => `${queryId}x${String(offset + i)}`);
 
 export const page = (queryId: string, parts: PageParts = {}): AgentSearchAnswer => {
-  const { total = 30, offset = 0, divine = 1, sum, sumAs = 'text' } = parts;
+  const { total = 30, offset = 0, divine = 1, sums = [], sumAs = 'text' } = parts;
   const { ids = idsOf(queryId, offset, Math.min(10, Math.max(0, total - offset))) } = parts;
   const answer = madeSearch({
     ...{ game: 'poe2', queryId, total, offset },
     listings: ids.map((id) => ({ id, amount: divine, currency: 'divine', divine })),
   });
-  const text = `Sum: ${String(sum)}`;
-  const pseudoMods = sum === undefined ? [] : [sumAs === 'text' ? text : { description: text }];
+  const pseudoOf = (sum: number | undefined): readonly unknown[] => {
+    const text = `Sum: ${String(sum)}`;
+    return sum === undefined ? [] : [sumAs === 'text' ? text : { description: text }];
+  };
   return {
     ...answer,
-    listings: answer.listings.map((listing) => ({
+    listings: answer.listings.map((listing, i) => ({
       ...listing,
-      item: { ...listing.item, pseudoMods },
+      item: { ...listing.item, pseudoMods: pseudoOf(sums[i]) },
     })),
   };
 };

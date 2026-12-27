@@ -61,6 +61,12 @@ const wholeChange = (change: OpenChange): Change => {
         return { ...state, ...change, place: 2 };
     }
   }
+  if (change.kind === 'skill-choices') {
+    const { gem, ...whole } = change;
+    if (gem === undefined) {
+      return whole;
+    }
+  }
   if (change.kind === 'skill-group' || change.kind === 'skill-choices') {
     throw new Error(`the bench makes no ${change.kind} whole`);
   }
@@ -105,7 +111,7 @@ export const applyNew = (
   facts: BuildFacts,
   change: Extract<
     Change,
-    { readonly kind: 'item' | 'empty' | 'anoint' | 'rune' | 'passive' | 'gem' }
+    { readonly kind: 'item' | 'empty' | 'anoint' | 'rune' | 'passive' | 'gem' | 'skill-choices' }
   >,
 ): BuildFacts => {
   switch (change.kind) {
@@ -141,6 +147,13 @@ export const applyNew = (
           ],
         },
       };
+    }
+    case 'skill-choices': {
+      const { squire } = facts;
+      if (squire === undefined || change.minionSkill === undefined) {
+        throw new Error('the bench plays no other choice than that of a skill of the Squire');
+      }
+      return { ...facts, squire: { ...squire, skill: change.minionSkill } };
     }
     case 'anoint':
     case 'rune':

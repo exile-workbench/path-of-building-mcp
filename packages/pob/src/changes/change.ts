@@ -328,7 +328,12 @@ export const ChangeSchema: z.ZodType<AskedChange> = z.discriminatedUnion(
 /** The changes of one state, made in their order, all or none. */
 export const ChangesSchema: z.ZodType<readonly AskedChange[]> = z
   .array(ChangeSchema)
-  .min(1)
+  .min(1, 'the list is empty: it takes one change or more, `stats` reads the build as it is')
+  .max(MAX_CHANGES);
+
+/** The same where no change at all asks for the state as it is. */
+export const AnyChangesSchema: z.ZodType<readonly AskedChange[]> = z
+  .array(ChangeSchema)
   .max(MAX_CHANGES);
 
 /** One state to measure. Without a name it is called by what it changes. */

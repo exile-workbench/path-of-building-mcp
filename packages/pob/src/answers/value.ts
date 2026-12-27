@@ -39,6 +39,23 @@ export const numberOf = (outputs: Outputs, name: string): number | null => {
   return typeof raw === 'number' && !Number.isNaN(raw) ? raw : null;
 };
 
+const ONE_USE = 'CombinedDPS';
+
+/** The engine's own output beside PoB's: both weapons hit in each use of a skill shown as an average. PoB's `CombinedDPS` is the mean of the two then. */
+export const bothWeaponsName = (name: string): string =>
+  `${name.slice(0, name.lastIndexOf('.') + 1)}HitsWithBothWeapons`;
+
+export const isMeanOfBoth = (outputs: Outputs, name: string): boolean =>
+  outputs.get(bothWeaponsName(name)) === true;
+
+/** The figure an answer shows for an output: PoB's own, and the damage of one use with both weapons where both hit. */
+export const figureValue = (outputs: Outputs, name: string): AnswerValue => {
+  const value = numberOf(outputs, name);
+  return value !== null && name.endsWith(ONE_USE) && isMeanOfBoth(outputs, name)
+    ? valueOf(value * 2)
+    : valueOf(outputs.get(name));
+};
+
 const WHOLE_FROM = 1000;
 const SMALL_BELOW = 0.01;
 

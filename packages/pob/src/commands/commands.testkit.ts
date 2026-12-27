@@ -70,6 +70,8 @@ export type World = {
   /** Outputs that read another value under these facts. */
   readonly moved: (facts: BuildFacts) => Readonly<Record<string, PobValue>>;
   readonly options?: readonly ConfigOption[];
+  /** What a measurement with no change tells of the Squire beside the outputs. */
+  readonly his?: Pick<Measured, 'hisOutputs' | 'hisSkill'>;
   /** What PoB makes of the facts by itself once the changes are in, as another level after another tree. */
   readonly after?: (facts: BuildFacts) => Partial<BuildFacts>;
   /** What a `try` of these changes says beside its facts. */
@@ -130,11 +132,11 @@ const apply = (facts: BuildFacts, change: Change): BuildFacts => {
     case 'rune':
     case 'passive':
     case 'gem':
+    case 'skill-choices':
       return applyNew(facts, change);
     case 'tree':
     case 'quest-rewards':
     case 'weapon-sets':
-    case 'skill-choices':
     case 'skill-group':
     case 'custom-mods':
       throw new Error(`the bench plays no change of the kind ${change.kind}`);
@@ -162,6 +164,7 @@ const measuredOf = (
     saved,
     after: byItself = () => ({}),
     reread = {},
+    his = {},
   }: World & { readonly saved: Saved },
   xml: string,
   more: readonly Change[],
@@ -172,13 +175,17 @@ const measuredOf = (
   const applied = changes.reduce(apply, start);
   const facts = { ...applied, ...byItself(applied) };
   const tag = / tag="([^"]*)"/u.exec(xml)?.[1] ?? '';
-  const after = more.length === 0 ? xml : xmlOf(state.game, tag, changes);
+  // As in PoB: the name of the character stays in the text.
+  const character = /<Import [^>]*>/u.exec(xml)?.[0] ?? '';
+  const saves = xmlOf(state.game, tag, changes).replace(/(?=<\/[^>]*>$)/u, character);
+  const after = more.length === 0 ? xml : saves;
   saved.set(after, changes);
   return {
     xml: after,
     outputs: new Map([...state.outputs, ...Object.entries(moved(facts))]),
     facts,
     writesRefused: 0,
+    ...(more.length === 0 ? his : {}),
   };
 };
 
@@ -293,7 +300,7 @@ export type Bench = {
   readonly load: (tag?: string) => Promise<string>;
 };
 
-type BenchFields = {
+export type BenchFields = {
   readonly world?: World;
   /** Stands before the engine: null = the engine plays on. */
   readonly before?: (request: EngineRequest, signal: AbortSignal) => Promise<Reply | null>;

@@ -45,6 +45,27 @@ describe('price', () => {
     expect(t.market.market.calls().price).toBe(0);
   });
 
+  it('of one item starts beside four searches of upgrades, of a whole build waits behind them', async () => {
+    const t = marketCommands();
+    const id = await t.load();
+    t.market.market.search.hold();
+    const texts = await Promise.all(
+      [1, 2, 3, 4, 5].map(async (top) =>
+        t.text('upgrades', { build_id: id, slot: 'Ring 1', top, wait_s: 0 }),
+      ),
+    );
+    expect(texts.map((text) => text.startsWith('WAITS FOR ITS TURN behind 4 runs'))).toEqual([
+      ...[false, false, false, false],
+      true,
+    ]);
+
+    expect(await t.text('price', { text: 'an item copy', game: 'poe2' })).toMatch(/^The item: /u);
+    expect(await t.text('price', { build_id: id, all: true, wait_s: 0 })).toMatch(
+      /^WAITS FOR ITS TURN behind 5 runs/u,
+    );
+    await t.pob.stop();
+  });
+
   it('refuses when the market did, with what has to be done', async () => {
     const t = marketCommands();
     t.market.market.price.standing(() => refusal('part-off'));

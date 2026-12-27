@@ -12,6 +12,7 @@ import type {
   AgentCharactersQuery,
   Game,
 } from '@exile-workbench/contracts';
+import type { MetPlayer, PlayerAsk } from '@exile-workbench/contracts/pob';
 
 /** The doors take an absent game for PoE1. Here it is said: a game is never guessed. */
 type WithGame<Query> = Omit<Query, 'game'> & { readonly game: Game };
@@ -43,4 +44,9 @@ export type DoorsPort = {
   readonly characters: DoorCall<CharactersAsk, AgentCharactersAnswer | DoorRefusal>;
   readonly buildSite: DoorCall<AgentBuildSiteQuery, AgentBuildSiteAnswer | AgentBuildSiteRefusal>;
   readonly ladder: DoorCall<AgentBuildsQuery, AgentBuildsAnswer | DoorRefusal>;
+  /** A player of the store of met players, null where no plugin keeps one. */
+  readonly player: DoorCall<
+    PlayerAsk,
+    { readonly ok: true; readonly player: MetPlayer | null } | DoorRefusal
+  >;
 };

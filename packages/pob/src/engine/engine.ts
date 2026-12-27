@@ -1,6 +1,13 @@
 // Engines over both games: what callers see of them, and `createEngines`, one place per game with its queue in order. The daemon's own is the pool (pool.ts).
 import type { Game } from '@exile-workbench/contracts';
-import { submit, WAITING_MAX, type Ask, type AskOptions, type EngineReply } from './ask.ts';
+import {
+  hasRoom,
+  submit,
+  WAITING_ROOM,
+  type Ask,
+  type AskOptions,
+  type EngineReply,
+} from './ask.ts';
 import type { PoolCap } from './cap.ts';
 import { Place, STOPPING, type PlaceDeps, type PlaceOwner } from './place.ts';
 import type { EngineRequest } from './protocol.ts';
@@ -55,8 +62,8 @@ class GameEngine {
   }
 
   enter(ask: Ask): void {
-    if (this.#queue.length >= WAITING_MAX) {
-      ask.refuseBusy(this.#game);
+    if (!hasRoom(this.#queue, ask, WAITING_ROOM)) {
+      ask.refuseBusy(this.#game, this.#queue);
       return;
     }
     this.#queue.push(ask);

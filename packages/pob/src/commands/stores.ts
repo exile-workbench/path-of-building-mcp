@@ -5,6 +5,7 @@ import type { BuildFileReader } from '../builds/read-build.ts';
 import { createChains } from '../files/chains.ts';
 import { createItemStore } from '../items/items.ts';
 import { createLineStore } from '../lines/line-store.ts';
+import { createStateStore } from '../lines/state-store.ts';
 import { type SaveFolders, type SaveRules, WORKBENCH_SAVES } from '../save/name.ts';
 import type { SaveFiles, Wait } from '../save/records.ts';
 import { createBuildSaves } from '../save/save.ts';
@@ -29,7 +30,7 @@ type StoresDeps = {
 
 type Stores = Pick<
   PobDeps,
-  'files' | 'builds' | 'items' | 'lines' | 'history' | 'saves' | 'exports'
+  'files' | 'builds' | 'items' | 'lines' | 'states' | 'history' | 'saves' | 'exports'
 >;
 
 /** `saves.start` is called once, before the first command. */
@@ -41,6 +42,7 @@ export const createStores = ({ files, dataDir, clock, wait, ...rest }: StoresDep
   const lines = createLineStore({ files, dir: dirOf('lines'), clock, inTurn });
   return {
     ...{ files, builds, lines },
+    states: createStateStore({ files, dir: dirOf('lines'), clock, inTurn }),
     items: createItemStore({ files, dir: dirOf('items') }),
     history: createHistory({ files, lines, log }),
     saves: createBuildSaves({

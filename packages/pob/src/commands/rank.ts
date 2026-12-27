@@ -22,6 +22,7 @@ import { heldBuild, readNow } from './held-build.ts';
 import type { Read } from './held-build.ts';
 import { answerOfRun, rowsArgument, waitArgument } from './held-run.ts';
 import { skipGuideArgument } from './measured-answer.ts';
+import { pageArgument } from './pages.ts';
 import { changesOf, rankText } from './rank-text.ts';
 import type { RankEnd, RankHead } from './rank-text.ts';
 
@@ -130,18 +131,13 @@ const workOf =
   (build: PobBuild, asked: Asked, caller: Call): Work =>
   async (context) => {
     const call: Call = { ...caller, signal: context.signal, runId: context.runId };
-    const release = call.items.pin(itemIdsOf(changesIn(asked), call.items));
-    try {
-      return await ranked({ build, asked, call }, context);
-    } finally {
-      release();
-    }
+    return ranked({ build, asked, call }, context);
   };
 
 export const rankCommand: Command = command({
   name: 'rank',
   purpose:
-    'Measures many candidates on one held build and puts them in order: use it to find the best anoint, support, passive, rune or item, by a `list` name or by `candidates` of your own. It returns the best in its first line, then the table: rows that break nothing first, each with its score, both ends of the main numbers and why it reads so, and the refused ones with their reason. A long list answers what is ready after `wait_s` with a `run_id` for `run`. It knows no price and makes no item.',
+    'Measures many candidates on one held build and puts them in order: use it to find the best anoint, support, passive, rune or item, by a `list` name or by `candidates` of your own. It returns the best first, then the table: rows that break nothing first, each with its score, both ends of the main numbers and why it reads so, and the refused ones with their reason. A table longer than `rows` or one answer has pages: the first line says which rows these are and the last one names the `run` call that shows the next. A long list answers what is ready after `wait_s` with a `run_id` for `run`. It knows no price and makes no item.',
   args: z.strictObject({
     build_id: buildIdArgument(),
     candidates: z
@@ -157,11 +153,12 @@ export const rankCommand: Command = command({
     ),
     by: BySchema.optional(),
     rows: rowsArgument(),
+    page: pageArgument(),
     wait_s: waitArgument(),
     skip_guide: skipGuideArgument(),
   }),
   run: async (args, call) => {
-    const { build_id: id, candidates, list, by, rows, wait_s: waitS, skip_guide: skip } = args;
+    const { build_id: id, candidates, list, by, rows, page, wait_s: waitS } = args;
     const what = candidates ?? list;
     if (what === undefined || (candidates !== undefined && list !== undefined)) {
       return refuse(
@@ -174,13 +171,15 @@ export const rankCommand: Command = command({
     if (!build.ok) {
       return build;
     }
+    const asked: Asked = { what, by, skip: args.skip_guide };
     return answerOfRun(
       {
         ...{ command: 'rank', args, limit: { ms: LIMIT_MS, from: 'first-row' } },
-        work: workOf(build.value, { what, by, skip }, call),
+        pin: () => call.items.pin(itemIdsOf(changesIn(asked), call.items)),
+        work: workOf(build.value, asked, call),
       },
       {
-        ...{ waitS, rows, text: rankText(call.items.idOf) },
+        ...{ waitS, rows, page, text: rankText(call.items.idOf) },
         ...{ build: build.value, measuredOf: changesOf },
       },
       call,

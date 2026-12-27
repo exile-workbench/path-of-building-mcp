@@ -169,7 +169,10 @@ export const pathRefusal = (path: string): Refused | null => {
     : null;
 };
 
-const textKindOf = (path: string): BuildText['kind'] | 'json' | null => {
+/** A build itself, or what `load` finds one in: a character or a saved web page. */
+type FileKind = BuildText['kind'] | 'json' | 'page';
+
+const textKindOf = (path: string): FileKind | null => {
   switch (win32.extname(path).toLowerCase()) {
     case '.xml':
       return 'xml';
@@ -177,13 +180,16 @@ const textKindOf = (path: string): BuildText['kind'] | 'json' | null => {
       return 'code';
     case '.json':
       return 'json';
+    case '.html':
+    case '.htm':
+      return 'page';
     default:
       return null;
   }
 };
 
 type FileBytes = {
-  readonly kind: BuildText['kind'] | 'json';
+  readonly kind: FileKind;
   readonly bytes: Uint8Array;
   readonly fileStamp: FileStamp;
 };
@@ -198,7 +204,7 @@ const fileBytes = async (
   const kind = textKindOf(path);
   if (kind === null) {
     return badFile(
-      'a build file ends in .xml, an export code in .txt, a character of GGG in .json',
+      'a build file ends in .xml, an export code in .txt, a character of GGG in .json, a saved page of mobalytics.gg in .html',
     );
   }
   const fileStamp = await files.fileStamp(path);
@@ -229,12 +235,17 @@ const diskBytes = async (
 };
 
 /** The text of a file, by the rules of a build file. */
-export const readJsonFileText = async (
+export const readFileText = async (
   path: string,
   files: BuildFileReader,
-): Promise<Result<string, Refusal>> => {
+): Promise<Result<{ readonly text: string; readonly fileStamp: FileStamp }, Refusal>> => {
   const read = pathRefusal(path) ?? (await diskBytes(path, files));
-  return read.ok ? utf8TextOf(read.value.bytes) : read;
+  if (!read.ok) {
+    return read;
+  }
+  const { bytes, fileStamp } = read.value;
+  const text = utf8TextOf(bytes);
+  return text.ok ? { ok: true, value: { text: text.value, fileStamp } } : text;
 };
 
 export type ReadBuildFile = ReadBuild & { readonly fileStamp: FileStamp };
@@ -250,8 +261,10 @@ export const readBuildFile = async (
     return read;
   }
   const { kind, bytes, fileStamp } = read.value;
-  if (kind === 'json') {
-    return badFile('a .json holds a character and no build: `load` imports it');
+  if (kind === 'json' || kind === 'page') {
+    return badFile(
+      'a .json and a web page are no build themselves: `load` takes the build out of them',
+    );
   }
   const text = utf8TextOf(bytes);
   const build = text.ok ? readBuild({ kind, text: text.value }, versions) : text;

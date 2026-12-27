@@ -11,7 +11,7 @@ import { formulaText } from './text-formula.ts';
 import { movedHead, movedRows } from './text-moved.ts';
 import { block, sourceRows, worthRows } from './text-sources.ts';
 
-/** In the form `pageOf` takes: `head` and `foot` stand on every page, so no number is without its basis. */
+/** In the form `pageOf` takes: `head` stands on every page, `foot`, the basis, once on the first. */
 export type WhyText = {
   readonly head: readonly string[];
   readonly rows: readonly string[];

@@ -23,11 +23,10 @@ import {
   type LookResult,
   type SearchEnd,
   type SpendLimit,
-  type TradeQuery,
 } from './types.ts';
 
 /** One search of a slot. `look` names it in the result. */
-export type LookAsk = MarketCaller & { readonly look: LookId; readonly query: TradeQuery };
+export type LookAsk = MarketCaller & { readonly look: LookId; readonly query: SearchAsk['query'] };
 
 /** The item to price. How many searches it may take is the asker's to say. */
 type ItemPriceAsk = Omit<PriceAsk, 'maxSearches'>;
@@ -163,16 +162,24 @@ type Page = {
   readonly repeated: boolean;
 };
 
+/**
+ * The oldest archive answer a look takes, where it is not that of the others. What corrupted copies ask is a price, so it is as old
+ * as one may be. The caller's own query is always sent: the archive also answers with a query that is only near to it.
+ */
+const OLDEST: Partial<Readonly<Record<LookId, number>>> = {
+  corrupted: PRICE_MAX_AGE_MINUTES,
+  own: 0,
+} as const;
+
 /** A paid search is asked for at any age it can have by the end of the run, or the door would pay for it again. */
 const searchAskOf = ({ ask, offset, archivedMinutes }: Page): SearchAsk => {
   const { look, purpose, build, game, query } = ask;
-  // What corrupted copies ask is a price, so it is as old as one may be and never rests on the user's own listings.
-  const isPrice = look === 'corrupted';
-  const oldest = isPrice ? PRICE_MAX_AGE_MINUTES : LOOK_MAX_AGE_MINUTES;
+  const oldest = OLDEST[look] ?? LOOK_MAX_AGE_MINUTES;
   const maxAgeMinutes = archivedMinutes === null ? oldest : archivedMinutes + RUN_MINUTES + 1;
   return {
     ...{ purpose, build, game, query, offset, maxAgeMinutes },
-    ...(isPrice ? { leaveOutOwn: true } : {}),
+    // A price never rests on the user's own listings.
+    ...(look === 'corrupted' ? { leaveOutOwn: true } : {}),
   };
 };
 

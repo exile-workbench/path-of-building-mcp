@@ -168,10 +168,10 @@ describe('a cancel', () => {
   const end = new RunEnd('cancelled');
   const cancelled = { kind: 'cancelled', text: 'cancelled' } as const;
 
-  // The nine calls of the fullest slot: 3 pages, 2 pages, the repair, two uniques and the count.
+  // The nine calls of a slot whose raise finds few: a page, the raise, 2 more pages of look 1, 2 pages, two uniques and the count.
   const LOOKS = [
-    ...(['best-sum', 'best-sum', 'best-sum', 'cheapest', 'cheapest'] as const),
-    ...(['raised-floor', 'unique-1', 'unique-2', 'without-cap'] as const),
+    ...(['best-sum', 'raised-floor', 'best-sum', 'best-sum'] as const),
+    ...(['cheapest', 'cheapest', 'unique-1', 'unique-2', 'without-cap'] as const),
   ] as const;
 
   it.each(LOOKS.map((look, i) => [i + 1, look] as const))(
@@ -183,8 +183,8 @@ describe('a cancel', () => {
         if (calls === nth) {
           world.run.abort(end);
         }
-        const total = calls === 6 ? 8 : 10_000;
-        return page(`q${String(calls)}`, { total, offset, sum: 50 });
+        const total = calls === 2 ? 8 : 2000;
+        return page(`q${String(calls)}`, { total, offset, sums: [50] });
       });
 
       const result = await looked(

@@ -228,7 +228,7 @@ describe('a slow measurement', () => {
 });
 
 describe('no measurement', () => {
-  it('is one single request and no run, and four live runs leave the worth out with the reason', async () => {
+  it('is one single request and no run, and a fifth run answers the formula and waits with the worth', async () => {
     const t = bench({
       world: lifeWorld(),
       before: async ({ op }) => (op === 'try' ? new Promise<null>(() => undefined) : null),
@@ -248,10 +248,27 @@ describe('no measurement', () => {
     for (const output of ['Life', 'ManaRegenRecovery', 'damage', 'TotalEHP']) {
       await t.text('why', { build_id: id, output, wait_s: 0 });
     }
-    const fifth = await t.text('why', { ...asked, measure_top: 5 });
+    const fifth = await t.text('why', { ...asked, measure_top: 5, wait_s: 0 });
     expect(fifth).toContain(PROVEN);
-    expect(fifth).toMatch(/- Not measured: `why` was not started, 4 runs are at work/u);
-    expect(t.pob.state().runs).toHaveLength(4);
+    expect(fifth).toMatch(/- WAITS FOR ITS TURN behind 4 runs/u);
+    expect(t.pob.state().runs).toHaveLength(5);
+  });
+
+  it('a full line of runs leaves the worth out with the reason', async () => {
+    const t = bench({ world: lifeWorld() });
+    const id = await t.load();
+    t.market.market.price.hold();
+    await Promise.all(
+      Array.from({ length: 68 }, async (_, i) =>
+        t.run('price', { text: `item ${String(i)}`, game: 'poe2', wait_s: 0 }),
+      ),
+    );
+
+    const text = await t.text('why', { build_id: id, output: 'Life' });
+    expect(text).toContain(PROVEN);
+    expect(text).toMatch(/- Not measured: `why` was not started: 4 runs are at work/u);
+    expect(t.pob.state().runs).toHaveLength(68);
+    await t.pob.stop();
   });
 });
 
@@ -282,6 +299,16 @@ describe('the basis', () => {
       expect.stringMatching(/^Raise Zombie by one Zombie, everything .*: 321$/u),
     ]);
   });
+});
+
+it('explains the hits of one weapon where each use hits with both, and says so', async () => {
+  const skill = mainSkill('Sunder', { showsAverage: true });
+  const both = { HitsWithBothWeapons: true, TotalDotDPS: 0, CombinedDPS: 100 };
+  const t = bench({ world: { ...twoSetsWorld({ mainSkill: skill }), moved: () => both } });
+  const asked = { build_id: await t.load(), output: 'damage', measure_top: 0 };
+  expect(await t.text('why', asked)).toMatch(
+    /^Sunder, damage of one use by one weapon, the mean of the two: one use deals both: 100/u,
+  );
 });
 
 describe('a second end', () => {

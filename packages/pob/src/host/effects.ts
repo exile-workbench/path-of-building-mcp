@@ -16,7 +16,7 @@ const EFFECTS: readonly { readonly of: readonly string[]; readonly hints: ToolAn
     ],
     hints: READS,
   },
-  { of: ['load', 'change', 'carry', 'guide', 'export'], hints: ADDS },
+  { of: ['load', 'change', 'carry', 'guide', 'state', 'export'], hints: ADDS },
   { of: ['save'], hints: REPLACES },
 ] as const;
 

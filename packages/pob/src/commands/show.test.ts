@@ -162,15 +162,59 @@ describe('show', () => {
     );
   });
 
-  it('gives a long part in pages of whole rows, the basis on each', async () => {
+  it('items names both slots at an unread line of two worn copies and prints it once', async () => {
+    const speed = { section: 'explicit', understood: true };
+    const returns = { text: 'Projectiles Return to you', section: 'explicit', understood: false };
+    const copy = { name: 'Greentusk', base: 'Sanctuary Sword', rarity: 'UNIQUE' };
+    const text = await show('items', {
+      items: [
+        item('Weapon 1', {
+          ...copy,
+          lines: [{ ...speed, text: '12% increased Attack Speed' }, returns],
+        }),
+        item('Weapon 2', {
+          ...copy,
+          lines: [{ ...speed, text: '14% increased Attack Speed' }, returns],
+        }),
+        // Another item with the line has a row of its own.
+        item('Ring 1', { lines: [returns] }),
+      ],
+    });
+
+    expect(text).toContain(
+      [
+        'Weapon 1: Greentusk, Sanctuary Sword (unique) [id i000000000000]',
+        '  - explicit: 12% increased Attack Speed',
+        '  - explicit: Projectiles Return to you [PoB does not understand this line here and in Weapon 2, it counts for nothing]',
+        'Weapon 2: Greentusk, Sanctuary Sword (unique) [id i000000000000]',
+        '  - explicit: 14% increased Attack Speed',
+        '  - unread lines that stand under Weapon 1 already: 1',
+        'Ring 1: Corpus Loop, Iron Ring (rare) [id i000000000000]',
+        '  - explicit: Projectiles Return to you [PoB does not understand this line, it counts for nothing]',
+      ].join('\n'),
+    );
+  });
+
+  it('gives a long part in pages of whole rows, the page first and the basis once', async () => {
     const items = Array.from({ length: 300 }, (_, at) => item(`Jewel ${String(at)}`));
     const pages = await Promise.all([1, 2, 3].map(async (page) => show('items', { items }, page)));
     const slots = pages.flatMap(
       (page) => page.match(/^Jewel \d+(?=: .*\n {2}- explicit: \+60)/gmu) ?? [],
     );
     expect(pages.every((page) => page.length <= TEXT_LIMIT)).toBe(true);
-    expect(pages.every((page) => page.startsWith('What these numbers stand on:'))).toBe(true);
-    expect(pages[0]).toContain('the same `show` call with `page` 2 shows the next ones');
+    expect(pages.map((page) => /^Page \d/u.exec(page)?.[0])).toEqual([
+      'Page 1',
+      'Page 2',
+      'Page 3',
+    ]);
+    expect(pages.map((page) => page.includes('Main skill: Lightning Arrow'))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect(pages[0]?.split('\n').at(-1)).toMatch(
+      /^\d+ more rows? follows?: the same `show` call with `page` 2 shows the next ones$/u,
+    );
     expect(slots).toEqual(items.slice(0, slots.length).map(({ slot }) => slot));
     expect(slots.length).toBeGreaterThan(200);
   });

@@ -11,8 +11,8 @@ export class Waiting {
   }
 
   /** The requests of no run. */
-  get singles(): number {
-    return this.#asks.filter((ask) => ask.runId === null).length;
+  get singles(): readonly Ask[] {
+    return this.#asks.filter((ask) => ask.runId === null);
   }
 
   add(ask: Ask): void {

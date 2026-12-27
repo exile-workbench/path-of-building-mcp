@@ -294,16 +294,17 @@ describe('a long answer', () => {
 
     const wide = Array.from({ length: 12 }, () => rows).flat();
     const pages = [1, 2].map((page) => pageOf(wide, page, { name: 'why', head, foot }));
+    // The basis stands once, behind the rows of the first page.
+    const [first, second] = pages.map((page) => (page.ok ? page.value : []));
+    expect(first?.slice(-foot.length - 1, -1)).toEqual(foot);
+    expect(second).not.toContain(foot[1]);
+    const own = /^(?:Page |\d+ more rows? follows?: |What these numbers stand on: `page` 1 )/u;
     for (const page of pages) {
       expect(page.ok && page.value.join('\n').length <= 12_000).toBe(true);
-      expect(page.ok && page.value[0]).toBe(head[0]);
-      // The basis ends every page.
-      expect(page.ok && page.value.slice(-foot.length)).toEqual(foot);
+      expect(page.ok && page.value[1]).toBe(head[0]);
       expect(
         page.ok &&
-          page.value.every(
-            (row) => [...head, ...rows, ...foot].includes(row) || row.startsWith('Page '),
-          ),
+          page.value.every((row) => [...head, ...rows, ...foot].includes(row) || own.test(row)),
       ).toBe(true);
     }
   });

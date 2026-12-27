@@ -133,8 +133,8 @@ export const countsOf = (rows: readonly Row[], shown: number): Counts => {
 };
 
 const countsText = (counts: Counts): string => {
-  const { offered, measured, refused, notModelled, notMeasured, notShown } = counts;
-  return `Offered ${String(offered)}: measured ${String(measured)}, refused ${String(refused)}, not modelled ${String(notModelled)}, not measured ${String(notMeasured)}. Not shown: ${String(notShown)}`;
+  const { offered, measured, refused, notModelled, notMeasured } = counts;
+  return `Offered ${String(offered)}: measured ${String(measured)}, refused ${String(refused)}, not modelled ${String(notModelled)}, not measured ${String(notMeasured)}`;
 };
 
 const sumText = ({ stats, leftOut }: Omit<RulerWords, 'squire'>): string => {

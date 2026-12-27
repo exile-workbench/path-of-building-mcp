@@ -110,6 +110,15 @@ describe('a build link', () => {
     expect(doors.asked).toEqual([]);
   });
 
+  it('to a site that lets no program in is asked of nobody', async () => {
+    const doors = fakeDoors();
+    const link = 'https://mobalytics.gg/poe-2/builds/some-build';
+    expect(refusalText(await fromLink({ link }, doors.port, nobodyLeaves()))).toMatch(
+      /^needs-browser: mobalytics\.gg answers no program/u,
+    );
+    expect(doors.asked).toEqual([]);
+  });
+
   it('ends with the reason of a caller who leaves', async () => {
     const leaves = new AbortController();
     const reading = fromLink({ link: LINK }, fakeDoors({ buildSite: [] }).port, leaves.signal);

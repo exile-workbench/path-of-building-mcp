@@ -1,5 +1,5 @@
 // The pob family: GET /pob/commands' list, POST /pob/run's request and answer, and GET /pob/status' answer.
-export type { GameCharacter, LoadedCharacter } from './game-character.ts';
+export type { GameCharacter, LoadedCharacter, MetPlayer, PlayerAsk } from './game-character.ts';
 export type { LoadedBuild } from './loaded-build.ts';
 export { PobStatusSchema } from './pob-status.ts';
 export type { PobRunStatus, PobStatus } from './pob-status.ts';

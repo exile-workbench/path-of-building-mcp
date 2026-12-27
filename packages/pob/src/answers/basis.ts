@@ -198,7 +198,7 @@ const sourceText = (source: BuildSource): string => {
     case 'link':
       return `loaded from a link of ${source.site}`;
     case 'ladder':
-      return `loaded from the ladder archive, as of ${source.asOf}`;
+      return `loaded as a ladder player, as of ${source.asOf}`;
   }
 };
 

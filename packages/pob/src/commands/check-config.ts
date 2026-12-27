@@ -2,7 +2,7 @@
 import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
-import { valueOf } from '../answers/value.ts';
+import { bothWeaponsName, figureValue, isMeanOfBoth } from '../answers/value.ts';
 import type { AnswerRow } from '../answers/value.ts';
 import type { PobBuild } from '../builds/build.ts';
 import { closest } from '../config/closest.ts';
@@ -34,7 +34,7 @@ type Attempt = { readonly at: PobValue | null } & (
 );
 
 const attemptsOf = (
-  { subject, state, value, forecastAt }: Assumption,
+  { subject, state, value, forecastAt, most }: Assumption,
   options: ReadonlyMap<string, ConfigOption>,
 ): readonly Attempt[] => {
   const isMissing = state === 'under-credited';
@@ -47,6 +47,9 @@ const attemptsOf = (
     return forecastAt.map((at) => ({ at, change: { kind: 'config', option: name, value: at } }));
   }
   const option = options.get(name);
+  if (isMissing && most !== undefined) {
+    return [{ at: most, change: { kind: 'config', option: name, value: most } }];
+  }
   if (isMissing) {
     return option?.type === 'check'
       ? [{ at: true, change: { kind: 'config', option: name, value: true } }]
@@ -72,7 +75,7 @@ const trialOf = (
       label,
       // A row that is not measured has a reason of its own, which its output does not know.
       value:
-        before.has(name) && value.kind === 'not measured' ? value : valueOf(row.outputs.get(name)),
+        before.has(name) && value.kind === 'not measured' ? value : figureValue(row.outputs, name),
     },
   }));
   const numbers = Object.fromEntries(figures.map(({ name, after }) => [name, after.value]));
@@ -96,7 +99,9 @@ const trialsOf = async (
     return notMeasured(attempts, '');
   }
   const rows = headline.sections.flatMap((section) => section.rows);
-  const names = rows.map(({ name }) => name);
+  const names = rows.flatMap(({ name }) =>
+    isMeanOfBoth(measured.outputs, name) ? [name, bothWeaponsName(name)] : [name],
+  );
   const reply = await probe(build, { probes: changes, names }, call);
   return reply.ok
     ? attempts.map(({ at }, index) =>

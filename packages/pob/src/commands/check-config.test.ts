@@ -1,7 +1,10 @@
 // @layer unit. Every assumption with its source and its worth, one request each, the time of one call, a caller that is gone, an engine that fails on one.
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
+import { mainSkill } from '../answers/answers.testkit.ts';
+import { itemWithLines } from '../engine/equipped-item.testkit.ts';
 import type { BuildFacts, EngineRequest, PobValue } from '../engine/protocol.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import { bench, twoSetsWorld, untilGone } from './commands.testkit.ts';
 import type { Bench, World } from './commands.testkit.ts';
 
@@ -51,6 +54,43 @@ const hanging = (at: number): Bench => {
 };
 
 describe('check-config', () => {
+  it('counts both weapons at both ends of an assumption', async () => {
+    const skill = mainSkill('Sunder', { showsAverage: true });
+    const t = bench({
+      world: {
+        ...twoSetsWorld({ ...facts(), mainSkill: skill }),
+        moved: ({ config }) => ({
+          ...{ HitsWithBothWeapons: true, TotalDotDPS: 0 },
+          CombinedDPS: config.input.get('conditionEnemyShocked') === false ? 80 : 100,
+        }),
+      },
+    });
+    expect(await t.text('check-config', { build_id: await t.load() })).toMatch(
+      /\[conditionEnemyShocked\].*\n {2}- without it:\n {4}- Sunder, damage of one use: from 200 to 160, -40 \(-20%\)/u,
+    );
+  });
+
+  it('measures the Rage of the Squire nobody set at the most he can have', async () => {
+    const name = 'multiplierMinionRage';
+    const squire = { ...HIS_FACTS, rage: { now: 0, most: 30 }, read: [name] };
+    const items = [itemWithLines('Squire Gloves', ['Gain 1 Rage on Melee Hit'])];
+    const t = bench({
+      world: {
+        ...twoSetsWorld({ squire, items }),
+        options: [
+          {
+            ...{ name, label: 'Minion Rage', section: 'Combat', type: 'count', choices: [] },
+            ...{ defaultValue: null, defaultPlaceholder: null },
+          },
+        ],
+        moved: ({ config }) => (config.input.get(name) === 30 ? { Life: 1000 } : {}),
+      },
+    });
+    expect(await t.text('check-config', { build_id: await t.load() })).toMatch(
+      /Off, though the character has a source: .*\n- Minion Rage \[multiplierMinionRage\]; found: .*\(Squire Gloves\): "Gain 1 Rage on Melee Hit"\n {2}- at 30:\n {4}- Life: from .* to 1,000/u,
+    );
+  });
+
   it('turns each assumption off alone and prints what moved with both ends', async () => {
     const t = bench({ world: world() });
     const id = await t.load();

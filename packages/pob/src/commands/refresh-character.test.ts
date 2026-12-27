@@ -70,6 +70,22 @@ describe('the import the daemon makes by itself', () => {
     expect(JSON.stringify([...t.disk.files.values(), ...t.logged])).not.toContain(NAME);
   });
 
+  it('stands on his standing state, whatever he chose later', async () => {
+    const t = rigged();
+    const saved = await loadedId(t, ofCharacter('saved'));
+    const changed = async (id: string, change: object): Promise<string> =>
+      ID.exec(await t.text('change', { build_id: id, changes: [change] }))?.[0] ?? 'none';
+    const right = await changed(saved, { kind: 'main-skill', skill: '#1.2' });
+    await t.text('state', { build_id: saved, state_build_id: right });
+    await changed(saved, { kind: 'config', option: 'enemyIsBoss', value: 'Uber' });
+
+    await refresh(t);
+
+    expect((await listed(t))[0]?.source).toMatchObject({
+      changes: [{ kind: 'main-skill', group: 1, skill: 2 }],
+    });
+  });
+
   it('takes the place of the older one of the same character, never of another one or of a build of his', async () => {
     const t = rigged();
     const own = await loadedId(t, ofCharacter('mine'));
@@ -154,14 +170,18 @@ describe('the import the daemon makes by itself', () => {
     expect(await listed(t)).toEqual(held);
   });
 
-  it('holds nothing while the file that may hold his choice cannot be read', async () => {
-    const { t, held } = await chosenThenLevelled();
-    Object.assign(t.deps.lines, {
-      earlier: async () => Promise.resolve({ kind: 'unreadable', file: 'l.json', reason: 'EBUSY' }),
-    });
-    expect(await importNow(t)).toMatchObject({ ok: false, error: { code: 'file-unreadable' } });
-    expect(await listed(t)).toEqual(held);
-  });
+  it.each(['earlier', 'get'] as const)(
+    'holds nothing while the file that may hold his choice cannot be read (%s)',
+    async (part) => {
+      const { t, held } = await chosenThenLevelled();
+      Object.assign(part === 'get' ? t.deps.states : t.deps.lines, {
+        [part]: async () =>
+          Promise.resolve({ kind: 'unreadable', file: 'l.json', reason: 'EBUSY' }),
+      });
+      expect(await importNow(t)).toMatchObject({ ok: false, error: { code: 'file-unreadable' } });
+      expect(await listed(t)).toEqual(held);
+    },
+  );
 
   it('is refused in the words of the door, and every build stays', async () => {
     const message = 'the login ended';

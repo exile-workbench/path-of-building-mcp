@@ -189,6 +189,11 @@ requests["import"] = function(request)
 		unknown = gemsOfWindow()
 	end
 	changes.rebuild()
+	-- GGG does not say it, and PoB takes his first one.
+	local chosen = squire.chooseSkill()
+	if chosen then
+		changes.rebuild()
+	end
 	-- Read before the save: PoB parses every item again while it saves.
 	local outputs, read = facts.outputs(), facts.read(asked)
 	return {
@@ -196,6 +201,7 @@ requests["import"] = function(request)
 		outputs = encode.map(outputs),
 		facts = read,
 		writesRefused = #EW_WRITES,
+		hisSkill = chosen,
 		placed = placed(),
 		unknownGems = encode.list(unknown),
 		unusable = unusable(),

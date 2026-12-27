@@ -15,12 +15,11 @@ import { buildIdArgument, command, type Call, type Command } from './command.ts'
 import { heldBuild, readNow } from './held-build.ts';
 import { answerOfRun, waitArgument, type RunText } from './held-run.ts';
 import { marketRunText, searchedFor } from './market-answer.ts';
-import { MARKET_LIMIT } from './market-run.ts';
+import { HoldsSchema, MARKET_LIMIT } from './market-run.ts';
 
 const TOP = 3;
 const MAX_TOP = 5;
 const MAX_SLOTS = 30;
-const MAX_HOLDS = 20;
 const MAX_STATES = 4;
 
 type Asked = Omit<OutfitAsk, 'alsoIn'> & { readonly build: PobBuild };
@@ -83,23 +82,9 @@ export const outfitCommand: Command = command({
         "The slots to search for by Path of Building's names, for example Ring 1, Body Armour or Squire Gloves. Without it: every slot `upgrades` searches with `all`, and those the Squire wears when the build lives by his damage",
       ),
     by: BySchema.optional(),
-    hold: z
-      .array(
-        z.strictObject({
-          stat: z
-            .string()
-            .min(1)
-            .max(200)
-            .describe("An output by Path of Building's name, as `stats` prints it"),
-          least: z.number().describe('The least it may be with the set on'),
-        }),
-      )
-      .min(1)
-      .max(MAX_HOLDS)
-      .optional()
-      .describe(
-        'Floors every answered set has to keep, for example {"stat": "Life", "least": 2000}. Resistances at their cap are kept without it, and without `by` 99% of each figure of the score and of each hit pool too: a floor for the same stat stands in place of that one, and so does one for EffectiveMovementSpeedMod, the movement speed, which is kept with `by` too',
-      ),
+    hold: HoldsSchema.optional().describe(
+      'Floors every answered set has to keep, for example {"stat": "Life", "least": 2000}. Resistances at their cap are kept without it, and without `by` 99% of each figure of the score and of each hit pool too: a floor for the same stat stands in place of that one, and so does one for EffectiveMovementSpeedMod, the movement speed, which is kept with `by` too',
+    ),
     later: z
       .literal(true)
       .optional()

@@ -2,44 +2,10 @@
 import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { TEXT_LIMIT } from '../answers/cut.ts';
-import type { Change, ListRow } from '../engine/protocol.ts';
-import type { Told } from './candidates.testkit.ts';
-import { addedIdsOf, bench, stagedFacts, twoSetsWorld, untilGone } from './commands.testkit.ts';
-import type { Bench, World } from './commands.testkit.ts';
-
-const take = (passive: string) => ({ changes: [{ kind: 'passive', add: passive }] }) as const;
-
-const idsOf = addedIdsOf;
-
-/** Heavy Buffer is best and breaks, Blood Rush is good, Constricting Command is refused by PoB. */
-const told = (changes: readonly Change[]): Told => {
-  const ids = idsOf(changes);
-  if (ids.includes(12)) {
-    return { refused: { code: 'does-not-fit', message: 'no way leads to it' } };
-  }
-  return ids.includes(10)
-    ? { outputs: { CombinedDPS: 3000, ColdResist: -60, MissingColdResist: 65 } }
-    : { outputs: ids.includes(11) ? { CombinedDPS: 1300 } : {} };
-};
-
-const world = (over: Partial<World> = {}): World => ({ ...twoSetsWorld(), told, ...over });
-
-/** Every candidate after the first `free` hangs until its run ends. */
-const hanging = (free: number): Bench => {
-  let seen = 0;
-  return bench({
-    world: world(),
-    before: async (request, signal) => {
-      await Promise.resolve();
-      if (request.op !== 'try' || request.changes.length === 0) {
-        return null;
-      }
-      seen += 1;
-      return seen > free ? untilGone(signal) : null;
-    },
-  });
-};
+import type { ListRow } from '../engine/protocol.ts';
+import { bench, stagedFacts, twoSetsWorld } from './commands.testkit.ts';
+import type { Bench } from './commands.testkit.ts';
+import { hanging, take, world } from './rank.testkit.ts';
 
 describe('the trees of another build', () => {
   it('are read from one save of it, however many stages are asked', async () => {
@@ -243,22 +209,6 @@ describe('rank', () => {
     ).toMatch(/^unknown-build: /u);
     expect(t.pob.state().runs).toEqual([]);
   });
-
-  it('cut at 12,000 characters it loses rows, says so and keeps what the numbers stand on', async () => {
-    const t = bench({ world: world() });
-    const candidates = Array.from({ length: 150 }, (_, at) => ({
-      name: `candidate number ${String(at)} ${'x'.repeat(60)}`,
-      changes: take('Blood Rush').changes,
-    }));
-    const text = await t.text('rank', { build_id: await t.load(), candidates, rows: 150 });
-
-    expect(text.length).toBeLessThanOrEqual(TEXT_LIMIT);
-    const told = text.split('\n').filter((line) => line.includes('candidate number'));
-    expect(told.length).toBeLessThan(150);
-    expect(text).toContain('with those names as `candidates`, or fewer at once');
-    expect(text).toContain('What these numbers stand on:');
-    expect(text).toContain('Enemy states set in the config');
-  });
 });
 
 describe('an unknown name', () => {
@@ -376,17 +326,28 @@ describe('a rank that outlives its call', () => {
     expect(await t.text('run', { run_id: 'r0123456789ab' })).toMatch(/^unknown-run: .*\nhint: /u);
   });
 
-  it('four runs stand at once and a fifth is refused with their ids', async () => {
+  it('four runs stand at once, and a fifth waits, says so, is read and ended', async () => {
     const t = hanging(0);
     const id = await t.load();
     const started = await Promise.all(
-      ['Blood Rush', 'Heavy Buffer', 'Twin Star', 'Constricting Command', 'Other'].map(
-        async (name) => t.text('rank', { build_id: id, candidates: [take(name)], wait_s: 0 }),
+      ['one', 'two', 'three', 'four', 'five'].map(async (reason) =>
+        t.text('rank', { build_id: id, candidates, skip_guide: reason, wait_s: 0 }),
       ),
     );
 
     expect(started.slice(0, 4).every((text) => text.startsWith('NOT FINISHED'))).toBe(true);
-    expect(started[4]).toMatch(/^busy: .*r1.*r2.*r3.*r4/su);
+    const waits =
+      /^WAITS FOR ITS TURN behind 4 runs, .*`run_id` r5 .*\nIts time limit starts with its work$/u;
+    expect(started[4]).toMatch(waits);
+    const read = await t.run('run', { run_id: 'r5', wait_s: 0 });
+    expect(read).toMatchObject({
+      ok: true,
+      text: started[4],
+      data: { run_id: 'r5', state: 'queued', behind: 4, done: 0, left: null },
+    });
+    expect(await t.text('run', { run_id: 'r5', wait_s: 0, cancel: true })).toMatch(
+      /^CANCELLED: 0 rows done, .*\nNothing was measured by then$/u,
+    );
   });
 
   it('the stop of the daemon ends it, and its caller hears so', async () => {

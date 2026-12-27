@@ -1,7 +1,8 @@
-// What was chosen for the skills of an earlier build goes over to a newer one of the line: the main skill, weapon sets, part, stages, minion, second effect, what is switched off. A group is found by its active skill, never by its place.
+// What was chosen for the skills of an earlier build goes over to a newer one of the line: the main skill, weapon sets, part, stages, minion, the Squire's skill, second effect, what is switched off. A group is found by its active skill, never by its place.
 import type { Game } from '@exile-workbench/contracts';
+import { SUMMON } from '../answers/squire.ts';
 import { parseBuildXml } from '../builds/build-id.ts';
-import { allSkillsTo } from '../changes/build-words.ts';
+import { ALL_SKILLS, allSkillsTo } from '../changes/build-words.ts';
 import type { AskedChange } from '../changes/change.ts';
 import { skillId } from '../commands/skills.ts';
 import { listOf } from '../commands/words.ts';
@@ -18,6 +19,8 @@ type SkillsAsk = {
   readonly game: Game;
   readonly earlier: CarrySide;
   readonly now: CarrySide;
+  /** The weapon set the earlier build has every skill on that can run there, and which is not in use here. Null = none. */
+  readonly setOfAll: 1 | 2 | null;
 };
 
 type View = PairedGroup & { readonly group: SkillGroup };
@@ -128,7 +131,7 @@ const setsText = (sets: SkillWeaponSets | null): string =>
   sets === null ? 'none' : sets.map(String).join(' and ');
 
 /** The weapon set in use, which the facts do not name. PoB reads an absent one as the first (`loadWeaponSet` in vendor/pob2/src/Classes/ItemsTab.lua). */
-const setInUse = ({ xml }: CarrySide): 1 | 2 | null => {
+export const setInUse = ({ xml }: Pick<CarrySide, 'xml'>): 1 | 2 | null => {
   const root = parseBuildXml(xml);
   const items = root.ok ? childNamed(root.value, 'Items') : undefined;
   if (items === undefined) {
@@ -154,6 +157,31 @@ const stayedInUse = ({ earlier, now }: SkillsAsk, pairs: Pairs): readonly string
   ];
 };
 
+/**
+ * The set the earlier build may have every skill on that can run there: it is in use there and not here, and a skill
+ * stands on it alone. Whether all do is PoB's to say: a skill on the other set can be one that runs nowhere else.
+ */
+export const maybeSetOfAll = ({
+  earlier,
+  now,
+}: Pick<SkillsAsk, 'earlier' | 'now'>): 1 | 2 | null => {
+  const [was, is] = [setInUse(earlier), setInUse(now)];
+  const isOnIt = (group: SkillGroup): boolean =>
+    group.enabled && setsText(setsOf(group)) === String(was);
+  return was !== is && is !== null && earlier.facts.skillGroups.some(isOnIt) ? was : null;
+};
+
+const carryAllSkills = ({ now }: SkillsAsk, set: 1 | 2): Carry => {
+  const item: CarriedItem = {
+    change: { kind: 'weapon-sets', skill: ALL_SKILLS, sets: [set] },
+    name: 'Weapon set of every skill that can run there',
+    now: `set ${String(setInUse(now))} in use`,
+    then: `set ${String(set)}`,
+    mark: null,
+  };
+  return { changes: [item], leftOut: [] };
+};
+
 const carryWeaponSets = (ask: SkillsAsk, pairs: Pairs): Carry => {
   const ofGroup = ({ mine, theirs }: Pair): readonly CarriedItem[] => {
     const [before, after] = [setsOf(theirs), setsOf(mine)];
@@ -165,9 +193,13 @@ const carryWeaponSets = (ask: SkillsAsk, pairs: Pairs): Carry => {
     const ends = { now: setsText(after), then: setsText(before) };
     return [{ change, name: `Weapon sets of ${name}`, ...ends, mark: null }];
   };
-  return ask.game === 'poe1'
-    ? NOTHING
-    : { changes: pairs.flatMap(ofGroup), leftOut: stayedInUse(ask, pairs) };
+  if (ask.game === 'poe1') {
+    return NOTHING;
+  }
+  const { setOfAll } = ask;
+  return setOfAll === null
+    ? { changes: pairs.flatMap(ofGroup), leftOut: stayedInUse(ask, pairs) }
+    : carryAllSkills(ask, setOfAll);
 };
 
 type Choice = Omit<Extract<AskedChange, { readonly kind: 'skill-choices' }>, 'kind'>;
@@ -230,6 +262,34 @@ const carrySecondEffect = ({ pair, gem, texts }: OfGem): readonly CarriedItem[] 
   return [choice(asked, { name, now: onOff({ on: !on }), then: onOff({ on }) })];
 };
 
+/** PoB holds the skill a minion uses by its place, the first where it says none. Of the Squire alone the facts name it. */
+const unnamedMinionSkill = (
+  { gem: { name }, texts }: OfGem,
+  { facts: { squire } }: CarrySide,
+): readonly string[] => {
+  const { was, is } = textOfGem(texts, 'skillMinionSkill');
+  const now = is === '' ? '1' : is;
+  const isNamed = name === SUMMON && (squire?.skill ?? null) !== null;
+  return isNamed || was === '' || was === now
+    ? []
+    : [
+        `The skill the minion of ${name} uses: another one was chosen, and Path of Building names that of the Squire alone: pick it with \`change\`, kind \`skill-choices\`, \`minion_skill\``,
+      ];
+};
+
+/** The Squire's skill stands by its place among his: it goes after the gems in him are switched. */
+const carryHisSkill = ({ earlier, now }: SkillsAsk, pairs: Pairs): Carry => {
+  const was = earlier.facts.squire?.skill ?? null;
+  const is = now.facts.squire?.skill ?? null;
+  const pair = pairs.find(({ keys }) => keys.includes(gemKey(SUMMON)));
+  if (was === null || was === is || pair === undefined) {
+    return NOTHING;
+  }
+  const asked = { skill: address(pair.mine, SUMMON), minionSkill: was };
+  const ends = { now: is ?? NOT_READ, then: was };
+  return { changes: [choice(asked, { name: "The Squire's skill", ...ends })], leftOut: [] };
+};
+
 const unnamedChoices = ({ gem: { name }, texts }: OfGem): readonly string[] => {
   const { was, is } = textOfGem(texts, 'skillMinion');
   const why =
@@ -256,9 +316,13 @@ const carryTextChoices = ({ earlier, now }: SkillsAsk, pairs: Pairs, main: MainF
   return joinCarries(
     found.map((ofGem) => {
       const second = carrySecondEffect(ofGem);
+      const ofMinion = unnamedMinionSkill(ofGem, earlier);
       return isMain(ofGem.pair, ofGem.gem)
-        ? { changes: second, leftOut: [] }
-        : { changes: [...carryStages(ofGem), ...second], leftOut: unnamedChoices(ofGem) };
+        ? { changes: second, leftOut: ofMinion }
+        : {
+            changes: [...carryStages(ofGem), ...second],
+            leftOut: [...unnamedChoices(ofGem), ...ofMinion],
+          };
     }),
   );
 };
@@ -329,7 +393,9 @@ export const carrySkills = (ask: SkillsAsk, parts: readonly SkillPart[]): Carry 
     ? [
         carryMainChoices(ask, main),
         carryTextChoices(ask, pairs, main),
-        { changes: [...pairs.flatMap(gemSwitches), ...pairs.flatMap(groupSwitch)], leftOut: [] },
+        { changes: pairs.flatMap(gemSwitches), leftOut: [] },
+        carryHisSkill(ask, pairs),
+        { changes: pairs.flatMap(groupSwitch), leftOut: [] },
       ]
     : [];
   return oncePerName(

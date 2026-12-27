@@ -351,6 +351,27 @@ describe('the head', () => {
     );
   });
 
+  it('says the higher floor with what it found, and that better ones can be missing where the site did not count them', async () => {
+    const world = ringWorld(() => ({ gain: 0.01 }));
+    world.market.search.next(
+      page('q1', { total: 2000, sums: [0.5] }),
+      page('q2', { total: 2000, sums: [0.68] }),
+      page('q3', { total: 600 }),
+    );
+    const sorted = textOf(await ringOf(world));
+    const clippedOne = await ringOf(ringWorld(() => ({ gain: 0.01 }), { total: 2000 }));
+    const clipped = textOf(clippedOne);
+
+    expect(sorted).toContain('with a sum of 0.68 at the least: 600 found');
+    expect(sorted).not.toContain('better ones can be missing');
+    expect(clipped).toContain(
+      'The site counts no further than 2,000, and what it showed is not the best of all it has: better ones can be missing. `search` takes',
+    );
+    expect(upgradesData(clippedOne, PARTS)).toMatchObject({
+      slots: [{ counted_to_the_end: false }],
+    });
+  });
+
   it('never calls the budget in the way of a search above a raised floor', async () => {
     const answer = await ringOf(ringWorld(() => ({ gain: 0.01 })));
     const loosened = [

@@ -1,4 +1,4 @@
-// The build of a ladder character: the newest row of the daemon's archive for exactly that account and name. The archive ended with the old harvest, so what it lacks says nothing about a player.
+// The build of a ladder player: the newer one of what the store of met players and the daemon's archive have of exactly that account and name. The archive ended with the old harvest, so what it lacks says nothing about a player.
 import type { AgentBuildsQuery, AgentBuildsRow, Game, Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import type { BuildSource } from '../builds/build.ts';
@@ -8,6 +8,7 @@ import { closest } from '../config/closest.ts';
 import type { DoorRefusal, DoorsPort } from '../doors/port.ts';
 import { doorRefusal, GAME_NAMES, timeText } from './door-words.ts';
 import type { Refused } from './door-words.ts';
+import { heldBuild, heldIn, unmetOf, withUnmet } from './met-player.ts';
 
 export type LadderArgs = {
   /** `<account>/<name>`. */
@@ -19,7 +20,7 @@ export type LadderBuild = {
   readonly game: Game;
   readonly text: BuildText;
   readonly source: Extract<BuildSource, { readonly kind: 'ladder' }>;
-  /** When the harvest first saw the character so. */
+  /** When the character was first seen so. */
   readonly asOf: string;
   readonly notes: readonly string[];
 };
@@ -28,7 +29,7 @@ type Player = { readonly account: string; readonly name: string };
 
 type Archive = {
   readonly game: Game;
-  readonly port: Pick<DoorsPort, 'ladder'>;
+  readonly port: Pick<DoorsPort, 'ladder' | 'player'>;
   readonly signal: AbortSignal;
 };
 
@@ -106,7 +107,7 @@ const newest = (rows: readonly AgentBuildsRow[]): AgentBuildsRow | undefined => 
 
 export const fromLadder = async (
   { ladder, game }: LadderArgs,
-  port: Pick<DoorsPort, 'ladder'>,
+  port: Pick<DoorsPort, 'ladder' | 'player'>,
   signal: AbortSignal,
 ): Promise<Result<LadderBuild, Refusal>> => {
   const player = playerOf(ladder);
@@ -114,26 +115,37 @@ export const fromLadder = async (
     return refuse(
       'bad-arguments',
       'The ladder character is not written as an account and a name, nothing was read.',
-      '`ladder`: `<account>/<name>`, for example `Account#1234/Character`',
+      '`ladder`: `<account>/<name>`, for example `Account-1234/Character`',
     );
   }
+  const met = await port.player({ game, ...player }, signal);
+  const held = heldIn(met);
+  const unmet = unmetOf(met, player.name);
   const answer = await port.ladder(
     query(game, { ...player, limit: ROWS, includePob: true }),
     signal,
   );
-  if (!answer.ok) {
-    return notRead(answer);
+  const row = answer.ok ? newest(answer.rows) : undefined;
+  // A row without a code gives nothing, however new it is.
+  const archivedAtMs = typeof row?.pob === 'string' ? Date.parse(row.asOf) : -Infinity;
+  if (held !== null && held.takenAtMs >= archivedAtMs) {
+    return { ok: true, value: { game, ...heldBuild(held) } };
   }
-  const row = newest(answer.rows);
+  if (!answer.ok) {
+    return withUnmet(unmet, notRead(answer));
+  }
   if (row === undefined) {
-    return noRow(player, { game, port, signal });
+    return withUnmet(unmet, await noRow(player, { game, port, signal }));
   }
   const { asOf, lastSeen, pob } = row;
   if (pob === undefined || pob === null) {
-    return refuse(
-      'not-found',
-      `The ladder archive holds that character as of ${timeText(asOf)}, its row has no export code.`,
-      OTHER_WAY,
+    return withUnmet(
+      unmet,
+      refuse(
+        'not-found',
+        `The ladder archive holds that character as of ${timeText(asOf)}, its row has no export code.`,
+        OTHER_WAY,
+      ),
     );
   }
   return {
@@ -145,6 +157,7 @@ export const fromLadder = async (
       asOf,
       notes: [
         `A ladder build of the league ${answer.league} as of ${timeText(asOf)}, seen unchanged until ${timeText(lastSeen)}. ${ENDED}: the player can wear other things now`,
+        ...(unmet === null ? [] : [unmet.said]),
       ],
     },
   };

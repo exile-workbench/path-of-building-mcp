@@ -162,6 +162,15 @@ const holdText = ({ stat, least }: Hold, outputs: Outputs): string => {
   return `${stat} is ${is === null ? 'not computed' : numberText(is)}, it has to be at least ${numberText(least)}`;
 };
 
+/** The floors of the caller that a row falls under. */
+export const floorsBroken = (hold: readonly Hold[], outputs: Outputs): readonly Broken[] =>
+  hold
+    .filter((each) => holdMargin(each, outputs) < -NOISE * Math.min(ENDLESS, Math.abs(each.least)))
+    .map((each) => ({
+      what: `${each.stat} under ${numberText(each.least)}`,
+      text: holdText(each, outputs),
+    }));
+
 export const setRules = ({ base, hold, later }: RulesAsk): SetRules => {
   const capped = cappedIn(base.outputs);
   const margins = marginsIn(base.outputs, capped, { hold, later });
@@ -188,14 +197,7 @@ export const setRules = ({ base, hold, later }: RulesAsk): SetRules => {
             what: `${type} resistance under its cap`,
             text: `${type} resistance ${numberText(missing(outputs, type))}% under its cap`,
           })),
-        ...hold
-          .filter(
-            (each) => holdMargin(each, outputs) < -NOISE * Math.min(ENDLESS, Math.abs(each.least)),
-          )
-          .map((each) => ({
-            what: `${each.stat} under ${numberText(each.least)}`,
-            text: holdText(each, outputs),
-          })),
+        ...floorsBroken(hold, outputs),
       ];
     },
   };

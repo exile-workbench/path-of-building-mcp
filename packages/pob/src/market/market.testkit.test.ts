@@ -302,8 +302,9 @@ describe('the types of the market', () => {
     const limits = Object.entries(SPEND_LIMITS);
     expect(limits.map(([name, { searches, fetches }]) => [name, searches, fetches])).toEqual([
       ['slot', 6, 9],
-      ['build', 16, 20],
+      ['build', 19, 23],
       ['outfit', 36, 36],
+      ['own', 2, 10],
       ['item', 6, null],
       ['price', 60, null],
     ]);

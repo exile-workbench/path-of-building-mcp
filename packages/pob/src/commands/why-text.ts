@@ -83,10 +83,10 @@ const endNotes = (end: WorthEnd | null): readonly string[] => {
   return end.ok ? end.value.recordNotes : [notMeasured(end.error)];
 };
 
-/** A run of `why`, also for `run`, which shows the first page. */
+/** A run of `why`, also for `run`, which names the page as it reads. */
 export const whyRunText =
-  (page?: number): RunText =>
-  (run) => {
+  (own?: number): RunText =>
+  (run, { page = own }) => {
     throwDefect(run);
     if (run.head === null) {
       return emptyAnswer(run, NOUN);

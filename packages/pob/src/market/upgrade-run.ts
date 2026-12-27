@@ -21,6 +21,7 @@ import { noGearRefusal, squireBy } from './squire-by.ts';
 import type { Cap, SlotRow, SpendLimit } from './types.ts';
 import { bestUniques, uniquePrices, type MeasureRows } from './uniques.ts';
 import type {
+  FoundRows,
   LookedSlot,
   SlotOutcome,
   UpgradeAsk,
@@ -150,20 +151,24 @@ export const upgradesOf = (
   state: Pick<Upgrades, 'ended' | 'done'>,
 ): Upgrades => ({ ...head, slots, shown: [], spend: asker.spend(), ...state });
 
-/** The answer at its end, with what only its printed rows get. Never rejects for the run's own end. */
-export const finishedOf = async (
+/** An answer at its end, with what only its printed rows get. Never rejects for the run's own end. */
+export const withShown = async <Answer extends FoundRows>(
   opened: Opened,
-  slots: readonly SlotOutcome[],
-): Promise<Upgrades> => {
+  answer: Answer,
+): Promise<Answer & Pick<Upgrades, 'shown' | 'ended'>> => {
   const { run, parts, plan } = opened;
   const { signal } = run;
-  const answer = upgradesOf(opened, slots, { ended: null, done: true });
   if (!signal.aborted) {
     run.step('measuring the shown items with the worn runes and anoint');
   }
   const shown = await shownParts(answer, { parts, caller: plan.caller, ask: opened.ask, signal });
   return { ...answer, shown, ended: signal.aborted ? endText(signal, signal.reason) : null };
 };
+
+export const finishedOf = async (
+  opened: Opened,
+  slots: readonly SlotOutcome[],
+): Promise<Upgrades> => withShown(opened, upgradesOf(opened, slots, { ended: null, done: true }));
 
 type SlotAsked = {
   readonly row: SlotRow;

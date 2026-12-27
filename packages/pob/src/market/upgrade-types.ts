@@ -109,6 +109,14 @@ export type SlotOutcome = { readonly slot: string; readonly worn: EquippedItem |
 
 export type LookedSlot = Extract<SlotOutcome, { readonly kind: 'looked' }>;
 
+/** A slot with what was found for it, by a plan or by a query of the caller's own. */
+export type FoundSlot = Omit<LookedSlot, 'plan' | 'notes'>;
+
+/** What the rows of an answer are read from. */
+export type FoundRows = Pick<Upgrades, 'scope' | 'build' | 'top' | 'shown'> & {
+  readonly slots: readonly (FoundSlot | Exclude<SlotOutcome, LookedSlot>)[];
+};
+
 /** The slot is his, some of the slots are, or he deals more than the character's main skill. */
 export type SquireReason = 'his-slot' | 'his-and-own' | 'his-damage';
 

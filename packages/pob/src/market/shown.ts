@@ -7,12 +7,12 @@ import { partPrices, secondColumn, type ShownRow } from './second-column.ts';
 import type { LookListing } from './slot-looks.ts';
 import type { FoundListing, LookResult } from './types.ts';
 import type {
+  FoundRows,
   SecondColumn,
   ShownParts,
   UpgradeAsk,
   UpgradeParts,
   UpgradeRun,
-  Upgrades,
 } from './upgrade-types.ts';
 
 const MINUTE_MS = 60_000;
@@ -31,7 +31,7 @@ export const keyOf = ({ slot, listing }: Pick<PrintedRow, 'slot' | 'listing'>): 
   `${slot}, ${listing.id}`;
 
 /** Every row the text prints, each once. */
-const printedRows = (answer: Upgrades): readonly PrintedRow[] => {
+const printedRows = (answer: FoundRows): readonly PrintedRow[] => {
   const looked = lookedSlots(answer.slots);
   const { top } = answer;
   const { notWearable, notModelled, notComparable } = apartOf(looked);
@@ -43,8 +43,15 @@ const printedRows = (answer: Upgrades): readonly PrintedRow[] => {
   return [...new Map(all.map((row) => [keyOf(row), row])).values()];
 };
 
+export const handleText = (handle: ShownParts['handle'] | null | undefined): string => {
+  if (handle === null || handle === undefined) {
+    return 'no handle yet';
+  }
+  return handle.ok ? `handle ${handle.value}` : `no handle, ${handle.error}`;
+};
+
 type SeenListing = {
-  readonly game: Upgrades['build']['game'];
+  readonly game: FoundRows['build']['game'];
   readonly look: LookResult;
   readonly listing: FoundListing;
 };
@@ -62,7 +69,7 @@ export const storeListing = async (
 
 const stored = async (
   { slot, look: id, listing }: PrintedRow,
-  { slots, build }: Upgrades,
+  { slots, build }: FoundRows,
   parts: ShownDeps['parts'],
 ): Promise<Result<string, string>> => {
   const look = lookedSlots(slots)
@@ -76,7 +83,7 @@ const stored = async (
 
 /** The second columns, or for every row the words of what kept them away. */
 const secondsOf = async (
-  answer: Upgrades,
+  answer: FoundRows,
   { parts, caller, ask: { build, by }, signal }: ShownDeps,
 ): Promise<ReadonlyMap<string, SecondColumn>> => {
   const worn = new Map(answer.slots.map((slot) => [slot.slot, slot.worn]));
@@ -107,7 +114,7 @@ const secondsOf = async (
 
 /** Never rejects for the run's own end: what was found keeps its handles. */
 export const shownParts = async (
-  answer: Upgrades,
+  answer: FoundRows,
   deps: ShownDeps,
 ): Promise<readonly ShownParts[]> => {
   const seconds = await secondsOf(answer, deps);

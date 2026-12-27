@@ -5,6 +5,7 @@ import type { Refusal } from '../answers/answer.ts';
 import { plainText } from '../answers/value.ts';
 import type { PobBuild } from '../builds/build.ts';
 import { readBuild } from '../builds/read-build.ts';
+import type { OfLine } from '../lines/line-store.ts';
 import { measure } from './ask-engine.ts';
 import { answer, buildIdArgument, command, refuse } from './command.ts';
 import type { Answered, Call, Command } from './command.ts';
@@ -19,7 +20,10 @@ type GuideArgs = {
 };
 
 /** The line of a build. One that was held before there were lines begins or meets its own now. */
-const lineFor = async (build: PobBuild, { history }: Call): Promise<Result<string, Refusal>> => {
+export const lineFor = async (
+  build: PobBuild,
+  { history }: Call,
+): Promise<Result<string, Refusal>> => {
   const line = await stored(async () => history.lineFor(build));
   return line.ok ? line.value : line;
 };
@@ -90,6 +94,17 @@ const dataOf = (id: string, guide: Omit<Guide, 'xml'> | null) => ({
 
 const MORE = '`show` with the id of the guide';
 
+/** Why a part of a line is not known. `writes` is the call that writes its file anew. */
+export const notReadOfLine = (
+  { kind, file, reason }: Extract<OfLine<unknown>, { readonly file: string }>,
+  { what, writes }: { readonly what: string; readonly writes: string },
+): ReturnType<typeof refuse> =>
+  refuse(
+    'file-unreadable',
+    `Whether ${what} is not known, the file ${file} of its line is ${kind}: ${reason}.`,
+    kind === 'broken' ? `${writes} writes a new file in its place` : 'try the same call again',
+  );
+
 const shown = async (
   { id, label }: PobBuild,
   line: string,
@@ -115,13 +130,10 @@ const shown = async (
       );
     case 'broken':
     case 'unreadable':
-      return refuse(
-        'file-unreadable',
-        `Whether ${id} has a guide is not known, the file ${guide.file} of its line is ${guide.kind}: ${guide.reason}.`,
-        guide.kind === 'broken'
-          ? '`guide` with `guide_build_id` writes a new file in its place'
-          : 'try the same call again',
-      );
+      return notReadOfLine(guide, {
+        what: `${id} has a guide`,
+        writes: '`guide` with `guide_build_id`',
+      });
   }
 };
 

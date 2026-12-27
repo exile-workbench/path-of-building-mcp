@@ -60,17 +60,19 @@ export type VisionNamed = {
   readonly warnings: readonly string[];
   /** The item text `POST /price` prices it by, only while that price is waited for. */
   readonly ask?: string;
-  /** A skill gem whose level the screen did not say: its trade price is the least over all levels. */
+  /** A skill gem or an uncut gem whose level the screen did not say: its price is the least over all levels. */
   readonly floor?: true;
 };
 
-/** One row of the list where it stands on the screen; `item` null = `?`, its name or its count is not certain. */
+/** One row of the list where it stands on the screen; `item` null = `?`, its name is not certain. With an `item` a null `count` is one nobody could read: the price is for one. */
 export type VisionRow = {
   readonly text: string;
   readonly box: VisionBox;
   readonly count: number | null;
   readonly level: number | null;
   readonly item: VisionNamed | null;
+  /** With no `item`: the game's own text names no single item, `Unique Ring` or `5x Random Currency`. */
+  readonly noItem?: true;
 };
 
 /** The dearest priced row; with a `?` in the list it is only the best of the rows read. */
@@ -88,7 +90,7 @@ export type VisionAnswer =
       /** False when a place between the rows was not read, or the panel may be scrolled; absent = nobody says, so not whole. */
       readonly isWhole?: boolean;
       readonly best: VisionBest | null;
-      /** How many rows have no price, the `?` rows included. */
+      /** How many rows have no price, the `?` rows and those of no single item included. */
       readonly unpriced: number;
     }
   | {
@@ -140,6 +142,7 @@ const visionAnswerRaw = z.discriminatedUnion('kind', [
           count: z.int().min(0).nullable(),
           level: z.int().min(0).nullable(),
           item: z.strictObject(named).nullable(),
+          noItem: z.literal(true).exactOptional(),
         }),
       )
       .min(1)

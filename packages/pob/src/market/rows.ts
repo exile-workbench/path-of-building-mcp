@@ -25,10 +25,10 @@ import {
   type TextParts,
 } from './head.ts';
 import { askedText, priceText } from './price/answer.ts';
-import { keyOf } from './shown.ts';
+import { handleText, keyOf } from './shown.ts';
 import type { LookListing } from './slot-looks.ts';
 import { buildLines, unprovenLines } from './unproven.ts';
-import type { PartPrice, SecondColumn, ShownParts, Upgrades } from './upgrade-types.ts';
+import type { FoundRows, PartPrice, SecondColumn, ShownParts, Upgrades } from './upgrade-types.ts';
 
 export const listedText = (listedAt: string | null, nowMs: number): string =>
   listedAt === null
@@ -48,22 +48,18 @@ export const titleOf = ({ listing: { item } }: Pick<LookListing, 'listing'>): st
 type Placed = LookListing & { readonly slot: string };
 
 /** What the printing of every row needs. */
-type Shown = {
-  readonly answer: Upgrades;
+export type Shown<Answer extends FoundRows = Upgrades> = {
+  readonly answer: Answer;
   readonly parts: TextParts;
   readonly of: (row: Placed) => ShownParts | undefined;
 };
 
-const shownIn = (answer: Upgrades, parts: TextParts): Shown => {
+export const shownIn = <Answer extends FoundRows>(
+  answer: Answer,
+  parts: TextParts,
+): Shown<Answer> => {
   const byKey = new Map(answer.shown.map((each) => [`${each.slot}, ${each.listingId}`, each]));
   return { answer, parts, of: (row) => byKey.get(keyOf(row)) };
-};
-
-export const handleText = (handle: ShownParts['handle'] | null | undefined): string => {
-  if (handle === null || handle === undefined) {
-    return 'no handle yet';
-  }
-  return handle.ok ? `handle ${handle.value}` : `no handle, ${handle.error}`;
 };
 
 /** The price, the age, the handle and the search of a listing. */
@@ -115,7 +111,7 @@ export const detailLines = (
 const wearLines = (row: MeasuredRow): readonly string[] =>
   detailLines(row).filter((line) => line.startsWith('Cannot be worn now: '));
 
-const partWords = (parts: readonly { readonly text: string }[]): string =>
+export const partWords = (parts: readonly { readonly text: string }[]): string =>
   parts.map(({ text }) => `"${text}"`).join(', ');
 
 const secondLines = (
@@ -198,7 +194,8 @@ const gainsOnlyDressed = (gain: SlotGain, { of }: Shown): boolean => {
   );
 };
 
-const breaks = ({ row: { losses } }: SlotGain): boolean => losses.some((loss) => loss.breaks);
+const breaks = ({ row: { losses } }: Pick<SlotGain, 'row'>): boolean =>
+  losses.some((loss) => loss.breaks);
 
 /** The first list in its parts. A row keeps its number by the first column. */
 const mainParts = (shown: Shown): readonly string[] => {
@@ -286,7 +283,7 @@ const apartRows = (shown: Shown): readonly string[] => {
   ];
 };
 
-const bestText = (gain: SlotGain, shown: Shown): string => {
+export const bestText = (gain: SlotGain, shown: Pick<Shown, 'of'>): string => {
   const { slot, row, listing } = gain;
   const broken = row.losses.filter((loss) => loss.breaks).map(({ what }) => what);
   const safe =
@@ -326,7 +323,11 @@ const firstLine = (shown: Shown): string => {
 };
 
 /** The character as it is, and the row that proves the measuring: nothing changed, nothing moved. */
-const controlLines = ({ answer }: Shown): readonly string[] => {
+export const controlLines = ({
+  answer,
+}: {
+  readonly answer: Pick<Upgrades, 'control'> & Pick<FoundRows, 'slots'>;
+}): readonly string[] => {
   const worn = lookedSlots(answer.slots).map(({ slot, worn: item }) =>
     item === null ? `${slot} is empty` : `${slot}: ${itemTitle(item)}`,
   );
@@ -339,7 +340,11 @@ const controlLines = ({ answer }: Shown): readonly string[] => {
   ];
 };
 
-const guideRows = ({ answer }: Shown): readonly string[] =>
+export const guideRows = ({
+  answer,
+}: {
+  readonly answer: Pick<Upgrades, 'guide'>;
+}): readonly string[] =>
   titled(
     "The guide's item, outside the order and the counts",
     answer.guide.rows.flatMap((row) =>
@@ -384,18 +389,24 @@ export const upgradesRows = (
   ];
 };
 
+/** A row of an answer as data. */
+export const rowData = (
+  found: Placed & { readonly row?: Row },
+  shown: Pick<Shown, 'of'>,
+): Readonly<Record<string, unknown>> => {
+  const own = shown.of(found);
+  return {
+    ...{ slot: found.slot, title: titleOf(found) },
+    handle: own?.handle.ok === true ? own.handle.value : null,
+    ...{ price: found.listing.price, listed_at: found.listing.listedAt, found_by: found.look },
+    ...{ row: found.row ?? null, with_worn_parts: own?.second ?? null },
+  };
+};
+
 /** The answer as data. The weights, the gains they are made of and the floor stay out: none of them is a measured row. */
 export const upgradesData = (answer: Upgrades, parts: TextParts): object => {
   const shown = shownIn(answer, parts);
-  const dataOf = (found: Placed & { readonly row?: Row }) => {
-    const own = shown.of(found);
-    return {
-      ...{ slot: found.slot, title: titleOf(found) },
-      handle: own?.handle.ok === true ? own.handle.value : null,
-      ...{ price: found.listing.price, listed_at: found.listing.listedAt, found_by: found.look },
-      ...{ row: found.row ?? null, with_worn_parts: own?.second ?? null },
-    };
-  };
+  const dataOf = (found: Placed & { readonly row?: Row }) => rowData(found, shown);
   const looked = lookedSlots(answer.slots);
   const apart = apartOf(looked);
   const { byDivine, small } = buildLists(looked, answer.top);
@@ -424,6 +435,7 @@ export const upgradesData = (answer: Upgrades, parts: TextParts): object => {
         ? {
             ...{ slot: slot.slot, counts: countsOf([slot]), limits: slot.plan.limits },
             ...{ needs: slot.plan.needs, loosened: slot.looks.loosened },
+            counted_to_the_end: !slot.looks.countedOut,
             uniques: slot.looks.uniques?.counts ?? null,
             no_numbers: partsOf(slot).noNumbers.map(({ row }) => row),
           }

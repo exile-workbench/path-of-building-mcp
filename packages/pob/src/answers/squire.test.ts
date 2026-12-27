@@ -6,7 +6,7 @@ import type { BuildFacts, PobValue } from '../engine/protocol.ts';
 import { HIS_FACTS as geared } from '../engine/squire-facts.testkit.ts';
 import type { SquireFacts } from '../engine/squire-facts.ts';
 import { corpusState } from './answers.testkit.ts';
-import { squireBasis, squireBasisRows } from './squire.ts';
+import { hisSkillRows, squireBasis, squireBasisRows } from './squire.ts';
 
 const READ = ['linkedToMinion', 'squireSkillsUsed'] as const;
 
@@ -116,6 +116,58 @@ describe('the conditions of the Squire', () => {
     );
   });
 
+  it('tells the Rage he can have, and that the enemy is not Parried', () => {
+    const his = {
+      ...geared,
+      rage: { now: 0, most: 30 },
+      read: ['parryActive', 'multiplierMinionRage'],
+    };
+    const off = rowsOf(factsWith(his, []));
+    expect(off).toContain(
+      'Off for the Squire, what hangs on them gives nothing: a link of the player is on him (linkedToMinion); the enemy is Parried (parryActive); rage 0 of 30 (multiplierMinionRage)',
+    );
+    expect(off.join('\n')).not.toContain('Parry of Greentusk');
+    const input = [
+      ['parryActive', true],
+      ['multiplierMinionRage', 50],
+    ] as const;
+    expect(rowsOf(factsWith({ ...his, rage: { now: 30, most: 30 } }, input))).toContain(
+      'Conditions assumed for the Squire by the config: the enemy is Parried (parryActive); rage 30 of 30 (multiplierMinionRage)',
+    );
+  });
+
+  it('says of the spirits and of Soul Eater that they are not counted until the config sets them', () => {
+    const his = { ...geared, read: ['ancestralSpiritHits', 'squireSoulEater'] };
+    expect(rowsOf(factsWith(geared, []))).toContain(
+      "Not counted for the Squire: charges his gear shares ('Share Charges with Allies in your Presence'); powers taken from killed rare monsters; conditions of his own: he takes the player's config; Parry of Greentusk; Molten Shower",
+    );
+    const silent = rowsOf(factsWith(his, [['squireSoulEater', 0]]));
+    expect(silent).toContain(
+      'Off for the Squire, what hangs on them gives nothing: a link of the player is on him (linkedToMinion); ancestral spirits of Ancestral Call that hit the main target: not counted (ancestralSpiritHits); stacks of his Soul Eater: not counted (squireSoulEater)',
+    );
+    expect(silent).toContain(
+      "Not counted for the Squire: charges his gear shares ('Share Charges with Allies in your Presence'); powers taken from killed rare monsters; conditions of his own: he takes the player's config; the 2% less damage monsters take for each Soul of his Soul Eater; extra or boosted Tempest Bells of Ancestral Call; Parry of Greentusk; Molten Shower",
+    );
+    const input = [
+      ['ancestralSpiritHits', 2],
+      ['squireSoulEater', 20],
+    ] as const;
+    expect(rowsOf(factsWith(his, input))).toContain(
+      'Conditions assumed for the Squire by the config: ancestral spirits of Ancestral Call that hit the main target (ancestralSpiritHits = 2); stacks of his Soul Eater (squireSoulEater = 20)',
+    );
+  });
+
+  it('warns of a skill with no damage beside one that has some, with the change that takes that one', () => {
+    const his = {
+      ...{ ...geared, skill: 'Tempest Bell' },
+      stronger: { skill: 'Whirling Assault', damage: 89_336.87 },
+    };
+    expect(rowsOf(factsWith(his, []))).toContain(
+      'WARNING: the Squire deals no damage with Tempest Bell as Path of Building counts it, and 89,337 per second with his Whirling Assault. `change` with {"kind":"skill-choices","skill":"Summon Squire","minion_skill":"Whirling Assault"} measures him with that one',
+    );
+    expect(rowsOf(factsWith(geared, [])).join('\n')).not.toContain('WARNING');
+  });
+
   it('says why he cannot use the skill', () => {
     const [first] = rowsOf(
       factsWith({ ...geared, disabled: 'Main Hand weapon is not usable' }, []),
@@ -153,6 +205,14 @@ describe('what his items ask for', () => {
       'Not known: whether the Squire meets what his items ask for, Path of Building gave no level and no attributes of his',
     );
   });
+});
+
+it('a load that chose his skill says which, what the others deal and how to take another', () => {
+  const others = [{ skill: 'Tempest Bell', damage: 0 }];
+  expect(hisSkillRows({ skill: 'Whirling Assault', damage: 89_336.87, others })).toEqual([
+    'The Squire\'s skill: this load does not say which of his skills is the main one, so the one with the most damage per second is measured, Whirling Assault (89,337). The others: Tempest Bell (0). `change` with {"kind":"skill-choices","skill":"Summon Squire","minion_skill":"Tempest Bell"} measures him with another',
+  ]);
+  expect(hisSkillRows(undefined)).toEqual([]);
 });
 
 it('a build without him has no row and no key of his', () => {

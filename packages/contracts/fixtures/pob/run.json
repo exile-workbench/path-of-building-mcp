@@ -74,6 +74,15 @@
         "done": 5,
         "steps": 0,
         "left": 9
+      },
+      {
+        "runId": "r00112233445b",
+        "command": "outfit",
+        "state": "queued",
+        "behind": 4,
+        "done": 0,
+        "steps": 0,
+        "left": null
       }
     ],
     "lines": 3,

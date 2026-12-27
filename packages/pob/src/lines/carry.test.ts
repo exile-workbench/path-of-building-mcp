@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { corpusState, gem, group, mainSkill } from '../answers/answers.testkit.ts';
 import { equippedItem, itemWithLines } from '../engine/equipped-item.testkit.ts';
+import { HIS_FACTS } from '../engine/squire-facts.testkit.ts';
 import type { BuildFacts, ConfigOption, Gem, SkillGroup } from '../engine/protocol.ts';
+import { maybeSetOfAll } from './carry-skills.ts';
 import { carryPlan, CARRY_PARTS, type CarryPart } from './carry.ts';
 
 const option = (name: string, over: Partial<ConfigOption> = {}): ConfigOption => ({
@@ -47,10 +49,18 @@ type Plan = {
   readonly parts?: readonly CarryPart[];
   readonly given?: readonly string[];
   readonly texts?: readonly [string, string];
+  readonly setOfAll?: 1 | 2 | null;
 };
-const planOf = ({ game = 'poe2', parts = CARRY_PARTS, given = [], texts, ...sides }: Plan) =>
+const planOf = ({
+  game = 'poe2',
+  parts = CARRY_PARTS,
+  given = [],
+  texts,
+  setOfAll = null,
+  ...sides
+}: Plan) =>
   carryPlan({
-    ...{ game, parts, given, options: OPTIONS },
+    ...{ game, parts, given, setOfAll, options: OPTIONS },
     earlier: { facts: facts(sides.earlier, game), xml: texts?.[0] ?? '<PathOfBuilding2/>' },
     now: { facts: facts(sides.now, game), xml: texts?.[1] ?? '<PathOfBuilding2/>' },
   });
@@ -68,6 +78,14 @@ const at = (position: number, gems: readonly Gem[], over: Partial<SkillGroup> = 
   const skills = gems.filter((one) => !one.support && one.enabled);
   return { ...group(skills), gems, position, ...over };
 };
+/** The text of a build with this weapon set in use. */
+const inUse = (weaponSet: number): string =>
+  `<PathOfBuilding2><Items weaponSet="${String(weaponSet)}"/></PathOfBuilding2>`;
+/** The text of a build with one group a gem, by the attributes of each. */
+const textOf = (...gems: readonly string[]): string =>
+  `<PathOfBuilding><Skills activeSkillSet="1"><SkillSet id="1">${gems
+    .map((attributes) => `<Skill><Gem ${attributes}/></Skill>`)
+    .join('')}</SkillSet></Skills></PathOfBuilding>`;
 const off = (name: string): Gem => ({ ...gem(name), enabled: false });
 
 const config = (input: Config, more: Partial<BuildFacts['config']> = {}): Partial<BuildFacts> => ({
@@ -258,8 +276,6 @@ describe('the carry of skills', () => {
   });
 
   it('names the skills that follow the weapon set in use, when that is another one and stays behind', () => {
-    const text = (weaponSet: number): string =>
-      `<PathOfBuilding2><Items weaponSet="${String(weaponSet)}"/></PathOfBuilding2>`;
     const groups = (sets: readonly number[]) => ({
       skillGroups: [at(1, [gem('Eternal Rage')], { weaponSets: sets })],
     });
@@ -269,7 +285,7 @@ describe('the carry of skills', () => {
       parts: readonly CarryPart[] = CARRY_PARTS,
     ) =>
       planOf({
-        ...{ earlier: groups(sets), now: groups([1, 2]), parts, texts: [text(was), text(1)] },
+        ...{ earlier: groups(sets), now: groups([1, 2]), parts, texts: [inUse(was), inUse(1)] },
       }).leftOut;
 
     expect(left(2, [1, 2])).toEqual([
@@ -278,6 +294,43 @@ describe('the carry of skills', () => {
     expect(left(1, [1, 2])).toEqual([]);
     expect(left(2, [2])).toEqual([]);
     expect(left(2, [1, 2], ['main-skill'])).toEqual([]);
+  });
+
+  it('puts every skill on the set all of them had, a new one too, in one change', () => {
+    const earlier = { skillGroups: [at(1, [gem('Spark')], { weaponSets: [2] })] };
+    const now = {
+      skillGroups: [
+        at(1, [gem('Arc')], { weaponSets: [1, 2] }),
+        at(2, [gem('Spark')], { weaponSets: [1, 2] }),
+      ],
+    };
+    const plan = (setOfAll: 2 | null) =>
+      planOf({ earlier, now, parts: ['weapon-sets'], texts: [inUse(2), inUse(1)], setOfAll });
+    expect(plan(2)).toEqual({
+      changes: [
+        {
+          change: { kind: 'weapon-sets', skill: 'all', sets: [2] },
+          ...{ name: 'Weapon set of every skill that can run there', mark: null },
+          ...{ now: 'set 1 in use', then: 'set 2' },
+        },
+      ],
+      leftOut: [],
+    });
+    expect(plan(null).changes.map(({ change }) => change)).toEqual([
+      { kind: 'weapon-sets', skill: '#2.1', sets: [2] },
+    ]);
+  });
+
+  it('asks whether all stood on one set only where that set is in use there, not here, and a skill is on it alone', () => {
+    const side = (used: 1 | 2, sets: readonly number[]) => ({
+      facts: facts({ skillGroups: [at(1, [gem('Spark')], { weaponSets: sets })] }),
+      xml: inUse(used),
+    });
+    const bare = side(1, [1, 2]);
+    expect(maybeSetOfAll({ earlier: side(2, [2]), now: bare })).toBe(2);
+    expect(maybeSetOfAll({ earlier: side(1, [2]), now: bare })).toBeNull();
+    expect(maybeSetOfAll({ earlier: side(1, [1]), now: bare })).toBeNull();
+    expect(maybeSetOfAll({ earlier: side(2, [1, 2]), now: bare })).toBeNull();
   });
 
   it('switches gems and groups that were off, and knows them though PoB lists no skill of them', () => {
@@ -304,11 +357,46 @@ describe('the carry of skills', () => {
     ]);
   });
 
+  it('takes the skill of the Squire over, after the gems in him are switched, for PoB knows it by its place', () => {
+    const summons = (...more: readonly Gem[]) => ({
+      skillGroups: [at(1, [gem('Summon Squire'), ...more], { skills: ['Summon Squire'] })],
+    });
+    const his = (skill: string | null) => ({ squire: { ...HIS_FACTS, skill } });
+    const bell = { ...summons(gem('Tempest Bell')), ...his('Tempest Bell') };
+    const bothOn = summons(gem('Tempest Bell'), gem('Sunder'));
+    const earlier = { ...summons(gem('Tempest Bell'), off('Sunder')), ...his('Tempest Bell') };
+    const plan = planOf({ earlier, now: { ...bothOn, ...his('Whirling Assault') } });
+    expect(plan).toMatchObject({
+      changes: [
+        { change: { kind: 'skill-choices', skill: '#1.1', gem: 'Sunder', on: false } },
+        {
+          change: { kind: 'skill-choices', skill: '#1.1', minionSkill: 'Tempest Bell' },
+          ...{ name: "The Squire's skill", now: 'Whirling Assault', then: 'Tempest Bell' },
+        },
+      ],
+      leftOut: [],
+    });
+    for (const skill of ['Tempest Bell', null]) {
+      expect(planOf({ earlier: { ...bell, ...his(skill) }, now: bell }).changes).toEqual([]);
+    }
+  });
+
+  it('names the skill of another minion, which PoB has no name for', () => {
+    const text = (place: string): string => textOf(`nameSpec="Raise Spectre"${place}`);
+    const [first, second] = [' skillMinionSkill="1"', ' skillMinionSkill="2"'];
+    const left = (was: string, is: string, main = mainSkill('Arc')) => {
+      const side = { skillGroups: [at(1, [gem('Raise Spectre')])], mainSkill: main };
+      return planOf({ earlier: side, now: side, texts: [text(was), text(is)] }).leftOut;
+    };
+    const row =
+      'The skill the minion of Raise Spectre uses: another one was chosen, and Path of Building names that of the Squire alone: pick it with `change`, kind `skill-choices`, `minion_skill`';
+    expect(left(second, '')).toEqual([row]);
+    expect(left(second, '', mainSkill('Raise Spectre'))).toEqual([row]);
+    const same = [left(second, second), left(first, ''), left('', second)];
+    expect(same).toEqual([[], [], []]);
+  });
+
   it('reads stages and a second effect from the texts, and names a part it has no name of', () => {
-    const textOf = (...gems: readonly string[]): string =>
-      `<PathOfBuilding><Skills activeSkillSet="1"><SkillSet id="1">${gems
-        .map((attributes) => `<Skill><Gem ${attributes}/></Skill>`)
-        .join('')}</SkillSet></Skills></PathOfBuilding>`;
     const vaal = (...skills: readonly string[]): SkillGroup => ({
       ...at(1, [gem('Vaal Grace')]),
       ...{ skills, effects: skills },

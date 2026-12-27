@@ -2,7 +2,7 @@
 import type { Game } from '@exile-workbench/contracts';
 import { damageRows } from '../answers/damage.ts';
 import { headlineOf } from '../answers/headline.ts';
-import type { AnswerRow } from '../answers/value.ts';
+import { isMeanOfBoth, valueOf, type AnswerRow } from '../answers/value.ts';
 import { bareLabel } from '../commands/moved.ts';
 import { askedOutput } from '../commands/stats.ts';
 import type { ReadAsk, ReadGroup, ReadValues } from '../engine/explain-request.ts';
@@ -34,12 +34,7 @@ export const readAskOf = (table: FormulaTable, asked: string): ReadAsk =>
 
 export type Figure = Pick<AnswerRow, 'name' | 'label' | 'value' | 'unit'>;
 
-/** The asked figure with the value and the label of `stats`. Null = PoB computes none in this state. */
-export const figureOf = (
-  asked: string,
-  game: Game,
-  { outputs, facts }: Measurement,
-): Figure | null => {
+const shownFigure = (asked: string, game: Game, { outputs, facts }: Measurement): Figure | null => {
   if (asked === DAMAGE) {
     const [row] = damageRows(outputs, facts);
     return facts.mainSkill === null ? null : (row ?? null);
@@ -56,6 +51,20 @@ export const figureOf = (
     return { ...row, label: asked };
   }
   return { ...row, label: label.startsWith('of ') ? `${asked} ${label}` : label };
+};
+
+/** The asked figure with the value and the label of `stats`, one weapon's where both hit: that is what PoB's own parts make. Null = PoB computes none in this state. */
+export const figureOf = (asked: string, game: Game, state: Measurement): Figure | null => {
+  const figure = shownFigure(asked, game, state);
+  return figure !== null &&
+    isMeanOfBoth(state.outputs, figure.name) &&
+    figure.name.endsWith('CombinedDPS')
+    ? {
+        ...figure,
+        label: `${figure.label} by one weapon, the mean of the two: one use deals both`,
+        value: valueOf(state.outputs.get(figure.name)),
+      }
+    : figure;
 };
 
 /** One end with all that an explanation of it holds. */

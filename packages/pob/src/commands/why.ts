@@ -19,7 +19,7 @@ import { buildIdArgument, command } from './command.ts';
 import type { Answered, Call, Command } from './command.ts';
 import { twoGames } from './compare.ts';
 import { heldBuild } from './held-build.ts';
-import { answerOfRun, waitArgument } from './held-run.ts';
+import { answerOfRun, heldRunOf, waitArgument } from './held-run.ts';
 import { pageArgument } from './pages.ts';
 import { changesOf } from './rank-text.ts';
 import { againstBuild, withChanges } from './why-moved.ts';
@@ -79,20 +79,14 @@ const runArgs = ({ build, output, count }: Alone): Readonly<Record<string, unkno
   measure_top: count,
 });
 
-/** A later page of a run that is done is read off it: measured again, its rows could stand in another order. */
-const doneRun = async (asked: Alone, { runs, signal }: Call): Promise<HeldRun | null> => {
+/** A later page is read off the run that is done. */
+const doneRun = async (asked: Alone, call: Call): Promise<HeldRun | null> => {
   const { page = 1, count } = asked;
-  const key = JSON.stringify(runArgs(asked));
-  const ended = runs
-    .live()
-    .filter(({ command: name, state }) => name === 'why' && state === 'finished');
-  for (const { runId } of page === 1 || count === 0 ? [] : ended) {
-    const run = await runs.read(runId, { waitMs: 0, signal });
-    if (run.ok && JSON.stringify(run.value.args) === key) {
-      return run.value;
-    }
+  if (page === 1 || count === 0) {
+    return null;
   }
-  return null;
+  const run = await heldRunOf({ command: 'why', args: runArgs(asked) }, call);
+  return run?.state === 'finished' ? run : null;
 };
 
 /** The worth of the picked sources behind the explanation, which is there whatever the run does. */
@@ -105,7 +99,7 @@ const withWorth = async (
   const { head } = ready;
   const done = await answerOfRun(
     {
-      ...{ command: 'why', args: runArgs(asked), limit: LIMIT },
+      ...{ command: 'why', kind: 'quick', args: runArgs(asked), limit: LIMIT },
       work: worthWork(build, ready, call),
     },
     {

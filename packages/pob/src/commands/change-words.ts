@@ -68,13 +68,14 @@ const setsText = ({ tree, items, skills, config }: Asked<'sets'>): string =>
     .join(', ');
 
 const choicesText = (change: Asked<'skill-choices'>): string => {
-  const { skill, gem, on, part, stages, minion, secondEffect } = change;
+  const { skill, gem, on, part, stages, minion, minionSkill, secondEffect } = change;
   const state = on === undefined ? [] : [on ? 'on' : 'off'];
   const chosen = [
     ...(gem === undefined ? state : state.map((word) => `${gem} ${word}`)),
     ...(part === undefined ? [] : [`part "${part}"`]),
     ...(stages === undefined ? [] : [`${String(stages)} stages`]),
     ...(minion === undefined ? [] : [`minion ${minion}`]),
+    ...(minionSkill === undefined ? [] : [`its minion with ${minionSkill}`]),
     ...(secondEffect === undefined ? [] : [`second effect ${secondEffect ? 'on' : 'off'}`]),
   ];
   return `${skill}: ${chosen.join(', ')}`;

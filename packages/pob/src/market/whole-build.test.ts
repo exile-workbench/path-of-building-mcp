@@ -203,7 +203,49 @@ describe('a whole build', () => {
     expect(new Set(listed.map(([, searches]) => searches))).toEqual(new Set([15]));
   });
 
-  it('with every weapon slot in use stays inside 16 searches and 20 fetches', async () => {
+  it('raises the floor of the three with the biggest gain where the site did not count to its end', async () => {
+    const swaps = ['Weapon 2', 'Weapon 1 Swap', 'Weapon 2 Swap'].map((slot) =>
+      worn(slot, { type: 'Sceptre', base: 'Rattling Sceptre' }),
+    );
+    const world = upgradeWorld([...items(), ...swaps], worth);
+    let nth = 0;
+    world.market.search.standing((ask) => {
+      nth += 1;
+      return page(`${thirtyEach(ask).queryId}n${String(nth)}`, { total: 2000, sums: [nth] });
+    });
+
+    const result = await whole(world);
+
+    const raised = lookedOf(result).filter(({ looks }) => looks.raisedFloor !== null);
+    expect(raised).toHaveLength(3);
+    expect(lookedOf(result).every(({ looks }) => looks.countedOut)).toBe(true);
+    // One raise a slot, so each of the three has its search by the lowest price, and a search is left for the later steps.
+    expect(callsOf(world).filter((call) => call.includes('price at 0'))).toHaveLength(3);
+    expect(result.spend).toEqual({ searches: 18, fetches: 18 });
+    expect(lookedOf(result).flatMap(({ looks }) => looks.leftOut)).toEqual([]);
+  });
+
+  it('reads page 2 after all where the raise finds nothing new, inside the limits with every slot in use', async () => {
+    const swaps = ['Weapon 2', 'Weapon 1 Swap', 'Weapon 2 Swap'].map((slot) =>
+      worn(slot, { type: 'Sceptre', base: 'Rattling Sceptre' }),
+    );
+    const world = upgradeWorld([...items(), ...swaps], worth);
+    world.market.search.standing((ask) => {
+      const { queryId } = thirtyEach(ask);
+      const { offset = 0 } = ask;
+      const isRaised = JSON.stringify(ask.query).includes('"min":0.5');
+      return page(queryId, { total: isRaised ? 10 : 2000, offset, sums: [0.5] });
+    });
+
+    const result = await whole(world);
+
+    const raised = lookedOf(result).filter(({ looks }) => looks.raisedFloor !== null);
+    expect(raised.map(({ looks }) => looks.rows.length)).toEqual([30, 30, 30]);
+    expect(lookedOf(result).flatMap(({ looks }) => looks.leftOut)).toEqual([]);
+    expect(result.spend).toEqual({ searches: 18, fetches: 21 });
+  });
+
+  it('with every weapon slot in use stays inside 19 searches and 23 fetches', async () => {
     const swaps = ['Weapon 2', 'Weapon 1 Swap', 'Weapon 2 Swap'].map((slot) =>
       worn(slot, { type: 'Sceptre', base: 'Rattling Sceptre' }),
     );

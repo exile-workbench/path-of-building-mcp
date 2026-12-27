@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
 import { basisOf } from '../answers/basis.ts';
 import { headlineOf } from '../answers/headline.ts';
-import { valueOf } from '../answers/value.ts';
+import { figureValue } from '../answers/value.ts';
 import type { PobBuild } from '../builds/build.ts';
 import { problemsOf } from '../compare/answer.ts';
 import type { Compared } from '../compare/answer.ts';
@@ -133,9 +133,7 @@ const comparedOf = (
     ...{ headline: headlineOf(game, outputs, facts), outputs },
     skill: facts.mainSkill?.name ?? 'No main skill',
   });
-  const figures = headlineFigures(sideIn(mine), sideIn(theirs), (outputs, name) =>
-    valueOf(outputs.get(name)),
-  );
+  const figures = headlineFigures(sideIn(mine), sideIn(theirs), figureValue);
   const titleOf = ({ id, label }: PobBuild): string => `${id} "${label}"`;
   const atStage = stage === undefined ? '' : ` at stage "${stage}"`;
   return {

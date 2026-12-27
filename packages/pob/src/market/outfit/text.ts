@@ -9,6 +9,7 @@ import type { MeasuredRow, RowNumber } from '../../measure/row.ts';
 import { lookedSlots, partsOf } from '../gains.ts';
 import {
   countText,
+  countedOutLines,
   cutText,
   headLines,
   lookText,
@@ -16,7 +17,8 @@ import {
   type TextParts,
 } from '../head.ts';
 import { askedText } from '../price/answer.ts';
-import { detailLines, handleText, indented, listedText, titled, titleOf } from '../rows.ts';
+import { detailLines, indented, listedText, titled, titleOf } from '../rows.ts';
+import { handleText } from '../shown.ts';
 import { buildLines, unprovenLines } from '../unproven.ts';
 import type { LeftOut } from '../slot-looks.ts';
 import type { LookedSlot } from '../upgrade-types.ts';
@@ -254,6 +256,7 @@ const cutLines = ({ found, missed }: Outfit): readonly string[] => {
     ([why, all]) => `Left out for ${[...new Set(all.map(({ slot }) => slot))].join(', ')}: ${why}`,
   );
   return [
+    ...countedOutLines(searchedSlots(found)),
     ...same,
     ...missed.map(({ what, slots, why }) => `Left out for ${slots.join(', ')}: ${what}, ${why}`),
   ];

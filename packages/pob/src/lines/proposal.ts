@@ -1,10 +1,11 @@
-// The earlier state carried over into a second build beside the newer one: nothing goes into the newer build itself, each row names the build it comes from, and what found no place is named.
+// The standing or the earlier state carried over into a second build beside the newer one: nothing goes into the newer build itself, each row names the build it comes from, and what found no place is named.
 import { ageText } from '../answers/age.ts';
 import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../answers/answer.ts';
 import { headlineRows } from '../answers/headline.ts';
 import { plainText } from '../answers/value.ts';
 import { readBuild } from '../builds/read-build.ts';
+import { isAllSkills } from '../changes/build-words.ts';
 import type { AskedChange } from '../changes/change.ts';
 import { configOptions, measure } from '../commands/ask-engine.ts';
 import type { Call } from '../commands/command.ts';
@@ -12,12 +13,17 @@ import { stored, type Read } from '../commands/held-build.ts';
 import type { BuildFacts } from '../engine/protocol.ts';
 import { ChangeRefusalSchema } from '../engine/try-notes.ts';
 import { OWN_CHOICES, type CarriedItem, type Carry } from './carry-config.ts';
+import { maybeSetOfAll } from './carry-skills.ts';
 import { carryPlan, CARRY_PARTS, type CarryPart } from './carry.ts';
+import type { CarrySide } from './gem-texts.ts';
 import type { LineStore } from './line-store.ts';
+import type { StateStore } from './state-store.ts';
 
 /** A changed build that is measured and read back, and not held yet. */
 type MadeChange = {
   readonly facts: BuildFacts;
+  /** What the engine chose or saw while it made them. */
+  readonly told: readonly string[];
   readonly hold: () => Promise<Result<Read, Refusal>>;
 };
 
@@ -33,11 +39,15 @@ export type EarlierBuild = {
   readonly id: string;
   readonly label: string;
   readonly xml: string;
-  /** When it joined its line or was held. */
+  /** When it joined its line, was held, or was set as the standing state. */
   readonly atMs: number;
 };
 
 type CarriedOver = Carry & {
+  /** Which skills went to the weapon set of all, and which cannot run there: nothing refuses those. */
+  readonly told: readonly string[];
+  /** The second build measures the Squire with the skill the earlier one had. */
+  readonly hasHisSkill: boolean;
   readonly earlier: EarlierBuild;
   /** Null when nothing went over: no second build was made then. */
   readonly build: Read | null;
@@ -136,6 +146,11 @@ const mainSkillNote = (
         `WARNING: the main skill reads ${mainSkill?.name ?? 'none'} after all changes, not ${then}: pick it with \`change\``,
     );
 
+const toldOfSets = (items: readonly CarriedItem[], { told }: MadeChange): readonly string[] =>
+  items.some(({ change }) => change.kind === 'weapon-sets' && isAllSkills(change.skill))
+    ? told
+    : [];
+
 // What an import set beside PoB's defaults it read out of the character.
 const readByImport = ({ build, measured: { facts } }: Read): readonly string[] =>
   build.source.kind === 'import'
@@ -143,6 +158,27 @@ const readByImport = ({ build, measured: { facts } }: Read): readonly string[] =
         (name) => facts.config.input.has(name) && !facts.config.defaults.includes(name),
       )
     : [];
+
+/** The weapon set every skill of the earlier build stands on that can run there: PoB moves none of them there any more. */
+const setOfAll = async (
+  sides: { readonly earlier: CarrySide; readonly now: CarrySide },
+  build: Pick<Read['build'], 'id' | 'game' | 'xml'>,
+  call: Call,
+): Promise<Result<1 | 2 | null, Refusal>> => {
+  const set = build.game === 'poe2' ? maybeSetOfAll(sides) : null;
+  if (set === null) {
+    return { ok: true, value: null };
+  }
+  const change = { kind: 'weapon-sets', group: 'all', sets: [set] } as const;
+  const moved = await measure(build, [change], call);
+  if (!moved.ok) {
+    return isOfChange(moved.error) ? { ok: true, value: null } : moved;
+  }
+  const setsOf = ({ skillGroups }: BuildFacts): string =>
+    JSON.stringify(skillGroups.map(({ weaponSets }) => weaponSets));
+  const stood = setsOf(moved.value.facts) === setsOf(sides.earlier.facts);
+  return { ok: true, value: stood ? set : null };
+};
 
 /** The newer build with the parts of the earlier one, held beside it. */
 export const carryOver = async (
@@ -155,7 +191,8 @@ export const carryOver = async (
   if (!held.ok) {
     return held;
   }
-  const before = await measure({ id: earlier.id, game, xml: earlier.xml }, [], call);
+  const source = { id: earlier.id, game, xml: earlier.xml };
+  const before = await measure(source, [], call);
   if (!before.ok) {
     return before;
   }
@@ -163,13 +200,19 @@ export const carryOver = async (
   if (!options.ok) {
     return options;
   }
-  const plan = carryPlan({
-    ...{ game, parts, given, options: options.value },
+  const sides = {
     earlier: { facts: before.value.facts, xml: earlier.xml },
     now: { facts: now.measured.facts, xml: now.build.xml },
+  };
+  const all = await setOfAll(sides, source, call);
+  if (!all.ok) {
+    return all;
+  }
+  const plan = carryPlan({
+    ...{ ...sides, game, parts, given, options: options.value, setOfAll: all.value },
   });
   if (plan.changes.length === 0) {
-    return { ok: true, value: { ...plan, earlier, build: null } };
+    return { ok: true, value: { ...plan, told: [], hasHisSkill: false, earlier, build: null } };
   }
   const fits = await fitting([], plan.changes, async (items) =>
     make(
@@ -184,22 +227,30 @@ export const carryOver = async (
   const { changes, made } = fits.value;
   const leftOut = [...plan.leftOut, ...fits.value.leftOut];
   if (made === null) {
-    return { ok: true, value: { changes: [], leftOut, earlier, build: null } };
+    const none = { changes: [], told: [], hasHisSkill: false, build: null } as const;
+    return { ok: true, value: { ...none, leftOut, earlier } };
   }
   const build = await made.hold();
   const notes = mainSkillNote(changes, made.facts);
-  return build.ok
-    ? { ok: true, value: { changes, leftOut: [...notes, ...leftOut], earlier, build: build.value } }
-    : build;
+  const told = toldOfSets(changes, made);
+  const his = before.value.facts.squire?.skill ?? null;
+  const hasHisSkill = his !== null && his === made.facts.squire?.skill;
+  const over = { changes, told, hasHisSkill, leftOut: [...notes, ...leftOut], earlier };
+  return build.ok ? { ok: true, value: { ...over, build: build.value } } : build;
 };
 
 export const earlierText = ({ id, label, atMs }: EarlierBuild, nowMs: number): string =>
   `${id} "${plainText(label)}", ${ageText(nowMs - atMs)} old`;
 
+/** `atMs` is of the moment it was set. */
+export const standingText = ({ id, label, atMs }: EarlierBuild, nowMs: number): string =>
+  `${id} "${plainText(label)}", set ${ageText(nowMs - atMs)} ago`;
+
 /** What went over, each row with the build it comes from, and what did not. */
 export const carryRows = ({
   earlier: { id },
   changes,
+  told,
   leftOut,
 }: CarriedOver): readonly string[] => [
   ...changes.map(({ name, now, then, mark }) =>
@@ -207,6 +258,7 @@ export const carryRows = ({
       ', ',
     ),
   ),
+  ...told.map((words) => `- measured with: ${words}`),
   leftOut.length === 0
     ? `Nothing of the parts asked of ${id} stayed behind`
     : `Not carried over from ${id}:`,
@@ -217,6 +269,7 @@ export const carryRows = ({
 export const carryData = ({
   earlier,
   changes,
+  told,
   leftOut,
   build,
 }: CarriedOver): Readonly<Record<string, unknown>> => ({
@@ -224,6 +277,7 @@ export const carryData = ({
   carried: changes.map(({ change, name, now, then, mark }) => ({
     ...{ name, now, then, mark, change, from_build_id: earlier.id },
   })),
+  told,
   not_carried: leftOut,
   build_id: build?.build.id ?? null,
 });
@@ -239,53 +293,82 @@ export const bothHeadlines = (now: Read, carried: Read): readonly string[] =>
     ...headlineRows({ basis, numbers: headline }),
   ]);
 
+/** The numbers of a build that has the standing state. Those of the import itself would mislead beside them. */
+const standingHeadline = (now: Read, { build, basis, headline }: Read): readonly string[] => [
+  '',
+  `The numbers of ${build.id}, with the standing state. \`stats\` with \`build_id\` ${now.build.id} gives those of the character as it came`,
+  ...headlineRows({ basis, numbers: headline }),
+];
+
 type ProposalAsk = Omit<CarryOver, 'earlier'> & { readonly line: string };
 
 type Proposal = {
   /** The second build, null when none was made. */
   readonly build: Read | null;
+  /** The state is the standing one of the character, so a second build is the one to use. */
+  readonly isStanding: boolean;
+  /** The second build measures the Squire with the skill of the state. */
+  readonly hasHisSkill: boolean;
   readonly rows: readonly string[];
+  /** The headlines, after the rows. */
+  readonly numbers: readonly string[];
   /** Null when there was no state to carry. */
   readonly data: Readonly<Record<string, unknown>> | null;
 };
 
 const toSet = ({ game }: Read['build']): string =>
-  `Set with \`change\` what an import lacks: the main skill, the flasks${game === 'poe2' ? ' and charms, the weapon set of each skill' : ''}, the enemy and the conditions of the config${game === 'poe1' ? '. Bandit, major and minor pantheon are not known unless the JSON named them' : ''}`;
+  `Set with \`change\` what an import lacks: the main skill, the flasks${game === 'poe2' ? ' and charms, the weapon set of each skill' : ''}, the enemy and the conditions of the config${game === 'poe1' ? '. Bandit, major and minor pantheon are not known unless the JSON named them' : ''}. Then name that build with \`state\`: each later \`load\` of this character gives it to a second build`;
+
+type ProposeDeps = CarryDeps & { readonly states: Pick<StateStore, 'get'> };
+
+/** The state a load takes: the standing one, whatever joined the line since, else the earlier one. */
+const stateFor = async (line: string, { lines, states }: ProposeDeps) => {
+  const standing = await states.get(line);
+  return standing.kind === 'none'
+    ? { isStanding: false, state: await lines.earlier(line) }
+    : { isStanding: true, state: standing };
+};
+
+const proposedRow = (now: Read, { build }: Read, from: string): string =>
+  `Two builds: ${now.build.id} is the character as it came, ${build.id} is a proposal, the same with the earlier state of ${from}. Nothing was put into ${now.build.id}; give the id of the one you take to the next command`;
+
+const standingRow = (now: Read, { build }: Read, from: string): string =>
+  `Use ${build.id} and not ${now.build.id}: it is the same character with its standing state, that of ${from}. Give ${build.id} as \`build_id\` to the other commands. \`state\` shows or clears the state`;
 
 /**
- * What a load of a character says of the earlier state of its line. The newer build has joined the line already, and
+ * What a load of a character says of the standing or the earlier state of its line. The newer build has joined the line already, and
  * a refusal here takes nothing from it: the caller prints the sentence beside the bare import.
  */
 export const propose = async (
   { line, ...ask }: ProposalAsk,
-  { lines, make, nowMs }: CarryDeps,
+  deps: ProposeDeps,
   call: Call,
 ): Promise<Result<Proposal, Refusal>> => {
+  const { lines, make, nowMs } = deps;
   const { build } = ask.now;
-  const found = await stored(async () => lines.earlier(line));
+  const found = await stored(async () => stateFor(line, deps));
   if (!found.ok) {
     return found;
   }
-  const earlier = found.value;
+  const { isStanding, state: earlier } = found.value;
+  const none = { build: null, isStanding, hasHisSkill: false, numbers: [] } as const;
   if (earlier.kind !== 'held') {
     const first =
       earlier.kind === 'none'
         ? `No earlier state: no file, change or carry stands in the line of ${build.id}, so nothing is proposed`
         : `WARNING: whether there is an earlier state is not known, the file ${earlier.file} of the line gives none: ${earlier.reason}. Nothing is proposed`;
-    return { ok: true, value: { build: null, rows: [first, toSet(build)], data: null } };
+    return { ok: true, value: { ...none, rows: [first, toSet(build)], data: null } };
   }
   const done = await carryOver({ ...ask, earlier: earlier.value }, make, call);
   if (!done.ok) {
     return done;
   }
   const { value } = done;
-  const from = earlierText(value.earlier, nowMs());
+  const from = (isStanding ? standingText : earlierText)(value.earlier, nowMs());
+  const data = { ...carryData(value), standing: isStanding };
   if (value.build === null) {
-    const first = `Earlier state: ${from}. Nothing of it goes over to ${build.id}, no second build was made`;
-    return {
-      ok: true,
-      value: { build: null, rows: [first, ...carryRows(value)], data: carryData(value) },
-    };
+    const first = `${isStanding ? 'Standing' : 'Earlier'} state: ${from}. Nothing of it goes over to ${build.id}, no second build was made`;
+    return { ok: true, value: { ...none, rows: [first, ...carryRows(value)], data } };
   }
   const second = value.build;
   const joined = await stored(async () =>
@@ -297,7 +380,9 @@ export const propose = async (
   if (!joined.value.ok) {
     return joined.value;
   }
-  const first = `Two builds: ${build.id} is the character as it came, ${second.build.id} is a proposal, the same with the earlier state of ${from}. Nothing was put into ${build.id}; give the id of the one you take to the next command`;
-  const rows = [first, ...carryRows(value), ...bothHeadlines(ask.now, second)];
-  return { ok: true, value: { build: second, rows, data: carryData(value) } };
+  const first = (isStanding ? standingRow : proposedRow)(ask.now, second, from);
+  const numbers = (isStanding ? standingHeadline : bothHeadlines)(ask.now, second);
+  const rows = [first, ...carryRows(value)];
+  const { hasHisSkill } = value;
+  return { ok: true, value: { build: second, isStanding, hasHisSkill, rows, numbers, data } };
 };

@@ -1,7 +1,13 @@
 // A bench with a worn ring and a trade site that answers each slot, for the commands of the market. Test code only.
 import type { BuildFacts } from '../engine/protocol.ts';
 import { thirtyEach, worn } from '../market/upgrades.testkit.ts';
-import { bench, twoSetsWorld, type Bench, type World } from './commands.testkit.ts';
+import {
+  bench,
+  twoSetsWorld,
+  type Bench,
+  type BenchFields,
+  type World,
+} from './commands.testkit.ts';
 
 const LIFE = {
   ...{ text: '+30 to maximum Life', section: 'explicit', understood: true, marks: [] },
@@ -20,8 +26,8 @@ const ringWorld = (): World => ({
   named: () => ({ rows: [], note: null }),
 });
 
-export const marketCommands = (): Bench => {
-  const t = bench({ world: ringWorld() });
+export const marketCommands = (more: Pick<BenchFields, 'before'> = {}): Bench => {
+  const t = bench({ world: ringWorld(), ...more });
   const { search, itemFilters } = t.market.market;
   search.standing(thirtyEach);
   itemFilters.standing(() => ({ ok: true, stats: [], unmapped: [] }));

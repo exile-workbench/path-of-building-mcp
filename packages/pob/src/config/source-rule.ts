@@ -26,6 +26,10 @@ export type SourceRule = {
   readonly pobCountsGems?: string;
   /** Only play can judge the value: the values to print the numbers at. 'choices' = each choice of the list. */
   readonly play?: readonly PobValue[] | 'choices';
+  /** PoB shows this option only where it found something that gives the state: read = the build has a source, and what may give it does. */
+  readonly provenByRead?: true;
+  /** It is of the Squire: only his items and the gems in him count. */
+  readonly of?: 'squire';
   /** PoB reads this option only while that one is on. */
   readonly needs?: string;
   /** It ends by itself in play. Not marked where PoB's name of the option says so, as "Recently" does. */

@@ -427,15 +427,19 @@ const sectionRows = ({ title, rows, atZero, notes = [] }: Section): readonly str
   ...(atZero.length === 0 ? [] : [`- Computed and 0: ${atZero.join('; ')}`]),
 ];
 
+/** The warnings, then the numbers: for an answer that puts their basis under them. */
+export const figureRows = ({ warnings, sections }: Headline): readonly string[] => [
+  ...(warnings.length === 0
+    ? ['Warnings: PoB gives none']
+    : ['Warnings:', ...warnings.map((warning) => `- ${warning}`)]),
+  ...sections.flatMap(sectionRows),
+];
+
 /** The whole text, line by line, for the caller to cut to the size: the basis, the warnings, then the numbers. */
 export const headlineRows = ({ basis, numbers }: WithBasis<Headline>): readonly string[] => [
   ...basisRows(basis),
   '',
-  ...(numbers.warnings.length === 0
-    ? ['Warnings: PoB gives none']
-    : ['Warnings:', ...numbers.warnings.map((warning) => `- ${warning}`)]),
-  ...numbers.sections.flatMap(sectionRows),
+  ...figureRows(numbers),
 ];
 
-export const headlineText = (answer: WithBasis<Headline>): string =>
-  headlineRows(answer).join('\n');
+export const headlineText = (told: WithBasis<Headline>): string => headlineRows(told).join('\n');

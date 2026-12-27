@@ -8,7 +8,7 @@ import type { GemStateWords } from './words.ts';
 const MAX_GROUP_GEMS = 30;
 
 /** In place of a skill's name: every skill that can run on the asked weapon sets. */
-const ALL_SKILLS = 'all';
+export const ALL_SKILLS = 'all';
 export const isAllSkills = (skill: string): boolean => skill.trim().toLowerCase() === ALL_SKILLS;
 
 /** The change that brings every skill to one weapon set, as a caller writes it. No change names a third set. */
@@ -31,6 +31,7 @@ export type AskedBuildKind =
       readonly part?: string;
       readonly stages?: number;
       readonly minion?: string;
+      readonly minionSkill?: string;
       readonly secondEffect?: boolean;
     }
   | {
@@ -95,16 +96,19 @@ export const SkillChoicesAsked: AskedSchema<'skill-choices'> = z
     part: word().exactOptional().describe('The part or mode of the skill, by its name'),
     stages: z.int().min(1).max(1000).exactOptional().describe('How many stages are counted'),
     minion: word().exactOptional().describe('The minion the skill raises, by its name'),
+    minion_skill: word()
+      .exactOptional()
+      .describe('The skill the minion is measured with, by its name, as of a Squire'),
     second_effect: z
       .boolean()
       .exactOptional()
       .describe('Whether the second effect of a gem with two counts'),
   })
-  .transform(({ second_effect: secondEffect, ...asked }, ctx) => {
+  .transform(({ second_effect: secondEffect, minion_skill: minionSkill, ...asked }, ctx) => {
     const { on, part, stages, minion, gem } = asked;
-    if (given(on, part, stages, minion, secondEffect) === 0) {
+    if (given(on, part, stages, minion, minionSkill, secondEffect) === 0) {
       ctx.addIssue(
-        'a change of the kind skill-choices takes at least one of `on`, `part`, `stages`, `minion` and `second_effect`',
+        'a change of the kind skill-choices takes at least one of `on`, `part`, `stages`, `minion`, `minion_skill` and `second_effect`',
       );
       return z.NEVER;
     }
@@ -112,9 +116,15 @@ export const SkillChoicesAsked: AskedSchema<'skill-choices'> = z
       ctx.addIssue('a change of the kind skill-choices takes `gem` with `on`');
       return z.NEVER;
     }
-    return secondEffect === undefined ? asked : { ...asked, secondEffect };
+    return {
+      ...asked,
+      ...(minionSkill === undefined ? {} : { minionSkill }),
+      ...(secondEffect === undefined ? {} : { secondEffect }),
+    };
   })
-  .describe('Sets what is chosen for a skill: on or off, its part, stages, minion, second effect');
+  .describe(
+    'Sets what is chosen for a skill: on or off, its part, stages, minion and the skill of that, second effect',
+  );
 
 export const SkillGroupAsked: AskedSchema<'skill-group'> = z
   .strictObject({

@@ -54,7 +54,7 @@ export const upgradesRunText = (call: Pick<Call, 'market' | 'clock'>): RunText =
 export const upgradesCommand: Command = command({
   name: 'upgrades',
   purpose:
-    'Searches the trade site for items that make a held build better and measures each in Path of Building: use it for "what can be bought for this slot" or, with `all`, for the whole build, with a budget in `cap`. It returns the best measured listing in its first line, then the rows with their losses, price, handle and the search that found them, what was not searched and why, and what it spent. It takes minutes: past `wait_s` it answers what is ready with a `run_id` for `run`. A slot costs at most 6 searches, a build 16. It measures the best hits of a weighted search, so a better item outside them is possible, and it advises no purchase.',
+    'Searches the trade site for items that make a held build better and measures each in Path of Building: use it for "what can be bought for this slot" or, with `all`, for the whole build, with a budget in `cap`. It returns the best measured listing in its first line, then the rows with their losses, price, handle and the search that found them, what was not searched and why, and what it spent. It takes minutes: past `wait_s` it answers what is ready with a `run_id` for `run`. A slot costs at most 6 searches, a build 19. It measures the best hits of a weighted search, so a better item outside them is possible, and it advises no purchase.',
   args: z.strictObject({
     build_id: buildIdArgument(),
     slot: z

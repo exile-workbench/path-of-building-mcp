@@ -122,6 +122,10 @@ describe('what is chosen for a skill', () => {
     expect(await resolved({ kind, skill: 'arc', ...part })).toEqual({
       ...{ kind, group: 1, skill: 2, part: 'Beam', stages: 3, minion: 'Wolf', secondEffect: 'off' },
     });
+    const his = { skill: 'Spark', minionSkill: 'Whirling Assault' } as const;
+    expect(await resolved({ kind, ...his })).toEqual({
+      ...{ kind, group: 1, skill: 1, minionSkill: 'Whirling Assault' },
+    });
     expect(await resolved({ kind, skill: 'Spark', on: false })).toEqual({
       ...{ kind, group: 1, skill: 1, on: 'off' },
     });

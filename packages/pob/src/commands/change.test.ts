@@ -155,10 +155,41 @@ describe('change', () => {
       { kind: 'config', option: 'usePowerCharges', value: false },
     );
     expect(text.startsWith(`Already so: build ${t.id}`)).toBe(true);
+    expect(text).toContain('it holds every change of the list, no new build was made');
     expect(t.pob.state().builds?.held).toBe(1);
     expect(await change(t, uber, { kind: 'flask', slot: 'Charm 1', on: false })).toMatch(
       /^New build [\s\S]*- already so: Charm 1 \(Thawing Charm\) off/u,
     );
+  });
+
+  it('gives the id to go on with in one form, for a new build, one that is so already and an empty list', async () => {
+    const t = await started(twoSetsWorld(charm()));
+    const off = { kind: 'flask', slot: 'Charm 1', on: false };
+    const read = async (changes: readonly unknown[]) => {
+      const done = await t.run('change', { build_id: t.id, changes });
+      const { build_id: id } = z.object({ build_id: z.string() }).parse(done.ok ? done.data : null);
+      const [first = ''] = (done.ok ? done.text : '').split('\n');
+      return { id, told: /Give (b[0-9a-f]{12}) as `build_id`/u.exec(first)?.[1], first };
+    };
+    const [made, same, none] = [await read([uber]), await read([off]), await read([])];
+
+    expect(made.told).toBe(made.id);
+    expect(made.id).not.toBe(t.id);
+    expect([same.told, same.id, none.told, none.id]).toEqual([t.id, t.id, t.id, t.id]);
+    expect(none.first).toMatch(/^Already so: .*, no change was asked, no new build was made\./u);
+    expect(await t.text('try', { build_id: t.id, changes: [] })).toMatch(
+      /^bad-arguments: .*changes: the list is empty: it takes one change or more/u,
+    );
+  });
+
+  it('of an option nothing in the build reads says so where nothing moves', async () => {
+    const { config } = twoSetsWorld().state.facts;
+    const t = await started(twoSetsWorld({ config: { ...config, read: [] } }));
+    const text = await change(t, shocked);
+    expect(text).toContain(
+      'No output of Path of Building moved at all. Nothing in this build reads the config option conditionEnemyShocked',
+    );
+    expect(text).not.toContain('No reason was looked for');
   });
 
   it('that moves nothing at all says that no reason was looked for', async () => {
@@ -344,7 +375,6 @@ describe('change', () => {
       [{ kind: 'flask', slot: 'Flask 9', on: true }],
       /^bad-arguments: .*\n.*Charm 1 \(Thawing Charm\)/u,
     ],
-    [[], /^bad-arguments: /u],
   ])('refuses %j with the right value', async (changes, refusal) => {
     const t = await started(twoSetsWorld(charm()));
     expect(await change(t, ...changes)).toMatch(refusal);

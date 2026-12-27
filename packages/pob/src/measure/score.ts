@@ -5,7 +5,7 @@ import type { Refusal } from '../answers/answer.ts';
 import { damageRows, isMainSquire } from '../answers/damage.ts';
 import { headlineOf } from '../answers/headline.ts';
 import { HIS_OUTPUT, isOnHim } from '../answers/squire.ts';
-import { valueOf } from '../answers/value.ts';
+import { figureValue } from '../answers/value.ts';
 import type { AnswerValue } from '../answers/value.ts';
 import { headlineFigures } from '../commands/moved.ts';
 import { closest } from '../config/closest.ts';
@@ -175,7 +175,7 @@ const labelsOf = (game: Game, base: Measurement, state: Measurement): Labels => 
     skill: skillOf(of),
   });
   const figures = headlineFigures(side(base), side(state), (outputs, name) =>
-    valueOf(outputs.get(name)),
+    figureValue(outputs, name),
   );
   return new Map(figures.map(({ name, after }) => [name, after.label]));
 };
@@ -213,7 +213,7 @@ const figureIn = (state: Measurement, stat: string, labels: Labels): Figure => {
   if (stat === DAMAGE) {
     return damageFigure(state);
   }
-  const value = valueOf(state.outputs.get(stat));
+  const value = figureValue(state.outputs, stat);
   return { name: stat, label: labels.get(stat) ?? stat, kind: stat, value };
 };
 

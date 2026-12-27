@@ -42,6 +42,7 @@ describe('a ladder character', () => {
     });
     expect(JSON.stringify(build)).not.toMatch(/Account1|Character3/u);
     expect(several.asked).toEqual([
+      ['player', { game: 'poe2', account: 'Account1#0001', name: 'Character3' }],
       [
         'ladder',
         {
@@ -70,7 +71,7 @@ describe('a ladder character', () => {
     expect(text).toContain(
       'hint: the closest characters of that account in the archive: Character5.',
     );
-    expect(doors.asked[1]).toEqual([
+    expect(doors.asked[2]).toEqual([
       'ladder',
       { game: 'poe2', account: 'Account1#0001', limit: 500, offset: 0, includePob: false },
     ]);
@@ -123,7 +124,7 @@ describe('a ladder character', () => {
     const leaves = new AbortController();
     const doors = fakeDoors({ ladder: [nothing()] });
     const reading = fromLadder({ ladder: PLAYER, game: 'poe2' }, doors.port, leaves.signal);
-    await expect.poll(() => doors.asked.length).toBe(2);
+    await expect.poll(() => doors.asked.length).toBe(3);
     leaves.abort(new Error('the caller is gone'));
     await expect(reading).rejects.toThrow('the caller is gone');
   });

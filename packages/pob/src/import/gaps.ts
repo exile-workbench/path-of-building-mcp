@@ -185,16 +185,23 @@ const runeGaps = ({ prepared, came }: Compared): readonly Gap[] =>
         }));
       });
 
-const lineGaps = ({ prepared, came }: Compared): readonly Gap[] =>
-  askedOf(prepared).flatMap(({ thing }) =>
-    (slotItem(came, thing)?.lines ?? [])
+/** Two worn copies of one item have one gap a line, with the slots of both. */
+const lineGaps = ({ prepared, came }: Compared): readonly Gap[] => {
+  const unread = askedOf(prepared).flatMap(({ thing }) => {
+    const { slot = '', lines = [] } = slotItem(came, thing) ?? {};
+    return lines
       .filter(({ understood }) => !understood)
-      .map(({ text }): Gap => ({
-        kind: 'line',
-        what: `"${shown(text)}" of ${titleOf(thing)}`,
-        reason: 'Path of Building does not understand the line, it counts for nothing',
-      })),
-  );
+      .map(({ text }) => ({ what: `"${shown(text)}" of ${titleOf(thing)}`, slot }));
+  });
+  return [...Map.groupBy(unread, ({ what }) => what)].map(([what, same]): Gap => {
+    const slots = [...new Set(same.map(({ slot }) => slot))];
+    return {
+      kind: 'line',
+      what: slots.length === 1 ? what : `${what} in ${slots.join(' and ')}`,
+      reason: 'Path of Building does not understand the line, it counts for nothing',
+    };
+  });
+};
 
 const supportsOf = (prepared: Prepared, skill: string): readonly string[] =>
   prepared.game === 'poe1'
@@ -409,15 +416,16 @@ const rowsUnder = (title: string, rows: readonly string[]): readonly string[] =>
 
 type ImportText = {
   readonly gaps: readonly Gap[];
-  /** `statesOf` of the same import. */
-  readonly states: readonly string[];
+  /** `statesOf` of the same import. Null = the numbers below are of a build that has a state of its own. */
+  readonly states: readonly string[] | null;
   readonly missing: Prepared['missing'];
 };
 
 /** The text of an import before its headline, one fact a line. */
 export const importText = ({ gaps, states, missing }: ImportText): readonly string[] => [
-  GUESSED,
-  ...rowsUnder('Not in this import, GGG does not say it:', states),
+  ...(states === null
+    ? []
+    : [GUESSED, ...rowsUnder('Not in this import, GGG does not say it:', states)]),
   ...rowsUnder('Not in the JSON, taken as empty:', missing),
   ...(gaps.length === 0
     ? [

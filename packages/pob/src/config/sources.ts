@@ -1,6 +1,6 @@
 // Says for every assumption of a build what on the character can produce it, by the source table of its game.
 import type { Game } from '@exile-workbench/contracts';
-import { isHisSlot } from '../answers/squire.ts';
+import { HIS_RAGE, isHisSlot, isRead as isReadBy } from '../answers/squire.ts';
 import { listOf } from '../commands/words.ts';
 import type {
   BuildFacts,
@@ -79,6 +79,8 @@ export type Assumption = {
   readonly forbiddenBy: FoundSource | null;
   /** Its numbers are a forecast and belong at each of these values. Empty when the build itself decides. */
   readonly forecastAt: readonly PobValue[];
+  /** The most the character can have of a count, where PoB knows it. */
+  readonly most?: number;
 };
 
 const TABLES = { poe1: SOURCES_POE1, poe2: SOURCES_POE2 } as const satisfies Record<
@@ -136,8 +138,14 @@ const certaintyOf = (
   return stopped || !made ? 'maybe' : 'gives';
 };
 
+/** The skill that summons the Squire: the gems of its group are his. */
+const HIS_EFFECT = 'SquireCompanionPlayer';
+
 const gemSources = (rule: SourceRule, facts: BuildFacts): readonly FoundSource[] =>
   facts.skillGroups.flatMap((group) => {
+    if (rule.of === 'squire' && !group.effects.includes(HIS_EFFECT)) {
+      return [];
+    }
     const off = groupOff(facts, group);
     const hasSkill = group.gems.some((gem) => !gem.support && gem.enabled);
     return group.gems.flatMap((gem): readonly FoundSource[] => {
@@ -162,12 +170,12 @@ const gemSources = (rule: SourceRule, facts: BuildFacts): readonly FoundSource[]
 
 type Line = Omit<FoundSource, 'line' | 'certainty'> & { readonly text: string };
 
-const itemLines = (facts: BuildFacts): readonly Line[] => {
+const itemLines = (facts: BuildFacts, whose: 'player' | 'squire'): readonly Line[] => {
   const flasks = new Set(facts.flasks.map((flask) => flask.slot));
   const nameOf = (item: EquippedItem): string =>
     item.name === '' ? item.base : `${item.name}, ${item.base}`;
   return facts.items
-    .filter(({ slot }) => !isHisSlot(slot))
+    .filter(({ slot }) => isHisSlot(slot) === (whose === 'squire'))
     .flatMap((item) =>
       item.lines.map((line) => ({
         kind: flasks.has(item.slot) ? ('flask' as const) : ('item' as const),
@@ -237,9 +245,17 @@ const heldOf = (option: ConfigOption, { config }: BuildFacts): Held => {
   return { value, setBy: input === undefined || input === option.defaultValue ? 'pob' : 'player' };
 };
 
-type Evidence = Pick<Assumption, 'sources' | 'forbiddenBy'>;
+type Evidence = Pick<Assumption, 'sources' | 'forbiddenBy'> & {
+  /** PoB itself found something that gives the state. */
+  readonly isProven: boolean;
+};
 
-const evidenceOf = (rule: SourceRule, facts: BuildFacts, lines: readonly Line[]): Evidence => ({
+const evidenceOf = (
+  rule: SourceRule,
+  facts: BuildFacts,
+  { lines, option }: { readonly lines: readonly Line[]; readonly option: string },
+): Evidence => ({
+  isProven: rule.provenByRead === true && isReadBy(facts, option),
   sources: [
     ...gemSources(rule, facts),
     ...matching(lines, rule.lines, 'gives'),
@@ -253,14 +269,17 @@ const evidenceOf = (rule: SourceRule, facts: BuildFacts, lines: readonly Line[])
   forbiddenBy: matching(lines, rule.forbids, 'gives').find(({ off }) => off === null) ?? null,
 });
 
-const stateWhenOn = (rule: SourceRule, { sources, forbiddenBy }: Evidence): AssumptionState => {
+const stateWhenOn = (
+  rule: SourceRule,
+  { sources, forbiddenBy, isProven }: Evidence,
+): AssumptionState => {
   const onNow = sources.filter(({ off }) => off === null);
   const looksForSources =
     rule.gems !== undefined || rule.maybeGems !== undefined || rule.lines !== undefined;
   if (forbiddenBy !== null) {
     return 'no-source';
   }
-  if (onNow.some(({ certainty }) => certainty === 'gives')) {
+  if (onNow.some(({ certainty }) => isProven || certainty === 'gives')) {
     return rule.play === undefined ? 'source' : 'play';
   }
   if (onNow.length > 0) {
@@ -273,8 +292,10 @@ const stateWhenOn = (rule: SourceRule, { sources, forbiddenBy }: Evidence): Assu
 };
 
 /** The sources a switched-off option gives away: those that count now and that PoB does not turn on by itself. */
-const uncredited = (rule: SourceRule, { sources, forbiddenBy }: Evidence): boolean => {
-  const onNow = sources.filter(({ off, certainty }) => off === null && certainty === 'gives');
+const uncredited = (rule: SourceRule, { sources, forbiddenBy, isProven }: Evidence): boolean => {
+  const onNow = sources.filter(
+    ({ off, certainty }) => off === null && (isProven || certainty === 'gives'),
+  );
   return (
     forbiddenBy === null &&
     rule.pobCounts !== 'all' &&
@@ -318,7 +339,11 @@ export const assumptionsOf = (
   facts: BuildFacts,
   options: readonly ConfigOption[],
 ): readonly Assumption[] => {
-  const lines = [...itemLines(facts), ...passiveLines(facts)];
+  const lines = {
+    player: [...itemLines(facts, 'player'), ...passiveLines(facts)],
+    squire: itemLines(facts, 'squire'),
+  } as const;
+  const mostRage = facts.squire?.rage?.most;
   const byName = new Map(options.map((option) => [option.name, option]));
   const isRead = (rule: SourceRule): boolean => {
     const parent = rule.needs === undefined ? undefined : byName.get(rule.needs);
@@ -337,8 +362,14 @@ export const assumptionsOf = (
     if (!isRead(rule)) {
       return [];
     }
-    const evidence = evidenceOf(rule, facts, lines);
-    const known = { ...base, ...evidence, forecastAt: forecastAt(rule, option) };
+    const evidence = evidenceOf(rule, facts, {
+      ...{ lines: lines[rule.of ?? 'player'], option: option.name },
+    });
+    const { sources, forbiddenBy } = evidence;
+    const known = {
+      ...{ ...base, sources, forbiddenBy, forecastAt: forecastAt(rule, option) },
+      ...(option.name === HIS_RAGE && mostRage !== undefined ? { most: mostRage } : {}),
+    };
     if (held.value !== null) {
       return [{ ...known, state: stateWhenOn(rule, evidence) }];
     }

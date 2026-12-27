@@ -17,7 +17,7 @@ type SkillChoices = {
   readonly kind: 'skill-choices';
   /** A `SkillGroup.position`. */
   readonly group: number;
-  /** The place in that group's `skills`, from 1. `part`, `stages`, `minion` and `secondEffect` are of this one. */
+  /** The place in that group's `skills`, from 1. `part`, `stages`, `minion`, `minionSkill` and `secondEffect` are of this one. */
   readonly skill: number;
   /** The whole group. */
   readonly on?: 'on' | 'off';
@@ -26,6 +26,8 @@ type SkillChoices = {
   readonly stages?: number;
   /** As `MainSkill.minion` names it. */
   readonly minion?: string;
+  /** The skill that minion is measured with, by PoB's name. */
+  readonly minionSkill?: string;
   /** The second effect of a gem that has two, for example the ordinary aura of a Vaal one. */
   readonly secondEffect?: 'on' | 'off';
 };

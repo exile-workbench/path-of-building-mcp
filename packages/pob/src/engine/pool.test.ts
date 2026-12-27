@@ -355,23 +355,6 @@ describe('whose turn', () => {
     expect(one.every((row) => row().kind === 'answered')).toBe(true);
   });
 
-  it('a 17th waiting single request of a game is busy, the rows of a run are not counted', async () => {
-    const t = poolRig();
-    t.world.max = 1;
-    const rows = t.list('r', 40);
-    const singles = Array.from({ length: 18 }, (_, i) => t.ask(`single ${String(i)}`));
-    const other = t.ask('other', { game: 'poe1' });
-    await flush();
-    // The first one took the starting engine from a row, sixteen wait.
-    expect(singles.map((look) => look())).toEqual([
-      ...Array.from({ length: 17 }, () => WAITS),
-      lost('busy', { says: '16 requests' }),
-    ]);
-    expect([other(), ...rows.map((row) => row())]).toEqual(Array.from({ length: 41 }, () => WAITS));
-    await t.drain();
-    expect(rows.map((row) => row())).toEqual(t.names('r', 40).map(got));
-  });
-
   it('a single request takes the engine that starts for a row', async () => {
     const t = poolRig();
     t.list('r', 2);

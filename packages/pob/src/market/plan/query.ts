@@ -197,7 +197,7 @@ export const refusalOf = (plan: SlotPlan): PlanRefusal | null => {
 };
 
 /** The query of one look over a slot. The uniques have their own, `uniqueQueryOf` and `mustUniqueQueryOf`. */
-export const queryOf = (plan: SlotPlan, look: Exclude<LookId, UniqueLook>): TradeQuery => {
+export const queryOf = (plan: SlotPlan, look: Exclude<LookId, UniqueLook | 'own'>): TradeQuery => {
   const refusal = refusalOf(plan);
   if (refusal !== null) {
     throw new Error(`a plan with no query: ${refusal.reason}`);

@@ -1,8 +1,16 @@
 // @layer unit
 // The headline on the corpus builds: damage by skill and kind, the pool that leads, max hits, the names of the tables, four whole texts.
 import { describe, expect, it } from 'vitest';
-import type { BuildFacts, Outputs, PobValue } from '../engine/protocol.ts';
-import { CORPUS, buildOf, corpusState, gem, group, mainSkill } from './answers.testkit.ts';
+import type { BuildFacts, PobValue } from '../engine/protocol.ts';
+import {
+  CORPUS,
+  buildOf,
+  corpusState,
+  gem,
+  group,
+  mainSkill,
+  namesHeld,
+} from './answers.testkit.ts';
 import type { CorpusState } from './answers.testkit.ts';
 import { basisOf } from './basis.ts';
 import { goldenStates, goldenText } from './golden.testkit.ts';
@@ -51,6 +59,15 @@ describe('damage', () => {
     expect(section(average, 'Damage:')).toEqual([
       'Flameblast, damage of one use: 2,121,481, not per second',
       'Flameblast, damage over time per second: 35,791,394, not counted in the damage of one use',
+      NONE_MARKED,
+    ]);
+  });
+
+  it('of one use holds both weapons where each use hits with both', () => {
+    const facts = { mainSkill: mainSkill('Flameblast', { showsAverage: true }) };
+    const outputs = { HitsWithBothWeapons: true, TotalDotDPS: 0 };
+    expect(section(change(corpusState('p2-flameblast'), { facts, outputs }), 'Damage:')).toEqual([
+      'Flameblast, damage of one use: 4,242,962, not per second, both weapons hit',
       NONE_MARKED,
     ]);
   });
@@ -391,9 +408,7 @@ describe('the tables', () => {
       headlineOf(game, spied, { ...facts, skillGroups: marked });
       return [...spied.names];
     });
-    const held = new Set(
-      states.flatMap(({ outputs }: { readonly outputs: Outputs }) => [...outputs.keys()]),
-    );
+    const held = namesHeld(states);
 
     expect(new Set(read).size).toBeGreaterThan(50);
     expect([...new Set(read)].filter((name) => !held.has(name))).toEqual([]);

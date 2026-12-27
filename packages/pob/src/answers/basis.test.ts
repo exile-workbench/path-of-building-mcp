@@ -48,7 +48,7 @@ describe('the basis', () => {
       'Config assumptions with no source found on the character: conditionFullLife',
       'Build: b0123456789ab "my bow", loaded from the file C:\\b.xml',
       'Game: Path of Exile 2',
-      'Path of Building: 0.28.1, commit df582e3d0f',
+      'Path of Building: 0.28.1, commit e39400af48',
       'Passive tree version: 1_0',
       'Character: level 88 Ranger, Deadeye',
       'Tree: "Late", one of 2',

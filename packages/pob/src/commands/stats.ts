@@ -1,16 +1,17 @@
 // The command `stats`: the headline, asked outputs by PoB's name, and the figures of the game against PoB's.
 import { z } from 'zod';
-import { headlineRows } from '../answers/headline.ts';
+import { figureRows } from '../answers/headline.ts';
 import type { Headline } from '../answers/headline.ts';
 import { HIS_OUTPUT } from '../answers/squire.ts';
-import { numberText, rowText, valueOf, valueText } from '../answers/value.ts';
+import { isMeanOfBoth, numberText, rowText, valueOf, valueText } from '../answers/value.ts';
 import type { AnswerRow, AnswerValue } from '../answers/value.ts';
 import { closest } from '../config/closest.ts';
 import type { Measurement, Outputs } from '../engine/protocol.ts';
-import { answer, buildIdArgument, command } from './command.ts';
+import { buildIdArgument, command } from './command.ts';
 import type { Command } from './command.ts';
 import { fileNoteRows, readHeld } from './held-build.ts';
 import type { Read } from './held-build.ts';
+import { answerOnBasis } from './measured-answer.ts';
 
 const OFFERED = 3;
 
@@ -23,6 +24,13 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   AverageDamage: 'damage of one use, hits alone',
 } as const;
 
+// The same two where both weapons hit in each use.
+const BOTH_WORDS: Readonly<Record<string, string>> = {
+  TotalDPS:
+    'hit damage per second, the damage of one use with both weapons times the uses per second',
+  AverageDamage: 'hits of one weapon alone, the mean of the two: one use deals both',
+} as const;
+
 /** What a row is read from: a build at one state. */
 type Shown = { readonly headline: Headline; readonly measured: Measurement };
 
@@ -33,15 +41,18 @@ const damageLabel = (name: string, { measured }: Shown): string | null => {
   if (!DAMAGE.test(bare)) {
     return null;
   }
-  if (name.startsWith(HIS_OUTPUT)) {
-    return `of the Squire's ${measured.facts.squire?.skill ?? 'damage'}`;
+  const isMean = isMeanOfBoth(measured.outputs, name);
+  if (isHis(name)) {
+    const his = `of the Squire's ${measured.facts.squire?.skill ?? 'damage'}`;
+    const kind = BOTH_WORDS[name.slice(HIS_OUTPUT.length)];
+    return isMean && kind !== undefined ? `${his}, ${kind}` : his;
   }
   if (mainSkill === null) {
     return 'no main skill is set in this build, PoB measures a bare attack of its own';
   }
   const by =
     bare === name ? mainSkill.name : `${mainSkill.name} by one ${mainSkill.minion ?? 'minion'}`;
-  const kind = KIND_WORDS[bare];
+  const kind = (isMean ? BOTH_WORDS[bare] : undefined) ?? KIND_WORDS[bare];
   const hidden = bare === 'TotalDPS' && mainSkill.showsAverage;
   return [
     kind === undefined ? `of ${by}` : `${by}, ${kind}`,
@@ -52,12 +63,17 @@ const damageLabel = (name: string, { measured }: Shown): string | null => {
 /** The closest names of this build, null once the searches of one call are spent. */
 type Near = (name: string) => readonly string[] | null;
 
+const isHis = (name: string): boolean => name.startsWith(HIS_OUTPUT);
+
+// His names and the others apart: together one search goes through three times as many.
 const nearIn = (outputs: Outputs): Near => {
   const names = [...outputs.keys()];
+  const [his, others] = [names.filter(isHis), names.filter((name) => !isHis(name))];
   let searched = 0;
   return (name) => {
     searched += 1;
-    return searched > SEARCHED ? null : closest(name, names, OFFERED);
+    const known = isHis(name) && his.length > 0 ? his : others;
+    return searched > SEARCHED ? null : closest(name, known, OFFERED);
   };
 };
 
@@ -229,16 +245,40 @@ const MATCH_RULE =
   'Figures of the game against PoB, a match is a difference under one step of the last digit you gave:';
 
 const statsRows = (
-  { basis, headline, file }: Read,
+  { headline, file }: Read,
   asked: readonly AskedOutput[],
   game: readonly Compared[],
 ): readonly string[] => {
   const single = asked.length + game.length > 0;
   return [
     ...fileNoteRows(file),
-    ...headlineRows({ basis, numbers: single ? { ...headline, sections: [] } : headline }),
+    ...figureRows(single ? { ...headline, sections: [] } : headline),
     ...(game.length === 0 ? [] : ['', MATCH_RULE, ...game.map(comparedText)]),
     ...(asked.length === 0 ? [] : ['', 'Asked outputs:', ...asked.map(askedText)]),
+  ];
+};
+
+/** One name for the Squire's damage by type: what a hit deals, what the enemy makes of it, and the resistances that stand behind that. */
+const HIS_DAMAGE = `${HIS_OUTPUT}DamageByType`;
+const TYPES = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos'] as const;
+
+const hisDamageNames = (outputs: Outputs): readonly string[] =>
+  TYPES.flatMap((type) => [
+    `MainHand.${type}HitAverage`,
+    `OffHand.${type}HitAverage`,
+    `MainHand.${type}EffMult`,
+    `OffHand.${type}EffMult`,
+    `Enemy${type}Resist`,
+    `Enemy${type}ResistAfterPenetration`,
+  ])
+    .map((name) => `${HIS_OUTPUT}${name}`)
+    .filter((name) => outputs.has(name));
+
+/** The names as asked, each view as the names it stands for. One that finds none stays, so it is answered as unknown. */
+const expanded = (names: readonly string[], outputs: Outputs): readonly string[] => {
+  const his = hisDamageNames(outputs);
+  return [
+    ...new Set(names.flatMap((name) => (name === HIS_DAMAGE && his.length > 0 ? his : [name]))),
   ];
 };
 
@@ -255,7 +295,7 @@ export const statsCommand: Command = command({
       .max(200)
       .optional()
       .describe(
-        'Outputs by the exact name Path of Building gives them, for example TotalEHP or Minion.CombinedDPS. A wrong one is answered with the closest three',
+        'Outputs by the exact name Path of Building gives them, for example TotalEHP or Minion.CombinedDPS. Every number of a Squire is there as `Squire.<name>`, for example Squire.FireEffMult or Squire.EnemyColdResist, and Squire.DamageByType stands for his damage by type with the enemy resistances. A wrong one is answered with the closest three',
       ),
     game_values: z
       .record(outputName(), z.number())
@@ -270,20 +310,22 @@ export const statsCommand: Command = command({
       return read;
     }
     const { build, measured, basis, headline, file } = read.value;
-    const near = nearIn(measured.outputs);
-    const asked = [...new Set(names)].map((name) => askedOutput(name, read.value, near));
-    const game = Object.entries(values).map((each) => compared(each, read.value, near));
+    const outputs = new Map([...(measured.hisOutputs ?? []), ...measured.outputs]);
+    const near = nearIn(outputs);
+    const all = { ...read.value, measured: { ...measured, outputs } };
+    const asked = expanded(names, outputs).map((name) => askedOutput(name, all, near));
+    const game = Object.entries(values).map((each) => compared(each, all, near));
     const single = asked.length + game.length > 0;
-    return answer(
-      statsRows(read.value, asked, game),
-      single ? 'fewer `names` in one call' : 'the output by its name in `names`',
-      {
+    return answerOnBasis(statsRows(read.value, asked, game), {
+      basis,
+      more: single ? 'fewer `names` in one call' : 'the output by its name in `names`',
+      data: {
         build_id: build.id,
         file,
         basis,
         warnings: headline.warnings,
         ...(single ? { asked, game } : { sections: headline.sections }),
       },
-    );
+    });
   },
 });

@@ -5,7 +5,7 @@ import type { Explained, ExplainRequest } from './explain-request.ts';
 import type { AtLeast } from '../import/points.ts';
 import type { ImportFound, ImportRequest } from './import-request.ts';
 import type { ItemState, ItemUse, LinkedSocket, RuneSocket, WeaponFacts } from './item-parts.ts';
-import type { SquireFacts } from './squire-facts.ts';
+import type { HisSkill, SquireFacts } from './squire-facts.ts';
 import type { Attribute, PassiveWeaponSet, TakenPassive } from './taken-passive.ts';
 import type { ChangeRefusal, NamedPassive, TryNotes } from './try-notes.ts';
 import type { Weighed, WeightsRequest } from './weights-request.ts';
@@ -176,7 +176,7 @@ export type NamedList =
 export type EngineRequest =
   /**
    * Loads the build, applies `changes` and reads everything. No change = the build as it is. `isFile` = the text came from
-   * outside: one of an older PoB 2 gets the quest rewards that one counted (`olderRewards`).
+   * outside: one of an older PoB 2 gets the quest rewards that one counted (`olderRewards`), and a Squire with no main skill gets one (`hisSkill`).
    */
   | {
       readonly op: 'measure';
@@ -484,6 +484,10 @@ export type Measurement = { readonly outputs: Outputs; readonly facts: BuildFact
 /** The answer of `measure`. */
 export type Measured = Measurement & {
   readonly olderRewards?: OlderRewards;
+  /** Every number of the Squire by `Squire.<name>`, far more than `outputs` holds of him. Absent after a change, and without his gear. */
+  readonly hisOutputs?: Outputs;
+  /** Absent = the build says which of his skills is the main one, or there is none to choose. */
+  readonly hisSkill?: HisSkill;
   /** The build after the changes as PoB saves it. With no change it is the request's own text, its quest rewards put in place. */
   readonly xml: string;
   /** The writes PoB tried and the host refused since this engine started. */

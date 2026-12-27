@@ -7,6 +7,7 @@ import type { BuildText } from '../builds/read-build.ts';
 import { refuse } from '../commands/command.ts';
 import type { DoorsPort } from '../doors/port.ts';
 import { doorRefusal, GAME_NAMES, timeText } from './door-words.ts';
+import { closedSiteRefusal } from './saved-page.ts';
 
 export type LinkedBuild = {
   /** The game of the build itself, whatever the link said. */
@@ -57,6 +58,10 @@ export const fromLink = async (
       'The link is empty or longer than any link of a build site, nothing was asked.',
       '`link`: the address of one build as the browser shows it',
     );
+  }
+  const closed = closedSiteRefusal(link);
+  if (closed !== null) {
+    return closed;
   }
   const answer = await port.buildSite({ link }, signal);
   if (!answer.ok) {

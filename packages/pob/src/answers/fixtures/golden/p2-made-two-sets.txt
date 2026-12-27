@@ -2,7 +2,7 @@ What these numbers stand on:
 Config assumptions with no source on the character: not checked, `check-config` does it
 Build: b2a77e0c91d34 "made two sets", loaded from the file C:\Builds\made two sets.xml
 Game: Path of Exile 2
-Path of Building: 0.28.1, commit df582e3d0f
+Path of Building: 0.28.1, commit e39400af48
 Passive tree version: 1_0
 Character: level 88 Ranger, Deadeye
 Tree: "Default", the only one

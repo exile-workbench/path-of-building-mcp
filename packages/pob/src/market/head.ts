@@ -1,4 +1,5 @@
 // The head of `upgrades`: what was searched, under which limits, what was found, what it cost, and what was left out.
+import type { Game } from '@exile-workbench/contracts';
 import { isOld } from '../answers/age.ts';
 import { numberText, plainText } from '../answers/value.ts';
 import { after, firstOf } from '../commands/words.ts';
@@ -6,10 +7,12 @@ import { itemTitle } from '../compare/breaks.ts';
 import { changeText, rulerText } from '../measure/order.ts';
 import { lookedSlots, partsOf } from './gains.ts';
 import { lookLinkText } from './link.ts';
+import { foundBy } from './look-pages.ts';
 import type { MarketRefusal } from './port.ts';
 import { CORRUPTED_RULE, priceText, whenText } from './price/answer.ts';
 import { corruptedAmong, withCorrupted } from './price/corrupted-copies.ts';
-import type { CutShort, LeftOut } from './slot-looks.ts';
+import { COUNT_END } from './repairs.ts';
+import type { CutShort, LeftOut, SlotLooks } from './slot-looks.ts';
 import type {
   CorruptedCopies,
   ItemPrice,
@@ -22,6 +25,7 @@ import type {
   SlotPlan,
 } from './types.ts';
 import type {
+  FoundSlot,
   LookedSlot,
   PlanNotes,
   SlotOutcome,
@@ -41,12 +45,14 @@ const LOOKS = {
   'best-sum': 'the search by the biggest weight',
   cheapest: 'the search by the lowest price',
   'raised-floor': 'the search by the biggest weight with a higher floor',
+  'raised-again': 'the search by the biggest weight with a still higher floor',
   'without-needs': 'the search without what the slot must keep',
   'must-unique': 'the search for the uniques with the must lines',
   'unique-1': 'the search for the best unique',
   'unique-2': 'the search for the second best unique',
   corrupted: 'the search for the corrupted copies',
   'without-cap': 'the count without the budget',
+  own: 'the search as asked',
 } as const satisfies Readonly<Record<LookId, string>>;
 
 export const lookText = (look: LookId): string => LOOKS[look];
@@ -69,7 +75,7 @@ export const cutText = (why: CutShort): string => {
   }
 };
 
-const leftText = ({ look, page, why }: LeftOut): string => {
+export const leftText = ({ look, page, why }: LeftOut): string => {
   const from = page === 1 ? '' : ` from page ${String(page)} on`;
   return `${lookText(look)}${from}: ${cutText(why)}`;
 };
@@ -109,7 +115,7 @@ const limitsText = ({ needs, limits, floor }: SlotPlan): string =>
   ].join('; ');
 
 /** What the site counts for the looks of a slot. They overlap, so the biggest one. */
-const foundIn = ({ looks }: LookedSlot): number =>
+const foundIn = ({ looks }: Pick<FoundSlot, 'looks'>): number =>
   Math.max(0, ...looks.looks.map(({ total, idsAvailable }) => total ?? idsAvailable));
 
 /** A must line that no item of the slot can have. Null when there is none, when the site found an item, or before it answered every search this rests on. */
@@ -128,7 +134,7 @@ export const mustOnNothing = (slot: LookedSlot): string | null => {
 
 type Counts = Readonly<Record<'found' | 'fetched' | 'measured' | 'aboveCap' | 'refused', number>>;
 
-const countsIn = (slot: LookedSlot): Counts => {
+const countsIn = (slot: Pick<FoundSlot, 'looks'>): Counts => {
   const { looks } = slot;
   const { noNumbers } = partsOf(slot);
   return {
@@ -140,7 +146,7 @@ const countsIn = (slot: LookedSlot): Counts => {
   };
 };
 
-export const countsOf = (slots: readonly LookedSlot[]): Counts => {
+export const countsOf = (slots: readonly Pick<FoundSlot, 'looks'>[]): Counts => {
   const all = slots.map(countsIn);
   const of = (name: keyof Counts): number => all.reduce((sum, counts) => sum + counts[name], 0);
   return {
@@ -197,9 +203,28 @@ const namesText = (lines: PlanNotes['unweighed']): string =>
 const said = (texts: readonly (string | null)[]): readonly string[] =>
   texts.filter((text) => text !== null);
 
-const noteLines = ({ notes, looks }: LookedSlot): readonly string[] => {
+/** By the last search with a higher floor. */
+const raisedFound = ({ looks }: SlotLooks): number => {
+  const last = looks.findLast(({ look }) => look === 'raised-floor' || look === 'raised-again');
+  return last === undefined ? 0 : foundBy(last);
+};
+
+/** What a search with weights is worth where the site stopped to count. */
+export const countedOutText = (game: Game): string =>
+  `The site counts no further than ${numberText(COUNT_END[game])}, and what it showed is not the best of all it has: better ones can be missing`;
+
+/** The same of several slots, told once. */
+export const countedOutLines = (slots: readonly LookedSlot[]): readonly string[] => {
+  const some = slots.filter(({ looks }) => looks.countedOut);
+  const [first] = some;
+  return first === undefined
+    ? []
+    : [`${countedOutText(first.plan.row.game)}. So for ${some.map(({ slot }) => slot).join(', ')}`];
+};
+
+const noteLines = ({ notes, looks, plan }: LookedSlot): readonly string[] => {
   const { unweighed, notListed, noFloor, namesNotRead } = notes;
-  const { lines, raisedFloor, loosened, mustCount, untried } = looks;
+  const { lines, raisedFloor, countedOut, loosened, mustCount, untried } = looks;
   return said([
     namesNotRead === null
       ? null
@@ -216,8 +241,11 @@ const noteLines = ({ notes, looks }: LookedSlot): readonly string[] => {
     lines.halved
       ? `The site refused the search as too complex, so it was sent with the better half of the lines, ${String(lines.sent)}`
       : null,
-    raisedFloor
-      ? 'The site found too many to sort them all, so the search was sent again for the better ones'
+    raisedFloor === null
+      ? null
+      : `The site found too many to sort them all, so the search was sent again for the better ones, with a sum of ${numberText(raisedFloor)} at the least: ${numberText(raisedFound(looks))} found`,
+    countedOut
+      ? `${countedOutText(plan.row.game)}. \`search\` takes the link of the search and a query with a higher least sum`
       : null,
     ...loosened.map(loosenedText),
     mustCount === null ? null : mustCountText(mustCount, notes),
@@ -337,8 +365,8 @@ const divineText = (rates: Rates): string => {
   return chaos === undefined ? 'not known in chaos' : `${numberText(chaos)} chaos`;
 };
 
-const ratesText = (
-  { rates, ratesRefused }: Upgrades,
+export const ratesText = (
+  { rates, ratesRefused }: Pick<Upgrades, 'rates' | 'ratesRefused'>,
   { nowMs }: Pick<TextParts, 'nowMs'>,
 ): string => {
   if (rates === null) {
@@ -363,7 +391,7 @@ const budgetText = ({ cap, must }: Upgrades): string => {
   return `${budget}${after('; every item has ', lines)}${asked}`;
 };
 
-const listed = (league: string | undefined): string =>
+export const listed = (league: string | undefined): string =>
   `listings with an instant buyout only${after(', league ', league ?? '')}`;
 
 export const countText = (count: number, one: string, many: string): string =>
@@ -375,7 +403,7 @@ const BY_SQUIRE = {
   'his-damage': 'his damage is the damage of this build',
 } as const satisfies Readonly<Record<SquireReason, string>>;
 
-const bySquireLines = ({ bySquire }: Upgrades): readonly string[] =>
+export const bySquireLines = ({ bySquire }: Pick<Upgrades, 'bySquire'>): readonly string[] =>
   bySquire === null
     ? []
     : [
@@ -415,7 +443,7 @@ export const headLines = (answer: Upgrades, parts: TextParts): readonly string[]
     `Spent on the trade site: ${countText(searches, 'search', 'searches')} and ${countText(fetches, 'fetch', 'fetches')}`,
     ...(answer.scope === 'slot'
       ? looked.flatMap((slot) => slotHead(slot, answer, parts))
-      : [`Listings of all the slots: ${countsText(counts)}`]),
+      : [`Listings of all the slots: ${countsText(counts)}`, ...countedOutLines(looked)]),
     ...notSearchedLines(answer),
   ];
 };

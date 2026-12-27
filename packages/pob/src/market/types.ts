@@ -223,8 +223,10 @@ export type LookId =
   | 'best-sum'
   /** Look 2: the lowest price. */
   | 'cheapest'
-  /** The first repair is one of these two. */
+  /** Look 1 with a higher floor, sent when the site did not count them all, and once more when it still did not. */
   | 'raised-floor'
+  | 'raised-again'
+  /** The first repair. */
   | 'without-needs'
   /** The uniques that have the must lines. */
   | 'must-unique'
@@ -233,7 +235,9 @@ export type LookId =
   /** The corrupted copies of a unique that is priced by name. */
   | 'corrupted'
   /** The second repair, for its count. */
-  | 'without-cap';
+  | 'without-cap'
+  /** The caller's own query. */
+  | 'own';
 
 /** A search for uniques: it has no weighted sum. */
 export type UniqueLook = Extract<LookId, 'must-unique' | 'unique-1' | 'unique-2' | 'corrupted'>;
@@ -313,14 +317,16 @@ export type SpendLimit = { readonly searches: number; readonly fetches: number |
 export const HELD_RETRY = 1;
 
 export const SPEND_LIMITS: Readonly<
-  Record<'slot' | 'build' | 'outfit', Spend> & Record<'item' | 'price', SpendLimit>
+  Record<'slot' | 'build' | 'outfit' | 'own', Spend> & Record<'item' | 'price', SpendLimit>
 > = {
   /** `upgrades` for one slot. */
   slot: { searches: 6, fetches: 9 },
-  /** `upgrades` for a whole build. */
-  build: { searches: 16, fetches: 20 },
+  /** `upgrades` for a whole build: 12 slots, then for three of them a higher floor and the lowest price, and one more. Of those three also page 2, and two fetches more. */
+  build: { searches: 19, fetches: 23 },
   /** `outfit`: two or three prices of up to 18 slots. */
   outfit: { searches: 36, fetches: 36 },
+  /** `search`: one query and its five pages, with room for what is asked again. */
+  own: { searches: 2, fetches: 10 },
   /** `price`, one item: the 5 the walk counts and `HELD_RETRY`. */
   item: { searches: 5 + HELD_RETRY, fetches: null },
   /** `price`, the whole command. */

@@ -26,6 +26,11 @@ export type SquireUnmet = {
   readonly have: number;
 };
 
+type SkillDamage = { readonly skill: string; readonly damage: number };
+
+/** What was chosen for a build that does not say which of his skills is the main one: the one with the most damage. */
+export type HisSkill = SkillDamage & { readonly others: readonly SkillDamage[] };
+
 export type SquireFacts = {
   /** PoB's id of the item set that is his, worn or empty. Null = the build has none for him. */
   readonly itemSetId: number | null;
@@ -40,6 +45,10 @@ export type SquireFacts = {
   readonly unmet: readonly SquireUnmet[];
   /** Why he cannot use that skill, by PoB's words. Null = he can. */
   readonly disabled: string | null;
+  /** His skill with the most damage, while the measured one has none and he has another that does. */
+  readonly stronger: SkillDamage | null;
+  /** The Rage counted for him and the most he can have. Null = nothing of his gives any. */
+  readonly rage: { readonly now: number; readonly most: number } | null;
   /** The options PoB shows while he is the main skill: those his numbers read. Empty with no gear. */
   readonly read: readonly string[];
 };
@@ -58,6 +67,13 @@ const UnmetSchema = z.object({
   ...{ need: z.number(), have: z.number() },
 });
 
+const skillDamage = { skill: z.string(), damage: z.number() } as const;
+
+export const HisSkillSchema: z.ZodType<HisSkill> = z.object({
+  ...skillDamage,
+  others: z.array(z.object(skillDamage)),
+});
+
 export const SquireFactsSchema: z.ZodType<SquireFacts> = z.object({
   itemSetId: z.number().nullable(),
   itemSet: z.string().nullable(),
@@ -68,5 +84,7 @@ export const SquireFactsSchema: z.ZodType<SquireFacts> = z.object({
     .nullable(),
   unmet: z.array(UnmetSchema),
   disabled: z.string().nullable(),
+  stronger: z.object(skillDamage).nullable(),
+  rage: z.object({ now: z.number(), most: z.number() }).nullable(),
   read: z.array(z.string()),
 });

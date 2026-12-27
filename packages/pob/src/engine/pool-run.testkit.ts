@@ -10,6 +10,9 @@ import { GB, isReference, references, World } from './pool.testkit.ts';
 import { createPool } from './pool.ts';
 import type { ToEngine } from './protocol.ts';
 
+/** Few enough to be full in many runs. */
+const ROOM = 16;
+
 type Caller = {
   readonly name: string;
   readonly game: Game;
@@ -50,6 +53,7 @@ class Run {
         },
       },
       dirs: DIRS,
+      room: { requests: ROOM, bytes: Infinity },
       machine: this.#world.machine(),
       references: references(),
     });
@@ -267,8 +271,8 @@ class Run {
       const singles = this.#callers.filter(
         (c) => c.game === game && c.runId === null && this.#isUntouched(c),
       ).length;
-      // 16 and those that came back from engines that ended before they were sent: at most one of each of 6 places.
-      if (singles > 16 + 6) {
+      // The room and those that came back from engines that ended before they were sent: at most one of each of 6 places.
+      if (singles > ROOM + 6) {
         this.broken.push(`${String(singles)} single requests of ${game} wait`);
       }
     }

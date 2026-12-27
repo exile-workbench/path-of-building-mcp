@@ -105,13 +105,24 @@ local function addPassive(said, node)
 	end
 end
 
--- The passive an item line allocates, an anoint for one. One the tree holds too gives nothing more: nil, as for a line
--- that allocates none.
-local function grantedBy(modLine)
+local function addOnce(list, text)
+	for _, one in ipairs(list) do
+		if one == text then
+			return
+		end
+	end
+	list[#list + 1] = text
+end
+
+-- The passive an item line allocates, an anoint for one. One the tree holds too gives nothing more: that is said, and the
+-- answer is nil, as for a line that allocates none.
+local function grantedBy(modLine, said)
 	for _, mod in ipairs(modLine.modList or { }) do
 		local node = mod.name == "GrantedPassive" and type(mod.value) == "string" and build.spec.tree.notableMap[mod.value:lower()]
 		if node and not build.spec.allocNodes[node.id] then
 			return build.calcsTab.mainEnv.allocNodes[node.id]
+		elseif node then
+			addOnce(said.assumed, StripEscapes(node.dn) .. " is allocated on the tree already")
 		end
 	end
 end
@@ -123,8 +134,8 @@ function notes.readers.slot(touched, said)
 	local item = slot and build.itemsTab.items[slot.selItemId]
 	for _, held in ipairs(item and facts.modLines(item) or { }) do
 		local modLine = held.modLine
-		notes.addLine(said, { of = StripEscapes(item.name), text = held.text, mods = modLine.modList, isRead = not modLine.extra, actor = actor })
-		local node = own and grantedBy(modLine)
+		notes.addLine(said, { of = StripEscapes(item.name), text = held.text, mods = modLine.modList, isRead = held.isRead, actor = actor })
+		local node = own and grantedBy(modLine, said)
 		if node then
 			addPassive(said, node)
 		end
@@ -165,7 +176,7 @@ end
 --- The draft as `TryNotes`, after the last rebuild.
 function notes.read(draft)
 	local touched = touchedOnce(draft.touched)
-	local said = { notRead = { }, noModel = { }, conditions = { } }
+	local said = { notRead = { }, noModel = { }, conditions = { }, assumed = draft.assumed }
 	for _, one in ipairs(touched) do
 		local reader = notes.readers[one.kind]
 		if reader then

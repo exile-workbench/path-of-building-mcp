@@ -23,7 +23,7 @@ import type {
   ReadListing,
   Tried,
 } from './protocol.ts';
-import { SquireFactsSchema } from './squire-facts.ts';
+import { HisSkillSchema, SquireFactsSchema } from './squire-facts.ts';
 import { ChangeRefusalSchema, TryNotesSchema } from './try-notes.ts';
 import type { Weighed } from './weights-request.ts';
 
@@ -262,6 +262,8 @@ const measured = {
       dropped: z.array(z.string()),
     })
     .exactOptional(),
+  hisOutputs: ValuesSchema.exactOptional(),
+  hisSkill: HisSkillSchema.exactOptional(),
 } as const;
 const MeasuredSchema: z.ZodType<Measured> = z.object(measured);
 const ImportedSchema: z.ZodType<Imported> = z.object({

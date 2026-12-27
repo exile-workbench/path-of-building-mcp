@@ -10,6 +10,7 @@ import { bench, xmlOf } from '../commands/commands.testkit.ts';
 import { readNow, type Read } from '../commands/held-build.ts';
 import { createHistory } from '../commands/history.ts';
 import { inCommonOf } from '../commands/in-common.ts';
+import { ofCharacter } from '../commands/importing.testkit.ts';
 import { fakePool } from '../commands/pool.testkit.ts';
 import type { BuildFacts, ConfigOption } from '../engine/protocol.ts';
 import { createChains } from '../files/chains.ts';
@@ -17,6 +18,7 @@ import { MemoryDisk } from '../save/disk.testkit.ts';
 import type { JoinedBy } from './earlier.ts';
 import { createLineStore, type LineStore } from './line-store.ts';
 import type { MakeChange } from './proposal.ts';
+import { createStateStore, type StateStore } from './state-store.ts';
 
 type Game = PobBuild['game'];
 const STATES = { poe1: corpusState('p1-vortex'), poe2: corpusState('p2-flameblast') } as const;
@@ -28,6 +30,7 @@ export type Lines = {
   readonly nowMs: () => number;
   readonly advance: (ms: number) => void;
   readonly lines: LineStore;
+  readonly states: StateStore;
   readonly call: Call;
   /** The texts the engine measured, in order. */
   readonly measured: readonly string[];
@@ -41,6 +44,8 @@ type Added = {
   readonly facts?: Partial<BuildFacts>;
   readonly game?: Game;
   readonly source?: PobBuild['source'];
+  /** The hash of the character's name PoB wrote into its text. Absent = the text names no character. */
+  readonly character?: string;
   /** The build it was asked for. */
   readonly from?: string;
 };
@@ -50,14 +55,20 @@ type Played = {
   /** PoB refuses a list that holds a change of this kind. */
   readonly refuses?: string;
   readonly after?: Partial<BuildFacts>;
+  /** What the engine tells of the changes it made. */
+  readonly told?: readonly string[];
 };
 
 type Files = Parameters<typeof createBuildStore>[0];
 type AnswerTo = Parameters<typeof fakePool>[0];
 
 /** The call of a bench over other lines than its own. */
-export const callWith = ({ call, lines }: Pick<Lines, 'call' | 'lines'>): Call => ({
-  ...{ ...call, lines },
+export const callWith = ({
+  call,
+  lines,
+  states,
+}: Pick<Lines, 'call' | 'lines' | 'states'>): Call => ({
+  ...{ ...call, lines, states },
   history: createHistory({ files: { realPath: (path) => path }, lines, log: call.log }),
 });
 
@@ -119,7 +130,7 @@ type Maker = Omit<Played, 'options'> & {
 };
 
 const makerOf =
-  ({ refuses, after = {}, texts, hold, tried }: Maker): MakeChange =>
+  ({ refuses, after = {}, told = [], texts, hold, tried }: Maker): MakeChange =>
   async ({ build, measured: { facts: before } }, changes) => {
     await Promise.resolve();
     tried.push(changes.map(({ kind }) => kind));
@@ -131,7 +142,10 @@ const makerOf =
     texts.set(xml, { game: build.game, facts });
     const source = { kind: 'change', parent: build.id, changes: [] } as const;
     const held = async (): Promise<Read> => hold(xml, source, `${build.label}, carried`);
-    return { ok: true, value: { facts, hold: async () => ({ ok: true, value: await held() }) } };
+    return {
+      ok: true,
+      value: { facts, told, hold: async () => ({ ok: true, value: await held() }) },
+    };
   };
 
 export const playedLines = ({ options = [], ...played }: Played = {}): Lines => {
@@ -142,19 +156,16 @@ export const playedLines = ({ options = [], ...played }: Played = {}): Lines => 
     files: { ...disk.files, writeBytes: disk.files.writeFlushed },
     clock: { nowMs },
   };
-  const lines = createLineStore({
-    ...deps,
-    dir: 'C:\\data\\pob\\lines',
-    inTurn: createChains().inTurn,
-  });
+  const ofLines = { ...deps, dir: 'C:\\data\\pob\\lines', inTurn: createChains().inTurn };
+  const [lines, states] = [createLineStore(ofLines), createStateStore(ofLines)];
   const texts = new Map<string, Told>();
   const tried: (readonly string[])[] = [];
   const { answerTo, measured } = engineOf(texts, options);
-  const call = callWith({ call: callOver(deps, answerTo), lines });
+  const call = callWith({ call: callOver(deps, answerTo), lines, states });
   const hold = holdIn(call);
   const add: Lines['add'] = async (tag, how, more = {}) => {
-    const { facts = {}, game = 'poe2', source = { kind: 'xml' }, from } = more;
-    const xml = xmlOf(game, tag);
+    const { facts = {}, game = 'poe2', source = { kind: 'xml' }, character, from } = more;
+    const xml = character === undefined ? xmlOf(game, tag) : ofCharacter(tag, character);
     texts.set(xml, { game, facts: { ...STATES[game].facts, ...facts } });
     const read = await hold(xml, source, `the ${tag}`);
     const joining = { ...read.build, file: null };
@@ -168,5 +179,5 @@ export const playedLines = ({ options = [], ...played }: Played = {}): Lines => 
     clock.ms += ms;
   };
   const make = makerOf({ ...played, texts, hold, tried });
-  return { disk, nowMs, advance, lines, call, measured, tried, make, add };
+  return { disk, nowMs, advance, lines, states, call, measured, tried, make, add };
 };

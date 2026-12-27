@@ -5,7 +5,6 @@ import {
   ADDED_FIRE,
   ADDED_LIGHTNING,
   CURSES_ENEMIES,
-  EXPOSES,
   FRENZY_REPLACED,
   GAINS_ENDURANCE,
   GAINS_FRENZY,
@@ -20,6 +19,7 @@ import {
   ONLY_PLAY,
   EVERY_CHARGE,
 } from './sources-poe2.ts';
+import { EXPOSES } from './sources-poe2-debuffs.ts';
 
 const POWER_CHARGE = {
   gems: "Assassin's Mark, Power Siphon, Power Siphon of the Archmage, Vaal Power Siphon, Flicker Strike of Power",

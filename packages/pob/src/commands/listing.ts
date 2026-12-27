@@ -101,6 +101,8 @@ export const listingCommand: Command = command({
       .optional()
       .describe("Why the guide's item is left out of this answer, in words"),
   }),
+  // A `change` takes the same handle as `id`.
+  otherWords: { names: { id: 'item_id' } },
   run: async ({ item_id: handle, skip_guide: skipped }, { market: { listings, nowMs, site } }) => {
     const found = await listings.get(handle);
     const now = nowMs();

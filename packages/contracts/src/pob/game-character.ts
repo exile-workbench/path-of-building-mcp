@@ -1,4 +1,5 @@
-// The characters of a game: what a `load` of one of the user's hands on, and the list made of those and of the names the game's client log shows.
+// The characters of a game: what a `load` of one of the user's hands on, the list made of those and of the names the game's client log shows, and a ladder player of the store of met players.
+import type { Game } from '../common/ids.ts';
 import type { LoadedBuild } from './loaded-build.ts';
 
 /** One of the user's own characters, as its last `load` held it. */
@@ -34,3 +35,33 @@ export type GameCharacter = {
     readonly loadedAtMs: number;
   } | null;
 };
+
+/** Whom `load` asks the store of met players for, which a plugin keeps. */
+export type PlayerAsk = { readonly game: Game; readonly account: string; readonly name: string };
+
+/** What the store has of him. */
+export type MetPlayer =
+  | {
+      readonly state: 'held';
+      readonly league: string;
+      /** Path of Building's export code of the newest state that has one. */
+      readonly code: string;
+      /** Wall ms that state is of. */
+      readonly takenAtMs: number;
+      /** Wall ms of a later state the store has no code of, null with none. */
+      readonly changedAtMs: number | null;
+    }
+  | {
+      /** Met, and no code of his is held. */
+      readonly state: 'no-code';
+      readonly metAtMs: number;
+      /** Why, a whole sentence for the reader. */
+      readonly reason: string;
+      /** The code was asked for: the same call can find it a little later. */
+      readonly isAsked: boolean;
+    }
+  | {
+      readonly state: 'unknown';
+      /** The characters the store has of that account, at most 500. */
+      readonly names: readonly string[];
+    };

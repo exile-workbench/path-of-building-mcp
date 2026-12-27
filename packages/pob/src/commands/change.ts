@@ -3,9 +3,9 @@ import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
 import { headlineRows } from '../answers/headline.ts';
-import { valueOf } from '../answers/value.ts';
+import { figureValue } from '../answers/value.ts';
 import { readBuild } from '../builds/read-build.ts';
-import { ChangesSchema } from '../changes/change.ts';
+import { AnyChangesSchema } from '../changes/change.ts';
 import type { AskedChange } from '../changes/change.ts';
 import type { BuildFacts, Change } from '../engine/protocol.ts';
 import { configOptions, measure } from './ask-engine.ts';
@@ -22,6 +22,7 @@ import { characterLabel, fileNoteRows, heldSaved, readHeld, readOf } from './hel
 import type { Read } from './held-build.ts';
 import type { MakeChange } from '../lines/proposal.ts';
 import { lostAfter } from './lost-since.ts';
+import { unreadOptionsText } from '../config/minion-twins.ts';
 import { headlineFigures, movedFigures, movedText, otherMoved } from './moved.ts';
 import { firstOf } from './words.ts';
 
@@ -159,15 +160,18 @@ const notHeld = ({ steps }: Plan, facts: BuildFacts): string | null => {
 
 const LABEL_LENGTH = 200;
 
-/** The old label and what was done. One made of the character's facts is made anew: they may not hold any more. */
+/**
+ * What was done, then the old label, which loses its end where the whole is too long. The character stands before both,
+ * made anew: its facts may not hold any more.
+ */
 const labelOf = ({ build, measured }: Read, { steps }: Plan, facts: BuildFacts): string => {
   const own = characterLabel(measured.facts);
-  const label = build.label.startsWith(own)
-    ? `${characterLabel(facts)}${build.label.slice(own.length)}`
-    : build.label;
+  const isOwn = build.label.startsWith(own);
+  const before = isOwn ? build.label.slice(own.length).replace(/^, /u, '') : build.label;
   const whole = [
-    label,
+    ...(isOwn ? [characterLabel(facts)] : []),
     ...steps.flatMap(({ to, change }) => (change === null ? [] : [to.label])),
+    ...(before === '' ? [] : [before]),
   ].join(', ');
   return whole.length <= LABEL_LENGTH ? whole : `${whole.slice(0, LABEL_LENGTH - 4)} ...`;
 };
@@ -203,7 +207,7 @@ const planned = async (before: Read, plan: Plan, call: Call): ReturnType<MakeCha
     const held = await heldSaved(saved, measured.value, call);
     return held.ok ? readOf(held.value, measured.value, call) : held;
   };
-  return { ok: true, value: { facts: measured.value.facts, hold } };
+  return { ok: true, value: { facts: measured.value.facts, told: plan.told, hold } };
 };
 
 /** For `carry` and the proposal of an import: they join the line in their own way. */
@@ -248,14 +252,21 @@ const movesOf = (before: Read, after: Read): Moves => {
     ...{ headline, outputs, skill: facts.mainSkill?.name ?? 'No main skill' },
   });
   const [from, to] = [side(before), side(after)];
-  const figures = headlineFigures(from, to, (outputs, name) => valueOf(outputs.get(name)));
+  const figures = headlineFigures(from, to, figureValue);
   return {
     figures: movedFigures(figures),
     others: otherMoved(from.outputs, to.outputs, figures),
   };
 };
 
-const movedRows = ({ figures, others }: Moves): readonly string[] => {
+/** The options of the plan, when it changes nothing else. */
+const onlyOptions = ({ steps }: Plan): readonly string[] => {
+  const changes = steps.flatMap(({ asked, change }) => (change === null ? [] : [asked]));
+  const options = changes.flatMap((each) => (each.kind === 'config' ? [each.option] : []));
+  return options.length === changes.length ? options : [];
+};
+
+const movedRows = ({ figures, others }: Moves, unread: string | null): readonly string[] => {
   if (figures.length > 0) {
     return [
       'What moved, both measured by Path of Building, losses first:',
@@ -266,7 +277,9 @@ const movedRows = ({ figures, others }: Moves): readonly string[] => {
   return others.length > 0
     ? ['None of the main numbers moved', ...otherRows(others)]
     : [
-        'No output of Path of Building moved at all. No reason was looked for: the change may depend on something the build does not use, so do not read this as "worth nothing"',
+        unread === null
+          ? 'No output of Path of Building moved at all. No reason was looked for: the change may depend on something the build does not use, so do not read this as "worth nothing"'
+          : `No output of Path of Building moved at all. ${unread}`,
       ];
 };
 
@@ -286,11 +299,15 @@ const made = ({ steps }: Plan): readonly string[] =>
 
 type Done = { readonly ok: true; readonly value: Answered };
 
+/** The id of the build that holds the state, in one form whether it is a new one or not: callers read it off the first line. */
+const goOnWith = (id: string): string => `Give ${id} as \`build_id\` to go on with it`;
+
 const unchangedAnswer = (read: Read, plan: Plan): Done => {
   const { build, basis, headline, file } = read;
+  const why = plan.steps.length === 0 ? 'no change was asked' : 'it holds every change of the list';
   return answer(
     [
-      `Already so: build ${build.id} "${build.label}" holds every change of the list, no new build was made`,
+      `Already so: build ${build.id} "${build.label}", ${why}, no new build was made. ${goOnWith(build.id)}`,
       ...soAlready(plan).map((label) => `- ${label}`),
       ...fileNoteRows(file),
       '',
@@ -326,6 +343,10 @@ const changedAnswer = (before: Read, after: Read, plan: Plan): Done => {
   const moves = movesOf(before, after);
   const warnings = newWarnings(before, after);
   const already = soAlready(plan);
+  const unread = unreadOptionsText(onlyOptions(plan), [
+    after.measured.facts,
+    before.measured.facts,
+  ]);
   const differs = basisChanges(standingOf(before), standingOf(after), askedOptions(plan));
   const { level } = after.measured.facts.identity;
   const estimated = plan.changes.some(
@@ -333,7 +354,7 @@ const changedAnswer = (before: Read, after: Read, plan: Plan): Done => {
   );
   return answer(
     [
-      `New build ${build.id} "${build.label}", made of ${before.build.id}, which stays as it was. Give ${build.id} as \`build_id\` to go on with the changed one`,
+      `New build ${build.id} "${build.label}", made of ${before.build.id}, which stays as it was. ${goOnWith(build.id)}`,
       ...made(plan).map((words) => `- made: ${words}`),
       ...already.map((label) => `- already so: ${label}`),
       ...plan.told.map((words) => `- measured with: ${words}`),
@@ -344,7 +365,7 @@ const changedAnswer = (before: Read, after: Read, plan: Plan): Done => {
       ...warningRows(warnings),
       ...differsRows(differs, plan),
       '',
-      ...movedRows(moves),
+      ...movedRows(moves, unread),
       '',
       `The numbers of ${build.id} now. Those of ${before.build.id} stood on the same but for the changes${differs.length === 0 ? '' : ' and the differences'} above`,
       ...headlineRows({ basis, numbers: headline }),
@@ -396,11 +417,11 @@ const changeHeld = async (
 export const changeCommand: Command = command({
   name: 'change',
   purpose:
-    'Changes a held build and holds the result as a new build: use it to keep what `try` measured, as an item, an anoint, a passive or a gem, to set config options, pick the main skill, switch a flask or a charm, or go to another stage of a guide. It makes the whole list or nothing, and returns the new id, what moved with both ends, losses first, and the main numbers after. The old build and every file of the user stay as they are. It does not judge what breaks: `try` the same `changes` first.',
+    'Changes a held build and holds the result as a new build: use it to keep what `try` measured, as an item, an anoint, a passive or a gem, to set config options, pick the main skill, switch a flask or a charm, or go to another stage of a guide. It makes the whole list or nothing, and its first line gives the id to go on with, the old one when the build holds the whole list already: "Give <id> as `build_id`". It returns what moved with both ends, losses first, and the main numbers after. The old build and every file of the user stay as they are. It does not judge what breaks: `try` the same `changes` first.',
   args: z.strictObject({
     build_id: buildIdArgument(),
-    changes: ChangesSchema.describe(
-      'The changes in their order, each with a `kind`, as `try` takes them. Put stage and sets first, they bring their own config, skills and flasks. For example [{"kind": "config", "option": "enemyIsBoss", "value": "Uber"}]',
+    changes: AnyChangesSchema.describe(
+      'The changes in their order, each with a `kind`, as `try` takes them. An empty list answers the build as it is. Put stage and sets first, they bring their own config, skills and flasks. For example [{"kind": "config", "option": "enemyIsBoss", "value": "Uber"}]',
     ),
   }),
   run: async ({ build_id: id, changes }, call) => {

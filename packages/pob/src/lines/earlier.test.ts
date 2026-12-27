@@ -1,6 +1,7 @@
 // @layer unit. Which build of a line is its earlier state, and which line a build begins.
 import { describe, expect, it } from 'vitest';
-import { earlierOf, type Joined, type JoinedBy } from './earlier.ts';
+import type { Change } from '../engine/protocol.ts';
+import { earlierOf, setsState, type Joined, type JoinedBy } from './earlier.ts';
 import { lineIdOf } from './line-id.ts';
 
 const joined = (
@@ -22,6 +23,23 @@ describe('the earlier state', () => {
       expect(earlierOf([joined(4, how)]), how).toBeNull();
       expect(earlierOf([...chosen, joined(4, how)])?.id, how).toBe('b3');
     }
+  });
+});
+
+describe('a change', () => {
+  const gem = { kind: 'gem', act: 'set', group: 1, place: 1, gem: 'x', level: 20, quality: 0 };
+  it.each<readonly [string, Change, 'state' | 'no state']>([
+    ['an item', { kind: 'empty', slot: 'Amulet' }, 'no state'],
+    ['a passive', { kind: 'passive', act: 'remove', passive: 1 }, 'no state'],
+    ['a gem', { ...gem, kind: 'gem', act: 'set', on: 'on' }, 'no state'],
+    ['a gem that is off', { ...gem, kind: 'gem', act: 'set', on: 'off' }, 'state'],
+    ['the config', { kind: 'config', option: 'enemyLevel', value: 79 }, 'state'],
+    ['the weapon sets', { kind: 'weapon-sets', group: 'all', sets: [2] }, 'state'],
+    ['a flask', { kind: 'flask', slot: 'Flask 1', on: 'on' }, 'state'],
+    ['the sets', { kind: 'sets', tree: 2 }, 'state'],
+  ])('of %s chooses its part of the state: %o is %s', (_, change, is) => {
+    expect(setsState([change])).toBe(is === 'state');
+    expect(setsState([{ kind: 'empty', slot: 'Ring 1' }, change])).toBe(is === 'state');
   });
 });
 

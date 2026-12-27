@@ -2,13 +2,15 @@
 import type { Game } from '@exile-workbench/contracts';
 import {
   DEADLINE_MS,
+  hasRoom,
   submit,
-  WAITING_MAX,
+  WAITING_ROOM,
   type Ask,
   type EngineReply,
   type NotAccepted,
   type Submitted,
   type Unchecked,
+  type WaitingRoom,
 } from './ask.ts';
 import { capOf, POOL_LIMITS, type Machine, type PoolCap } from './cap.ts';
 import { IDLE_MS, type Engines, type EnginesState } from './engine.ts';
@@ -22,7 +24,12 @@ const GAMES = ['poe1', 'poe2'] as const satisfies readonly Game[];
 const UNPROVEN_IN_A_ROW = 2;
 const NAMES_SHOWN = 20;
 
-type PoolDeps = PlaceDeps & { readonly machine: Machine; readonly references: References };
+type PoolDeps = PlaceDeps & {
+  readonly machine: Machine;
+  readonly references: References;
+  /** The test seam: a small room is soon full. Absent in production. */
+  readonly room?: WaitingRoom;
+};
 
 /** `Engines` whose `ask` also takes an `accept`: an answer it does not take ends its engine, and a new one is asked once. */
 export type Pool = Omit<Engines, 'ask'> & {
@@ -72,8 +79,9 @@ class EnginePool {
   // The rows of a run share one build and are bounded by their list: only single requests are counted.
   enter(game: Game, ask: Ask): void {
     const { waiting } = this.#games[game];
-    if (ask.runId === null && waiting.singles >= WAITING_MAX) {
-      ask.refuseBusy(game);
+    const { singles } = waiting;
+    if (ask.runId === null && !hasRoom(singles, ask, this.#deps.room ?? WAITING_ROOM)) {
+      ask.refuseBusy(game, singles);
       return;
     }
     waiting.add(ask);
@@ -270,7 +278,7 @@ class EnginePool {
       return;
     }
     // Never less than one, or two games would take the seat from each other for ever.
-    const turn = this.#games[starved].waiting.singles > 0 ? 1 : POOL_LIMITS.requestsPerTurn;
+    const turn = this.#games[starved].waiting.singles.length > 0 ? 1 : POOL_LIMITS.requestsPerTurn;
     const leaver = this.#byWorth(this.#usable()).find(
       (p) => p.kind !== 'busy' && (p.served >= turn || this.#games[p.game].waiting.size === 0),
     );

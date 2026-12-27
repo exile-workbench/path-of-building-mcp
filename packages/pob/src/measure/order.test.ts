@@ -100,7 +100,7 @@ describe('the table', () => {
   it('stands whole as text: clean rows, rows that break something, then what has no rank', () => {
     expect(ROWS.every((row) => RowSchema.safeParse(row).success)).toBe(true);
     expect(tableOf(ROWS)).toEqual([
-      'Offered 11: measured 8, refused 1, not modelled 1, not measured 1. Not shown: 0',
+      'Offered 11: measured 8, refused 1, not modelled 1, not measured 1',
       `The score adds up relative changes: 1 x ${DAMAGE} + 0.5 x Effective hit pool (its gain counts up to +100%)`,
       `1. Immune: score infinite; ${DAMAGE} from 1,000 to infinite (infinite); Effective hit pool from 20,000 to 20,000 (0%)`,
       `2. Arsonist: score +15%; ${DAMAGE} from 1,000 to 1,200 (+20%); Effective hit pool from 20,000 to 18,000 (-10%)`,
@@ -163,13 +163,9 @@ describe('the counts', () => {
       counts.offered,
     );
     const table = tableOf(ROWS, 3);
-    expect(table[0]).toBe(
-      'Offered 11: measured 8, refused 1, not modelled 1, not measured 1. Not shown: 8',
-    );
+    expect(table[0]).toBe('Offered 11: measured 8, refused 1, not modelled 1, not measured 1');
     expect(table).toHaveLength(2 + 3);
-    expect(tableOf([])[0]).toBe(
-      'Offered 0: measured 0, refused 0, not modelled 0, not measured 0. Not shown: 0',
-    );
+    expect(tableOf([])[0]).toBe('Offered 0: measured 0, refused 0, not modelled 0, not measured 0');
   });
 });
 

@@ -3,7 +3,7 @@ import { flush } from '@exile-workbench/config/testing';
 import { describe, expect, it } from 'vitest';
 import { createSlotSearch } from './looks.ts';
 import type { ReadItem, SlotSearchParts } from './slot-looks.ts';
-import { madeSearch } from './market.testkit.ts';
+import { madeSearch, refusal } from './market.testkit.ts';
 import {
   callsOf,
   idsOf,
@@ -103,59 +103,120 @@ describe('fewer than 10 listings', () => {
   });
 });
 
-describe('a count of 10,000', () => {
-  const clipped = (sum?: number) => [
-    page('q1', { total: 10_000, ...(sum === undefined ? {} : { sum }) }),
-    page('q1', { total: 10_000, offset: 10 }),
-    page('q2', { total: 10_000 }),
-    page('q2', { total: 10_000, offset: 10 }),
-  ];
+describe('a search the site does not count to its end', () => {
+  const clipped = { total: 2000 } as const;
 
-  it('raises the floor once', async () => {
-    const world = slotWorld();
-    world.market.search.next(...clipped(50), page('q3', { total: 10_000, sum: 90 }));
-
-    await looked(partsOf(world));
-
-    const repairs = callsOf(world).filter((call) => call.includes('floor 30'));
-    expect(repairs).toEqual(['sum floor 30 needs cap at 0']);
-    expect(callsOf(world).filter((call) => call.endsWith('at 0'))).toHaveLength(3);
-  });
-
-  it('raises the floor by a sum PoE2 writes as a mod line with its description', async () => {
-    const world = slotWorld();
+  it('is sent again with the smallest sum of its first page, and both pages are measured', async () => {
+    const world = rising();
     world.market.search.next(
-      page('q1', { total: 10_000, sum: 50, sumAs: 'line' }),
-      ...clipped().slice(1),
-      page('q3', { total: 10_000, sum: 90 }),
+      page('q1', { ...clipped, sums: [90, 70, 50] }),
+      page('q2', { total: 11, sums: [120, 95] }),
     );
 
     const result = await looked(partsOf(world));
 
-    expect(result.leftOut).toEqual([]);
-    expect(callsOf(world).filter((call) => call.includes('floor 30'))).toEqual([
-      'sum floor 30 needs cap at 0',
+    expect(callsOf(world).slice(0, 3)).toEqual([
+      ...['sum floor 10 needs cap at 0', 'sum floor 50 needs cap at 0'],
+      'sum floor 50 needs cap at 10',
     ]);
+    expect(rowIds(result).slice(0, 20)).toEqual([...idsOf('q1'), ...idsOf('q2')]);
+    expect(result).toMatchObject({ raisedFloor: 50, countedOut: false, leftOut: [] });
+  });
+
+  it('is sent once more and no more when the site still does not', async () => {
+    const world = slotWorld();
+    world.market.search.next(
+      page('q1', { ...clipped, sums: [50] }),
+      page('q2', { ...clipped, sums: [80] }),
+      page('q3', { ...clipped, sums: [90] }),
+    );
+
+    const result = await looked(partsOf(world));
+
+    const floors = callsOf(world).filter((call) => /^sum .* at 0$/u.test(call));
+    expect(floors).toEqual(
+      [10, 50, 80].map((floor) => `sum floor ${String(floor)} needs cap at 0`),
+    );
+    expect(result).toMatchObject({ raisedFloor: 80, countedOut: true });
+  });
+
+  // Without a raise look 1 has 30 listings and look 2 adds 20.
+  const threePages = [0, 10, 20].map((offset) => page('q1', { ...clipped, offset, sums: [50] }));
+  const [one, ...others] = threePages;
+  const cheap = [0, 10].map((offset) => page('p1', { ...clipped, offset }));
+
+  it('is read to its third page after all when the raise finds nothing new', async () => {
+    const world = rising();
+    world.market.search.next(
+      ...(one === undefined ? [] : [one]),
+      page('q2', { total: 10, ids: idsOf('q1') }),
+      ...others,
+      ...cheap,
+    );
+
+    const result = await looked(partsOf(world));
+
+    expect(rowIds(result)).toEqual([...idsOf('q1', 0, 30), ...idsOf('p1', 0, 20)]);
+    expect(result.spend).toEqual({ searches: 3, fetches: 6 });
+    expect(result.leftOut).toEqual([]);
+  });
+
+  it('is read to its third page after all when the raise is refused, and the raise is named', async () => {
+    const world = rising();
+    const refused = refusal('ggg');
+    world.market.search.next(...(one === undefined ? [] : [one]), refused, ...others, ...cheap);
+
+    const result = await looked(partsOf(world));
+
+    expect(rowIds(result)).toEqual([...idsOf('q1', 0, 30), ...idsOf('p1', 0, 20)]);
+    expect(result.leftOut).toEqual([
+      { look: 'raised-floor', page: 1, why: { kind: 'refused', refusal: refused } },
+    ]);
+    expect(result).toMatchObject({ raisedFloor: null, countedOut: true });
+  });
+
+  it('is raised by a sum PoE2 writes as a mod line with its description', async () => {
+    const world = slotWorld();
+    world.market.search.next(page('q1', { ...clipped, sums: [50], sumAs: 'line' }));
+
+    await looked(partsOf(world));
+
+    expect(callsOf(world)).toContain('sum floor 50 needs cap at 0');
   });
 
   it('with no sum on the page is said, and nothing is sent for it', async () => {
     const world = slotWorld();
-    world.market.search.next(...clipped());
+    world.market.search.next(page('q1', clipped), page('q1', { ...clipped, offset: 10 }));
 
     const result = await looked(partsOf(world));
 
     expect(result.leftOut).toEqual([{ look: 'raised-floor', page: 1, why: { kind: 'no-sum' } }]);
+    expect(result).toMatchObject({ raisedFloor: null, countedOut: true });
     expect(callsOf(world).filter((call) => call.endsWith('at 0'))).toHaveLength(2);
   });
 
-  it('one listing less is no reason', async () => {
+  it('with no sum above its floor is left as it is, and told', async () => {
     const world = slotWorld();
-    world.market.search.next(page('q1', { total: 9999, sum: 50 }), page('q1', { offset: 10 }));
-    world.market.search.standing(() => page('q2'));
+    world.market.search.next(page('q1', { ...clipped, sums: [10] }));
 
-    await looked(partsOf(world));
+    const result = await looked(partsOf(world));
 
-    expect(callsOf(world).filter((call) => !call.includes('floor 10 '))).toEqual([]);
+    expect(result).toMatchObject({ raisedFloor: null, countedOut: true });
+  });
+
+  it.each([
+    ['poe2', 1999, false],
+    ['poe2', 2000, true],
+    ['poe1', 9999, false],
+    ['poe1', 10_000, true],
+  ] as const)('is one of %s with %i found: %s', async (game, total, isSo) => {
+    const world = slotWorld();
+    world.market.search.next(page('q1', { total, sums: [50] }));
+    const { row } = ringPlan();
+
+    const result = await looked(partsOf(world, { plan: ringPlan({ row: { ...row, game } }) }));
+
+    expect(result.raisedFloor !== null).toBe(isSo);
   });
 });
 
@@ -225,16 +286,18 @@ describe('both looks, both repairs and two uniques', () => {
   /** The site sorted a part, and above the raised floor it finds `raised`. */
   const full = (raised: number): SlotWorld => {
     const world = rising();
-    const big = { total: 10_000 };
-    const repaired = { total: raised };
+    const big = { total: 2000 };
+    // Few above the floor: the other pages of look 1 are read after all.
+    const reopened = raised < 20 ? [10, 20] : [];
     world.market.search.next(
-      page('q1', { ...big, sum: 50 }),
-      page('q1', { ...big, offset: 10 }),
-      page('q1', { ...big, offset: 20 }),
-      page('q2', big),
-      page('q2', { ...big, offset: 10 }),
-      page('q3', repaired),
-      ...(raised > 10 ? [page('q3', { ...repaired, offset: 10 })] : []),
+      page('q1', { ...big, sums: [30] }),
+      page('q2', { ...big, sums: [60] }),
+      ...[0, 10, 20]
+        .slice(0, Math.ceil(raised / 10))
+        .map((offset) => page('q3', { total: raised, offset })),
+      ...reopened.map((offset) => page('q1', { ...big, offset })),
+      page('p1', big),
+      page('p1', { ...big, offset: 10 }),
       page('q4', { total: 3 }),
       page('q5', { total: 1 }),
       page('q6', { total: 8000, ids: ['last'] }),
@@ -251,36 +314,33 @@ describe('both looks, both repairs and two uniques', () => {
     });
 
   it('go in order and stop at 6 and 9', async () => {
-    const world = full(8);
+    const world = full(40);
     const result = await looked(withUniques(world));
 
     expect(callsOf(world)).toEqual([
-      ...['sum floor 10 needs cap at 0', 'sum floor 10 needs cap at 10'],
-      ...['sum floor 10 needs cap at 20', 'price floor 10 needs cap at 0'],
-      ...['price floor 10 needs cap at 10', 'sum floor 30 needs cap at 0'],
-      ...['First cap at 0', 'Second cap at 0', 'sum floor 30 needs at 99'],
+      ...['sum floor 10 needs cap at 0', 'sum floor 30 needs cap at 0'],
+      ...['sum floor 60 needs cap at 0', 'sum floor 60 needs cap at 10'],
+      ...['sum floor 60 needs cap at 20', 'price floor 10 needs cap at 0'],
+      ...['price floor 10 needs cap at 10', 'First cap at 0', 'Second cap at 0'],
     ]);
     expect(result.spend).toEqual({ searches: 6, fetches: 9 });
+    expect(result.leftOut).toEqual([]);
     expect(result.looks.map(({ look }) => look)).toEqual([
-      ...['best-sum', 'cheapest', 'raised-floor', 'unique-1', 'unique-2', 'without-cap'],
-    ]);
-    expect(result.loosened).toEqual([
-      { filter: 'cap', aboveRaisedFloor: true, withIt: 8, withoutIt: 8000 },
+      ...['best-sum', 'raised-floor', 'raised-again', 'cheapest', 'unique-1', 'unique-2'],
     ]);
 
-    // With enough above the raised floor its second page is read, and no count is needed.
-    const most = full(40);
-    const other = await looked(withUniques(most));
-    expect(other.spend).toEqual({ searches: 5, fetches: 9 });
-    expect(other.leftOut).toEqual([]);
+    // With few above the floor a count is wanted, and no search is left for it.
+    const few = await looked(withUniques(full(8)));
+    expect(few.spend).toEqual({ searches: 6, fetches: 9 });
+    expect(few.leftOut).toEqual([{ look: 'without-cap', page: 1, why: { kind: 'limit' } }]);
   });
 
   it('ask for the uniques with the must lines in place of the two by name, inside 6 and 9', async () => {
     const world = full(8);
     const result = await looked(withUniques(world, 1));
 
-    expect(callsOf(world).slice(6)).toEqual(['uniques cap at 0', 'price at 99']);
-    expect(result.spend).toEqual({ searches: 5, fetches: 8 });
+    expect(callsOf(world).slice(7)).toEqual(['uniques cap at 0', 'price at 99']);
+    expect(result.spend).toEqual({ searches: 6, fetches: 9 });
     expect(result.leftOut).toEqual([]);
   });
 
@@ -308,7 +368,7 @@ describe('the spend', () => {
     let nth = 0;
     world.market.search.standing(({ offset = 0 }) => {
       nth += 1;
-      const answer = page(`q${String(nth)}`, { total: 10_000, offset, sum: 50 });
+      const answer = page(`q${String(nth)}`, { total: 2000, offset, sums: [50 * nth] });
       paid = addSpend(paid, answer.spend);
       return answer;
     });
@@ -318,7 +378,7 @@ describe('the spend', () => {
     );
 
     expect(spend).toEqual(paid);
-    expect(spend).toEqual({ searches: 5, fetches: 9 });
+    expect(spend).toEqual({ searches: 6, fetches: 9 });
   });
 });
 

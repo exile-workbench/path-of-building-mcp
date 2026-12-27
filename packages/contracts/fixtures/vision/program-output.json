@@ -8,6 +8,14 @@
         "{\"done\":true,\"w\":2560,\"h\":1440}"
       ]
     },
+    {
+      "name": "panel",
+      "exit": 0,
+      "stdout": [
+        "{\"x\":12,\"y\":30,\"w\":210.5,\"h\":18,\"words\":[{\"x\":12,\"y\":30,\"w\":20,\"h\":18,\"text\":\"1x\"},{\"x\":40,\"y\":30,\"w\":182.5,\"h\":18,\"text\":\"Artificer's\"}],\"panel\":true}",
+        "{\"done\":true,\"w\":2560,\"h\":1440}"
+      ]
+    },
     { "name": "nothing-read", "exit": 0, "stdout": ["{\"done\":true,\"w\":800,\"h\":600}"] },
     { "name": "ready", "exit": 0, "stdout": ["{\"ready\":true}"] },
     {

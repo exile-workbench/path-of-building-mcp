@@ -1,10 +1,18 @@
 // What a slot is searched for once more: a higher floor when the site sorted only a part, a looser query when it found too few.
+import type { Game } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import { withFloor, withoutCap, withoutNeeds } from './plan/query.ts';
-import type { FoundListing, LookId, SearchEnd, SlotPlan } from './types.ts';
+import type { FoundListing, LookId, LookResult, SearchEnd, SlotPlan } from './types.ts';
 
-/** From this count on the site sorted a part of what it found, so the best may be missing (`vendor/pob2/src/Classes/TradeQueryRequests.lua:102-112`). */
-const CLIPPED = 10_000;
+/**
+ * Where the site stops to count a search with weights. From there on it sorted a part of what it has, so the best can be missing.
+ * PoE1 by `vendor/pob2/src/Classes/TradeQueryRequests.lua:102-112`; PoE2 seen on 27.12.2026: the same query with a higher floor had better ones.
+ */
+export const COUNT_END: Readonly<Record<Game, number>> = { poe1: 10_000, poe2: 2000 } as const;
+
+/** Of a search with weights only: one without them counts further. */
+export const isCountedOut = (game: Game, found: number): boolean => found >= COUNT_END[game];
+
 /** Fewer are too few to choose from. */
 const ENOUGH = 10;
 
@@ -37,32 +45,58 @@ export const isTooComplex = (
 /** Whether the site wants a login: then half the lines are refused as well. Its own words, seen live on 14.12.2026. */
 export const wantsLogin = (text: string): boolean => /logging in will increase/iu.test(text);
 
-export type FirstRepair =
-  | {
-      readonly kind: 'search';
-      readonly look: Extract<LookId, 'raised-floor' | 'without-needs'>;
-      readonly plan: SlotPlan;
-    }
+export type Raise =
+  | { readonly kind: 'search'; readonly plan: SlotPlan }
   /** The site wrote no sum on page 1, so there is nothing to put a higher floor by. */
   | { readonly kind: 'no-sum' };
 
-/** Null when nothing is to be repaired, or nothing can be loosened. `page` is page 1 of look 1. */
-export const firstRepairOf = (
-  plan: SlotPlan,
-  found: number,
-  page: readonly FoundListing[],
-): FirstRepair | null => {
-  if (found >= CLIPPED) {
-    const sums = page.flatMap(sumOf);
-    const raised = withFloor(plan, (Math.max(...sums) + (plan.floor ?? 0)) / 2);
-    return sums.length === 0
-      ? { kind: 'no-sum' }
-      : { kind: 'search', look: 'raised-floor', plan: raised };
+/**
+ * The same query with the smallest sum of `page` as its floor, `page` being page 1 of a search by the biggest sum. All of the page
+ * is above it, so it finds no fewer than those, and as they are the top 10 of the 2,000 the site sorted, about a 200th of all is left.
+ * Null when the site counted them all, or when the page has nothing higher to ask for.
+ */
+const raiseOf = (plan: SlotPlan, found: number, page: readonly FoundListing[]): Raise | null => {
+  if (!isCountedOut(plan.row.game, found)) {
+    return null;
   }
-  return tooFew(found) && plan.needs.length > 0
-    ? { kind: 'search', look: 'without-needs', plan: withoutNeeds(plan) }
-    : null;
+  const sums = page.flatMap(sumOf);
+  if (sums.length === 0) {
+    return { kind: 'no-sum' };
+  }
+  const floor = Math.min(...sums);
+  return floor > (plan.floor ?? 0) ? { kind: 'search', plan: withFloor(plan, floor) } : null;
 };
+
+/** Which search is sent again with a higher floor, and by what name. */
+export const RAISES: readonly {
+  readonly from: 'best-sum' | 'raised-floor';
+  readonly look: 'raised-floor' | 'raised-again';
+}[] = [
+  { from: 'best-sum', look: 'raised-floor' },
+  { from: 'raised-floor', look: 'raised-again' },
+] as const;
+
+/** The pages of a look that was sent. */
+type Sent = { readonly pages: readonly [LookResult, ...LookResult[]] };
+
+/** A plan with what the site found by it. */
+export type Counted = { readonly plan: SlotPlan; readonly found: number };
+
+/** The higher floor for a look that was sent, `last` being its plan and count. */
+export const raiseAfter = (last: Counted | null, look: Sent | undefined): Raise | null =>
+  last === null || look === undefined
+    ? null
+    : raiseOf(last.plan, last.found, look.pages[0].listings);
+
+/** Whether the look above a higher floor is read in place of the look's other pages: those are of the part the site sorted. */
+export const isToRaise = (look: LookId, last: Counted | null, sent: Sent): boolean =>
+  RAISES.some(({ from }) => from === look) && raiseAfter(last, sent)?.kind === 'search';
+
+/** The same query without what the slot must keep. Null when there are enough, or nothing to take off. */
+export const firstRepairOf = (last: Counted | null): SlotPlan | null =>
+  last !== null && tooFew(last.found) && last.plan.needs.length > 0
+    ? withoutNeeds(last.plan)
+    : null;
 
 /** The same query without its cap, for its count. Null when there are enough, or no cap to take off. */
 export const secondRepairOf = (plan: SlotPlan, found: number): SlotPlan | null =>

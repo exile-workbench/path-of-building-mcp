@@ -167,9 +167,112 @@ local function calculated()
 	return last.env
 end
 
---- PoB's actor for him as calculated, nil when he is not or wears nothing of his own.
+--- PoB's actor for him as calculated, and the calculation. Nil when he is not or wears nothing of his own.
 function squire.actor()
-	return #squire.equipped() > 0 and calculated() and calculated().minion or nil
+	local env = #squire.equipped() > 0 and calculated() or nil
+	return env and env.minion or nil, env
+end
+
+-- What he deals with each of his skills, by a pass of its own each, in the order his gem names one by (`skillMinionSkill`).
+local function damages(actor)
+	local gem, group, position = summoner()
+	local place, held, list = placeOf(gem, group), gem.skillMinionSkill, { }
+	for i, skill in ipairs(actor.activeSkillList) do
+		gem.skillMinionSkill = i
+		local his = passOf(group, position, place).minion
+		local damage = not his.mainSkill.disableReason and his.output.CombinedDPS or 0
+		list[i] = { skill = StripEscapes(skill.activeEffect.grantedEffect.name), damage = damage }
+	end
+	gem.skillMinionSkill = held
+	return list
+end
+
+local function strongest(list)
+	local best = 1
+	for i, one in ipairs(list) do
+		best = one.damage > list[best].damage and i or best
+	end
+	return best
+end
+
+-- His skill with the most damage while the measured one has none. Nil when that one has some, or none has.
+local function stronger(actor)
+	if last.stronger == nil then
+		local isNothing = (actor.output.CombinedDPS or 0) == 0 and #actor.activeSkillList > 1
+		local list = isNothing and damages(actor)
+		local best = list and list[strongest(list)]
+		last.stronger = best and best.damage > 0 and best or false
+	end
+	return last.stronger or nil
+end
+
+--- Chooses the skill of his with the most damage: what was chosen (`HisSkill`, squire-facts.ts) and its place. Nil when there is no choice, or none has damage.
+function squire.chooseSkill()
+	local actor = squire.actor()
+	if not actor or #actor.activeSkillList < 2 then
+		return nil
+	end
+	local list = damages(actor)
+	local best = strongest(list)
+	local chosen = table.remove(list, best)
+	if chosen.damage == 0 then
+		return nil
+	end
+	summoner().skillMinionSkill = best
+	return { skill = chosen.skill, damage = chosen.damage, others = encode.list(list) }, best
+end
+
+-- From where to where the gems of the active skill set stand in the build's text.
+local function activeGems(xml)
+	local id = '%sid="' .. tostring(build.skillsTab.activeSkillSetId) .. '"'
+	for tag, after in xml:gmatch("(<SkillSet%s[^>]*>)()") do
+		if tag:find(id) then
+			return after, tag:find("/>$") and after or xml:find("</SkillSet>", after, true) or #xml
+		end
+	end
+	return 1, #xml
+end
+
+-- The one gem there that summons him: its place and its tag.
+local function gemInText(xml)
+	local from, to = activeGems(xml)
+	local at, tag
+	for first, found in xml:gmatch("()(<Gem%s[^>]*>)") do
+		if first >= from and first < to and found:find('%sskillId="' .. SKILL .. '"') then
+			if tag then
+				return nil
+			end
+			at, tag = first, found
+		end
+	end
+	return at, tag
+end
+
+--- For a text from outside whose gem does not say which of his skills is the main one: what was chosen, and the text that says it.
+--- Nil when it says one, and no text when that is the first, which PoB takes by itself.
+function squire.chosenInText(xml)
+	local at, tag = gemInText(xml)
+	if not tag or tag:find('%sskillMinionSkill="%d') then
+		return nil
+	end
+	local told, place = squire.chooseSkill()
+	if not told or place == 1 then
+		return told
+	end
+	local named = tag:gsub('%sskillMinionSkill="[^"]*"', ""):gsub("^<Gem", '<Gem skillMinionSkill="' .. place .. '"')
+	return told, xml:sub(1, at - 1) .. named .. xml:sub(at + #tag)
+end
+
+--- Adds to the outputs of an actor that both weapons hit in each use of a skill PoB shows as an average: its `AverageDamage` is the mean of the two then
+--- (`Modules/CalcOffence.lua`, "Hits with both weapons"). answers/value.ts reads it. No key for any other skill.
+function squire.addBothWeapons(actor, prefix, to)
+	local skill = actor and actor.mainSkill
+	local statSet = skill and skill.activeEffect.statSet
+	local flags = statSet and statSet.skillFlags or skill and skill.skillFlags
+	if flags and flags.bothWeaponAttack and skill.skillData.doubleHitsWhenDualWielding and skill.skillData.showAverage then
+		to[prefix .. "HitsWithBothWeapons"] = true
+	end
+	return to
 end
 
 --- Puts his outputs into `to` as `Squire.<name>`. The player's gear on him is no number of his: his `Minion.` ones go then, and the sum that counts him.
@@ -182,6 +285,7 @@ function squire.addOutputs(to)
 	for _, name in ipairs(actor and OUTPUTS or { }) do
 		to["Squire." .. name] = actor.output[name]
 	end
+	squire.addBothWeapons(actor, "Squire.", to)
 	if not actor and group.includeInFullDPS then
 		to.FullDPS, to.FullDotDPS = nil, nil
 	end
@@ -290,7 +394,7 @@ function squire.read(readIn)
 		return nil
 	end
 	local set, actor = squire.itemSet(), squire.actor()
-	local skill = actor and actor.mainSkill
+	local skill, rage = actor and actor.mainSkill, actor and actor.output.MaximumRage
 	return {
 		itemSetId = encode.orNull(set and set.id),
 		itemSet = encode.orNull(set and #squire.equipped() > 0 and (set.title or "") or nil),
@@ -299,6 +403,9 @@ function squire.read(readIn)
 		attributes = encode.orNull(attributes()),
 		unmet = unmet(),
 		disabled = encode.orNull(skill and skill.disableReason and StripEscapes(skill.disableReason) or nil),
+		stronger = encode.orNull(actor and stronger(actor)),
+		-- PoB counts it only where something of his can give it (`Modules/CalcPerform.lua`, `CanGainRage`).
+		rage = encode.orNull(rage and { now = actor.output.Rage, most = rage }),
 		read = actor and readIn(calculated()) or encode.list({ }),
 	}
 end

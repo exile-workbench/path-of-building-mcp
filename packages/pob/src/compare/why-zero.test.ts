@@ -58,6 +58,25 @@ const cautious = (): Passive => ({
 });
 
 describe('a row that moved nothing', () => {
+  it('of options alone says that the build reads none of them, and looks on where it reads one', () => {
+    const { config } = corpusState('p2-made-two-sets').facts;
+    const sides = (...read: readonly string[]): Case => ({
+      before: { config: { ...config, read } },
+      now: { config: { ...config, read, input: new Map([['multiplierRage', 10]]) } },
+      notes: { touched: [{ kind: 'option', option: 'multiplierRage' }] },
+    });
+    expect(zero(sides('conditionLowLife'))).toEqual({
+      code: 'option-not-read',
+      text: 'Nothing in this build reads the config option multiplierRage, so no value of it moves a number',
+    });
+    expect(zero(sides('multiplierRage'))?.code).toBe('no-reason-found');
+    const beside = {
+      ...sides(),
+      notes: { touched: [...ring, { kind: 'option', option: 'x' }] },
+    } as const;
+    expect(zero(beside)?.code).toBe('no-reason-found');
+  });
+
   it('gives the first reason of T4 that fits, or no reason found', () => {
     const line = 'Projectiles have a warm glow';
     const avoid = '30% chance to Avoid being Stunned';

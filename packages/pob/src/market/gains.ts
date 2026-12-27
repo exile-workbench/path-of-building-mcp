@@ -2,7 +2,7 @@
 import { orderRows } from '../measure/order.ts';
 import type { MeasuredRow, Row } from '../measure/row.ts';
 import type { LookListing, MeasuredListing } from './slot-looks.ts';
-import type { LookedSlot, Upgrades } from './upgrade-types.ts';
+import type { FoundRows, FoundSlot } from './upgrade-types.ts';
 
 /** A listing whose worth is a number, infinite included. */
 type Gain = Omit<MeasuredListing, 'row'> & {
@@ -32,7 +32,7 @@ const scoreOf = ({ score }: Pick<Row, 'score'>): number | null => {
 
 const breaksSomething = ({ losses }: MeasuredRow): boolean => losses.some(({ breaks }) => breaks);
 
-export const partsOf = ({ looks }: Pick<LookedSlot, 'looks'>): SlotParts => {
+export const partsOf = ({ looks }: Pick<FoundSlot, 'looks'>): SlotParts => {
   const foundAs = new Map(looks.rows.map((found) => [found.row, found]));
   const ordered = orderRows(looks.rows.map(({ row }) => row)).flatMap(({ row }) => {
     const found = foundAs.get(row);
@@ -60,11 +60,14 @@ export const partsOf = ({ looks }: Pick<LookedSlot, 'looks'>): SlotParts => {
   };
 };
 
-export const lookedSlots = (slots: Upgrades['slots']): readonly LookedSlot[] =>
-  slots.flatMap((slot) => (slot.kind === 'looked' ? [slot] : []));
+type Looked<Slot> = Extract<Slot, { readonly kind: 'looked' }>;
+
+export const lookedSlots = <Slot extends { readonly kind: string }>(
+  slots: readonly Slot[],
+): readonly Looked<Slot>[] => slots.filter((slot): slot is Looked<Slot> => slot.kind === 'looked');
 
 /** The rows an answer shows of a slot: the best `top` by the first column, whether they gain or not. */
-const shownOf = (slot: Pick<LookedSlot, 'looks'>, top: number): readonly Gain[] => {
+const shownOf = (slot: Pick<FoundSlot, 'looks'>, top: number): readonly Gain[] => {
   const { clean, breaking, noGain } = partsOf(slot);
   return [...clean, ...breaking, ...noGain].slice(0, top);
 };
@@ -95,7 +98,7 @@ const byPrice = (gains: readonly SlotGain[]): BuildLists['byDivine'] =>
     .toSorted((a, b) => (a.perDivine === b.perDivine ? 0 : b.perDivine - a.perDivine));
 
 const printedParts = (
-  slots: readonly LookedSlot[],
+  slots: readonly FoundSlot[],
 ): readonly { readonly slot: string; readonly parts: SlotParts }[] =>
   slots.map((each) => ({ slot: each.slot, parts: partsOf(each) }));
 
@@ -108,7 +111,7 @@ export type ApartRows = {
   readonly notComparable: Apart<LookListing>;
 };
 
-export const apartOf = (slots: readonly LookedSlot[]): ApartRows => {
+export const apartOf = (slots: readonly FoundSlot[]): ApartRows => {
   const all = printedParts(slots);
   return {
     notWearable: bySize(
@@ -124,7 +127,7 @@ export const apartOf = (slots: readonly LookedSlot[]): ApartRows => {
 };
 
 /** The two lists of a whole build, over all its slots. What breaks something stands behind what does not. */
-export const buildLists = (slots: readonly LookedSlot[], top: number): BuildLists => {
+export const buildLists = (slots: readonly FoundSlot[], top: number): BuildLists => {
   const all = printedParts(slots);
   const of = (part: 'clean' | 'breaking'): readonly SlotGain[] =>
     all.flatMap(({ slot, parts }) => parts[part].map((gain) => ({ ...gain, slot })));
@@ -141,7 +144,7 @@ export const mainRows = ({
   scope,
   slots,
   top,
-}: Pick<Upgrades, 'scope' | 'slots' | 'top'>): readonly SlotGain[] => {
+}: Pick<FoundRows, 'scope' | 'slots' | 'top'>): readonly SlotGain[] => {
   const looked = lookedSlots(slots);
   if (scope === 'slot') {
     return looked.flatMap((each) =>

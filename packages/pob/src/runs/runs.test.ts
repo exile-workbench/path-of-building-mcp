@@ -1,91 +1,11 @@
 // @layer unit. The held runs on a fake clock, with work the test moves by hand.
-import { fakeClock, flush } from '@exile-workbench/config/testing';
-import type { FakeClock } from '@exile-workbench/config/testing';
+import { flush } from '@exile-workbench/config/testing';
 import { PobStatusSchema } from '@exile-workbench/contracts/pob';
 import { describe, expect, it } from 'vitest';
-import { createRuns } from './runs.ts';
-import type { Runs } from './runs.ts';
-
-type Ask = Parameters<Runs['start']>[0];
-type Context = Parameters<Ask['work']>[0];
+import { caller, LIMIT_MS, now, played, rig } from './runs.testkit.ts';
 
 const WAIT_MS = 45_000;
-const LIMIT_MS = 900_000;
 const MIB = 1024 * 1024;
-
-/** A piece of work that does what the test says, and ends by itself once its signal falls. */
-type Played = {
-  readonly ask: Ask;
-  /** Null until it was started. */
-  readonly context: () => Context;
-  readonly finish: (value: unknown) => void;
-  readonly fail: (error: Error) => void;
-  readonly starts: () => number;
-};
-
-const played = (over: Partial<Omit<Ask, 'work'>> = {}): Played => {
-  const contexts: Context[] = [];
-  const end = Promise.withResolvers<unknown>();
-  return {
-    ask: {
-      command: 'rank',
-      args: { build_id: 'b1' },
-      limit: { ms: LIMIT_MS, from: 'first-row' },
-      ...over,
-      work: async (context) => {
-        contexts.push(context);
-        context.signal.addEventListener('abort', () => {
-          end.resolve('cut');
-        });
-        return end.promise;
-      },
-    },
-    context: () => {
-      const [first] = contexts;
-      if (first === undefined) {
-        throw new Error('the work was not started');
-      }
-      return first;
-    },
-    finish: end.resolve,
-    fail: end.reject,
-    starts: () => contexts.length,
-  };
-};
-
-type Rig = {
-  readonly runs: Runs;
-  readonly time: FakeClock;
-  /** Starts it and lets its work begin. */
-  readonly begin: (work: Played) => Promise<string>;
-};
-
-const rig = (): Rig => {
-  const time = fakeClock();
-  let last = 0;
-  const runs = createRuns({
-    clock: { monoMs: time.clock.now, setTimer: time.clock.setTimer },
-    newId: () => {
-      last += 1;
-      return `r${String(last)}`;
-    },
-  });
-  return {
-    runs,
-    time,
-    begin: async (work) => {
-      const started = runs.start(work.ask);
-      await flush();
-      if (!started.ok) {
-        throw new Error(started.error.message);
-      }
-      return started.value.runId;
-    },
-  };
-};
-
-const caller = (): AbortSignal => new AbortController().signal;
-const now = { waitMs: 0, signal: new AbortController().signal } as const;
 
 describe('a long run', () => {
   it('answers the finished rows and the steps done within the wait and the rest later', async () => {
@@ -143,7 +63,7 @@ describe('a long run', () => {
     const id = await begin(work);
     work.context().step('GGG answered');
 
-    expect(await runs.read(id, now)).toMatchObject({ value: { state: 'running', rows: [] } });
+    expect(await runs.read(id, now())).toMatchObject({ value: { state: 'running', rows: [] } });
     const fields = PobStatusSchema.safeParse({
       engines: { poe1: 0, poe2: 1 },
       builds: 1,
@@ -183,7 +103,9 @@ describe('a long run', () => {
     step('late');
     expectRows(9);
 
-    expect(await runs.read(id, now)).toMatchObject({ value: { rows: [], steps: [], left: null } });
+    expect(await runs.read(id, now())).toMatchObject({
+      value: { rows: [], steps: [], left: null },
+    });
   });
 });
 
@@ -223,7 +145,7 @@ describe('a cancel', () => {
     work.finish('done');
     await flush();
 
-    expect(await runs.read(id, { ...now, cancel: true })).toMatchObject({
+    expect(await runs.read(id, { ...now(), cancel: true })).toMatchObject({
       value: { state: 'finished', endedBy: null, result: { ok: true, value: 'done' } },
     });
   });
@@ -232,7 +154,7 @@ describe('a cancel', () => {
     const { runs, begin } = rig();
     const work = played();
     const id = await begin(work);
-    const cancelling = runs.read(id, { ...now, cancel: true });
+    const cancelling = runs.read(id, { ...now(), cancel: true });
 
     expect(runs.start(played().ask)).toMatchObject({ value: { runId: 'r2', attached: false } });
     expect(await cancelling).toMatchObject({ value: { runId: 'r1', state: 'cancelled' } });
@@ -254,14 +176,14 @@ describe('the limit', () => {
     await time.advance(299_999);
     expect(runs.live()).toMatchObject([{ state: 'running' }, { state: 'running' }]);
     await time.advance(1);
-    expect(await runs.read(ids[1], now)).toMatchObject({
+    expect(await runs.read(ids[1], now())).toMatchObject({
       value: { state: 'finished', endedBy: 'out-of-time', rows: [], left: null },
     });
 
     await time.advance(499_999);
-    expect(await runs.read(ids[0], now)).toMatchObject({ value: { state: 'running' } });
+    expect(await runs.read(ids[0], now())).toMatchObject({ value: { state: 'running' } });
     await time.advance(1);
-    expect(await runs.read(ids[0], now)).toMatchObject({
+    expect(await runs.read(ids[0], now())).toMatchObject({
       value: { state: 'finished', endedBy: 'out-of-time', rows: ['row 1', 'row 2'], left: 2 },
     });
     expect(fromRow.context().signal.reason).toMatchObject({
@@ -293,7 +215,7 @@ describe('the limit', () => {
     }
     await time.advance(LIMIT_MS);
 
-    const held = await runs.read(id, now);
+    const held = await runs.read(id, now());
     expect(held).toMatchObject({ value: { state: 'finished', ...expected } });
     expect(held.ok ? held.value.rows.length + (held.value.left ?? 0) : null).toBe(1);
   });
@@ -310,7 +232,7 @@ describe('an unknown run', () => {
       return id;
     };
     const refusalOf = async (id: string): Promise<string> => {
-      const held = await runs.read(id, now);
+      const held = await runs.read(id, now());
       return held.ok ? 'it is held' : `${held.error.code}: ${held.error.message}`;
     };
     expect(await refusalOf('r999')).toMatch(/^unknown-run: .*less than a minute ago/u);
@@ -318,7 +240,7 @@ describe('an unknown run', () => {
     for (let i = 1; i <= 20; i += 1) {
       await one(i);
     }
-    expect(await runs.read('r1', now)).toMatchObject({ value: { runId: 'r1' } });
+    expect(await runs.read('r1', now())).toMatchObject({ value: { runId: 'r1' } });
     await one(21);
     await time.advance(180_000);
     expect(await refusalOf('r1')).toMatch(/^unknown-run: .*started 3 min ago/u);
@@ -345,7 +267,7 @@ describe('an unknown run', () => {
     second.finish('done');
     await flush();
 
-    expect((await runs.read(id, now)).ok).toBe(true);
+    expect((await runs.read(id, now())).ok).toBe(true);
   });
 
   it('is never the one that just ended, however big it is', async () => {
@@ -357,12 +279,12 @@ describe('an unknown run', () => {
     work.finish('done');
 
     expect((await reading).ok).toBe(true);
-    expect((await runs.read(id, now)).ok).toBe(true);
+    expect((await runs.read(id, now())).ok).toBe(true);
   });
 });
 
 describe('an equal call', () => {
-  it('attaches to the live run, and a fifth run is busy', async () => {
+  it('attaches to the live run', async () => {
     const { runs, begin } = rig();
     const args = { build_id: 'b1', by: [{ stat: 'damage', weight: 1 }], wait_s: 45, rows: 20 };
     const work = played({ args });
@@ -377,28 +299,11 @@ describe('an equal call', () => {
     expect(runs.start(second.ask)).toEqual(attached);
     expect([work.starts(), second.starts()]).toEqual([1, 0]);
 
-    work.context().expectRows(7);
-    work.context().report('row 1');
     await begin(played({ args: { ...args, build_id: 'b2' } }));
     await begin(played({ command: 'defence', args }));
-    const fourth = played({ args: { ...args, by: 'damage' } });
-    await begin(fourth);
-    fourth.context().step('the list is resolved');
-    const fifth = played({ args: { build_id: 'b5' } });
-    expect(runs.start(fifth.ask)).toEqual({
-      ok: false,
-      error: {
-        code: 'busy',
-        message:
-          '`rank` was not started, 4 runs are at work: r1 (rank: 1 rows done, 6 left); r2 (rank: 0 rows done, how many are left is not known yet); r3 (defence: 0 rows done, how many are left is not known yet); r4 (rank: 0 rows done, 1 steps done, how many are left is not known yet).',
-        hint: '`run` with one of these ids reads it, with `cancel` it ends it',
-      },
-    });
-    expect(runs.start(played({ args: equal }).ask)).toEqual(attached);
-
+    expect(runs.live()).toHaveLength(3);
     work.finish('done');
     expect(await waiting).toMatchObject({ value: { state: 'finished' } });
-    expect(runs.start(fifth.ask)).toMatchObject({ value: { attached: false } });
   });
 });
 

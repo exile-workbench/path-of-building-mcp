@@ -4,9 +4,11 @@ import type { Game, Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
 import type { BuildSource, FileStamp } from '../builds/build.ts';
-import { type BuildText, type ReadBuild, readBuild, readBuildFile } from '../builds/read-build.ts';
+import { readBuild, readBuildFile } from '../builds/read-build.ts';
+import type { BuildText, ReadBuild, ReadBuildFile } from '../builds/read-build.ts';
 import { fromLadder } from '../import/ladder.ts';
 import { fromLink } from '../import/link.ts';
+import { fromSavedPage, isPageState, PAGE_FILE } from '../import/saved-page.ts';
 import type { ImportForm } from './load-import.ts';
 import { refuse } from './command.ts';
 import type { Answered, Call } from './command.ts';
@@ -20,7 +22,7 @@ export type LoadArgs = {
   readonly xml?: string | undefined;
   /** The address of a build on a build site. */
   readonly link?: string | undefined;
-  /** `<account>/<name>` in the ladder archive. */
+  /** `<account>/<name>` of a ladder player. */
   readonly ladder?: string | undefined;
   /** The name of one of the user's characters. */
   readonly character?: string | undefined;
@@ -43,7 +45,7 @@ export type Input = ReadBuild & {
 const JSON_FILE = /\.json$/iu;
 
 /** The form that is a character, null for every other. */
-export const importFormOf = ({
+const importFormOf = ({
   file,
   character,
   characterJson,
@@ -60,7 +62,7 @@ export const importFormOf = ({
 };
 
 const FORMS = {
-  file: 'the absolute path of a .xml, .txt or .json on this PC',
+  file: 'the absolute path of a .xml, .txt, .json or .html on this PC',
   code: 'an export code',
   xml: 'the XML text',
   link: 'the address of a build on a build site',
@@ -78,6 +80,19 @@ const formsRefusal = (given: number, hidden: readonly string[]): ReturnType<type
     forms.map(([name, what]) => `\`${name}\`: ${what}`).join('; '),
   );
 };
+
+const gameRefusal = (): ReturnType<typeof refuse> =>
+  refuse(
+    'bad-arguments',
+    'This form takes no `game`: the build says its own. Nothing was loaded.',
+    'the same call without `game`',
+  );
+
+const stageRefusal = (): ReturnType<typeof refuse> =>
+  refuse(
+    'bad-arguments',
+    'A character has no stages, so `stage` does not go with it. Nothing was loaded.',
+  );
 
 /** Why these arguments are no load, null when they are one. `hidden`: the forms the host does not show. */
 export const argumentsRefusal = (
@@ -100,21 +115,28 @@ export const argumentsRefusal = (
     );
   }
   if (game !== undefined && ladder === undefined && form === null) {
-    return refuse(
-      'bad-arguments',
-      'This form takes no `game`: the build says its own. Nothing was loaded.',
-      'the same call without `game`',
-    );
+    return gameRefusal();
   }
   if (fresh === true && character === undefined) {
     return refuse('bad-arguments', '`fresh` goes with `character` alone. Nothing was loaded.');
   }
-  return form !== null && stage !== undefined
-    ? refuse(
-        'bad-arguments',
-        'A character has no stages, so `stage` does not go with it. Nothing was loaded.',
-      )
-    : null;
+  // What a .json holds is known once it is read.
+  return form !== null && form.kind !== 'file' && stage !== undefined ? stageRefusal() : null;
+};
+
+/** Whether the call is a character, a build, or a .json whose content takes no such argument. */
+export const contentOf = async (
+  args: LoadArgs,
+  { files }: Pick<Call, 'files'>,
+): Promise<Result<ImportForm | null, Refusal>> => {
+  const form = importFormOf(args);
+  if (form?.kind !== 'file') {
+    return { ok: true, value: form };
+  }
+  if (await isPageState(form.path, files)) {
+    return args.game === undefined ? { ok: true, value: null } : gameRefusal();
+  }
+  return args.stage === undefined ? { ok: true, value: form } : stageRefusal();
 };
 
 type Came = {
@@ -138,12 +160,31 @@ const textOf = async (
   return { ok: true, value: { text, source: { kind: text.kind }, notes: [] } };
 };
 
+type FromFile = ReadBuildFile & Pick<Input, 'notes'>;
+
+const readFile = async (path: string, call: Call): Promise<Result<FromFile, Refusal>> => {
+  const { files, versions, hiddenArguments } = call;
+  // A .json comes here only as the state of a page.
+  if (!PAGE_FILE.test(path) && !JSON_FILE.test(path)) {
+    const read = await readBuildFile(path, files, versions);
+    return read.ok ? { ok: true, value: { ...read.value, notes: [] } } : read;
+  }
+  const hidden = hiddenArguments?.['load'] ?? [];
+  const page = await fromSavedPage({ path, files, hidden });
+  if (!page.ok) {
+    return page;
+  }
+  const { text, notes, fileStamp } = page.value;
+  const read = readBuild(text, versions);
+  return read.ok ? { ok: true, value: { ...read.value, notes, fileStamp } } : read;
+};
+
 /** Of every form but a character. `argumentsRefusal` has looked at them. */
 export const readInput = async (forms: LoadArgs, call: Call): Promise<Result<Input, Refusal>> => {
-  const { files, versions } = call;
+  const { versions } = call;
   const { file } = forms;
   if (file !== undefined) {
-    const read = await readBuildFile(file, files, versions);
+    const read = await readFile(file, call);
     const source = { kind: 'file', path: file } as const;
     if (!read.ok) {
       return read;
@@ -151,7 +192,7 @@ export const readInput = async (forms: LoadArgs, call: Call): Promise<Result<Inp
     // A file `export` wrote has the id for its name.
     const { name } = win32.parse(file);
     const label = name === read.value.id ? null : name;
-    return { ok: true, value: { ...read.value, source, label, notes: [] } };
+    return { ok: true, value: { ...read.value, source, label } };
   }
   const came = await textOf(forms, call);
   if (!came.ok) {
@@ -213,7 +254,7 @@ export const answerHeldLoad = async (
 ): Promise<Result<Answered, Refusal>> => {
   const { runs, signal } = call;
   const started = runs.start({
-    ...{ command: 'load', args, limit: LIMIT },
+    ...{ command: 'load', kind: 'quick', args, limit: LIMIT },
     work: async ({ runId, signal: ofRun, step, report: ready }) =>
       load(args, { ...call, signal: ofRun, runId }, { step, ready }),
   });

@@ -5,6 +5,7 @@ local changes = require("ew.changes")
 local facts = require("ew.facts")
 local notes = require("ew.notes")
 local rewards = require("ew.quest-rewards")
+local squire = require("ew.squire")
 
 local serve = { }
 
@@ -21,17 +22,29 @@ function requests.measure(request)
 		xml = older.xml
 		stand(xml)
 	end
+	local chosen, named
+	if request.isFile then
+		chosen, named = squire.chosenInText(xml)
+	end
+	if named then
+		xml = named
+		stand(xml)
+	end
 	if #request.changes > 0 then
 		changes.apply(request.changes, notes.new())
 	end
 	-- Read before the save: PoB parses every item again while it saves.
 	local outputs, read = facts.outputs(), facts.read(xml)
+	-- Loaded after this file.
+	local his = #request.changes == 0 and require("ew.squire-outputs").read() or nil
 	return {
 		xml = #request.changes == 0 and xml or changes.save(),
 		outputs = encode.map(outputs),
 		facts = read,
 		writesRefused = #EW_WRITES,
 		olderRewards = older and older.told or nil,
+		hisOutputs = his and encode.map(his),
+		hisSkill = chosen,
 	}
 end
 

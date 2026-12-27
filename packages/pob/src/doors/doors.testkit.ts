@@ -67,6 +67,7 @@ const RECORDED: { readonly [D in Door]: (ask: AskOf<D>) => AnswerOf<D> } = {
   buildSite: () => recorded('agent-build-site.json', 'response', AgentBuildSiteAnswerSchema),
   // The one recorded ask for a single character with its code.
   ladder: () => recorded('agent-builds.json', 'accountResponse', AgentBuildsAnswerSchema),
+  player: () => ({ ok: true, player: null }),
 } as const;
 
 const untilGone = async (signal: AbortSignal): Promise<never> =>
@@ -105,6 +106,7 @@ export const fakeDoors = (script: Script = {}): FakeDoors => {
       characters: door('characters', script.characters, RECORDED.characters),
       buildSite: door('buildSite', script.buildSite, RECORDED.buildSite),
       ladder: door('ladder', script.ladder, RECORDED.ladder),
+      player: door('player', script.player, RECORDED.player),
     },
   };
 };

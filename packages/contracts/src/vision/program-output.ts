@@ -26,8 +26,11 @@ export type VisionBox = {
 
 export type VisionWord = VisionBox & { readonly text: string };
 
-/** One line of the reader, its words in reading order. */
-export type VisionOcrLine = VisionBox & { readonly words: readonly VisionWord[] };
+/** One line of the reader, its words in reading order. `panel`: a line of the reward panel's place in a PoE2 window, read once more enlarged. */
+export type VisionOcrLine = VisionBox & {
+  readonly words: readonly VisionWord[];
+  readonly panel?: true;
+};
 
 export type VisionProgramLine =
   | VisionOcrLine
@@ -43,6 +46,7 @@ const visionProgramLineRaw = z.union([
   z.strictObject({
     ...box,
     words: z.array(z.strictObject({ ...box, text: z.string() })).min(1),
+    panel: z.literal(true).exactOptional(),
   }),
   z.strictObject({ done: z.literal(true), w: z.int().min(1), h: z.int().min(1) }),
   z.strictObject({ ready: z.literal(true) }),

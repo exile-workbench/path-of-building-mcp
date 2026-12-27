@@ -1,7 +1,7 @@
 // @layer unit
 // The defence report on the corpus builds: what binds, the layers of each game, caps, ailments, a hit he names, two states side by side.
 import { describe, expect, it } from 'vitest';
-import { CORPUS, corpusState as readState } from '../answers/answers.testkit.ts';
+import { CORPUS, corpusState as readState, namesHeld } from '../answers/answers.testkit.ts';
 import type { CorpusState } from '../answers/answers.testkit.ts';
 import { headlineOf } from '../answers/headline.ts';
 import type { PobValue } from '../engine/protocol.ts';
@@ -460,7 +460,7 @@ describe('any corpus build', () => {
 
   it.each(['poe1', 'poe2'] as const)('reads only outputs a %s corpus build holds', (game) => {
     const played = states.filter((state) => state.game === game);
-    const held = new Set(played.flatMap(({ outputs }) => [...outputs.keys()]));
+    const held = namesHeld(played);
     const read = new Set<string>();
     for (const state of played) {
       const outputs = new Map(state.outputs);

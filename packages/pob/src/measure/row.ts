@@ -61,6 +61,7 @@ export type Zero = {
     | 'condition-off'
     | 'requirement-met'
     | 'same-as-now'
+    | 'option-not-read'
     | 'no-reason-found';
   readonly text: string;
 };
@@ -211,6 +212,7 @@ const ZeroSchema: z.ZodType<Zero> = z.strictObject({
     'condition-off',
     'requirement-met',
     'same-as-now',
+    'option-not-read',
     'no-reason-found',
   ]),
   text: z.string(),

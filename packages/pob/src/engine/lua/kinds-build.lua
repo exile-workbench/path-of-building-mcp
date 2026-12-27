@@ -303,6 +303,21 @@ local function chooseMinion(skill, wanted)
 	return ids[place]
 end
 
+local function chooseMinionSkill(skill, wanted)
+	local names = { }
+	for i, one in ipairs(skill.minion and skill.minion.activeSkillList or { }) do
+		names[i] = nameOf(one)
+	end
+	if not names[1] then
+		refuse("does-not-fit", nameOf(skill) .. " raises no minion with a skill")
+	elseif #names == 1 and names[1]:lower() == wanted:lower() then
+		return names[1]
+	end
+	local place = placeIn(names, wanted, nameOf(skill))
+	skill.activeEffect.srcInstance.skillMinionSkill = place
+	return names[place]
+end
+
 -- PoB asks the switch only of an effect that counts for the whole character (vendor/pob1/src/Modules/CalcSetup.lua:1846, pob2 :2337).
 local function chooseSecond(skill, on)
 	local gem = skill.activeEffect.srcInstance
@@ -314,13 +329,19 @@ local function chooseSecond(skill, on)
 end
 
 local function choose(change, group)
-	if not (change.part or change.stages or change.minion or change.secondEffect) then
+	if not (change.part or change.stages or change.minion or change.minionSkill or change.secondEffect) then
 		return nil
 	end
 	local skill = skillAt(group, change)
 	local chosen = { source = skill.activeEffect.srcInstance, effect = skill.activeEffect.grantedEffect, name = nameOf(skill) }
 	chosen.part = change.part and choosePart(skill, change.part)
 	chosen.minion = change.minion and chooseMinion(skill, change.minion)
+	if change.minion and change.minionSkill then
+		-- The skills are those of the minion just chosen.
+		changes.rebuild()
+		skill = skillAt(group, change)
+	end
+	chosen.minionSkill = change.minionSkill and chooseMinionSkill(skill, change.minionSkill)
 	if change.stages then
 		chosen.source.skillStageCount = change.stages
 	end
@@ -365,7 +386,7 @@ local function checkChosen(change, group, chosen)
 	local skill = skillOf(group, chosen)
 	if change.secondEffect and (chosen.source.enableGlobal2 or false) ~= (change.secondEffect == "on") then
 		refuse("not-applied", "PoB did not switch the second effect of " .. chosen.name)
-	elseif not (change.part or change.stages or change.minion) then
+	elseif not (change.part or change.stages or change.minion or change.minionSkill) then
 		return
 	elseif not skill then
 		refuse("not-applied", "PoB calculates " .. chosen.name .. " no more, so what was chosen for it cannot be read back")
@@ -373,6 +394,8 @@ local function checkChosen(change, group, chosen)
 		refuse("not-applied", "PoB did not take the part " .. chosen.part .. " of " .. chosen.name)
 	elseif chosen.minion and not (skill.minion and skill.minion.type == chosen.minion) then
 		refuse("not-applied", "PoB did not take the minion " .. change.minion .. " of " .. chosen.name)
+	elseif chosen.minionSkill and not (skill.minion and skill.minion.mainSkill and nameOf(skill.minion.mainSkill) == chosen.minionSkill) then
+		refuse("not-applied", "PoB did not take the skill " .. chosen.minionSkill .. " of the minion of " .. chosen.name)
 	elseif change.stages then
 		checkStages(skill, change.stages)
 	end

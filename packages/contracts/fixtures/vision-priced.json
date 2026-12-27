@@ -495,7 +495,8 @@
         },
         "count": null,
         "level": null,
-        "item": null
+        "item": null,
+        "noItem": true
       },
       {
         "text": "Skill: Rain of Blades",
@@ -678,5 +679,126 @@
     "isWhole": false,
     "best": null,
     "unpriced": 10
+  },
+  "panel": {
+    "kind": "list",
+    "game": "poe2",
+    "rows": [
+      {
+        "text": "nx Rune of Reach",
+        "box": {
+          "x": 523,
+          "y": 218,
+          "w": 192,
+          "h": 22
+        },
+        "count": null,
+        "level": null,
+        "item": {
+          "name": "Rune of Reach",
+          "score": 100,
+          "price": {
+            "chaos": 4,
+            "divine": 0.02,
+            "exalted": 8
+          },
+          "why": null,
+          "warnings": []
+        }
+      },
+      {
+        "text": "Uncut Spirit Gem",
+        "box": {
+          "x": 523,
+          "y": 281,
+          "w": 192,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": {
+          "name": "Uncut Spirit Gem",
+          "score": 100,
+          "price": {
+            "chaos": 0.8,
+            "divine": 0.004,
+            "exalted": 1.6
+          },
+          "why": null,
+          "warnings": [],
+          "floor": true
+        }
+      },
+      {
+        "text": "Unique Ring",
+        "box": {
+          "x": 583,
+          "y": 344,
+          "w": 132,
+          "h": 22
+        },
+        "count": null,
+        "level": null,
+        "item": null,
+        "noItem": true
+      },
+      {
+        "text": "5x Random Currency",
+        "box": {
+          "x": 499,
+          "y": 407,
+          "w": 216,
+          "h": 22
+        },
+        "count": null,
+        "level": null,
+        "item": null,
+        "noItem": true
+      },
+      {
+        "text": "1x Rune of Nowhere",
+        "box": {
+          "x": 499,
+          "y": 470,
+          "w": 216,
+          "h": 22
+        },
+        "count": 1,
+        "level": null,
+        "item": null
+      },
+      {
+        "text": "3x Rune of Vitality",
+        "box": {
+          "x": 487,
+          "y": 533,
+          "w": 228,
+          "h": 22
+        },
+        "count": 3,
+        "level": null,
+        "item": {
+          "name": "Rune of Vitality",
+          "score": 100,
+          "price": {
+            "chaos": 10,
+            "divine": 0.05,
+            "exalted": 20,
+            "stack": {
+              "size": 3,
+              "total": 30
+            }
+          },
+          "why": null,
+          "warnings": []
+        }
+      }
+    ],
+    "isWhole": true,
+    "best": {
+      "row": 5,
+      "mark": "best of the rows read"
+    },
+    "unpriced": 3
   }
 }

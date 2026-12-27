@@ -27,7 +27,11 @@ export const listAnswerOf = (read: Pick<VisionList, 'game' | 'rows' | 'isWhole'>
   const isWhole = read.isWhole === true;
   const worths = rows.map(worthOf);
   const row = worths.indexOf(Math.max(...worths.filter((worth) => worth !== null)));
-  const isAllRead = rows.every(({ item }) => item !== null && item.ask === undefined);
+  // A count nobody read may make its row the dearest.
+  const isAllRead = rows.every(
+    ({ item, count, noItem }) =>
+      noItem === true || (item !== null && item.ask === undefined && count !== null),
+  );
   const mark = isWhole && isAllRead ? 'best' : 'best of the rows read';
   return {
     kind: 'list',

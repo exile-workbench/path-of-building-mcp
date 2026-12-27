@@ -6,7 +6,7 @@ import type { PobBuild } from '../builds/build.ts';
 import type { BuildFiles } from '../builds/build-store.ts';
 import type { Chains } from '../files/chains.ts';
 import { readJsonFile, reasonOf, removeIfPossible, type JsonFile } from '../files/json-file.ts';
-import { earlierOf, JOINED_BY, type Joined, type JoinedBy } from './earlier.ts';
+import { earlierOf, isBare, JOINED_BY, type Joined, type JoinedBy } from './earlier.ts';
 import { lineIdOf } from './line-id.ts';
 
 /** How many line files are kept. */
@@ -20,7 +20,7 @@ export type LineBuild = Pick<PobBuild, 'id' | 'game' | 'label' | 'xml'> & {
 };
 
 /** A build a line holds itself, so it outlives the held one. */
-type KeptBuild = {
+export type KeptBuild = {
   readonly id: string;
   readonly label: string;
   readonly atMs: number;
@@ -29,20 +29,23 @@ type KeptBuild = {
 type EarlierState = KeptBuild & { readonly how: JoinedBy };
 type LineGuide = KeptBuild & { readonly stage: string | null };
 
+/** `what-if` = a change that chose nothing of the state: it counts as the build it was made of. */
+type JoinWay = JoinedBy | 'what-if';
+
 type BadFile = { readonly file: string; readonly reason: string };
 /** What a line has of one kind. A file that cannot be read is never "none". */
-type OfLine<T> =
+export type OfLine<T> =
   | { readonly kind: 'held'; readonly value: T }
   | { readonly kind: 'none' }
   | ({ readonly kind: 'broken' | 'unreadable' } & BadFile);
 
-type TooManyLines = { readonly code: 'too-many'; readonly message: string };
+export type TooManyLines = { readonly code: 'too-many'; readonly message: string };
 
 export type LineStore = {
   /** A build joins the line of `from`, the build it was asked for, or the line its own text and file say. Answers the line's id. */
   readonly join: (
     build: LineBuild,
-    how: JoinedBy,
+    how: JoinWay,
     from?: string,
   ) => Promise<Result<string, TooManyLines>>;
   /** A command named this build: it counts as used, and a proposal as taken. Answers the line it joined last, null when it is in none: then it has to join. */
@@ -163,8 +166,11 @@ class FolderLineStore implements LineStore {
       const id = this.#lineFor(build, from);
       const atMs = this.#deps.clock.nowMs();
       const { id: buildId, label, game, xml } = build;
-      const joined = { id: buildId, label, how: way, atMs, order: this.#next(), isNamed: false };
-      const end = await this.#put(withJoined(await this.#lineOrNew(id, game), joined, xml));
+      const line = await this.#lineOrNew(id, game);
+      const tried = isBare(line.builds, from ?? buildId) ? 'import' : 'change';
+      const how = way === 'what-if' ? tried : way;
+      const joined = { id: buildId, label, how, atMs, order: this.#next(), isNamed: false };
+      const end = await this.#put(withJoined(line, joined, xml));
       return end.ok ? { ok: true, value: id } : end;
     });
 

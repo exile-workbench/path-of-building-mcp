@@ -3,6 +3,7 @@ import type { Game } from '@exile-workbench/contracts';
 import { numberOf, numberText } from '../answers/value.ts';
 import { otherMoved } from '../commands/moved.ts';
 import { after as behind, listOf } from '../commands/words.ts';
+import { unreadOptionsText } from '../config/minion-twins.ts';
 import type { BuildFacts, EquippedItem, Measurement, SkillGroup } from '../engine/protocol.ts';
 import type { Touched, TouchedLine } from '../engine/try-notes.ts';
 import type { WhyParts, Zero } from '../measure/row.ts';
@@ -255,6 +256,14 @@ const sameAsNow: Reason = ({ base, after, notes }) => {
     : 'The same as now: the build holds exactly this already';
 };
 
+/** Every touched thing is an option, and neither side reads one of them. */
+const optionNotRead: Reason = ({ base, after, notes }) => {
+  const options = notes.touched.flatMap((each) => (each.kind === 'option' ? [each.option] : []));
+  return options.length < notes.touched.length
+    ? null
+    : unreadOptionsText(options, [after.facts, base.facts]);
+};
+
 /** The numbers are those of one skill, so a gem of another group can do nothing to them. */
 const otherGroup: Reason = ({ after, notes }) => {
   const main = after.facts.mainSkill;
@@ -285,6 +294,7 @@ const saidByEngine: Reason = ({ notes }) => {
  */
 const REASONS: readonly (readonly [Zero['code'], Reason])[] = [
   ['same-as-now', sameAsNow],
+  ['option-not-read', optionNotRead],
   ['not-read', notRead],
   ['no-model', noModel],
   ['slot-gives-nothing', slotGivesNothing],

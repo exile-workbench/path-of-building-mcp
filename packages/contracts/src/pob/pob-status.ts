@@ -8,7 +8,10 @@ import { commandName } from './pob.ts';
 export type PobRunStatus = {
   readonly runId: string;
   readonly command: string;
-  readonly state: 'running' | 'finished' | 'cancelled';
+  /** 'queued' = it waits for its turn and has done nothing yet. */
+  readonly state: 'queued' | 'running' | 'finished' | 'cancelled';
+  /** Only of a queued one: how many runs come before it, at work or waiting. */
+  readonly behind?: number;
   readonly done: number;
   readonly steps: number;
   readonly left: number | null;
@@ -69,7 +72,8 @@ const pobStatusRaw = z.strictObject({
       z.strictObject({
         runId: text,
         command: commandName,
-        state: z.enum(['running', 'finished', 'cancelled']),
+        state: z.enum(['queued', 'running', 'finished', 'cancelled']),
+        behind: count.exactOptional(),
         done: count,
         steps: count,
         left: count.nullable(),
