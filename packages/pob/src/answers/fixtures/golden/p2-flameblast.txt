@@ -3,7 +3,7 @@ Config assumptions with no source on the character: not checked, `check-config` 
 Modifiers typed into the config by hand, not on the character: 620% more ignite magnitude; Cat Charm; 100% increased critical hit chance; 30% increased skill speed; 15% increased movement speed
 Build: b5f0a11ce2b01 "Flameblast Gemling", loaded from an export code
 Game: Path of Exile 2
-Path of Building: 0.28.1, commit e39400af48
+Path of Building: 0.28.1, commit 1d19324bec
 Passive tree version: 0_5
 Character: level 97 Mercenary, Gemling Legionnaire
 Tree: "Default", the only one
