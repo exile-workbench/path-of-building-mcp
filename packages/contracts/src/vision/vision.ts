@@ -89,6 +89,8 @@ export type VisionAnswer =
       readonly rows: readonly VisionRow[];
       /** False when a place between the rows was not read, or the panel may be scrolled; absent = nobody says, so not whole. */
       readonly isWhole?: boolean;
+      /** How many rows the panel shows that nobody read: they stand in no row here. Absent = none known of. */
+      readonly missing?: number;
       readonly best: VisionBest | null;
       /** How many rows have no price, the `?` rows and those of no single item included. */
       readonly unpriced: number;
@@ -148,6 +150,7 @@ const visionAnswerRaw = z.discriminatedUnion('kind', [
       .min(1)
       .max(MAX_VISION_ROWS),
     isWhole: z.boolean().exactOptional(),
+    missing: z.int().min(1).exactOptional(),
     best: z
       .strictObject({
         row: z.int().min(0),

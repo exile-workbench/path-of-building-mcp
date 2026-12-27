@@ -6,7 +6,7 @@
       "listingId": "a1b2c3d4e5f6",
       "firstSeenMs": 1793016000000,
       "ask": { "amount": 9, "currency": "exalted", "priceType": "~price" },
-      "band": { "low": 3, "high": 5, "currency": "exalted" },
+      "band": { "price": 3, "low": 3, "high": 5, "currency": "exalted" },
       "status": "ok",
       "checkTs": 1793102400000,
       "comparablesN": 14,

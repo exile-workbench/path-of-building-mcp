@@ -5,7 +5,15 @@ import type { LineMark } from '../../engine/protocol.ts';
 import { recordedPrice, refusal } from '../market.testkit.ts';
 import { handleText, priceText } from './answer.ts';
 import { priceHandle, priceOne } from './one-item.ts';
-import { headhunter, itemOf, NOW_MS, priceDesk, stored } from './price.testkit.ts';
+import {
+  DEAR_REASON,
+  dearCopies,
+  headhunter,
+  itemOf,
+  NOW_MS,
+  priceDesk,
+  stored,
+} from './price.testkit.ts';
 
 const MINUTE = 60_000;
 const LIFE = '+40 to maximum Life';
@@ -61,6 +69,21 @@ describe('a printed price', () => {
       source: { kind: 'trade', asks: 9, band: { low: 0.6 } },
     });
     expect(priceText(price, NOW_MS)).toContain('lines not searched: not known');
+  });
+});
+
+describe('a price under its band', () => {
+  it('is said to be the second cheapest ask, the band what a seller who can wait asks', async () => {
+    const { market, desk, signal } = priceDesk();
+    const answer = recordedPrice('poe2', 'ringExalted');
+    const band = { low: ChaosSchema.parse(10.67), high: ChaosSchema.parse(21.34) };
+    market.price.next({ ...answer, band });
+
+    const price = await priceOne({ kind: 'item', item: ring() }, desk, signal);
+
+    expect(priceText(price, NOW_MS)).toContain(
+      '0.05 divine (40 exalted); sure; source: trade, rests on 20 asks as the second cheapest, a seller who can wait asks from 1 to 2 divine; league',
+    );
   });
 });
 
@@ -143,10 +166,29 @@ describe('a handle', () => {
   });
 });
 
+describe('identical copies asked for far more than similar items', () => {
+  it("are no lack of asks: the door's own reason stands with the two groups", async () => {
+    const { market, desk, signal } = priceDesk();
+    market.price.next(dearCopies());
+
+    const price = await priceOne({ kind: 'item', item: ring() }, desk, signal);
+
+    expect(price).toMatchObject({ kind: 'not-priced', code: 'identical-asks' });
+    expect(priceText(price, NOW_MS)).toBe(
+      `not priced: ${DEAR_REASON}; identical copies ask 4, 5, 10 divine, similar items 26 to 152 exalted, lines not searched: "${VEILED}" (unrevealed); "${GHOST}" (unmapped-lines)`,
+    );
+  });
+});
+
 describe('an item with no price', () => {
   it.each([
     { game: 'poe2', name: 'noMarket', code: 'no-market', why: 'nothing comparable is listed' },
-    { game: 'poe1', name: 'floor', code: 'too-few-asks', why: 'too few comparable asks' },
+    {
+      game: 'poe1',
+      name: 'floor',
+      code: 'too-few-asks',
+      why: 'no price from the asks found: mod unknown',
+    },
     {
       game: 'poe1',
       name: 'noMods',
@@ -154,7 +196,7 @@ describe('an item with no price', () => {
       why: 'no line of it can be searched',
     },
   ] as const)(
-    'by the answer $name has the reason and no number',
+    "by the answer $name has the door's own reason and no number",
     async ({ game, name, code, why }) => {
       const { market, desk, signal } = priceDesk(game);
       market.price.next(recordedPrice(game, name));

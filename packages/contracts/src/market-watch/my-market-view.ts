@@ -60,7 +60,7 @@ export const marketRows = (
 /** The triage groups in order, default Need action. */
 export const GROUPS = [
   { key: 'need', label: 'Need action', tip: 'overpriced or underpriced: the ask should move' },
-  { key: 'priced', label: 'Priced', tip: 'the ask sits inside the band' },
+  { key: 'priced', label: 'Priced', tip: "the ask is from the price up to the band's high" },
   { key: 'thin', label: 'Thin', tip: 'too few comparables for a verdict' },
   { key: 'unsold', label: 'Unsold', tip: 'listed long with no sale' },
   {
@@ -153,31 +153,49 @@ export const verdictCell = (r: MarketRow): VerdictCell => {
 // What a price check found, in words; a good one needs none.
 const CHECK_TEXT = {
   ok: null,
-  insufficient_data: 'too few comparables',
+  insufficient_data: 'no price from the asks found',
   'no-market': 'no market found for it',
 } as const satisfies Record<NonNullable<MyMarketRow['status']>, string | null>;
 
-/** Band: `low–high <currency>` rounded as the target is, one amount when they round equal; the tip names the pricing state. */
-export const bandCell = (r: MarketRow, nowMs: number): Cell => {
+/** What the item likely sells at, and under it the band with no currency of its own; a band of that one amount is not said again. */
+export type PriceCell = Cell & { readonly band: string | null };
+
+const spanOf = (low: number, high: number): string =>
+  low === high ? numberText(low, 1) : `${numberText(low, 1)}–${numberText(high, 1)}`;
+
+/** The band over the price, in the panel's words. */
+const waitText = (
+  { low, high }: { readonly low: number; readonly high: number },
+  currency: string | null,
+): string => {
+  const upTo = low === high ? '' : `, up to ${numberText(high, 1)}`;
+  return `${askText(low, currency)} if you can wait${upTo}`;
+};
+
+/** The price and the band rounded as the target is; the tip says what the band's low is over the price, then the pricing state. */
+export const priceCell = (r: MarketRow, nowMs: number): PriceCell => {
   const { band, priced, status, checkTs, deferredUntil } = r.row;
-  const low = band === null ? null : roundAsk(band.low);
-  const high = band === null ? null : roundAsk(band.high);
-  const span =
-    low === high
-      ? numberText(low ?? 0, 1)
-      : `${numberText(low ?? 0, 1)}–${numberText(high ?? 0, 1)}`;
-  const text = band === null ? MISSING : `${span} ${shortUnit(band.currency)}`;
+  const text = band === null ? MISSING : askText(roundAsk(band.price), band.currency);
+  const { price, low, high } = {
+    price: roundAsk(band?.price ?? 0),
+    low: roundAsk(band?.low ?? 0),
+    high: roundAsk(band?.high ?? 0),
+  };
   if (priced === 'never') {
-    return cell(text, { tip: 'not priced yet' });
+    return { ...cell(text, { tip: 'not priced yet' }), band: null };
   }
   const lines = [
+    low > price ? waitText({ low, high }, band?.currency ?? null) : null,
     status === null ? null : CHECK_TEXT[status],
     checkTs === null ? null : `checked ${fmtDateTime(checkTs)}`,
     deferredUntil !== null && deferredUntil > nowMs
       ? `next try after ${fmtDateTime(deferredUntil)}`
       : null,
   ].filter((line) => line !== null);
-  return cell(text, { tip: lines.length === 0 ? 'no check time known' : lines.join('\n') });
+  return {
+    ...cell(text, { tip: lines.length === 0 ? 'no check time known' : lines.join('\n') }),
+    band: price === high ? null : spanOf(low, high),
+  };
 };
 
 export const listedCell = (r: MarketRow, nowMs: number): Cell =>
@@ -253,7 +271,7 @@ export const amountKey = (amount: number | null, currency: string | null): numbe
 export const SORT_KEYS = [
   'item',
   'ask',
-  'band',
+  'price',
   'change',
   'verdict',
   'listed',
@@ -273,7 +291,7 @@ type SortValue = number | string | null;
 const SORT_VALUE = {
   item: (r) => r.label,
   ask: (r) => amountKey(r.row.ask?.amount ?? null, r.row.ask?.currency ?? null),
-  band: (r) => amountKey(r.row.band?.low ?? null, r.row.band?.currency ?? null),
+  price: (r) => amountKey(r.row.band?.price ?? null, r.row.band?.currency ?? null),
   change: (r) => amountKey(changeOf(r), r.row.ask?.currency ?? null),
   verdict: (r) => verdictCell(r).text,
   listed: (r) => r.row.firstSeenMs,

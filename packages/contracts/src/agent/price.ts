@@ -7,7 +7,12 @@ import type { ContractViolation } from '../common/violation.ts';
 import { checkCachedAnswer, priceAnswerShape, type PriceAnswer } from '../price/answer.ts';
 import { boundedItemText } from '../price/request.ts';
 import { checkOrderedRange, checkSharedPriceRules, issue } from '../price/rules.ts';
-import type { PriceStatus } from '../price/shared.ts';
+import {
+  shownUnitShape,
+  type PriceStatus,
+  type ShownRange,
+  type ShownUnit,
+} from '../price/shared.ts';
 import type { Result } from '../result.ts';
 import type { PartialView } from './partial.ts';
 import { AgentBuildSchema, AgentPurposeSchema } from './search.ts';
@@ -123,6 +128,23 @@ export const AgentPriceStatusSchema: z.ZodType<AgentPriceStatus> =
  * PriceAnswer without `shown` and the panel's own members (`facts`, `marketAsks`, `steps`, `cachedFrom`, `partial`, `trash`, `candidatePrices`, `fewAsks`), `form` widened to `json`
  * (the JSON item form), `status` widened to `no-mods`.
  */
+/** Two groups that set no price, each in its own unit; the asks cheapest first. */
+type IdenticalAsks = {
+  readonly asks: readonly number[];
+  readonly unit: ShownUnit;
+  readonly similar: ShownRange & { readonly unit: ShownUnit };
+};
+
+const identicalAsksRaw = z.strictObject({
+  asks: z.array(z.number().min(0)).min(1),
+  unit: shownUnitShape,
+  similar: z.strictObject({
+    low: z.number().min(0),
+    high: z.number().min(0),
+    unit: shownUnitShape,
+  }),
+});
+
 export type AgentPriceItemAnswer = Omit<
   PriceAnswer,
   | 'shown'
@@ -139,6 +161,8 @@ export type AgentPriceItemAnswer = Omit<
 > & {
   readonly status: AgentPriceStatus;
   readonly form: 'itemText' | 'json';
+  /** No price: the asks of its identical copies, which stand far over what similar items ask. */
+  readonly identical?: IdenticalAsks;
 };
 
 /** The members AgentPriceItemAnswer overrides on PriceAnswer's member schemas (`shown` is left out). */
@@ -166,6 +190,7 @@ const agentPriceItemAnswerRaw = z
   .strictObject(priceAnswerShape)
   .omit({ shown: true })
   .extend(agentAnswerOverrides)
+  .extend({ identical: identicalAsksRaw.exactOptional() })
   .superRefine(checkAgentAnswer);
 export const AgentPriceItemAnswerSchema: z.ZodType<AgentPriceItemAnswer> =
   agentPriceItemAnswerRaw satisfies SameType<AgentPriceItemAnswer, typeof agentPriceItemAnswerRaw>;
@@ -176,6 +201,7 @@ const agentPriceItemAnswerPartialRaw = z
   .strictObject(priceAnswerShape)
   .omit({ shown: true })
   .extend(agentAnswerOverrides)
+  .extend({ identical: identicalAsksRaw })
   .partial();
 export const AgentPriceItemAnswerPartialSchema: z.ZodType<AgentPriceItemAnswerPartial> =
   agentPriceItemAnswerPartialRaw satisfies SameType<
@@ -189,7 +215,7 @@ export const AgentPriceItemAnswerPartialSchema: z.ZodType<AgentPriceItemAnswerPa
  */
 export type AgentPriceItemAnswerPoe1 = Omit<
   AgentPriceItemAnswer,
-  'game' | 'rates' | 'ratesFrom' | 'form'
+  'game' | 'rates' | 'ratesFrom' | 'form' | 'identical'
 > & {
   readonly form: 'item' | 'itemText';
 };

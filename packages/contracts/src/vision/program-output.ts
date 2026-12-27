@@ -24,6 +24,9 @@ export type VisionBox = {
   readonly h: number;
 };
 
+/** One row's parchment: its first line and its height, in client pixels. */
+export type VisionBand = Pick<VisionBox, 'y' | 'h'>;
+
 export type VisionWord = VisionBox & { readonly text: string };
 
 /** One line of the reader, its words in reading order. `panel`: a line of the reward panel's place in a PoE2 window, read once more enlarged. */
@@ -34,7 +37,13 @@ export type VisionOcrLine = VisionBox & {
 
 export type VisionProgramLine =
   | VisionOcrLine
-  | { readonly done: true; readonly w: number; readonly h: number }
+  | {
+      readonly done: true;
+      readonly w: number;
+      readonly h: number;
+      /** The rows of PoE2's open reward panel by their parchment, read or not; absent = none seen. */
+      readonly rows?: readonly VisionBand[];
+    }
   | { readonly ready: true }
   | { readonly kept: true }
   | { readonly error: VisionProgramError; readonly detail: string };
@@ -48,7 +57,12 @@ const visionProgramLineRaw = z.union([
     words: z.array(z.strictObject({ ...box, text: z.string() })).min(1),
     panel: z.literal(true).exactOptional(),
   }),
-  z.strictObject({ done: z.literal(true), w: z.int().min(1), h: z.int().min(1) }),
+  z.strictObject({
+    done: z.literal(true),
+    w: z.int().min(1),
+    h: z.int().min(1),
+    rows: z.array(z.strictObject({ y: pixel, h: pixel })).exactOptional(),
+  }),
   z.strictObject({ ready: z.literal(true) }),
   z.strictObject({ kept: z.literal(true) }),
   z.strictObject({ error: z.enum(VISION_PROGRAM_ERRORS), detail: z.string() }),

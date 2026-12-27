@@ -71,19 +71,37 @@ const timeOf = (answer: PriceDoorAnswer, nowMs: number): number =>
 
 const WHY_NONE = {
   'no-market': { code: 'no-market', text: 'nothing comparable is listed' },
-  insufficient_data: { code: 'too-few-asks', text: 'too few comparable asks for a price' },
   'no-mods': { code: 'nothing-to-search', text: 'no line of it can be searched' },
 } as const;
 
+/** The asks found set no price: the door's own reasons, and the two groups where identical copies stand apart. */
+const asksSetNone = (
+  answer: PriceDoorAnswer,
+): Pick<NotPriced, 'text'> & { readonly code: 'too-few-asks' | 'identical-asks' } => {
+  const why = answer.warnings.join('; ');
+  const identical = 'identical' in answer ? answer.identical : undefined;
+  if (identical === undefined) {
+    return { code: 'too-few-asks', text: `no price from the asks found: ${why}` };
+  }
+  const { asks, unit, similar } = identical;
+  const [low, high] = [numberText(similar.low), numberText(similar.high)];
+  const range = low === high ? low : `${low} to ${high}`;
+  return {
+    code: 'identical-asks',
+    text: `${why}; identical copies ask ${asks.map(numberText).join(', ')} ${unit}, similar items ${range} ${similar.unit}`,
+  };
+};
+
 /** No price is a reason in words, never a worth of nothing. */
-const noPrice = ({ status, spend }: PriceDoorAnswer, { notSearched }: AskedItem): NotPriced => {
+const noPrice = (answer: PriceDoorAnswer, { notSearched }: AskedItem): NotPriced => {
+  const { status, spend } = answer;
   const lines = notSearched?.length === 0 ? '' : `, ${linesText(notSearched)}`;
   if (status === 'ok') {
     const text = `the price door answered with no amount${lines}`;
     const refusal = { ok: false, kind: 'other', text, retryAfterS: null, spend } as const;
     return { kind: 'not-priced', code: 'refused', text, refusal };
   }
-  const { code, text } = WHY_NONE[status];
+  const { code, text } = status === 'insufficient_data' ? asksSetNone(answer) : WHY_NONE[status];
   return { kind: 'not-priced', code, text: `${text}${lines}` };
 };
 
@@ -137,19 +155,27 @@ export const seenText = (seenAtMs: number, nowMs: number): string => {
   return `seen ${whenText(seenAtMs, nowMs)}${sold}`;
 };
 
-const asksText = ({ asks, band }: Extract<PriceSource, { readonly asks: number }>): string => {
+/** A price under the band is the second cheapest ask; the band is then what a seller with time asks. */
+const asksText = (
+  { asks, band }: Extract<PriceSource, { readonly asks: number }>,
+  price: Divine,
+): string => {
   const on = `rests on ${String(asks)} asks`;
-  return band === null
-    ? on
-    : `${on} from ${numberText(band.low)} to ${numberText(band.high)} divine`;
+  if (band === null) {
+    return on;
+  }
+  const range = `from ${numberText(band.low)} to ${numberText(band.high)} divine`;
+  return price < band.low
+    ? `${on} as the second cheapest, a seller who can wait asks ${range}`
+    : `${on} ${range}`;
 };
 
-const sourceText = (source: PriceSource): string => {
+const sourceText = (source: PriceSource, price: Divine): string => {
   switch (source.kind) {
     case 'trade':
-      return `source: trade, ${asksText(source)}`;
+      return `source: trade, ${asksText(source, price)}`;
     case 'archive':
-      return `source: archive, a search of before, ${asksText(source)}`;
+      return `source: archive, a search of before, ${asksText(source, price)}`;
     case 'poe.ninja': {
       const count =
         source.listings === null
@@ -222,7 +248,7 @@ export const priceText = (price: ItemPrice, nowMs: number): string => {
     `${numberText(divine)} divine (${numberText(small.amount)} ${small.currency})`,
     certaintyText(certainty),
     ...copiesTexts(copies),
-    sourceText(source),
+    sourceText(source, divine),
     `league ${league}`,
     `priced ${whenText(atMs, nowMs)}`,
     linesText(notSearched),

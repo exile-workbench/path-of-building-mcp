@@ -9,6 +9,7 @@ import { namedItemPrice, wornItems } from './build-items.ts';
 import { priceHandle, priceOne } from './one-item.ts';
 import {
   corruptedFrom,
+  dearCopies,
   headhunter,
   itemOf,
   list,
@@ -162,6 +163,20 @@ describe('a corrupted unique', () => {
       source: { kind: 'trade', asks: 3, band: { low: 0.1, high: 9.5 } },
       certainty: { kind: 'guess', match: 'any-roll' },
     });
+  });
+
+  it('whose identical copies are asked for far too much has no price and names the two groups: the middle ask of others by its name says less, and more money than their second', async () => {
+    const { market, desk: at, signal } = desk();
+    market.price.next(dearCopies());
+    market.search.standing(() => corruptedFrom([1, 2, 90, 95, 100], 30));
+
+    const price = await priceOne({ kind: 'item', item: corrupted }, at, signal);
+
+    expect(price).toMatchObject({ kind: 'not-priced', code: 'identical-asks' });
+    expect(said(price)).toContain(
+      'identical copies ask 4, 5, 10 divine, similar items 26 to 152 exalted',
+    );
+    expect(market.calls().search).toBe(0);
   });
 
   it.each([

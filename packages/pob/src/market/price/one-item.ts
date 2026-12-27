@@ -187,6 +187,10 @@ const plainPrice = async (
 const foundNone = ({ code }: Pick<NotPriced, 'code'>): boolean =>
   code === 'no-market' || code === 'too-few-asks';
 
+/** What corrupted copies ask says more beside every answer about asks, never in place of the item's own two groups. */
+const isToldBeside = (price: NotPriced): boolean =>
+  foundNone(price) || price.code === 'identical-asks';
+
 /** A corrupted item's price. The price check holds it against corrupted copies alone. */
 const ofCorrupted = async (
   own: ItemPrice,
@@ -209,7 +213,7 @@ const besideCorrupted = async (
   { unique, desk }: { readonly unique: AskedUnique | null; readonly desk: PriceDesk },
   signal: AbortSignal,
 ): Promise<ItemPrice> => {
-  const wanted = price.kind === 'priced' ? price.copies?.of !== 'corrupted' : foundNone(price);
+  const wanted = price.kind === 'priced' ? price.copies?.of !== 'corrupted' : isToldBeside(price);
   return unique === null || !wanted
     ? price
     : withCorrupted(price, await corruptedCopies(unique, desk, signal));

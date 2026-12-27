@@ -12,8 +12,14 @@ import {
 } from '@exile-workbench/contracts';
 import { equippedItem } from '../../engine/equipped-item.testkit.ts';
 import type { EquippedItem } from '../../engine/protocol.ts';
-import { fakeMarket, madeSearch, recordedRates, type FakeMarket } from '../market.testkit.ts';
-import type { NinjaAsk } from '../port.ts';
+import {
+  fakeMarket,
+  madeSearch,
+  recordedPrice,
+  recordedRates,
+  type FakeMarket,
+} from '../market.testkit.ts';
+import type { NinjaAsk, PriceDoorAnswer } from '../port.ts';
 import { SPEND_LIMITS, type StoredListing } from '../types.ts';
 import { createAsker, type Asker } from '../waits.ts';
 import type { PriceDesk } from './one-item.ts';
@@ -166,3 +172,13 @@ export const priceDesk = (
     signal: new AbortController().signal,
   };
 };
+
+export const DEAR_REASON =
+  'other players list 3 with every modifier of yours, but ask at least twice what similar items cost';
+
+/** The door's answer where identical copies stand far over the similar items. */
+export const dearCopies = (): PriceDoorAnswer => ({
+  ...recordedPrice('poe2', 'noMarket'),
+  ...{ status: 'insufficient_data', warnings: [DEAR_REASON] },
+  identical: { asks: [4, 5, 10], unit: 'divine', similar: { low: 26, high: 152, unit: 'exalted' } },
+});

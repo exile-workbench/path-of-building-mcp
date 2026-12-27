@@ -443,6 +443,8 @@ export type NotPriced = { readonly kind: 'not-priced'; readonly text: string } &
         | 'no-market'
         /** Too few asks for a price. */
         | 'too-few-asks'
+        /** Its identical copies are asked for far over what similar items cost: the text names both. */
+        | 'identical-asks'
         /** No line of it can be searched. */
         | 'nothing-to-search'
         /** poe.ninja lists no such name. */

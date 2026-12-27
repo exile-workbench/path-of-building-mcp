@@ -68,7 +68,7 @@ const infoAskRaw = z.strictObject({
 });
 
 /**
- * A band the run holds as information only, with its reason (PriceRun `info`). On a thin anchor the band is
+ * A band the run holds as information only, with its reason (PriceRun `info`). Under an anchor that sets no price it is
  * the similar items' market (the relaxed band) and `asks` the identical stranger asks, cheapest first.
  */
 export type InfoBand = Band & {
@@ -223,6 +223,8 @@ export const LowerRollsSchema: z.ZodType<readonly LowerRoll[]> = lowerRollsRaw s
 >;
 
 export type ShownUnit = 'exalted' | 'chaos' | 'divine';
+/** The member schema of a shown unit. */
+export const shownUnitShape: z.ZodType<ShownUnit> = z.enum(['exalted', 'chaos', 'divine']);
 
 export type ShownRange = {
   readonly low: number;
@@ -230,7 +232,7 @@ export type ShownRange = {
 };
 
 /**
- * `asks`: a thin anchor's identical asks in the shown unit, cheapest first; `unit`, present with them only,
+ * `asks`: the identical asks of an anchor that sets no price in the shown unit, cheapest first; `unit`, present with them only,
  * the unit of `low` and `high` (the similar items' band), picked by its own low.
  */
 export type ShownInfo = ShownRange & {
@@ -264,7 +266,7 @@ export type ShownMarket = {
 };
 
 const shownRaw = z.strictObject({
-  unit: z.enum(['exalted', 'chaos', 'divine']),
+  unit: shownUnitShape,
   price: z.number().min(0).nullable(),
   priceUnder: z.literal(true).exactOptional(),
   band: z.strictObject({ low: z.number().min(0), high: z.number().min(0) }).nullable(),
@@ -272,15 +274,13 @@ const shownRaw = z.strictObject({
     .strictObject({
       low: z.number().min(0),
       high: z.number().min(0),
-      unit: z.enum(['exalted', 'chaos', 'divine']).exactOptional(),
+      unit: shownUnitShape.exactOptional(),
       reason: z.string(),
       asks: z.array(z.number().min(0)).min(1).exactOptional(),
     })
     .nullable(),
   stack: z.strictObject({ size: z.int().min(1), total: z.number().min(0) }).exactOptional(),
-  alt: z
-    .strictObject({ amount: z.number().min(0), unit: z.enum(['exalted', 'chaos', 'divine']) })
-    .exactOptional(),
+  alt: z.strictObject({ amount: z.number().min(0), unit: shownUnitShape }).exactOptional(),
   market: z
     .strictObject({
       asks: z.number().min(0).nullable(),

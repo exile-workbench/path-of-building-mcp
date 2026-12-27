@@ -26,7 +26,13 @@ export type MyMarketRow = {
     readonly currency: string | null;
     readonly priceType: string | null;
   } | null;
-  readonly band: { readonly low: number; readonly high: number; readonly currency: string } | null;
+  /** The newest run's price and band, null together: `price` is what the item likely sells at, at or under `low`. */
+  readonly band: {
+    readonly price: number;
+    readonly low: number;
+    readonly high: number;
+    readonly currency: string;
+  } | null;
   readonly status: PriceStatus | null;
   readonly checkTs: number | null;
   readonly comparablesN: number | null;
@@ -71,7 +77,9 @@ const myMarketRowRaw = z.strictObject({
       priceType: z.string().nullable(),
     })
     .nullable(),
-  band: z.strictObject({ low: amount, high: amount, currency: z.string() }).nullable(),
+  band: z
+    .strictObject({ price: amount, low: amount, high: amount, currency: z.string() })
+    .nullable(),
   status: PriceStatusSchema.nullable(),
   checkTs: z.int().nullable(),
   comparablesN: z.int().min(0).nullable(),
