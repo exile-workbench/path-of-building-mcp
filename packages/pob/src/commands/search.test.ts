@@ -12,6 +12,8 @@ const QUERY = {
   ],
 } as const;
 
+const ALLIES_TOO = 'explicit.stat_3408222535';
+
 type Bench = ReturnType<typeof marketCommands>;
 
 const opened = async (more: Parameters<typeof marketCommands>[0] = {}) => {
@@ -140,8 +142,36 @@ describe('search', () => {
     const { t, said } = await opened();
     t.market.market.search.standing(() => page('none', { total: 0 }));
 
-    expect((await said()).split('\n')[0]).toBe(
+    expect((await said({ query: { type: 'Gold Ring' } })).split('\n')[0]).toBe(
       'Ring 1: the trade site has no listing for this query',
+    );
+  });
+
+  it('says what it asked for in words when the site has nothing for its lines', async () => {
+    const { t, said } = await opened();
+    t.market.market.search.standing(() => page('none', { total: 0 }));
+
+    expect((await said()).split('\n')[0]).toBe(
+      'Ring 1: the trade site has no listing for this query. It asks for weighted sum of: "# to maximum Life" (explicit, weight 2); all of: "# to maximum Life" (explicit, min 60)',
+    );
+  });
+
+  it('takes the words of a line in place of its id, sends the id and says the words', async () => {
+    const { t, said } = await opened();
+    const line = 'You and Allies in your Presence have 16% increased Attack Speed';
+    const text = await said({
+      query: { stats: [{ type: 'and', filters: [{ line, value: { min: 16 } }] }] },
+    });
+
+    expect(t.market.market.search.asked()[0]).toMatchObject({
+      query: {
+        query: {
+          stats: [{ type: 'and', filters: [{ id: ALLIES_TOO, value: { min: 16 } }] }],
+        },
+      },
+    });
+    expect(text).toContain(
+      'It asks for all of: "You and Allies in your Presence have #% increased Attack Speed" (explicit, min 16)',
     );
   });
 
@@ -194,6 +224,25 @@ describe('a refusal of search', () => {
       'of a floor for no number',
       { hold: [{ stat: 'Lief', least: 1 }] },
       /^bad-arguments: "Lief" in `hold` is no number of this build\. Nothing was searched\.\nhint: .*Life/u,
+    ],
+    [
+      'of words that fit no line',
+      {
+        query: {
+          stats: [
+            {
+              type: 'and',
+              filters: [{ line: 'Allies in your Presence have increased Attack Speed' }],
+            },
+          ],
+        },
+      },
+      /^line-not-mapped: .*Nothing was searched\.\nhint: .*"Allies in your Presence have #% increased Attack Speed" .*"You and Allies in your Presence have #% increased Attack Speed" /u,
+    ],
+    [
+      'of a group with no filter',
+      { query: { stats: [...QUERY.stats, { type: 'count', value: { min: 1 }, filters: [] }] } },
+      /^bad-arguments: Group 3 of `stats`, of the type count, holds no filter\. Nothing was searched\./u,
     ],
   ])('%s asks the site for nothing', async (_, over, words) => {
     const { t, said } = await opened();

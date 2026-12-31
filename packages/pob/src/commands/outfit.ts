@@ -1,18 +1,15 @@
 // The command `outfit`: the best set of found items for one budget, every set measured whole, and the order to buy it in. The work is a held run: the bank and the engines take minutes.
-import { DivineSchema, type Result } from '@exile-workbench/contracts';
+import { DivineSchema } from '@exile-workbench/contracts';
 import { z } from 'zod';
-import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
 import { createOutfit } from '../market/outfit/outfit.ts';
 import { outfitData, outfitRows } from '../market/outfit/text.ts';
 import type { Outfit, OutfitAsk } from '../market/outfit/types.ts';
-import { ConfigChangesSchema, type AskedChange } from '../changes/change.ts';
-import type { AskedState } from '../market/outfit/states.ts';
 import { BySchema } from '../measure/score.ts';
-import { refusalOf, resolveCandidates } from './candidates.ts';
-import { candidateName } from './change-words.ts';
+import { alsoInArgument, statesOfBuild } from './also-in.ts';
+import { itemIdsOf } from './candidates.ts';
 import { buildIdArgument, command, type Call, type Command } from './command.ts';
-import { heldBuild, readNow } from './held-build.ts';
+import { heldBuild } from './held-build.ts';
 import { answerOfRun, waitArgument, type RunText } from './held-run.ts';
 import { marketRunText, searchedFor } from './market-answer.ts';
 import { HoldsSchema, MARKET_LIMIT } from './market-run.ts';
@@ -20,7 +17,6 @@ import { HoldsSchema, MARKET_LIMIT } from './market-run.ts';
 const TOP = 3;
 const MAX_TOP = 5;
 const MAX_SLOTS = 30;
-const MAX_STATES = 4;
 
 type Asked = Omit<OutfitAsk, 'alsoIn'> & { readonly build: PobBuild };
 
@@ -30,37 +26,6 @@ export const outfitRunText = (call: Pick<Call, 'market' | 'clock'>): RunText =>
     ...{ rows: outfitRows, data: outfitData },
     more: 'ask again with a smaller `top`, or for fewer slots',
   });
-
-/** The asked states as the engine takes them. One it cannot take refuses the call: no set would be proven in it. */
-const statesIn = async (
-  build: PobBuild,
-  asked: readonly (readonly AskedChange[])[],
-  call: Call,
-): Promise<Result<readonly AskedState[], Refusal>> => {
-  if (asked.length === 0) {
-    return { ok: true, value: [] };
-  }
-  const read = await readNow(build, call);
-  if (!read.ok) {
-    return read;
-  }
-  const named = asked.map((changes) => ({
-    name: candidateName({ changes }, read.value.measured.facts),
-    changes,
-  }));
-  const candidates = await resolveCandidates(read.value, named, call);
-  if (!candidates.ok) {
-    return candidates;
-  }
-  const states: AskedState[] = [];
-  for (const candidate of candidates.value) {
-    if ('refused' in candidate) {
-      return { ok: false, error: refusalOf(candidate.refused) };
-    }
-    states.push(candidate);
-  }
-  return { ok: true, value: states };
-};
 
 export const outfitCommand: Command = command({
   name: 'outfit',
@@ -89,13 +54,9 @@ export const outfitCommand: Command = command({
       .literal(true)
       .optional()
       .describe('true = items that cannot be worn yet are let into a set too'),
-    also_in: z
-      .array(ConfigChangesSchema)
-      .max(MAX_STATES)
-      .optional()
-      .describe(
-        'Other states of the build that every answered set has to hold in too, each a list of the config changes `change` takes, for example [[{"kind":"config","option":"bannerPlanted","value":false}]] for a banner that is not always up. Without it a build that counts a planted banner is held in the state with it down, and an empty list switches that off. The score stays that of the build as given. A floor the build itself is under in a state is held there at 99% at least of what the build has there',
-      ),
+    also_in: alsoInArgument(
+      'Every answered set has to hold in each of them too, and the score stays that of the build as given. Without it a build that counts a banner planted by hand is held in the state with that banner down, and an empty list switches that off. A floor the build itself is under in a state is held there at 99% at least of what the build has there.',
+    ),
     top: z.int().min(1).max(MAX_TOP).default(TOP).describe('How many sets the answer shows'),
     wait_s: waitArgument(),
   }),
@@ -114,6 +75,7 @@ export const outfitCommand: Command = command({
     return answerOfRun(
       {
         ...{ command: 'outfit', args, limit: MARKET_LIMIT },
+        pin: () => call.items.pin(itemIdsOf((states ?? []).flat(), call.items)),
         work: async (context) => {
           const own = { ...call, signal: context.signal, runId: context.runId };
           return searchedFor<Outfit>(
@@ -124,7 +86,7 @@ export const outfitCommand: Command = command({
                 if (states === undefined) {
                   return search({ ...ask, alsoIn: null }, run);
                 }
-                const alsoIn = await statesIn(ask.build, states, own);
+                const alsoIn = await statesOfBuild(ask.build, states, own);
                 return alsoIn.ok ? search({ ...ask, alsoIn: alsoIn.value }, run) : alsoIn;
               },
               foundIn: ({ found }) => found,

@@ -17,7 +17,7 @@ requests["try"] = function(request)
 	local draft = notes.new()
 	-- The tree kind reads it from the draft, so nothing of it outlives this request.
 	draft.pointsAtLeast = request.pointsAtLeast
-	local ok, refusal = changes.attempt(changes.apply, request.changes, draft)
+	local ok, refusal = changes.attempt(changes.apply, request.changes, draft, request.stateChanges)
 	if not ok then
 		return { refused = changes.refusalData(refusal) }
 	end

@@ -20,6 +20,8 @@ export type BankIdentitiesAnswer = {
     /** Always null since 26.12.2026: the guard whose verdict it was is gone; a contract only grows (TS-MOD-27). */
     readonly verdict: 'allow' | 'refuse' | 'unreadable' | null;
     readonly bank: BankStatus;
+    /** Only when its module says it cannot send now; absent = it can. */
+    readonly ready?: false;
   }[];
 };
 
@@ -39,6 +41,7 @@ const bankIdentitiesAnswerRaw = z.strictObject({
       module: z.string().nullable(),
       verdict: z.enum(['allow', 'refuse', 'unreadable']).nullable(),
       bank: BankStatusSchema,
+      ready: z.literal(false).exactOptional(),
     }),
   ),
 });

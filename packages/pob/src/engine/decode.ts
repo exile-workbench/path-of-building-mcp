@@ -305,6 +305,7 @@ const ListedSchema: z.ZodType<Listed> = z.union([
           name: z.string(),
           changes: z.array(EngineChangeSchema),
           marks: z.array(z.string()),
+          groups: z.array(z.number()).exactOptional(),
         }),
         z.strictObject({ name: z.string(), refused: ChangeRefusalSchema }),
       ]),

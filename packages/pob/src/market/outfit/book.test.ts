@@ -2,7 +2,7 @@
 import { DivineSchema } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
 import { valueOf } from '../../answers/value.ts';
-import { NO_NUMBERS } from '../../measure/measure.ts';
+import { NO_NUMBERS } from '../../measure/no-numbers.ts';
 import type { MeasuredRow, Row } from '../../measure/row.ts';
 import { wearing } from '../slot.testkit.ts';
 import { SetBook } from './book.ts';

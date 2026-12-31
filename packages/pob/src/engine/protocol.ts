@@ -7,7 +7,7 @@ import type { ImportFound, ImportRequest } from './import-request.ts';
 import type { ItemState, ItemUse, LinkedSocket, RuneSocket, WeaponFacts } from './item-parts.ts';
 import type { HisSkill, SquireFacts } from './squire-facts.ts';
 import type { Attribute, PassiveWeaponSet, TakenPassive } from './taken-passive.ts';
-import type { ChangeRefusal, NamedPassive, TryNotes } from './try-notes.ts';
+import type { ChangeRefusal, InState, NamedPassive, TryNotes } from './try-notes.ts';
 import type { Weighed, WeightsRequest } from './weights-request.ts';
 
 /** A value as PoB holds it. Infinity and NaN are real numbers here, never null or 0. */
@@ -191,8 +191,11 @@ export type EngineRequest =
       readonly probes: readonly (readonly Change[])[];
       readonly names: readonly string[];
     }
-  /** Measures the build as it is and with `changes`, always from its state after a load. `pointsSpare` counts no fewer points than the build's `pointsAtLeast`. */
-  | ({ readonly op: 'try'; readonly xml: string; readonly changes: readonly Change[] } & AtLeast)
+  /**
+   * Measures the build as it is and with `changes`, always from its state after a load. `pointsSpare` counts no fewer points than the build's `pointsAtLeast`.
+   */
+  | ({ readonly op: 'try'; readonly xml: string; readonly changes: readonly Change[] } & InState &
+      AtLeast)
   /** Makes the candidates of a list by name, or the caller's own, whole. Measures none of them. */
   | {
       readonly op: 'list';
@@ -517,6 +520,8 @@ export type ListRow =
       readonly changes: readonly Change[];
       /** What the list knows of it, for example 'allocated already'. */
       readonly marks: readonly string[];
+      /** For each change the position of its group in the build as it is given, 0 = none there. Absent = that is the one the change names. */
+      readonly groups?: readonly number[];
     }
   | { readonly name: string; readonly refused: ChangeRefusal };
 

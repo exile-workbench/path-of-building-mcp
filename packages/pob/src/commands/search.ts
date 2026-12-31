@@ -3,6 +3,7 @@ import type { Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
+import type { AskedChange } from '../changes/change.ts';
 import { idsNotListed, queryOfJson, queryOfLink, type OwnQuery } from '../market/own-query.ts';
 import { ownSearchData, ownSearchHead, ownSearchRows } from '../market/own-search-text.ts';
 import {
@@ -12,6 +13,8 @@ import {
   type OwnSearch,
 } from '../market/own-search.ts';
 import { BySchema } from '../measure/score.ts';
+import { alsoInArgument, statesOfBuild } from './also-in.ts';
+import { itemIdsOf } from './candidates.ts';
 import { buildIdArgument, command, refuse, type Call, type Command } from './command.ts';
 import { heldBuild } from './held-build.ts';
 import { answerOfRun, waitArgument, type RunText } from './held-run.ts';
@@ -24,7 +27,10 @@ import { firstOf } from './words.ts';
 
 const NAMED = 5;
 
-type Asked = OwnAsk & { readonly build: PobBuild };
+type Asked = Omit<OwnAsk, 'alsoIn'> & {
+  readonly build: PobBuild;
+  readonly states: readonly (readonly AskedChange[])[];
+};
 
 /** The site's own words name no id, so the ones that look wrong are named beside them. */
 const withIds = (refusal: Refusal, { own, build }: Asked, { market }: Call): Refusal => {
@@ -45,7 +51,11 @@ const searched = async (
   const done = await searchedFor<OwnSearch>(
     {
       build: asked.build,
-      search: async (parts, run) => createOwnSearch(parts)(asked, run),
+      search: async (parts, run) => {
+        const { states, ...ask } = asked;
+        const alsoIn = await statesOfBuild(ask.build, states, call);
+        return alsoIn.ok ? createOwnSearch(parts)({ ...ask, alsoIn: alsoIn.value }, run) : alsoIn;
+      },
       foundIn: (answer) => answer,
       keptOf: (row) => row,
     },
@@ -69,13 +79,13 @@ type Given = {
 const ownQuery = (
   { query, link }: Given,
   { game }: PobBuild,
-  { market: { site } }: Call,
+  { market: { site, siteStats } }: Call,
 ): Result<OwnQuery, Refusal> => {
   if (query !== undefined && link === undefined) {
-    return queryOfJson(query);
+    return queryOfJson(query, siteStats(game));
   }
   if (link !== undefined && query === undefined) {
-    return queryOfLink(link, { site, game });
+    return queryOfLink(link, { site, game, lines: siteStats(game) });
   }
   return refuse(
     'bad-arguments',
@@ -100,7 +110,7 @@ export const searchCommand: Command = command({
       .record(z.string(), z.unknown())
       .optional()
       .describe(
-        "The search as JSON, as the trade site's own API takes it: `query` with `name`, `type`, `stats` and `filters`, and `sort`. A group of the type `weight` holds the weights, its `value.min` the least sum. With such a group and no `sort` it is sorted by that sum. Either this or `link`",
+        'The search as JSON, as the trade site\'s own API takes it: `query` with `name`, `type`, `stats` and `filters`, and `sort`. A group of the type `weight` holds the weights, its `value.min` the least sum. With such a group and no `sort` it is sorted by that sum. In place of an `id` a filter takes the words of its line, and `type` when it is not explicit: {"line": "# to maximum Life", "type": "implicit", "value": {"min": 10}}. Either this or `link`',
       ),
     link: z
       .string()
@@ -111,6 +121,9 @@ export const searchCommand: Command = command({
         'A link of the trade site that holds its query: every link of a Path of Exile 2 search does. One that holds only the id of a search is refused. Either this or `query`',
       ),
     by: BySchema.optional(),
+    also_in: alsoInArgument(
+      'Each found listing is measured in each of them too, against the build in that state. One that breaks something in any of them stands among those that break and is not named as the best, and the score stays that of the build as given. Every state measures each listing once more.',
+    ),
     hold: HoldsSchema.optional().describe(
       'Floors for the build with the item on, for example {"stat": "Life", "least": 2000}. A listing that takes the build under one stands apart, with the figure',
     ),
@@ -120,7 +133,7 @@ export const searchCommand: Command = command({
   }),
   run: async (args, call) => {
     const { build_id: id, slot, query, link, by, hold = [], page, wait_s: waitS } = args;
-    const { skip_guide: skipGuide } = args;
+    const { skip_guide: skipGuide, also_in: states = [] } = args;
     const build = await heldBuild(id, call);
     if (!build.ok) {
       return build;
@@ -130,13 +143,14 @@ export const searchCommand: Command = command({
       return own;
     }
     const asked: Asked = {
-      ...{ build: build.value, slot, own: own.value, hold },
+      ...{ build: build.value, slot, own: own.value, hold, states },
       ...(by === undefined ? {} : { by }),
       ...(skipGuide === undefined ? {} : { skipGuide }),
     };
     return answerOfRun(
       {
         ...{ command: 'search', args, limit: MARKET_LIMIT },
+        pin: () => call.items.pin(itemIdsOf(states.flat(), call.items)),
         work: async (context) =>
           searched(asked, { ...call, signal: context.signal, runId: context.runId }, context),
       },

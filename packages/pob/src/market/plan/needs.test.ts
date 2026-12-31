@@ -43,6 +43,21 @@ describe('a need', () => {
     ]);
   });
 
+  it('is the most of what the slot gives in any state of the build', () => {
+    const blank = build({ fire: 55, cold: 40 });
+    const withRing = build({ fire: 95, cold: 52 });
+    const states = [
+      { blank: build({ fire: 65, lightning: 30 }), outputs: build({ lightning: 56 }) },
+      { blank: build({ cold: 20 }), outputs: build({ cold: 32 }) },
+    ];
+
+    expect(needsOf(blank, worn(withRing, { states }), SPELL)).toEqual([
+      { kind: 'resistance', element: 'fire', min: 20 },
+      { kind: 'resistance', element: 'cold', min: 12 },
+      { kind: 'resistance', element: 'lightning', min: 26 },
+    ]);
+  });
+
   it('is none where the worn item gives nothing or takes away', () => {
     const blank = build({ fire: 30, cold: 30 });
 

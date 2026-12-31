@@ -1,6 +1,6 @@
 // @layer unit. The row as data holds its whole shape, and a state that says two things at once is no row.
 import { describe, expect, it } from 'vitest';
-import { NO_NUMBERS } from './measure.ts';
+import { NO_NUMBERS } from './no-numbers.ts';
 import { RowSchema, type MeasuredRow, type UnmeasuredRow } from './row.ts';
 
 const LIFE = {

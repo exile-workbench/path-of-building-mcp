@@ -59,19 +59,35 @@ local function lastOpen(list)
 	return 0
 end
 
--- A later change is made whole on the build the earlier ones left, so those are made here too.
+-- Which group of the build as it is given one that stands here now is, 0 when it is none of them.
+local function givenPosition(given, position)
+	local group = build.skillsTab.socketGroupList[position]
+	for i, held in ipairs(given) do
+		if held == group then
+			return i
+		end
+	end
+	return 0
+end
+
+-- A later change is made whole on the build the earlier ones left, so those are made here too. Answers the changes and, where one
+-- names a group by another position than the build as it is given has it at, those positions.
 local function whole(candidate, marks, onChange)
 	local place, made, last = newPlace(marks), { }, lastOpen(candidate.changes)
+	local given, positions, isMoved = copyList(build.skillsTab.socketGroupList), { }, false
 	for i, change in ipairs(candidate.changes) do
 		local kind = changes.kindOf(change)
 		made[i] = kind.fix and kind.fix(change, place) or change
+		local group = made[i].group
+		positions[i] = type(group) == "number" and givenPosition(given, group) or 0
+		isMoved = isMoved or type(group) == "number" and positions[i] ~= group
 		if i < last then
 			onChange()
 			changes.apply({ made[i] }, notes.new())
 			place = kind.newGroups and newPlace(marks) or place
 		end
 	end
-	return markLists(made)
+	return { changes = markLists(made), groups = isMoved and encode.list(positions) or nil }
 end
 
 local function rowsOf(candidates, xml)
@@ -87,7 +103,7 @@ local function rowsOf(candidates, xml)
 		local marks = copyList(candidate.marks)
 		local ok, made = changes.attempt(whole, candidate, marks, onChange)
 		if ok then
-			rows[i] = { name = candidate.name, changes = made, marks = encode.list(marks) }
+			rows[i] = { name = candidate.name, changes = made.changes, marks = encode.list(marks), groups = made.groups }
 		else
 			rows[i] = { name = candidate.name, refused = changes.refusalData(made) }
 		end

@@ -1,7 +1,7 @@
 // @layer unit. What a set may not take away from a build: the resistances at their cap, the floors of the caller, what a row calls broken.
 import { describe, expect, it } from 'vitest';
 import type { Measurement, PobValue } from '../../engine/protocol.ts';
-import { NO_NUMBERS } from '../../measure/measure.ts';
+import { NO_NUMBERS } from '../../measure/no-numbers.ts';
 import type { Column, Loss, MeasuredRow } from '../../measure/row.ts';
 import { valueOf } from '../../answers/value.ts';
 import { wearing } from '../slot.testkit.ts';

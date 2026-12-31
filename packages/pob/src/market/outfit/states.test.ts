@@ -1,11 +1,12 @@
 // @layer unit. A set in another state of the build: what the state itself breaks is not held against the set, whatever number it is told with.
 import { describe, expect, it } from 'vitest';
+import { gem, group } from '../../answers/answers.testkit.ts';
 import { valueOf } from '../../answers/value.ts';
-import type { Measurement } from '../../engine/protocol.ts';
-import { NO_NUMBERS } from '../../measure/measure.ts';
+import type { BuildFacts, Measurement } from '../../engine/protocol.ts';
+import { NO_NUMBERS } from '../../measure/no-numbers.ts';
 import type { Loss, MeasuredRow } from '../../measure/row.ts';
 import { wearing } from '../slot.testkit.ts';
-import { SetState } from './states.ts';
+import { bannerDown, SetState } from './states.ts';
 
 const cost = (mana: number): Loss => ({
   ...{ breaks: true, kind: 'cost', from: null, to: null },
@@ -29,6 +30,39 @@ const stateWith = (own: MeasuredRow, least = 1900): SetState =>
     ...{ state: { name: 'the banner is down', changes: [] }, row: own, base: base() },
     ...{ hold: [{ stat: 'Life', least }], later: false },
   });
+
+describe('the banner down', () => {
+  const planted = (...groups: BuildFacts['skillGroups']): BuildFacts => {
+    const { facts } = base();
+    return {
+      ...facts,
+      config: { ...facts.config, input: new Map([['bannerPlanted', true]]) },
+      skillGroups: groups.map((each, at) => ({ ...each, position: at + 1 })),
+    };
+  };
+  const byHand = group([gem('War Banner'), gem('Expanse')]);
+  const byItem = { ...group([gem('Dread Banner')]), grantedBy: 'An Armour' };
+
+  it('is only the one planted by hand beside those an item keeps up', () => {
+    expect(bannerDown(planted(byItem, group([gem('Arc')]), byHand))).toEqual([
+      {
+        name: 'War Banner planted by hand: off',
+        changes: [{ kind: 'skill-choices', group: 3, skill: 1, on: 'off' }],
+      },
+    ]);
+  });
+
+  it('is the option where no item keeps one up, and no state where no banner goes down', () => {
+    expect(bannerDown(planted(byHand))).toEqual([
+      {
+        name: 'bannerPlanted = false',
+        changes: [{ kind: 'config', option: 'bannerPlanted', value: false }],
+      },
+    ]);
+    expect(bannerDown(planted(byItem, { ...byHand, enabled: false }))).toEqual([]);
+    expect(bannerDown(base().facts)).toEqual([]);
+  });
+});
 
 describe('a set in another state', () => {
   it('does not answer for a cost the state itself cannot pay, whatever it is now', () => {

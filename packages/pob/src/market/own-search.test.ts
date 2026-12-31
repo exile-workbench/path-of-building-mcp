@@ -10,7 +10,7 @@ const searched = async (
   { parts, ask, upgradeRun }: UpgradeWorld,
   slot: string,
 ): Promise<OwnSearch> => {
-  const own = queryOfJson({ type: 'Gold Ring' });
+  const own = queryOfJson({ type: 'Gold Ring' }, new Map());
   if (!own.ok) {
     throw new Error(own.error.message);
   }

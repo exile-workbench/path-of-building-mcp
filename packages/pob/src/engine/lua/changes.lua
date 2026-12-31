@@ -320,8 +320,9 @@ end
 
 --- Makes the changes in their order on the loaded build and reads each one back. Ends with a rebuild, also after none.
 -- One rebuild serves them all. One more runs before a change that has no target or the target of an earlier one, so that
--- the earlier ones are read back while they still hold. `draft` is of notes.lua.
-function changes.apply(list, draft)
+-- the earlier ones are read back while they still hold. The first `state` of them are read back before any of the others:
+-- one of these can take away what they changed. `draft` is of notes.lua.
+function changes.apply(list, draft, state)
 	-- PoB moves an automatic level when passives move: fixed, so an answer shows the asked change alone.
 	build.characterLevelAutoMode = false
 	local waiting, targets = { }, { }
@@ -332,10 +333,10 @@ function changes.apply(list, draft)
 		end
 		waiting, targets = { }, { }
 	end
-	for _, change in ipairs(list) do
+	for i, change in ipairs(list) do
 		local kind = changes.kindOf(change)
 		local target = kind.target and kind.target(change)
-		if #waiting > 0 and (not target or targets[target]) then
+		if #waiting > 0 and (not target or targets[target] or i - 1 == state) then
 			settle()
 		end
 		local touched, made = kind.apply(change, draft)

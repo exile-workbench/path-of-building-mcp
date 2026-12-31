@@ -17,7 +17,7 @@ import type {
 import { complexityOf, LINE, MAX_COMPLEXITY } from './complexity.ts';
 
 /** The ids of the site's own list of lines (PoB keeps it in `TradeSiteStats.lua`). */
-export type SiteStats = ReadonlySet<string>;
+export type SiteStats = Pick<ReadonlySet<string>, 'has'>;
 
 const TOTAL = 'pseudo.pseudo_total_';
 

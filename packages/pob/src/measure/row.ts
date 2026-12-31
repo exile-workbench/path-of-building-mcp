@@ -109,12 +109,20 @@ export type PathParts =
   | NoPath;
 type NoPath = { readonly path: null; readonly points: null; readonly pointsSpare: null };
 
+/** A row in another state of the build: every end is read there, and what the state itself breaks is no loss of the row. */
+export type StateRow = { readonly state: string } & Pick<
+  Row,
+  keyof WhyParts | 'status' | 'reason' | 'score' | 'columns' | 'losses' | 'wearable'
+>;
+
 /** A row with numbers. 'not-modelled' is never ranked and never called a zero. */
 export type MeasuredRow = Candidate &
   RowParts &
   PathParts & {
     readonly reason: null;
     readonly columns: readonly Column[];
+    /** Absent = no other state was asked for. */
+    readonly inStates?: readonly StateRow[];
   } & (
     | {
         readonly status: 'measured';
@@ -233,19 +241,35 @@ const noPath = { path: z.null(), points: z.null(), pointsSpare: z.null() } as co
 const parts = z.array(
   z.strictObject({ kind: z.enum(['anoint', 'rune', 'implicit']), text: z.string() }),
 );
-const measured = {
-  ...candidate,
-  reason: z.null(),
+const ReasonSchema = z.strictObject({
+  code: z.string().min(1),
+  message: z.string().min(1),
+  hint: z.string().min(1).exactOptional(),
+});
+const ofState = {
   columns: z.array(ColumnSchema),
   losses: z.array(LossSchema),
   gains: z.array(GainSchema),
-  moved: z.array(z.strictObject({ name: z.string(), ...ends })),
   wearable: WearableSchema.nullable(),
-  carried: parts,
-  leftBehind: parts,
   notRead: texts,
   zero: ZeroSchema.nullable(),
   assumed: texts,
+} as const;
+const StateRowSchema: z.ZodType<StateRow> = z.strictObject({
+  ...ofState,
+  state: z.string().min(1),
+  status: z.enum(['measured', 'not-modelled', 'refused', 'not-measured']),
+  reason: ReasonSchema.nullable(),
+  score: RowNumberSchema.nullable(),
+});
+const measured = {
+  ...candidate,
+  ...ofState,
+  reason: z.null(),
+  moved: z.array(z.strictObject({ name: z.string(), ...ends })),
+  carried: parts,
+  leftBehind: parts,
+  inStates: z.array(StateRowSchema).exactOptional(),
 } as const;
 const ranked = {
   ...measured,
@@ -266,11 +290,7 @@ const UnmeasuredRowSchema: z.ZodType<UnmeasuredRow> = z.strictObject({
   ...candidate,
   ...noPath,
   status: z.enum(['refused', 'not-measured']),
-  reason: z.strictObject({
-    code: z.string().min(1),
-    message: z.string().min(1),
-    hint: z.string().min(1).exactOptional(),
-  }),
+  reason: ReasonSchema,
   score: z.null(),
   columns: none,
   losses: none,

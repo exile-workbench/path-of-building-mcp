@@ -20,7 +20,7 @@ const MOST_PAGES = 5;
 /** The most listings one search reads. */
 export const MOST_LISTINGS: number = MOST_PAGES * PAGE_SIZE;
 
-export type OwnAsk = Pick<UpgradeAsk, 'build' | 'by' | 'skipGuide'> & {
+export type OwnAsk = Pick<UpgradeAsk, 'build' | 'by' | 'skipGuide' | 'alsoIn'> & {
   readonly slot: string;
   readonly own: OwnQuery;
   readonly hold: readonly Hold[];
@@ -139,14 +139,14 @@ class OwnLookReader {
       return true;
     }
     const { parts, ask, slot, signal } = this.#parts;
-    const { build, by } = ask;
+    const { build, by, alsoIn = [] } = ask;
     const candidates = await Promise.all(
       listings.map(async (listing) =>
         foundCandidate(listing, slot, async () => parts.read(build, { slot, listing }, signal)),
       ),
     );
     const measured = await parts.measure({
-      ...{ build, candidates, signal },
+      ...{ build, candidates, signal, alsoIn },
       ...(by === undefined ? {} : { by }),
     });
     if (!measured.ok) {
@@ -194,11 +194,11 @@ const slotRefusal = (slot: string, { plan }: Opened): Refusal | null => {
 export const createOwnSearch =
   (parts: UpgradeParts) =>
   async (
-    { slot, own, hold, build, by, skipGuide }: OwnAsk,
+    { slot, own, hold, build, by, skipGuide, alsoIn = [] }: OwnAsk,
     run: Run,
   ): Promise<Result<OwnSearch, Refusal>> => {
     const ask: UpgradeAsk = {
-      ...{ build, cap: null, must: [], later: false, top: MOST_LISTINGS },
+      ...{ build, cap: null, must: [], later: false, top: MOST_LISTINGS, alsoIn },
       ...(by === undefined ? {} : { by }),
       ...(skipGuide === undefined ? {} : { skipGuide }),
     };

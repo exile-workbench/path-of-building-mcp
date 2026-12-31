@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { aPassive } from '../engine/passive.testkit.ts';
 import { corpusState, gem } from '../answers/answers.testkit.ts';
 import { TEXT_LIMIT } from '../answers/cut.ts';
+import { fakeDoors } from '../doors/doors.testkit.ts';
 import { equippedItem } from '../engine/equipped-item.testkit.ts';
 import type { BuildFacts, EquippedItem } from '../engine/protocol.ts';
 import { bench, twoGroups, twoSetsWorld } from './commands.testkit.ts';
+import { CHARACTER, importing } from './importing.testkit.ts';
 
 const show = async (part: string, facts: Partial<BuildFacts>, page?: number): Promise<string> => {
   const t = bench({ world: twoSetsWorld(facts) });
@@ -88,6 +90,24 @@ describe('show', () => {
     expect(await show('skills', { skillGroups: groups })).toContain(
       '  - no active skill\n  - gems: Barrage level 20 quality 20 switched off',
     );
+  });
+
+  it('skills marks the weapon sets PoB assumed for an imported character, and no other build', async () => {
+    const [first] = corpusState('p2-made-two-sets').facts.skillGroups;
+    const skillGroups = first === undefined ? [] : [{ ...first, weaponSets: [1, 2] }];
+    const t = importing(fakeDoors(), { skillGroups });
+    t.answer();
+    const skillsOf = async (id: string) => t.text('show', { build_id: id, part: 'skills' });
+    const imported = /b[0-9a-f]{12}/u.exec(await t.text('load', CHARACTER))?.[0] ?? 'none';
+
+    const text = await skillsOf(imported);
+    expect(text).toContain('weapon set 1 and 2 (assumed)\n');
+    expect(text).toContain(
+      'A weapon set with "(assumed)" is not the character\'s own choice: the game does not tell it, Path of Building took each set the weapons allow, and no change set it since. A `weapon-sets` change sets it',
+    );
+    const saved = await skillsOf(await t.load('saved'));
+    expect(saved).toContain('weapon set 1 and 2\n');
+    expect(saved).not.toContain('assumed)');
   });
 
   it('passives puts notables first and equal small ones in one row', async () => {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { basisRows } from '../answers/basis.ts';
 import { lostItemText } from '../answers/headline.ts';
 import { plainText, valueOf, valueText } from '../answers/value.ts';
-import type { LostSince } from '../builds/build.ts';
+import type { LostSince, PobBuild } from '../builds/build.ts';
 import type { ItemUse } from '../engine/item-parts.ts';
 import type {
   BuildFacts,
@@ -18,9 +18,11 @@ import type {
   SkillGroup,
   SpareItem,
 } from '../engine/protocol.ts';
-import { configOptions } from './ask-engine.ts';
+import { configOptions, measure } from './ask-engine.ts';
+import { assumedSetsOf } from './assumed-sets.ts';
+import type { AssumedSets } from './assumed-sets.ts';
 import { answer, buildIdArgument, command } from './command.ts';
-import type { Command } from './command.ts';
+import type { Call, Command } from './command.ts';
 import { fileNoteRows, readHeld } from './held-build.ts';
 import type { Read } from './held-build.ts';
 import { lostIn } from './lost-since.ts';
@@ -123,14 +125,25 @@ const gemText = ({ name, support, enabled, level, quality, count }: Gem): string
     ...(enabled ? [] : ['switched off']),
   ].join(' ');
 
-const groupRow = (group: SkillGroup, main: BuildFacts['mainSkill']): string => {
+const setsText = (group: SkillGroup, assumed: AssumedSets | null): readonly string[] =>
+  group.weaponSets === null
+    ? []
+    : [
+        `weapon set ${group.weaponSets.join(' and ')}${assumed?.isAssumed(group) === true ? ' (assumed)' : ''}`,
+      ];
+
+const groupRow = (
+  group: SkillGroup,
+  main: BuildFacts['mainSkill'],
+  assumed: AssumedSets | null,
+): string => {
   const isMain = main?.group === group.position;
   const told = [
     ...(group.enabled ? [] : ['switched off']),
     ...(group.inFullDps ? ['counted in FullDPS'] : []),
     ...(group.slot === null ? [] : [`in ${group.slot}`]),
     ...(group.grantedBy === null ? [] : [`granted by ${group.grantedBy}`]),
-    ...(group.weaponSets === null ? [] : [`weapon set ${group.weaponSets.join(' and ')}`]),
+    ...setsText(group, assumed),
   ];
   const label = group.label === '' ? '' : ` "${plainText(group.label)}"`;
   return [
@@ -144,12 +157,40 @@ const groupRow = (group: SkillGroup, main: BuildFacts['mainSkill']): string => {
   ].join('\n');
 };
 
-const skillRows = ({ skillGroups, mainSkill }: BuildFacts): readonly string[] =>
+const assumedOf = async (build: PobBuild, call: Call): ReturnType<typeof assumedSetsOf> =>
+  assumedSetsOf(build, {
+    get: call.builds.get,
+    made: async (before, changes) => {
+      const measured = await measure(before, changes, call);
+      return measured.ok ? measured.value : null;
+    },
+  });
+
+const assumedRows = (
+  groups: readonly SkillGroup[],
+  assumed: AssumedSets | null,
+): readonly string[] => {
+  if (assumed === null || !groups.some(assumed.isAssumed)) {
+    return [];
+  }
+  const since = assumed.isWhole
+    ? 'no change set it since'
+    : 'whether an earlier change set it is not known, a build before this one cannot be read now';
+  return [
+    `A weapon set with "(assumed)" is not the character's own choice: the game does not tell it, Path of Building took each set the weapons allow, and ${since}. A \`weapon-sets\` change sets it`,
+  ];
+};
+
+const skillRows = (
+  { skillGroups, mainSkill }: BuildFacts,
+  assumed: AssumedSets | null,
+): readonly string[] =>
   skillGroups.length === 0
     ? ['The active skill set holds no skill']
     : [
         'A `main-skill` change takes the name of a skill, or its #id where two share a name. The ids are of this `build_id` alone',
-        ...skillGroups.map((group) => groupRow(group, mainSkill)),
+        ...assumedRows(skillGroups, assumed),
+        ...skillGroups.map((group) => groupRow(group, mainSkill, assumed)),
       ];
 
 const passiveText = ({ name, type, ascendancy, weaponSet, lines }: Passive): string => {
@@ -241,16 +282,21 @@ const configRows = (
 const PARTS = ['items', 'skills', 'passives', 'config', 'stages'] as const;
 type Part = (typeof PARTS)[number];
 
+type Beside = {
+  readonly options: ReadonlyMap<string, ConfigOption>;
+  readonly assumed: AssumedSets | null;
+};
+
 const partRows = (
   part: Part,
   { build, measured: { facts } }: Read,
-  options: ReadonlyMap<string, ConfigOption>,
+  { options, assumed }: Beside,
 ): readonly string[] => {
   switch (part) {
     case 'items':
       return itemRows(facts, lostIn(build, facts));
     case 'skills':
-      return skillRows(facts);
+      return skillRows(facts, assumed);
     case 'passives':
       return passiveRows(facts);
     case 'config':
@@ -316,8 +362,15 @@ export const showCommand: Command = command({
     if (options !== null && !options.ok) {
       return options;
     }
-    const byName = new Map(options?.value.map((option) => [option.name, option]));
-    const shown = pageOf(partRows(part, read.value, byName), page, {
+    const assumed = part === 'skills' ? await assumedOf(build, call) : null;
+    if (assumed !== null && !assumed.ok) {
+      return assumed;
+    }
+    const beside = {
+      options: new Map(options?.value.map((option) => [option.name, option])),
+      assumed: assumed?.value ?? null,
+    };
+    const shown = pageOf(partRows(part, read.value, beside), page, {
       name: 'show',
       head: fileNoteRows(file),
       foot: ['', ...basisRows(basis)],

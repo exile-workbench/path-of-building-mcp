@@ -2,6 +2,7 @@
 import { gzipSync } from 'node:zlib';
 import type { Game } from '@exile-workbench/contracts';
 import { describe, expect, it } from 'vitest';
+import type { SiteLines } from './deps.ts';
 import { idsNotListed, queryOfJson, queryOfLink } from './own-query.ts';
 
 const SITE = 'https://www.trade.example';
@@ -23,14 +24,28 @@ const BY_SUM = 'it names no `sort`, so it is sorted by its weighted sum, the big
 const packed = (query: unknown): string =>
   gzipSync(typeof query === 'string' ? query : JSON.stringify(query)).toString('base64url');
 
-const ofLink = (link: string, game: Game = 'poe2') => queryOfLink(link, { site: SITE, game });
+const LINES = [
+  ['explicit.stat_1', ['# to Spirit']],
+  ['explicit.stat_2', ['# to maximum Life']],
+] as const;
+const ASKED_WEIGHTS = {
+  how: 'weighted sum of (min 10)',
+  lines: ['"# to Spirit" (explicit, weight 2)'],
+} as const;
+const ASKED_FLOORS = { how: 'all of', lines: ['"# to maximum Life" (explicit, min 60)'] } as const;
+
+const listed = (): SiteLines => new Map<string, readonly string[]>(LINES);
+
+const ofJson = (query: Readonly<Record<string, unknown>>) => queryOfJson(query, listed());
+const ofLink = (link: string, game: Game = 'poe2') =>
+  queryOfLink(link, { site: SITE, game, lines: listed() });
 
 const refusalOf = (read: ReturnType<typeof ofLink>): string =>
   read.ok ? 'read' : `${read.error.code}: ${read.error.message}`;
 
 describe('a query as JSON', () => {
   it('with weights and no sort is sorted by them, and they stand first', () => {
-    const read = queryOfJson({ query: { stats: [FLOORS, WEIGHTS], filters: GLOVES } });
+    const read = ofJson({ query: { stats: [FLOORS, WEIGHTS], filters: GLOVES } });
 
     expect(read).toEqual({
       ok: true,
@@ -40,6 +55,7 @@ describe('a query as JSON', () => {
           sort: { 'statgroup.0': 'desc' },
         },
         changed: [BY_SUM],
+        asked: [ASKED_WEIGHTS, ASKED_FLOORS],
         league: null,
       },
     });
@@ -49,7 +65,7 @@ describe('a query as JSON', () => {
     ['a sort of its own', { query: { stats: [FLOORS, WEIGHTS] }, sort: { 'statgroup.1': 'desc' } }],
     ['the sort beside its members', { stats: [FLOORS, WEIGHTS], sort: { 'statgroup.1': 'desc' } }],
   ])('with %s is sent as it is', (_, query) => {
-    expect(queryOfJson(query)).toEqual({
+    expect(ofJson(query)).toEqual({
       ok: true,
       value: {
         body: {
@@ -57,6 +73,7 @@ describe('a query as JSON', () => {
           sort: { 'statgroup.1': 'desc' },
         },
         changed: [],
+        asked: [ASKED_FLOORS, ASKED_WEIGHTS],
         league: null,
       },
     });
@@ -64,7 +81,7 @@ describe('a query as JSON', () => {
 
   it('with no weights that count shows the cheapest first', () => {
     const off = { ...WEIGHTS, disabled: true };
-    const read = queryOfJson({ name: 'Bloom', stats: [off] });
+    const read = ofJson({ name: 'Bloom', stats: [off] });
 
     expect(read).toMatchObject({
       value: {
@@ -77,7 +94,7 @@ describe('a query as JSON', () => {
   it.each([{ option: 'online' }, 'online'])(
     'with the status %j says that it was changed',
     (status) => {
-      const read = queryOfJson({ query: { status, type: 'Vaal Gloves' }, sort: { price: 'asc' } });
+      const read = ofJson({ query: { status, type: 'Vaal Gloves' }, sort: { price: 'asc' } });
 
       expect(read).toMatchObject({
         value: {
@@ -104,7 +121,7 @@ describe('a query as JSON', () => {
     ['sorts by no direction', { type: 'Ring', sort: { price: 'up' } }, /sort\.price/u],
     ['is too long', { name: 'x'.repeat(60_001) }, /at most 60000 are taken/u],
   ])('that %s is refused', (_, query, words) => {
-    const read = queryOfJson(query);
+    const read = ofJson(query);
 
     expect(refusalOf(read)).toMatch(words);
     expect(refusalOf(read)).toMatch(/^bad-arguments: .*Nothing was searched\.$/u);
@@ -124,6 +141,7 @@ describe('a link', () => {
       value: {
         body: { query, sort: { 'statgroup.0': 'desc' } },
         changed: [BY_SUM],
+        asked: [ASKED_WEIGHTS],
         league: 'Forbidden Rites',
       },
     });
@@ -158,9 +176,31 @@ describe('a link', () => {
   });
 });
 
+describe('the groups of a query', () => {
+  const empty = { stats: [{ type: 'and', filters: [] }] } as const;
+
+  it('may be empty in a link alone', () => {
+    expect(refusalOf(ofJson(empty))).toContain('holds no filter');
+    expect(ofLink(`${LEAGUE}/${packed(empty)}`)).toMatchObject({
+      value: { asked: [], body: { query: empty } },
+    });
+  });
+
+  it('are sent with the id of a line that was given in words', () => {
+    const read = ofJson({ stats: [{ type: 'and', filters: [{ line: '# to spirit' }] }] });
+
+    expect(read).toMatchObject({
+      value: {
+        body: { query: { stats: [{ type: 'and', filters: [{ id: 'explicit.stat_1' }] }] } },
+      },
+    });
+    expect(JSON.stringify(read)).not.toContain('"line"');
+  });
+});
+
 describe('the ids of a query', () => {
   it('that the list of the site does not have are named once', () => {
-    const read = queryOfJson({ stats: [WEIGHTS, FLOORS, FLOORS, { type: 'and' }] });
+    const read = ofJson({ stats: [WEIGHTS, FLOORS, FLOORS] });
 
     expect(read.ok ? idsNotListed(read.value, new Set(['explicit.stat_1'])) : null).toEqual([
       'explicit.stat_2',

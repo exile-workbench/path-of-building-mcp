@@ -2,7 +2,7 @@
 import { numberText, valueText } from '../answers/value.ts';
 import { ordinal } from '../builds/build-id.ts';
 import { firstOf } from '../commands/words.ts';
-import type { Column, MeasuredRow, Row, RowNumber, UnmeasuredRow } from './row.ts';
+import type { Column, Loss, MeasuredRow, Row, RowNumber, StateRow, UnmeasuredRow } from './row.ts';
 import type { RulerWords } from './score.ts';
 
 /** The parts of a table, in its order. */
@@ -25,14 +25,31 @@ type Counts = Readonly<
   Record<'offered' | 'measured' | 'refused' | 'notModelled' | 'notMeasured' | 'notShown', number>
 >;
 
-const partOf = (row: Row): Part => {
-  if (row.status !== 'measured') {
-    return row.status;
+export const partAlone = ({ status, losses }: Pick<StateRow, 'status' | 'losses'>): Part => {
+  if (status !== 'measured') {
+    return status;
   }
-  return row.losses.some(({ breaks }) => breaks) ? 'breaks' : 'clean';
+  return losses.some(({ breaks }) => breaks) ? 'breaks' : 'clean';
 };
 
-const sizeOf = (figure: RowNumber): number => {
+/** What the row breaks in the build as it is given. */
+export const breaksAlone = ({ losses }: Pick<Row, 'losses'>): readonly Loss[] =>
+  losses.filter(({ breaks }) => breaks);
+
+/** Whether it breaks nothing where it was measured, in every state of the build. */
+export const holdsEverywhere = (row: Row): boolean => partOf(row) === 'clean';
+
+/** The worst part of the row over every state it was measured in: one without numbers in a state is not said to hold there. */
+const partOf = (row: Row): Part => {
+  const states = row.reason === null ? (row.inStates ?? []) : [];
+  const places = [row, ...states].map((each) => PARTS.indexOf(partAlone(each)));
+  return PARTS[Math.max(...places)] ?? 'not-measured';
+};
+
+const hasRank = (part: Part): boolean => part === 'clean' || part === 'breaks';
+
+/** A figure to compare by. */
+export const figureSize = (figure: RowNumber): number => {
   if (typeof figure === 'number') {
     return figure;
   }
@@ -59,16 +76,17 @@ export const changeText = (figure: RowNumber): string => {
 const byName = (a: Row, b: Row): number =>
   a.name === b.name ? ordinal(JSON.stringify(a), JSON.stringify(b)) : ordinal(a.name, b.name);
 
-type Placed = Pick<RankedRow, 'row' | 'part' | 'figure'>;
+/** `by` = its score, also of a row that has no rank because another state gave it no numbers. */
+type Placed = Pick<RankedRow, 'row' | 'part' | 'figure'> & { readonly by: RowNumber | null };
 
 const byPartAndSize = (a: Placed, b: Placed): number => {
   if (a.part !== b.part) {
     return PARTS.indexOf(a.part) - PARTS.indexOf(b.part);
   }
-  if (a.figure === null || b.figure === null) {
-    return Number(a.figure === null) - Number(b.figure === null);
+  if (a.by === null || b.by === null) {
+    return Number(a.by === null) - Number(b.by === null);
   }
-  const [left, right] = [sizeOf(a.figure), sizeOf(b.figure)];
+  const [left, right] = [figureSize(a.by), figureSize(b.by)];
   return left === right ? 0 : right - left;
 };
 
@@ -77,9 +95,7 @@ const sameNumber = (a: Placed, b: Placed): boolean => {
   if (a.part !== b.part) {
     return false;
   }
-  return a.figure === null || b.figure === null
-    ? a.figure === b.figure
-    : changeText(a.figure) === changeText(b.figure);
+  return a.by === null || b.by === null ? a.by === b.by : changeText(a.by) === changeText(b.by);
 };
 
 /**
@@ -91,11 +107,11 @@ export const orderRows = (
   { per = 'row' }: { readonly per?: 'row' | 'point' } = {},
 ): readonly RankedRow[] => {
   const placed = rows
-    .map((row): Placed => ({
-      row,
-      part: partOf(row),
-      figure: per === 'point' ? perPoint(row) : row.score,
-    }))
+    .map((row): Placed => {
+      const part = partOf(row);
+      const score = per === 'point' ? perPoint(row) : row.score;
+      return { row, part, by: score, figure: hasRank(part) ? score : null };
+    })
     .toSorted(byPartAndSize);
   const groups: Placed[][] = [];
   for (const each of placed) {
@@ -112,9 +128,9 @@ export const orderRows = (
     before += group.length;
     return group
       .toSorted((a, b) => byName(a.row, b.row))
-      .map((each) => {
-        const ranked = each.figure !== null;
-        return { ...each, rank: ranked ? rank : null, equal: ranked && group.length > 1 };
+      .map(({ row, part, figure }) => {
+        const ranked = figure !== null;
+        return { row, part, figure, rank: ranked ? rank : null, equal: ranked && group.length > 1 };
       });
   });
 };
@@ -163,14 +179,12 @@ export const columnText = ({ label, from, to, relative, baseIsZero }: Column): s
   return baseIsZero ? `${ends} (no share of a base of 0)` : ends;
 };
 
-// What breaks stands before every number that rose.
-const breaksText = ({ losses }: MeasuredRow): readonly string[] =>
+/** What breaks, each with both ends. */
+export const breaksText = ({ losses }: Pick<Row, 'losses'>): readonly string[] =>
   losses
     .filter(({ breaks }) => breaks)
     .map(({ what, from, to }) =>
-      from === null || to === null
-        ? `BREAKS ${what}`
-        : `BREAKS ${what} from ${valueText(from)} to ${valueText(to)}`,
+      from === null || to === null ? what : `${what} from ${valueText(from)} to ${valueText(to)}`,
     );
 
 const unmeasuredText = ({ name, status, reason: { message, hint } }: UnmeasuredRow): string => {
@@ -203,7 +217,8 @@ export const rowText = (ranked: RankedRow, unit = ''): string => {
   }
   const place = rank === null ? '-' : `${String(rank)}.`;
   const parts = [
-    ...breaksText(row),
+    // Before every number that rose.
+    ...breaksText(row).map((what) => `BREAKS ${what}`),
     scoreText(ranked, unit),
     ...uncountedText(row),
     ...row.columns.map(columnText),

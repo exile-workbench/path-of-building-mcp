@@ -30,6 +30,9 @@ export type ChangeRefusal = {
   readonly names?: readonly string[];
 };
 
+/** The first `stateChanges` of the changes of a `try` make the state the others are tried in: they hold before the others, which can take away what they changed. */
+export type InState = { readonly stateChanges?: number };
+
 /** A passive with the name a reader knows it by. */
 export type NamedPassive = { readonly id: number; readonly name: string };
 

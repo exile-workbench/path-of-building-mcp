@@ -14,8 +14,7 @@ import { SetMarket } from './find.ts';
 import { orderOf, type BuyOrder } from './order.ts';
 import { holdsRefusal, placesOf, slotsOf } from './places.ts';
 import { scoreFloors, speedFloor, squireHolds, type Hold } from './rules.ts';
-import { BANNER, BANNER_DOWN, SetState, stateRefusal } from './states.ts';
-import type { AskedState } from './states.ts';
+import { bannerDown, statesOf, type SetState } from './states.ts';
 import { searchSets } from './search.ts';
 import {
   priceOf,
@@ -46,9 +45,6 @@ type SearchParts = {
   readonly floors: readonly Hold[];
   readonly speed: readonly Hold[];
 };
-
-const countsBanner = ({ head: { base } }: Opened): boolean =>
-  base.facts.config.input.get(BANNER) === true;
 
 class OutfitSearch {
   readonly #opened: Opened;
@@ -151,6 +147,7 @@ class OutfitSearch {
           const set = book.changedBy(items);
           return states.map(({ asked: { changes } }) => ({
             ...{ ...set, changes: [...changes, ...set.changes] },
+            stateChanges: changes.length,
           }));
         }),
       );
@@ -315,7 +312,10 @@ class OutfitSearch {
 
   #banner(): Outfit['banner'] {
     const { alsoIn } = this.#ask;
-    if (!countsBanner(this.#opened) || (alsoIn !== null && alsoIn.length > 0)) {
+    if (
+      bannerDown(this.#opened.head.base.facts).length === 0 ||
+      (alsoIn !== null && alsoIn.length > 0)
+    ) {
       return null;
     }
     if (alsoIn !== null) {
@@ -364,39 +364,6 @@ class OutfitSearch {
   }
 }
 
-/** The build in each of the asked states, or why one of them has no numbers. */
-const statesOf = async (
-  { parts, run, head: { base } }: Opened,
-  {
-    build,
-    alsoIn,
-    hold,
-    later,
-  }: Omit<OutfitAsk, 'alsoIn'> & {
-    readonly alsoIn: readonly AskedState[];
-  },
-): Promise<Result<readonly SetState[], Refusal>> => {
-  if (alsoIn.length === 0) {
-    return { ok: true, value: [] };
-  }
-  run.step('measuring the build in the other states');
-  const candidates = alsoIn.map(({ name, changes }) => ({ name, changes, marks: [] }));
-  const measured = await parts.measure({ build, candidates, signal: run.signal });
-  if (!measured.ok) {
-    return measured;
-  }
-  run.signal.throwIfAborted();
-  const states: SetState[] = [];
-  for (const [i, state] of alsoIn.entries()) {
-    const row = measured.value.rows[i];
-    if (row === undefined || row.reason !== null) {
-      return { ok: false, error: stateRefusal(state.name, row ?? { reason: null }) };
-    }
-    states.push(new SetState({ state, row, base, hold, later }));
-  }
-  return { ok: true, value: states };
-};
-
 /** Rejects with the signal's reason only while the build itself is read. */
 export const createOutfit =
   (parts: UpgradeParts) =>
@@ -422,7 +389,7 @@ export const createOutfit =
     const floors =
       by === undefined ? scoreFloors(control, { outputs: base.outputs, hold: ask.hold }) : [];
     const speed = speedFloor(base.outputs, ask.hold);
-    const alsoIn = ask.alsoIn ?? (countsBanner(opened.value) ? BANNER_DOWN : []);
+    const alsoIn = ask.alsoIn ?? bannerDown(base.facts);
     const hold = [...ask.hold, ...floors, ...speed];
     const states = await statesOf(opened.value, { ...ask, alsoIn, hold });
     // A state nobody asked for keeps nobody from an answer: it says that the sets were not measured there.

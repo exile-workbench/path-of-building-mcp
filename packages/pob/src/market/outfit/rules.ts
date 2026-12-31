@@ -3,6 +3,7 @@ import { numberOf, numberText } from '../../answers/value.ts';
 import { HIS_OUTPUT } from '../../answers/squire.ts';
 import { isChaosInoculated } from '../../compare/breaks.ts';
 import type { Measurement, Outputs } from '../../engine/protocol.ts';
+import { breakKey } from '../../measure/in-states.ts';
 import type { Loss, MeasuredRow, Row } from '../../measure/row.ts';
 import { outputsAfter } from '../plan/slot-plan.ts';
 import type { Broken } from './sets.ts';
@@ -136,10 +137,6 @@ const marginsIn = (
   ];
 };
 
-/** What a broken thing is known by: what it costs or asks for now is another number in every set. */
-const keyOf = (what: string): string =>
-  what.replaceAll(/, which (?:costs|asks for) [\d.,]*\d/gu, '');
-
 /** A row calls any fall of a resistance under its cap broken: here only one that is at its cap now is held, by its own rule. */
 const lossesHeld = (
   { losses, wearable }: Judged,
@@ -150,7 +147,7 @@ const lossesHeld = (
   const held = losses.filter(isHeld);
   const isTold = held.some(({ kind }) => kind === 'requirement');
   return [
-    ...held.map(({ what }) => ({ what: keyOf(what), text: what })),
+    ...held.map(({ what }) => ({ what: breakKey(what), text: what })),
     ...(wearable?.ok === false && !isTold && !later
       ? [{ what: 'an item cannot be worn', text: 'an item of it cannot be worn now' }]
       : []),

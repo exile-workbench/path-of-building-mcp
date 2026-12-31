@@ -3,7 +3,7 @@ import { DivineSchema, type AgentSearchAnswer, type Result } from '@exile-workbe
 import type { Refusal } from '../../answers/answer.ts';
 import { valueOf } from '../../answers/value.ts';
 import type { EquippedItem } from '../../engine/protocol.ts';
-import { NO_NUMBERS } from '../../measure/measure.ts';
+import { NO_NUMBERS } from '../../measure/no-numbers.ts';
 import type { Loss, Row } from '../../measure/row.ts';
 import { madeSearch } from '../market.testkit.ts';
 import type { SearchAsk } from '../port.ts';

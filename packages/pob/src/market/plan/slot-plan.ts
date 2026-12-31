@@ -12,7 +12,7 @@ import { namesRead, type CalledBy } from '../price/names.ts';
 import { isUnique, modsOfLines } from '../price/read-lines.ts';
 import type { Cap, MustLine, SlotPlan, SlotRow, WearLimits } from '../types.ts';
 import type { PlanNotes, UpgradeBuild, UpgradeParts } from '../upgrade-types.ts';
-import { needsOf } from './needs.ts';
+import { needsOf, type SlotInState } from './needs.ts';
 import { knownWeights, mustOf, withFloor, wornSum, type WornLine } from './query.ts';
 import { ownerless, slotRowOf } from './slots.ts';
 
@@ -121,7 +121,9 @@ export const rowFor = (
 };
 
 /** The worn base with no line on it, to be measured once by the real way. Null for an empty slot: the build is it. */
-export const blankOf = (worn: EquippedItem | null): Candidate | null =>
+export const blankOf = (
+  worn: EquippedItem | null,
+): Extract<Candidate, { readonly changes: unknown }> | null =>
   worn === null
     ? null
     : {
@@ -273,11 +275,13 @@ type SlotAsked = {
   readonly worn: EquippedItem | null;
   /** The build with the blank item in the slot. */
   readonly blank: Outputs;
+  /** The other states of the build a found item is measured in. */
+  readonly states: readonly SlotInState[];
 };
 
 /** Everything a query of the slot is built from. Rejects with the signal's reason, but for the weighing, which says how far it came. */
 export const planSlot = async (
-  { row, worn, blank }: SlotAsked,
+  { row, worn, blank, states }: SlotAsked,
   of: PlanBase,
   { parts, signal }: { readonly parts: PlanParts; readonly signal: AbortSignal },
 ): Promise<PlannedSlot> => {
@@ -308,7 +312,7 @@ export const planSlot = async (
     worn === null
       ? null
       : {
-          ...{ slot: row.slot, outputs: base.outputs },
+          ...{ slot: row.slot, outputs: base.outputs, states },
           weaponDps: worn.weapon?.totalDps ?? null,
         };
   const lines = worn === null ? null : await wornLines({ worn, called }, parts, { caller, signal });

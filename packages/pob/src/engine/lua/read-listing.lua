@@ -36,8 +36,25 @@ local function sortedTexts(of)
 	return keys
 end
 
+-- The lines of the skills the item grants, its base's own and a unique's.
+local function grantedLines(item)
+	local lines = { }
+	for i, skill in ipairs(type(item.grantedSkills) == "table" and item.grantedSkills or { }) do
+		local value = skill.values and skill.values[1] and skill.values[1][1]
+		lines[i] = escapeGGGString(value and skill.name .. ": " .. value or skill.name)
+	end
+	return lines
+end
+
+-- PoB's reader leaves the granted skills out: their lines go first among the implicits, which its text counts.
+local function withGranted(text, granted)
+	return (text:gsub("\nImplicits: (%d+)", function(count)
+		return "\nImplicits: " .. count + #granted .. table.concat({ "", unpack(granted) }, "\n")
+	end, 1))
+end
+
 -- Every line the listing says in a list of lines, and the skills it grants, whether PoB's reader knows the list or not.
-local function spokenLines(item)
+local function spokenLines(item, granted)
 	local lines, shown = { }, { }
 	for _, key in ipairs(sortedTexts(item)) do
 		if key:find("Mods$") and key ~= "pseudoMods" and type(item[key]) == "table" then
@@ -46,12 +63,11 @@ local function spokenLines(item)
 			end
 		end
 	end
-	for _, skill in ipairs(type(item.grantedSkills) == "table" and item.grantedSkills or { }) do
-		local value = skill.values and skill.values[1] and skill.values[1][1]
-		lines[#lines + 1] = value and skill.name .. ": " .. value or skill.name
-	end
 	for i, line in ipairs(lines) do
 		shown[i] = escapeGGGString(line)
+	end
+	for _, line in ipairs(granted) do
+		shown[#shown + 1] = line
 	end
 	return shown
 end
@@ -109,11 +125,13 @@ local function read(request)
 		changes.refuse("unknown-slot", "the build has no slot " .. request.slot)
 	end
 	local json = request.from.json
-	if json and type(dkjson.decode(json)) ~= "table" then
+	local listed = json and dkjson.decode(json)
+	if json and type(listed) ~= "table" then
 		changes.refuse("bad-arguments", "the listing's item is no JSON object")
 	end
-	local spoken = json and spokenLines(dkjson.decode(json)) or { }
-	local text = json and withoutOwnLines(readerText(json), spoken) or request.from.text
+	local granted = listed and grantedLines(listed) or { }
+	local spoken = listed and spokenLines(listed, granted) or { }
+	local text = json and withoutOwnLines(withGranted(readerText(json), granted), spoken) or request.from.text
 	local item = new("Item"):Item(text)
 	if not item.base then
 		changes.refuse("unknown-item", "PoB knows no base in this item: " .. text:sub(1, 200))

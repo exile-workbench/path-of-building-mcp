@@ -3,6 +3,9 @@ import { gunzipSync } from 'node:zlib';
 import { parseJsonText, type Game, type Result } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { Refusal } from '../answers/answer.ts';
+import type { SiteLines } from './deps.ts';
+import { askedOf, GroupSchema, groupsReady, type AskedGroup, type Group } from './own-groups.ts';
+import { refused } from './own-lines.ts';
 import type { SiteStats } from './plan/query.ts';
 import type { SearchAsk } from './port.ts';
 
@@ -13,20 +16,19 @@ export type OwnQuery = {
   readonly body: SearchBody;
   /** What was put in or changed, in words. */
   readonly changed: readonly string[];
+  /** What its lines ask for, in words. */
+  readonly asked: readonly AskedGroup[];
   /** The league the link names. Null for a query. */
   readonly league: string | null;
 };
 
 /** Where a link has to lead. */
-type Place = { readonly site: string; readonly game: Game };
+type Place = { readonly site: string; readonly game: Game; readonly lines: SiteLines };
 
 /** The door takes 65,536 bytes with what goes beside the query. */
 const MAX_BYTES = 60_000;
 
 const SECURABLE = 'securable';
-
-const GroupSchema = z.looseObject({ type: z.string(), disabled: z.boolean().optional() });
-type Group = z.infer<typeof GroupSchema>;
 
 const InnerSchema = z.looseObject({
   status: z
@@ -42,15 +44,6 @@ const MembersSchema = z.record(z.string(), z.unknown());
 
 /** One of them at least makes a question of it. */
 const ASKS: readonly string[] = ['name', 'type', 'term', 'stats', 'filters'] as const;
-
-const refused = (
-  code: Refusal['code'],
-  message: string,
-  hint: string,
-): { readonly ok: false; readonly error: Refusal } => ({
-  ok: false,
-  error: { code, message: `${message}. Nothing was searched.`, hint },
-});
 
 const FORM =
   'the body the trade site\'s own search takes, for example {"query": {"stats": [{"type": "weight", "filters": [{"id": "explicit.stat_3299347043", "value": {"weight": 1}}]}], "filters": {"type_filters": {"filters": {"category": {"option": "armour.gloves"}}}}}, "sort": {"statgroup.0": "desc"}}';
@@ -78,12 +71,15 @@ const statusChange = (status: Inner['status']): readonly string[] =>
         `its status "${status}" became "${SECURABLE}", instant buyout, the only listings that are searched here`,
       ];
 
+type Source = { readonly league: string | null; readonly lines: SiteLines };
+
 const readyOf = (
   { query, sort, ...rest }: z.infer<typeof BodySchema>,
-  league: string | null,
+  { league, lines }: Source,
 ): OwnQuery => {
   const { status, ...asked } = query;
   const weighted = sort === undefined ? weightsFirst(query.stats ?? []) : null;
+  const stats = weighted ?? query.stats;
   const added =
     weighted === null
       ? ({ price: 'asc' } as const)
@@ -98,11 +94,12 @@ const readyOf = (
       query: {
         ...asked,
         status: { option: SECURABLE },
-        ...(weighted === null ? {} : { stats: weighted }),
+        ...(stats === undefined ? {} : { stats }),
       },
       sort: sort ?? added,
     },
     changed: [...statusChange(status), ...(sort === undefined ? [sorted] : [])],
+    asked: askedOf(stats ?? [], lines),
     league,
   };
 };
@@ -118,7 +115,7 @@ const bodyOf = (raw: Readonly<Record<string, unknown>>): unknown => {
 
 const readBody = (
   raw: Readonly<Record<string, unknown>>,
-  league: string | null,
+  source: Source,
 ): Result<OwnQuery, Refusal> => {
   const read = BodySchema.safeParse(bodyOf(raw));
   if (!read.success) {
@@ -135,7 +132,20 @@ const readBody = (
       FORM,
     );
   }
-  const own = readyOf(read.data, league);
+  const { query } = read.data;
+  const stats = groupsReady(query.stats ?? [], {
+    lines: source.lines,
+    from: source.league === null ? 'query' : 'link',
+  });
+  if (!stats.ok) {
+    return stats;
+  }
+  const own = readyOf(
+    query.stats === undefined
+      ? read.data
+      : { ...read.data, query: { ...query, stats: [...stats.value] } },
+    source,
+  );
   const bytes = Buffer.byteLength(JSON.stringify(own.body));
   return bytes > MAX_BYTES
     ? refused(
@@ -228,12 +238,14 @@ export const queryOfLink = (link: string, place: Place): Result<OwnQuery, Refusa
   const json = parseJsonText(text.value);
   const members = MembersSchema.safeParse(json.ok ? json.value : null);
   return members.success
-    ? readBody(members.data, league)
+    ? readBody(members.data, { league, lines: place.lines })
     : linkRefused('What the link holds is no query');
 };
 
-export const queryOfJson = (query: Readonly<Record<string, unknown>>): Result<OwnQuery, Refusal> =>
-  readBody(query, null);
+export const queryOfJson = (
+  query: Readonly<Record<string, unknown>>,
+  lines: SiteLines,
+): Result<OwnQuery, Refusal> => readBody(query, { league: null, lines });
 
 const FiltersSchema = z.object({ filters: z.array(z.object({ id: z.string() })) });
 

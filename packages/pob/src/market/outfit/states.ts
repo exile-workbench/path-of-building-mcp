@@ -1,22 +1,52 @@
 // The build in another state, for example with its banner down: what a set may not take away there. A set is measured in it, and until then its margins there are guessed for the search.
+import type { Result } from '@exile-workbench/contracts';
 import type { Refusal } from '../../answers/answer.ts';
 import { numberOf, valueOf } from '../../answers/value.ts';
-import type { Change, Measurement, Outputs } from '../../engine/protocol.ts';
+import type { BuildFacts, Measurement, Outputs, SkillGroup } from '../../engine/protocol.ts';
+import { stateRefusal } from '../../measure/no-numbers.ts';
+import type { AskedState } from '../../measure/place.ts';
 import type { MeasuredRow, Row } from '../../measure/row.ts';
 import { outputsAfter } from '../plan/slot-plan.ts';
+import type { Opened } from '../upgrade-run.ts';
+import type { UpgradeBuild } from '../upgrade-types.ts';
 import { ELEMENTS, KEPT_SHARE, setRules, squireHolds, type Hold, type SetRules } from './rules.ts';
 import type { Broken } from './sets.ts';
 
 /** PoB's config option of both games (`vendor/pob2/src/Modules/ConfigOptions.lua:203`). */
 export const BANNER = 'bannerPlanted';
 
-/** The state every build with a planted banner is in when it is down. */
-export const BANNER_DOWN: readonly AskedState[] = [
-  { name: `${BANNER} = false`, changes: [{ kind: 'config', option: BANNER, value: false }] },
-] as const;
+const bannerIn = ({ enabled, gems }: SkillGroup): string | null =>
+  (enabled ? gems.find((gem) => gem.enabled && gem.name.endsWith(' Banner'))?.name : null) ?? null;
 
-/** A state as it is asked for: its name in words and the changes that make it. */
-export type AskedState = { readonly name: string; readonly changes: readonly Change[] };
+/**
+ * The state a build with a planted banner is in when it is down, none where no banner of it goes down. `bannerPlanted` is one switch for
+ * every banner, those an item casts by itself too: beside one of these only what the player plants by hand is switched off.
+ */
+export const bannerDown = ({ config, skillGroups }: BuildFacts): readonly AskedState[] => {
+  if (config.input.get(BANNER) !== true) {
+    return [];
+  }
+  const banners = skillGroups.flatMap((group) => {
+    const name = bannerIn(group);
+    return name === null ? [] : [{ name, group }];
+  });
+  if (banners.every(({ group }) => group.grantedBy === null)) {
+    return [
+      { name: `${BANNER} = false`, changes: [{ kind: 'config', option: BANNER, value: false }] },
+    ];
+  }
+  const byHand = banners.filter(({ group }) => group.grantedBy === null);
+  return byHand.length === 0
+    ? []
+    : [
+        {
+          name: `${byHand.map(({ name }) => name).join(' and ')} planted by hand: off`,
+          changes: byHand.map(({ group: { position: group } }) => ({
+            ...{ kind: 'skill-choices', group, skill: 1, on: 'off' },
+          })),
+        },
+      ];
+};
 
 /** What a set has in a state, beside the build now in the same state. */
 export type StateTold = {
@@ -29,6 +59,13 @@ export type StateTold = {
   readonly broken: readonly Broken[];
   /** Why it has no numbers there. Absent = it has. */
   readonly noNumbers?: string;
+};
+
+type StatesAsk = {
+  readonly build: UpgradeBuild;
+  readonly alsoIn: readonly AskedState[];
+  readonly hold: readonly Hold[];
+  readonly later: boolean;
 };
 
 type StateAsk = {
@@ -148,7 +185,29 @@ export class SetState {
   }
 }
 
-export const stateRefusal = (name: string, { reason }: Pick<Row, 'reason'>): Refusal => ({
-  code: 'bad-arguments',
-  message: `The state "${name}" of \`also_in\` was not measured, so nothing was searched: ${reason?.message ?? 'no row came back'}`,
-});
+/** The build in each of the asked states, or why one of them has no numbers. */
+export const statesOf = async (
+  { parts, run, head: { base } }: Pick<Opened, 'parts' | 'run' | 'head'>,
+  { build, alsoIn, hold, later }: StatesAsk,
+): Promise<Result<readonly SetState[], Refusal>> => {
+  if (alsoIn.length === 0) {
+    return { ok: true, value: [] };
+  }
+  run.step('measuring the build in the other states');
+  const candidates = alsoIn.map(({ name, changes }) => ({ name, changes, marks: [] }));
+  const measured = await parts.measure({ build, candidates, signal: run.signal });
+  if (!measured.ok) {
+    return measured;
+  }
+  run.signal.throwIfAborted();
+  const states: SetState[] = [];
+  for (const [i, state] of alsoIn.entries()) {
+    const row = measured.value.rows[i];
+    if (row === undefined || row.reason !== null) {
+      const why = row?.reason.message ?? 'no row came back';
+      return { ok: false, error: stateRefusal(state.name, why) };
+    }
+    states.push(new SetState({ state, row, base, hold, later }));
+  }
+  return { ok: true, value: states };
+};

@@ -9,10 +9,12 @@ import type { AskedChange, AskedList, Candidate as AskedCandidate } from '../cha
 import type { ConfigOption } from '../engine/protocol.ts';
 import type { GuidePlan } from '../measure/guide.ts';
 import type { Candidate } from '../measure/measure.ts';
+import type { AskedState } from '../measure/place.ts';
 import type { Row } from '../measure/row.ts';
 import { BySchema } from '../measure/score.ts';
 import type { By } from '../measure/score.ts';
 import type { Runs } from '../runs/runs.ts';
+import { alsoInArgument, statesIn } from './also-in.ts';
 import { planAndOptions } from './ask-engine.ts';
 import { itemIdsOf, listCandidates, resolveCandidates } from './candidates.ts';
 import { candidateName } from './change-words.ts';
@@ -32,6 +34,7 @@ const MAX_CANDIDATES = 1500;
 type Asked = {
   readonly what: readonly AskedCandidate[] | AskedList;
   readonly by: By | undefined;
+  readonly states: readonly (readonly AskedChange[])[];
   readonly skip: string | undefined;
 };
 
@@ -62,6 +65,7 @@ type Prepared = Made & {
   readonly read: Read;
   readonly plan: GuidePlan;
   readonly options: readonly ConfigOption[];
+  readonly alsoIn: readonly AskedState[];
 };
 
 const changesIn = ({ what }: Asked): readonly AskedChange[] =>
@@ -82,11 +86,15 @@ const prepared = async (
   if (!guided.ok) {
     return guided;
   }
+  const alsoIn = await statesIn(read.value, asked.states, call);
+  if (!alsoIn.ok) {
+    return alsoIn;
+  }
   const made = await candidatesOf(read.value, what, call);
   return made.ok
     ? {
         ok: true,
-        value: { ...made.value, read: read.value, ...guided.value },
+        value: { ...made.value, read: read.value, ...guided.value, alsoIn: alsoIn.value },
       }
     : made;
 };
@@ -100,16 +108,16 @@ const ranked = async (
     return ready;
   }
   const { what, by } = asked;
-  const { read, plan, options, candidates, note } = ready.value;
+  const { read, plan, options, candidates, note, alsoIn } = ready.value;
   expectRows(candidates.length);
   const told = new Set<Row>();
   const done = await call.measure({
-    ...{ build, candidates, options, guide: plan.candidates, signal: call.signal },
+    ...{ build, candidates, options, alsoIn, guide: plan.candidates, signal: call.signal },
     ...(call.runId === undefined ? {} : { runId: call.runId }),
     ...(by === undefined ? {} : { by }),
-    onBase: ({ facts }, ruler) => {
+    onBase: ({ facts }, ruler, states) => {
       const head: RankHead = {
-        ...{ buildId: build.id, file: read.file, ruler, note, first: plan.first },
+        ...{ buildId: build.id, file: read.file, ruler, note, states, first: plan.first },
         basis: basisOf(build, facts, call.versions[build.game]),
         per: isList(what) && what.list === 'passives' ? 'point' : 'row',
       };
@@ -152,6 +160,9 @@ export const rankCommand: Command = command({
       'A list made of Path of Building\'s own data. For example {"list": "anoints"} or {"list": "supports", "skill": "Lightning Arrow"}',
     ),
     by: BySchema.optional(),
+    also_in: alsoInArgument(
+      'Each candidate is measured in each of them too, against the build in that state. One that breaks something in any of them stands among those that break, and the score stays that of the build as given. Every state measures the whole list once more.',
+    ),
     rows: rowsArgument(),
     page: pageArgument(),
     wait_s: waitArgument(),
@@ -159,6 +170,7 @@ export const rankCommand: Command = command({
   }),
   run: async (args, call) => {
     const { build_id: id, candidates, list, by, rows, page, wait_s: waitS } = args;
+    const { also_in: states = [] } = args;
     const what = candidates ?? list;
     if (what === undefined || (candidates !== undefined && list !== undefined)) {
       return refuse(
@@ -171,11 +183,11 @@ export const rankCommand: Command = command({
     if (!build.ok) {
       return build;
     }
-    const asked: Asked = { what, by, skip: args.skip_guide };
+    const asked: Asked = { what, by, states, skip: args.skip_guide };
     return answerOfRun(
       {
         ...{ command: 'rank', args, limit: { ms: LIMIT_MS, from: 'first-row' } },
-        pin: () => call.items.pin(itemIdsOf(changesIn(asked), call.items)),
+        pin: () => call.items.pin(itemIdsOf([changesIn(asked), ...states].flat(), call.items)),
         work: workOf(build.value, asked, call),
       },
       {

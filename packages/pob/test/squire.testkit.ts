@@ -112,17 +112,31 @@ export const playersSetXml = (named: 'in use' | 'first'): string =>
         ['skillMinionItemSet="2"', 'skillMinionItemSet="1"'],
       );
 
+/** His Holyflame Link, which the helmet grants, on weapon set 2 alone and with one gem in it switched off. */
+export const linkOnSecondSetXml = (): string => {
+  const xml = squireXml();
+  const [group = 'no group of the helmet'] =
+    /<Skill [^>]*slot="Helmet"[^>]*>[\s\S]*?<\/Skill>/u.exec(xml) ?? [];
+  const at = group.lastIndexOf('enabled="true"');
+  return swapped(xml, [
+    group,
+    `${group.slice(0, at)}enabled="false"${group.slice(at + 'enabled="true"'.length)}`
+      .replace('set1="true"', 'set1="false"')
+      .replace('set3="true"', 'set3="false"'),
+  ]);
+};
+
 /** What PoB itself counts on this pin, read off its own pass. */
 export const HIS = {
-  'Squire.TotalDPS': 2_575_937.363_263_48,
-  'Squire.CombinedDPS': 2_628_818.384_854_26,
-  'Squire.Speed': 0.745_289_256_198_35,
+  'Squire.TotalDPS': 2_217_258.731_968_37,
+  'Squire.CombinedDPS': 2_263_228.149_681_99,
+  'Squire.Speed': 0.727_438_016_528_93,
   'Squire.Life': 2180,
   'Squire.Toughness': 48,
   'Squire.StunThreshold': 1832.8,
   'Squire.LifeRegenRecovery': 0,
-  'Squire.MovementSpeedMod': 2.8,
-  'Squire.TotalEHP': 122_187.345_683_91,
+  'Squire.MovementSpeedMod': 2.75,
+  'Squire.TotalEHP': 106_726.283_650_99,
 } as const;
 
 export const hisOutputs = (outputs: Outputs): Outputs =>

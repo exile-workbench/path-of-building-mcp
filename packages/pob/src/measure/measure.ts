@@ -1,8 +1,7 @@
 // The one way a candidate is measured: a control row, then one `try` a row, each held to the base of the control. It knows no pool and no command: both come in as functions.
 import type { Game, Result } from '@exile-workbench/contracts';
-import type { Refusal, RefusalCode } from '../answers/answer.ts';
+import type { Refusal } from '../answers/answer.ts';
 import type { PobBuild } from '../builds/build.ts';
-import { listOf } from '../commands/words.ts';
 import type { Tried as Compared } from '../compare/breaks.ts';
 import type {
   BuildFacts,
@@ -16,29 +15,28 @@ import type {
   Outputs,
   Tried,
 } from '../engine/protocol.ts';
-import type { ChangeRefusal } from '../engine/try-notes.ts';
 import { RunEnd } from '../runs/runs.ts';
-import type { MeasuredRow, PathParts, Row, RowParts, UnmeasuredRow } from './row.ts';
+import { namesText, reasonOf, refusedAs, stateRefusal, without } from './no-numbers.ts';
+import type { RefusedChange, Unanswered, Unread, Whole } from './no-numbers.ts';
+import { placedHere, placedIn } from './place.ts';
+import type { AskedState, ChangesThere, StateMeasured } from './place.ts';
+import type { MeasuredRow, PathParts, Row, RowParts, StateRow, UnmeasuredRow } from './row.ts';
 import { rulerOf, squireRulers } from './score.ts';
 import type { By, Ruler, RulerWords } from './score.ts';
 
+/** The first `stateChanges` of its changes make a state of the build the others are made in. It is told against the build as it is given all the same. */
+type OfState = Whole & { readonly stateChanges?: number };
+
 /** A row of `list`, or one that was refused before any engine saw it, so it has codes `list` does not. */
 export type Candidate =
+  | OfState
   | ListRow
   | {
       readonly name: string;
-      readonly refused: Omit<ChangeRefusal, 'code'> & { readonly code: RefusalCode };
+      readonly refused: RefusedChange;
     };
 
 type EngineValue = EngineValues[EngineRequest['op']];
-
-/** Two engines in a row gave an answer `accept` did not take: 'not-accepted'. */
-type Unanswered = {
-  readonly ok: false;
-  readonly code: 'engine-died' | 'engine-timeout' | 'off' | 'busy' | 'not-accepted';
-  readonly message: string;
-  readonly printed: readonly string[];
-};
 
 type AskOptions = {
   readonly signal: AbortSignal;
@@ -80,10 +78,16 @@ export type MeasureAsk = {
   readonly guide?: readonly Candidate[];
   /** A function chooses it on the base, undefined = the ruler of a call without one. */
   readonly by?: By | ((base: Measurement) => By | undefined);
+  /** Other states of the build: every candidate, but none of the guide's, is measured in each of them too, against the build there. */
+  readonly alsoIn?: readonly AskedState[];
   readonly signal: AbortSignal;
   readonly runId?: string;
   /** Once, before any row: what every row is told against, and the ruler that weighs them. */
-  readonly onBase?: (base: Measurement, ruler: RulerWords) => void;
+  readonly onBase?: (
+    base: Measurement,
+    ruler: RulerWords,
+    states: readonly StateMeasured[],
+  ) => void;
   /** As each row of `candidates` ends. One the signal cut off is not told: it is left, not done. */
   readonly onRow?: (row: Row) => void;
 };
@@ -96,106 +100,17 @@ export type MeasuredList = {
   readonly rows: readonly Row[];
   readonly guide: readonly Row[];
   readonly ruler: RulerWords;
+  /** Those of `alsoIn`. */
+  readonly states: readonly StateMeasured[];
 };
 
-/** Rejects with the signal's reason when it falls before the control row ended: there is no base to show then. */
+/** Rejects with the signal's reason when it falls before the control row and the other states ended: there is no base to show then. */
 export type Measure = (ask: MeasureAsk) => Promise<Result<MeasuredList, Refusal>>;
-
-const NAMES_SHOWN = 10;
-
-const namesText = (names: readonly string[]): string => {
-  const more = names.length - NAMES_SHOWN;
-  const shown = names.slice(0, NAMES_SHOWN).join(', ');
-  return more > 0 ? `${shown} and ${String(more)} more` : shown;
-};
-
-type Reason = UnmeasuredRow['reason'] & { readonly code: RefusalCode };
 
 const refused = (error: Refusal): { readonly ok: false; readonly error: Refusal } => ({
   ok: false,
   error,
 });
-
-const lastLine = (printed: readonly string[]): string => {
-  const line = printed.at(-1);
-  return line === undefined
-    ? 'PoB printed nothing before that'
-    : `the last line it printed: ${line}`;
-};
-
-/** Why a request gave no numbers, in the words. `other` = the outputs of a base that read otherwise. */
-const reasonOf = (
-  { code, message, printed }: Extract<EngineAnswer | Unanswered, { readonly ok: false }>,
-  other: readonly string[] = [],
-): Reason => {
-  switch (code) {
-    case 'engine-timeout':
-      return { code, message: 'over 60 s' };
-    case 'engine-died':
-      return { code, message: 'PoB died', hint: lastLine(printed) };
-    case 'bug':
-      return {
-        code: 'engine-died',
-        message: `this module failed on it, which says nothing about the candidate: ${message}`,
-        hint: lastLine(printed),
-      };
-    case 'off':
-    case 'busy':
-      return { code, message };
-    case 'not-accepted':
-      return {
-        code: 'base-differs',
-        message: `two engines read the build itself otherwise than the control row, in ${namesText(other)}`,
-      };
-    case 'refused-by-pob':
-      return { code: 'bad-arguments', message: `Path of Building did not take it: ${message}` };
-  }
-};
-
-/** The members of a row that was not measured. */
-export const NO_NUMBERS = {
-  score: null,
-  columns: [],
-  losses: [],
-  gains: [],
-  moved: [],
-  wearable: null,
-  carried: [],
-  leftBehind: [],
-  notRead: [],
-  zero: null,
-  assumed: [],
-  path: null,
-  points: null,
-  pointsSpare: null,
-} as const;
-
-/** A candidate that is whole. */
-type Whole = Extract<ListRow, { readonly changes: unknown }>;
-
-const without = (
-  { name, changes = [], marks = [] }: Pick<Whole, 'name'> & Partial<Whole>,
-  status: UnmeasuredRow['status'],
-  reason: UnmeasuredRow['reason'],
-): UnmeasuredRow => ({ ...NO_NUMBERS, name, changes, marks, status, reason });
-
-// What failed beside the change: nothing was measured, and nothing was wrong with its words.
-const NO_FAULT_OF_ITS_OWN: readonly RefusalCode[] = [
-  'not-applied',
-  'engine-died',
-  'engine-timeout',
-  'off',
-  'file-unreadable',
-] as const;
-
-const refusedRow = (
-  candidate: Pick<Whole, 'name'> & Partial<Whole>,
-  { code, message, names = [] }: Extract<Candidate, { readonly refused: unknown }>['refused'],
-): UnmeasuredRow =>
-  without(candidate, NO_FAULT_OF_ITS_OWN.includes(code) ? 'not-measured' : 'refused', {
-    ...{ code, message },
-    ...(names.length === 0 ? {} : { hint: listOf(names) }),
-  });
 
 const pathParts = ({ notes: { path } }: TriedState): PathParts =>
   path === null
@@ -256,29 +171,43 @@ const triedOf = (value: EngineValue): Tried => {
   throw new Error('the engine answered "try" with another shape');
 };
 
+/** The build in one state: what makes it of the build as it is given, and what a row there is told against and weighed by. */
+type Place = {
+  readonly changes: readonly Change[];
+  /** What the state itself is measured with: said of it once, and of no row. */
+  readonly assumed: readonly string[];
+  readonly base: Measurement;
+  /** The ruler of a candidate, by its own changes. */
+  readonly rulerFor: (changes: readonly Change[]) => Ruler;
+  readonly placed: (candidate: OfState) => ChangesThere;
+};
+
+type StatePlace = Place & Pick<AskedState, 'name'>;
+
 /** What every row of one call is measured with. */
 type Bench = {
   readonly deps: MeasureDeps;
   readonly ask: MeasureAsk;
-  readonly base: Measurement;
-  /** The ruler of a candidate, by its own changes. */
-  readonly rulerFor: (changes: readonly Change[]) => Ruler;
+  /** The build as it is given. */
+  readonly given: Place;
+  readonly others: readonly StatePlace[];
 };
 
-const measureOne = async (
-  candidate: Whole,
-  { deps, ask: { build, options, signal, runId }, base, rulerFor }: Bench,
-): Promise<Row> => {
-  const { changes, assumed } = deps.prepare(
-    { game: build.game, facts: base.facts, options },
-    candidate.changes,
-  );
-  const whole = { ...candidate, changes };
+/** The given build after `changes`, or why there are no numbers of it. The first `stateChanges` of them make the state the others are made in. */
+const triedWith = async (
+  changes: readonly Change[],
+  { deps, ask: { build, signal, runId }, given: { base } }: Omit<Bench, 'others'>,
+  stateChanges = 0,
+): Promise<TriedState | Unread> => {
   let other: readonly string[] = [];
   const { xml, pointsAtLeast } = build;
   const reply = await deps.ask(
     build.game,
-    { op: 'try', xml, changes, ...(pointsAtLeast === undefined ? {} : { pointsAtLeast }) },
+    {
+      ...{ op: 'try', xml, changes },
+      ...(stateChanges === 0 ? {} : { stateChanges }),
+      ...(pointsAtLeast === undefined ? {} : { pointsAtLeast }),
+    },
     {
       ...{ signal, ...(runId === undefined ? {} : { runId }) },
       accept: (value) => {
@@ -290,19 +219,61 @@ const measureOne = async (
   );
   if (!reply.ok) {
     const status = reply.code === 'refused-by-pob' ? 'refused' : 'not-measured';
-    return without(whole, status, reasonOf(reply, other));
+    return { status, reason: reasonOf(reply, other) };
   }
   const tried = triedOf(reply.value);
-  if ('refused' in tried) {
-    return refusedRow(whole, tried.refused);
+  return 'refused' in tried ? refusedAs(tried.refused) : tried;
+};
+
+const measureOne = async (candidate: OfState, bench: Bench, place: Place): Promise<Row> => {
+  const { deps, ask } = bench;
+  const { build, options } = ask;
+  const { base } = place;
+  const placed = place.placed(candidate);
+  if ('why' in placed) {
+    const reason = { code: 'does-not-fit', message: placed.why };
+    return without(candidate, { status: 'refused', reason });
   }
-  // Every row is told against the one base the answer prints.
+  const { changes, assumed } = deps.prepare(
+    { game: build.game, facts: base.facts, options },
+    placed.changes,
+  );
+  const whole = { ...candidate, changes };
+  const stateChanges = place.changes.length + (candidate.stateChanges ?? 0);
+  const tried = await triedWith([...place.changes, ...changes], bench, stateChanges);
+  if ('status' in tried) {
+    return without(whole, tried);
+  }
+  // Every row is told against the one base the answer prints, in another state against the build there.
   const told = { ...tried, base, changes };
   const parts = deps.describe(build.game, told);
   return measuredRow(whole, told, {
-    ruler: rulerFor(candidate.changes),
-    parts: { ...parts, assumed: [...assumed, ...parts.assumed] },
+    ruler: place.rulerFor(candidate.changes),
+    parts: {
+      ...parts,
+      assumed: [...assumed, ...parts.assumed].filter((line) => !place.assumed.includes(line)),
+    },
   });
+};
+
+/** Without the outputs that moved: a run of a thousand rows would hold their names once more for every state. */
+const stateRow = (state: string, row: Row): StateRow => {
+  const { status, reason, score, columns, losses, gains, wearable, notRead, zero, assumed } = row;
+  return {
+    ...{ state, status, reason, score, columns, losses, gains, wearable, notRead, zero, assumed },
+  };
+};
+
+const measureInAll = async (candidate: Whole, bench: Bench): Promise<Row> => {
+  const [row, inStates] = await Promise.all([
+    measureOne(candidate, bench, bench.given),
+    Promise.all(
+      bench.others.map(async (place) =>
+        stateRow(place.name, await measureOne(candidate, bench, place)),
+      ),
+    ),
+  ]);
+  return row.reason !== null ? row : { ...row, inStates };
 };
 
 const rowsOf = async (
@@ -313,20 +284,22 @@ const rowsOf = async (
   Promise.all(
     candidates.map(async (candidate) => {
       if ('refused' in candidate) {
-        const row = refusedRow({ name: candidate.name }, candidate.refused);
+        const row = without({ name: candidate.name }, refusedAs(candidate.refused));
         onRow(row);
         return row;
       }
       let row: Row;
       try {
-        row = await measureOne(candidate, bench);
+        row = await (bench.others.length === 0
+          ? measureOne(candidate, bench, bench.given)
+          : measureInAll(candidate, bench));
       } catch (e) {
         const { signal } = bench.ask;
         // A bug that surfaces while the run ends is still a bug.
         if (!signal.aborted || !isReasonOf(signal, e)) {
           throw e;
         }
-        return without(candidate, 'not-measured', endOf(signal));
+        return without(candidate, { status: 'not-measured', reason: endOf(signal) });
       }
       onRow(row);
       return row;
@@ -372,7 +345,7 @@ const wordsOf = ({ stats, leftOut }: Ruler): RulerWords => ({ stats, leftOut });
 const runWords = (
   candidates: readonly Candidate[],
   own: Ruler,
-  rulerFor: Bench['rulerFor'],
+  rulerFor: Place['rulerFor'],
 ): RulerWords => {
   const rulers = new Set(
     candidates.flatMap((each) => ('changes' in each ? [rulerFor(each.changes)] : [])),
@@ -382,6 +355,66 @@ const runWords = (
     return wordsOf(own);
   }
   return rulers.size === 1 ? wordsOf(his) : { ...wordsOf(own), squire: wordsOf(his) };
+};
+
+type Rulers = { readonly own: Ruler; readonly rulerFor: Place['rulerFor'] };
+
+const rulersOn = (game: Game, base: Measurement, by: By | undefined): Result<Rulers, Refusal> => {
+  const ruler = rulerOf(game, base, by);
+  if (!ruler.ok) {
+    return ruler;
+  }
+  const own = ruler.value;
+  const squires = by === undefined ? squireRulers(game, base) : () => null;
+  return { ok: true, value: { own, rulerFor: (changes) => squires(changes) ?? own } };
+};
+
+const placeOf = async (
+  { name, changes: asked, groups }: AskedState,
+  bench: Omit<Bench, 'others'>,
+  by: By | undefined,
+): Promise<Result<StatePlace, Refusal>> => {
+  const { build, options } = bench.ask;
+  const { given, deps } = bench;
+  const { facts } = given.base;
+  const { changes, assumed } = deps.prepare({ game: build.game, facts, options }, asked);
+  const tried = await triedWith(changes, bench);
+  if ('status' in tried) {
+    return refused(stateRefusal(name, tried.reason.message));
+  }
+  const { after: base } = tried;
+  const own = deps.describe(build.game, { ...tried, base: given.base, changes });
+  const rulers = rulersOn(build.game, base, by);
+  return rulers.ok
+    ? {
+        ok: true,
+        value: {
+          ...{ name, changes, base, rulerFor: rulers.value.rulerFor },
+          assumed: [...assumed, ...own.assumed],
+          placed: placedIn(
+            { given: facts, there: base.facts },
+            { changes, ...(groups === undefined ? {} : { groups }) },
+          ),
+        },
+      }
+    : refused(stateRefusal(name, rulers.error.message));
+};
+
+/** The build in each of the asked states. One without numbers refuses the call: no row could be told against it. */
+const placesOf = async (
+  states: readonly AskedState[],
+  bench: Omit<Bench, 'others'>,
+  by: By | undefined,
+): Promise<Result<readonly StatePlace[], Refusal>> => {
+  const made = await Promise.all(states.map(async (state) => placeOf(state, bench, by)));
+  const places: StatePlace[] = [];
+  for (const place of made) {
+    if (!place.ok) {
+      return place;
+    }
+    places.push(place.value);
+  }
+  return { ok: true, value: places };
 };
 
 /** All candidates are asked at once: the pool gives them their turns and starts engines by how many wait. */
@@ -395,24 +428,38 @@ export const createMeasure =
     }
     const { base } = control.value;
     const by = typeof ask.by === 'function' ? ask.by(base) : ask.by;
-    const ruler = rulerOf(ask.build.game, base, by);
-    if (!ruler.ok) {
-      return ruler;
+    const rulers = rulersOn(ask.build.game, base, by);
+    if (!rulers.ok) {
+      return rulers;
     }
-    const own = ruler.value;
-    const squires = by === undefined ? squireRulers(ask.build.game, base) : () => null;
-    const rulerFor = (changes: readonly Change[]): Ruler => squires(changes) ?? own;
+    const { own, rulerFor } = rulers.value;
+    const given = {
+      changes: [],
+      assumed: [],
+      base,
+      rulerFor,
+      placed: placedHere,
+    };
+    const { alsoIn = [] } = ask;
+    const others: Awaited<ReturnType<typeof placesOf>> =
+      alsoIn.length === 0
+        ? { ok: true, value: [] }
+        : await placesOf(alsoIn, { deps, ask, given }, by);
+    if (!others.ok) {
+      return others;
+    }
+    const states = others.value.map(({ name, assumed }) => ({ state: name, assumed }));
     const words = runWords(ask.candidates, own, rulerFor);
-    ask.onBase?.(base, words);
-    const bench = { deps, ask, base, rulerFor };
+    ask.onBase?.(base, words, states);
+    const bench = { deps, ask, given, others: others.value };
     const [guide, rows] = await Promise.all([
-      rowsOf(ask.guide ?? [], bench, () => undefined),
+      rowsOf(ask.guide ?? [], { ...bench, others: [] }, () => undefined),
       rowsOf(ask.candidates, bench, ask.onRow ?? (() => undefined)),
     ]);
     return {
       ok: true,
       value: {
-        ...{ base, rows, guide, ruler: words },
+        ...{ base, rows, guide, states, ruler: words },
         control: controlRow(control.value, own),
       },
     };

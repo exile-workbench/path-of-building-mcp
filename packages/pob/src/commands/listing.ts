@@ -14,6 +14,9 @@ const shownText = (text: string): string =>
   text.replaceAll(/\[(?:[^[\]|]*\|)?([^[\]|]*)\]/gu, '$1');
 
 // Only what is printed is read, and a member of another shape is left out of the print, never of the stored item.
+const PropertiesSchema = z
+  .array(z.object({ name: z.string(), values: z.array(z.tuple([z.string()], z.unknown())) }))
+  .catch([]);
 const ItemSchema = z.object({
   name: z.string().catch(''),
   typeLine: z.string().catch(''),
@@ -23,9 +26,8 @@ const ItemSchema = z.object({
   corrupted: z.boolean().catch(false),
   duplicated: z.boolean().catch(false),
   sockets: z.array(z.unknown()).catch([]),
-  properties: z
-    .array(z.object({ name: z.string(), values: z.array(z.tuple([z.string()], z.unknown())) }))
-    .catch([]),
+  properties: PropertiesSchema,
+  grantedSkills: PropertiesSchema,
 });
 
 /** PoE1 writes a line as text, PoE2 as an object with its text in it. */
@@ -51,7 +53,7 @@ const lineRows = (item: StoredListing['item']): readonly string[] =>
       : [`  - ${section}: these lines cannot be read`];
   });
 
-type Property = z.infer<typeof ItemSchema>['properties'][number];
+type Property = z.infer<typeof PropertiesSchema>[number];
 
 /** Some names hold the places of their values, as `Lasts {0} Seconds`. */
 const propertyText = ({ name, values }: Property): string => {
@@ -79,7 +81,9 @@ const itemRows = (item: StoredListing['item']): readonly string[] => {
   const told = about.length === 0 ? '' : ` (${about.join(', ')})`;
   return [
     `${named === '' ? 'an item with no name' : named}${told}`,
-    ...rest.properties.map((property) => `  - ${propertyText(property)}`),
+    ...[...rest.properties, ...rest.grantedSkills].map(
+      (property) => `  - ${propertyText(property)}`,
+    ),
     ...lineRows(item),
   ];
 };

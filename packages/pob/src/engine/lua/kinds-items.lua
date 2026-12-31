@@ -184,12 +184,65 @@ local function missing(from, to)
 	return lost
 end
 
+-- The skills the item in the slot grants, each with the names of the gems in it. PoB 1 keeps no gem beside a granted one.
+local function grantedIn(slot)
+	local list = { }
+	for _, group in ipairs(isPoe2 and build.skillsTab.socketGroupList or { }) do
+		if group.sourceItem and group.slot == slot.slotName and group.gemList[1] then
+			local one = { id = group.gemList[1].skillId, source = group.source, name = StripEscapes(group.gemList[1].nameSpec), gems = { } }
+			for i = 2, #group.gemList do
+				one.gems[i - 1] = StripEscapes(group.gemList[i].nameSpec)
+			end
+			list[#list + 1] = one
+		end
+	end
+	return list
+end
+
 -- What the slot held before the first change of this try that laid hands on it.
 local function remember(draft, slot)
 	draft.heldBefore = draft.heldBefore or { }
 	if not draft.heldBefore[slot.slotName] then
-		draft.heldBefore[slot.slotName] = { parts = partsOf(wornIn(slot)), told = { } }
+		draft.heldBefore[slot.slotName] = { parts = partsOf(wornIn(slot)), told = { }, granted = grantedIn(slot) }
 	end
+end
+
+-- The gems of `one` that stand in no granted skill of its kind in `now`.
+local function gemsLost(one, now)
+	local count, lost = { }, { }
+	for _, other in ipairs(now) do
+		for _, name in ipairs(other.id == one.id and other.gems or { }) do
+			count[name] = (count[name] or 0) + 1
+		end
+	end
+	for _, name in ipairs(one.gems) do
+		count[name] = (count[name] or 0) - 1
+		if count[name] < 0 then
+			lost[#lost + 1] = name
+		end
+	end
+	return lost
+end
+
+-- Told anew after each change of the slot, as what is left behind.
+local function tellGemsLost(draft, slot)
+	local held, now, others = draft.heldBefore[slot.slotName], grantedIn(slot), { }
+	for _, text in ipairs(draft.assumed) do
+		if not (held.gemsTold and held.gemsTold[text]) then
+			others[#others + 1] = text
+		end
+	end
+	held.gemsTold = { }
+	for _, one in ipairs(held.granted) do
+		local lost = gemsLost(one, now)
+		if #lost > 0 then
+			local text = "the item that was in " .. slot.slotName .. " granted " .. one.name .. " with " .. table.concat(lost, ", ")
+				.. " in it, and what is there now has no place for " .. (#lost == 1 and "that gem" or "these gems") .. ": not counted"
+			held.gemsTold[text] = true
+			others[#others + 1] = text
+		end
+	end
+	draft.assumed = others
 end
 
 -- Told anew after each change of the slot: an anoint put back later is not left behind.
@@ -206,6 +259,7 @@ local function tellLeftBehind(draft, slot)
 		others[#others + 1] = part
 	end
 	draft.leftBehind = others
+	tellGemsLost(draft, slot)
 end
 
 local function canChange(item)
@@ -418,6 +472,45 @@ local function itemsChanged(slot)
 	end
 end
 
+local function cutTo(list, count)
+	for i = #list, count + 1, -1 do
+		table.remove(list, i)
+	end
+end
+
+-- PoB 2 finds the group of a granted skill by the source of its item: under another item it drops the group and makes a bare
+-- one. With the source of the new item in it the group stays, with its gems, their state and its weapon sets.
+-- One whose item was taken out before in the same list waits among the removed ones, without its first gem.
+local function follow(one, slot, item, skill)
+	local tab = build.skillsTab
+	for _, group in ipairs(tab.socketGroupList) do
+		local first = group.gemList[1]
+		if group.source == one.source and group.slot == slot.slotName and first and first.skillId == one.id then
+			group.source = item.modSource
+			cutTo(group.gemList, skill.noSupports and 1 or #group.gemList)
+		end
+	end
+	-- The key of `getGrantedSkillGroupKey` (vendor/pob2/src/Modules/CalcSetup.lua:979).
+	local removed, rest = tab.skillSets[tab.activeSkillSetId].removedSocketGroupList, "\0" .. slot.slotName .. "\0" .. one.id
+	local waiting = removed[one.source .. rest]
+	if waiting then
+		removed[one.source .. rest] = nil
+		removed[item.modSource .. rest] = waiting
+		cutTo(waiting.gemList, skill.noSupports and 0 or #waiting.gemList)
+	end
+	one.source = item.modSource
+end
+
+local function followSkills(slot, item, draft)
+	for _, one in ipairs(draft.heldBefore[slot.slotName].granted) do
+		for _, skill in ipairs(item.grantedSkills) do
+			if skill.skillId == one.id then
+				follow(one, slot, item, skill)
+			end
+		end
+	end
+end
+
 local function put(slot, id, draft)
 	local before = slot.nodeId and allocated()
 	slot:SetSelItemId(id)
@@ -456,6 +549,7 @@ kinds.item = {
 		local before, plain = wornIn(slot), partsOf(item)
 		local runes = carry(change.carry, item, before)
 		build.itemsTab:AddItem(item, true)
+		followSkills(slot, item, draft)
 		put(slot, item.id, draft)
 		tellLinks(slot, item, before, draft)
 		tellPicks(item, change.text, draft)

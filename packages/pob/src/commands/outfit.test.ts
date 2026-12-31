@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { page } from '../market/slot.testkit.ts';
 import type { Bench } from './commands.testkit.ts';
-import { marketCommands } from './upgrades.testkit.ts';
+import { marketCommands, stateCounts } from './upgrades.testkit.ts';
 
 const ARGS = { slots: ['Ring 1'], budget: 3 } as const;
 
@@ -31,12 +31,13 @@ describe('outfit', () => {
     const text = async (option: string) =>
       t.text('outfit', {
         ...{ build_id: id, ...ARGS },
-        also_in: [[{ kind: 'config', option, value: true }]],
+        also_in: [[{ kind: 'config', option, value: true }], [{ kind: 'empty', slot: 'Amulet' }]],
       });
 
     expect(await text('conditionEnemyShocked')).toContain(
-      'Every set answered was measured in these states too: conditionEnemyShocked = true',
+      'Every set answered was measured in these states too: conditionEnemyShocked = true; Amulet empty',
     );
+    expect(stateCounts(t, 'conditionEnemyShocked')).toEqual(new Set([1]));
     expect(await t.text('outfit', { build_id: id, ...ARGS, also_in: [] })).toMatch(
       /^The best set /u,
     );

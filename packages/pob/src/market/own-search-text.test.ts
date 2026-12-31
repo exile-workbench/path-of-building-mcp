@@ -41,7 +41,7 @@ const answered = async (more: Partial<OwnQuery> = {}, total = 5) => {
   world.market.search.standing(({ offset = 0 }) =>
     page('ring', { total, offset, ids: offset === 0 ? idsOf('ring', 0, 5) : [] }),
   );
-  const own = queryOfJson({ type: 'Gold Ring' });
+  const own = queryOfJson({ type: 'Gold Ring' }, new Map());
   if (!own.ok) {
     throw new Error(own.error.message);
   }
@@ -85,7 +85,7 @@ describe('the answer of a search', () => {
     // Without weights the site counts further.
     ['no weights', 2000, false],
   ])('by %s with %i found says whether the site counted them all', async (what, total, capped) => {
-    const stats = what === 'weights' ? [{ type: 'weight', filters: [] }] : [];
+    const stats = what === 'weights' ? [{ type: 'weight' }] : [];
     const body = { query: { type: 'Gold Ring', stats }, sort: {} };
     const text = ownSearchHead(await answered({ body }, total), PARTS, '').join('\n');
 

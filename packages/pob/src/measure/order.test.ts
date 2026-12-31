@@ -51,6 +51,33 @@ const rowOf = (name: string, given: Given = {}): MeasuredRow => {
     : { ...row, status, score: null };
 };
 
+const lateIn = (name: string, given: Given): Row => ({
+  ...rowOf(name, given),
+  inStates: [
+    {
+      ...{ state: 'down', status: 'not-measured', score: null, columns: [], losses: [], gains: [] },
+      reason: { code: 'engine-timeout', message: 'over 60 s' },
+      ...{ wearable: null, notRead: [], zero: null, assumed: [] },
+    },
+  ],
+});
+
+describe('rows without numbers in another state', () => {
+  it('have no rank and stand by their own score', () => {
+    const rows = [
+      lateIn('a', { damage: 800 }),
+      lateIn('b', { damage: 900 }),
+      lateIn('c', { damage: 1400 }),
+      rowOf('d', { damage: 700 }),
+    ];
+
+    expect(orderRows(rows).map(({ row, rank }) => [row.name, rank])).toEqual([
+      ...[['d', 1] as const],
+      ...['c', 'b', 'a'].map((name) => [name, null] as const),
+    ]);
+  });
+});
+
 const failed = (
   name: string,
   status: UnmeasuredRow['status'],

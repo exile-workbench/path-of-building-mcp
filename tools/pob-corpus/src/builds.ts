@@ -128,7 +128,6 @@ const common = (): readonly Case[] => [
   { id: 'mods a line PoB cannot read', kind: 'custom-mods', text: UNREAD_LINE },
   { id: 'refused another root', kind: 'refused', broken: 'root' },
   { id: 'refused an unknown target version', kind: 'refused', broken: 'target' },
-  // Last: after it PoB loads no build at all until it is started again.
   { id: 'refused an unknown tree', kind: 'refused', broken: 'tree' },
 ];
 

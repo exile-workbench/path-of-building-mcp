@@ -6,9 +6,11 @@ import { basisRows } from '../answers/basis.ts';
 import type { Basis } from '../answers/basis.ts';
 import type { ItemStore } from '../items/items.ts';
 import { guideLines } from '../measure/guide.ts';
-import { changeText, countsOf, orderRows, tableRows } from '../measure/order.ts';
+import { stateLines, statesStandOn, worstState } from '../measure/in-states.ts';
+import { changeText, countsOf, figureSize, orderRows, tableRows } from '../measure/order.ts';
 import type { RankedRow } from '../measure/order.ts';
-import type { Row } from '../measure/row.ts';
+import type { StateMeasured } from '../measure/place.ts';
+import type { MeasuredRow, Row } from '../measure/row.ts';
 import type { RulerWords } from '../measure/score.ts';
 import type { HeldRun } from '../runs/runs.ts';
 import { answer } from './command.ts';
@@ -31,6 +33,8 @@ export type RankHead = {
   readonly per: 'row' | 'point';
   /** The guide's lines that stand before anything else. */
   readonly first: readonly string[];
+  /** The other states every row was measured in. */
+  readonly states: readonly StateMeasured[];
   /** What holds for the whole list by name, or why it is empty. */
   readonly note: string | null;
 };
@@ -87,6 +91,7 @@ const detailLines = (row: Row, idOf: ItemStore['idOf']): readonly string[] => {
   const left = leftBehind.map(({ kind, text }) => `${kind} ${text}`).join('; ');
   const isElsewhere = row.reason === null && zero === null && moved.length > 0 && standsStill(row);
   return [
+    ...stateLines(row, 'pools'),
     ...(zero === null ? [] : [`No output moved. ${zero.text}`]),
     ...(isElsewhere
       ? [
@@ -149,6 +154,26 @@ const sharedDetails = (rows: readonly Row[], idOf: ItemStore['idOf']): Shared =>
 const isAbove = (figure: RankedRow['figure']): boolean =>
   typeof figure === 'number' ? figure > 0 : figure === 'infinite';
 
+const holdsAsGiven = (row: Row): row is MeasuredRow =>
+  row.reason === null && !row.losses.some(({ breaks }) => breaks);
+
+/** The first row by its score of those another state alone sets back, where it would stand before the best. */
+const setBackText = (ordered: readonly RankedRow[]): string => {
+  const [best] = ordered;
+  const first = ordered.find(({ part, row }) => part === 'breaks' && holdsAsGiven(row));
+  const worst = first?.row.reason === null ? worstState(first.row) : null;
+  if (best === undefined || first === undefined || first.figure === null || worst === null) {
+    return '';
+  }
+  const what = `in the state "${worst.state}" it BREAKS ${worst.what}`;
+  if (first === best) {
+    return `. As the build is given it breaks nothing, ${what}`;
+  }
+  return best.part === 'breaks' || figureSize(first.figure) <= figureSize(best.figure ?? 0)
+    ? ''
+    : `. ${first.row.name} has the higher score ${changeText(first.figure)} and breaks nothing as the build is given, but ${what}`;
+};
+
 const bestText = (
   ordered: readonly RankedRow[],
   { isDone, per, note }: { readonly isDone: boolean } & Pick<RankHead, 'per' | 'note'>,
@@ -168,12 +193,13 @@ const bestText = (
   const unit = per === 'point' ? ' per point' : '';
   const shared = equals > 1 ? `, equal with ${String(equals - 1)} more` : '';
   const score = `score ${changeText(figure)}${unit}${shared}`;
+  const setBack = setBackText(ordered);
   if (part === 'breaks') {
-    return `Every row${so} that has a rank BREAKS something. The least bad by its numbers: ${row.name}, ${score}`;
+    return `Every row${so} that has a rank BREAKS something. The least bad by its numbers: ${row.name}, ${score}${setBack}`;
   }
   return isAbove(figure)
-    ? `The best${so} that breaks nothing: ${row.name}, ${score}`
-    : `Nothing${so} is better than what the build has now. The closest that breaks nothing: ${row.name}, ${score}`;
+    ? `The best${so} that breaks nothing: ${row.name}, ${score}${setBack}`
+    : `Nothing${so} is better than what the build has now. The closest that breaks nothing: ${row.name}, ${score}${setBack}`;
 };
 
 const GUIDE_TITLE = "The guide's own item in that slot, outside the counts and the order:";
@@ -187,7 +213,7 @@ type Told = {
 };
 
 const toldTable = ({ run, head, end, show, idOf }: Told): Result<Answered, Refusal> => {
-  const { per, ruler, basis, file, note, buildId } = head;
+  const { per, ruler, basis, file, note, buildId, states } = head;
   const progress = progressText(run, 'rows');
   const sofar =
     progress === null
@@ -217,6 +243,7 @@ const toldTable = ({ run, head, end, show, idOf }: Told): Result<Answered, Refus
       ...sofar,
       `${counts}. A control row that changes nothing moved nothing`,
       score,
+      ...statesStandOn(states),
       ...(note === null || rows.length === 0 ? [] : [note]),
       ...shared.told,
       ...fileNoteRows(file),

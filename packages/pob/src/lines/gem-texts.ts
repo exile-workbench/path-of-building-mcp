@@ -14,19 +14,22 @@ export type GemTexts = {
   readonly isSamePart: boolean;
 };
 
-/** The groups of the active skill set, in PoB's order. */
-const groupsIn = ({ facts, xml }: CarrySide): readonly XmlElement[] => {
+/** The groups of the active skill set, in PoB's order. Without `active` it is the one the text names. */
+export const groupsOf = (xml: string, active?: number): readonly XmlElement[] => {
   const root = parseBuildXml(xml);
   if (!root.ok) {
     return [];
   }
   const skills = childNamed(root.value, 'Skills');
   const sets = childrenNamed(skills, 'SkillSet');
-  const active = String(facts.sets.skills.active);
+  const id = active === undefined ? attribute(skills, 'activeSkillSet') : String(active);
   // A text from before the skill sets has its groups right there.
-  const set = sets.length === 0 ? skills : sets.find((each) => attribute(each, 'id') === active);
+  const set = sets.length === 0 ? skills : sets.find((each) => attribute(each, 'id') === id);
   return set === undefined ? [] : childrenNamed(set, 'Skill');
 };
+
+const groupsIn = ({ facts, xml }: CarrySide): readonly XmlElement[] =>
+  groupsOf(xml, facts.sets.skills.active);
 
 const gemIn = (
   groups: readonly XmlElement[],

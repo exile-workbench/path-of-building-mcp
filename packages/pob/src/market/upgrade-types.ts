@@ -6,6 +6,7 @@ import type { EquippedItem, ListRow, Measurement } from '../engine/protocol.ts';
 import type { ItemPart } from '../engine/try-notes.ts';
 import type { Guide } from '../measure/guide.ts';
 import type { Measure } from '../measure/measure.ts';
+import type { AskedState, StateMeasured } from '../measure/place.ts';
 import type { MeasuredRow, Row } from '../measure/row.ts';
 import type { By, RulerWords } from '../measure/score.ts';
 import type { ListingStore } from './listings/store.ts';
@@ -64,6 +65,8 @@ export type UpgradeAsk = {
   readonly must: readonly string[];
   readonly later: boolean;
   readonly top: number;
+  /** Other states of the build every found listing is measured in too. */
+  readonly alsoIn?: readonly AskedState[];
   readonly skipGuide?: string;
 };
 
@@ -160,6 +163,8 @@ export type Upgrades = {
   readonly base: Measurement;
   readonly control: MeasuredRow;
   readonly ruler: RulerWords;
+  /** The other states every listing was measured in. */
+  readonly states: readonly StateMeasured[];
   /** Why the Squire's numbers are the score though the caller named none. */
   readonly bySquire: SquireReason | null;
   readonly guide: { readonly first: readonly string[]; readonly rows: readonly Row[] };

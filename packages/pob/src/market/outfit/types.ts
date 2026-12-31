@@ -1,13 +1,14 @@
 // What a run of `outfit` takes and gives, as plain facts with no words.
 import type { Divine, Result } from '@exile-workbench/contracts';
 import type { EquippedItem } from '../../engine/protocol.ts';
+import type { AskedState } from '../../measure/place.ts';
 import type { MeasuredRow } from '../../measure/row.ts';
 import type { By } from '../../measure/score.ts';
 import type { LookListing } from '../slot-looks.ts';
 import type { UpgradeBuild, UpgradeRun, Upgrades } from '../upgrade-types.ts';
 import type { ChosenSet } from './choose.ts';
 import type { Hold } from './rules.ts';
-import type { AskedState, LowerFloor, StateTold } from './states.ts';
+import type { LowerFloor, StateTold } from './states.ts';
 
 export type OutfitAsk = {
   readonly build: UpgradeBuild;
@@ -18,7 +19,7 @@ export type OutfitAsk = {
   readonly slots: readonly string[] | null;
   readonly hold: readonly Hold[];
   readonly later: boolean;
-  /** Other states of the build that every answered set has to hold in too. Null = the one with its banner down, where it counts one. */
+  /** Other states of the build that every answered set has to hold in too. Null = the one with the banner down that the player plants, where it counts one. */
   readonly alsoIn: readonly AskedState[] | null;
   /** How many sets are answered. */
   readonly top: number;
@@ -126,8 +127,8 @@ export type Outfit = {
     readonly floors: readonly { readonly state: string; readonly floors: readonly LowerFloor[] }[];
   };
   /**
-   * Of a build that counts a planted banner: whether its sets were held with it down without being asked. Null = it counts none, or
-   * the caller named other states.
+   * Of a build that counts a banner the player plants: whether its sets were held with it down without being asked. Null = it counts
+   * none, or the caller named other states.
    */
   readonly banner: 'held' | 'off' | 'failed' | null;
   /** The movement speed of the build, where the caller gave no floor for it. */

@@ -1,7 +1,7 @@
 // The answer of `search` as text and as data: the best row first, how it was searched with the link of the query, then every measured listing in its part. It advises no purchase.
 import { numberText } from '../answers/value.ts';
 import { after } from '../commands/words.ts';
-import { changeText, rulerText, rowText } from '../measure/order.ts';
+import { changeText, holdsEverywhere, rulerText, rowText } from '../measure/order.ts';
 import type { MeasuredRow } from '../measure/row.ts';
 import { apartOf, mainRows, partsOf, type SlotGain } from './gains.ts';
 import {
@@ -14,8 +14,10 @@ import {
   ratesText,
   type TextParts,
 } from './head.ts';
+import { notHeldTitle, stateNotes } from './in-states.ts';
 import { lookLinkText } from './link.ts';
 import { floorsBroken } from './outfit/rules.ts';
+import { askedWords } from './own-groups.ts';
 import type { OwnSearch } from './own-search.ts';
 import { outputsAfter } from './plan/slot-plan.ts';
 import { askedText } from './price/answer.ts';
@@ -90,6 +92,8 @@ const searchedLines = (answer: OwnSearch, parts: TextParts): readonly string[] =
   const [look] = looks.looks;
   return [
     `Searched: ${listed(look?.league)}, by the query you gave${after('. Changed in it: ', own.changed.join('; '))}`,
+    // The first line of the answer says it when nothing was found.
+    ...(found === 0 || own.asked.length === 0 ? [] : [`It asks for ${askedWords(own.asked)}`]),
     `Listings: found ${numberText(found)}, read ${String(fetched)} in the order of the search, measured ${String(measured)}, without numbers ${String(refused)}${look === undefined ? '' : keptOutText(look.keptOut)}`,
     ...looks.leftOut.map((left) => `Left out: ${leftText(left)}`),
     ...linkLines(answer, parts),
@@ -165,7 +169,7 @@ const rowParts = (shown: Printer): readonly string[] => {
   const ranks = new Map(kept.map((gain, i) => [gain, i + 1]));
   const ranked = (wanted: (gain: SlotGain) => boolean): readonly string[] =>
     kept.filter(wanted).map((gain) => printed(gain, ranks.get(gain) ?? null));
-  const breaks = ({ row: { losses } }: SlotGain): boolean => losses.some((loss) => loss.breaks);
+  const breaks = ({ row }: SlotGain): boolean => !holdsEverywhere(row);
   const apart = (rows: readonly Found[]): readonly string[] =>
     rows.map((found) => printed(found, null));
   return [
@@ -175,7 +179,7 @@ const rowParts = (shown: Printer): readonly string[] => {
       ranked((gain) => gain.score > 0 && !breaks(gain)),
     ),
     ...titled(
-      'Better by the score, and they break something',
+      notHeldTitle(answer),
       ranked((gain) => gain.score > 0 && breaks(gain)),
     ),
     ...titled(
@@ -209,7 +213,7 @@ const firstLine = (shown: Printer): string => {
     return bestText(best, shown);
   }
   if (found === 0) {
-    return `${slot}: the trade site has no listing for this query`;
+    return `${slot}: the trade site has no listing for this query${after('. It asks for ', askedWords(answer.own.asked))}`;
   }
   if (measured === 0) {
     const [why] = partsOf(slots[0]).noNumbers;
@@ -244,6 +248,7 @@ export const ownSearchRows = (answer: OwnSearch, parts: TextParts): readonly str
   return [
     ...answer.guide.first,
     ...guideRows(shown),
+    ...stateNotes(answer),
     'How it was searched:',
     ...searchedLines(answer, parts),
     '',
@@ -262,7 +267,12 @@ export const ownSearchData = (answer: OwnSearch, parts: TextParts): object => {
   const [look] = looks.looks;
   return {
     ...{ build: build.id, game: build.game, slot, done, ended },
-    ...{ query: own.body, changed_in_query: own.changed, league: look?.league ?? null },
+    ...{
+      query: own.body,
+      changed_in_query: own.changed,
+      asked: own.asked,
+      league: look?.league ?? null,
+    },
     link: look === undefined ? null : lookLinkText(parts.site, build.game, look),
     ...{ counts: countsOf(slots), not_read: look?.keptOut ?? null },
     counted_to_the_end: !looks.countedOut,

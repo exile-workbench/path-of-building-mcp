@@ -4,7 +4,8 @@ import { numberText } from '../answers/value.ts';
 import { after } from '../commands/words.ts';
 import { itemTitle } from '../compare/breaks.ts';
 import { rowLines } from '../compare/row-text.ts';
-import { changeText, rowText } from '../measure/order.ts';
+import { stateLines } from '../measure/in-states.ts';
+import { changeText, holdsEverywhere, rowText } from '../measure/order.ts';
 import type { MeasuredRow, Row } from '../measure/row.ts';
 import {
   apartOf,
@@ -25,6 +26,7 @@ import {
   type TextParts,
 } from './head.ts';
 import { askedText, priceText } from './price/answer.ts';
+import { leadText, lossNote, notHeldTitle, stateNotes, verdictText } from './in-states.ts';
 import { handleText, keyOf } from './shown.ts';
 import type { LookListing } from './slot-looks.ts';
 import { buildLines, unprovenLines } from './unproven.ts';
@@ -100,6 +102,7 @@ export const detailLines = (
   }
   const folded = sections.map((lines) => foldedText(lines, most));
   return [
+    ...stateLines(row, 'pools'),
     ...folded.filter((line) => !SAID.test(line)),
     ...(isFigureless && row.moved.length > 0
       ? [`No shown figure moved, ${String(row.moved.length)} other ones did`]
@@ -108,8 +111,10 @@ export const detailLines = (
 };
 
 /** What keeps a row out of the parts that gain: the rest of it stands in the data. */
-const wearLines = (row: MeasuredRow): readonly string[] =>
-  detailLines(row).filter((line) => line.startsWith('Cannot be worn now: '));
+const wearLines = (row: MeasuredRow): readonly string[] => [
+  ...stateLines(row, 'pools'),
+  ...detailLines(row).filter((line) => line.startsWith('Cannot be worn now: ')),
+];
 
 export const partWords = (parts: readonly { readonly text: string }[]): string =>
   parts.map(({ text }) => `"${text}"`).join(', ');
@@ -194,8 +199,7 @@ const gainsOnlyDressed = (gain: SlotGain, { of }: Shown): boolean => {
   );
 };
 
-const breaks = ({ row: { losses } }: Pick<SlotGain, 'row'>): boolean =>
-  losses.some((loss) => loss.breaks);
+const breaks = ({ row }: Pick<SlotGain, 'row'>): boolean => !holdsEverywhere(row);
 
 /** The first list in its parts. A row keeps its number by the first column. */
 const mainParts = (shown: Shown): readonly string[] => {
@@ -213,7 +217,7 @@ const mainParts = (shown: Shown): readonly string[] => {
       of((gain) => gain.score > 0 && !breaks(gain)),
     ),
     ...titled(
-      'Better by the score, and they break something',
+      notHeldTitle(shown.answer),
       of((gain) => gain.score > 0 && breaks(gain)),
     ),
     ...titled('Better only with the worn runes and anoint on them', of(dressed)),
@@ -232,8 +236,7 @@ const byDivineRows = (shown: Shown): readonly string[] => {
   const { byDivine, small } = buildLists(lookedSlots(answer.slots), answer.top);
   const rows = byDivine.map((gain, i) => {
     const each = `score ${changeText(gain.perDivine)} for each divine`;
-    const loss = breaks(gain) ? ', and it breaks something' : '';
-    return `${String(i + 1)}. ${titleOf(gain)}: ${each}, ${changeText(gain.score)} in all${loss}; ${listingText(gain, shown)}`;
+    return `${String(i + 1)}. ${titleOf(gain)}: ${each}, ${changeText(gain.score)} in all${lossNote(gain.row)}; ${listingText(gain, shown)}`;
   });
   return [
     ...titled('The same by the gain for each divine, as they read', rows),
@@ -285,12 +288,7 @@ const apartRows = (shown: Shown): readonly string[] => {
 
 export const bestText = (gain: SlotGain, shown: Pick<Shown, 'of'>): string => {
   const { slot, row, listing } = gain;
-  const broken = row.losses.filter((loss) => loss.breaks).map(({ what }) => what);
-  const safe =
-    broken.length === 0
-      ? 'and breaks nothing that Path of Building checks'
-      : `but it breaks something: ${broken.join('; ')}`;
-  return `${slot}: the best measured listing is ${titleOf(gain)}, ${changeText(gain.score)} by the score as it reads, asks ${askedText(listing.price)}, ${handleText(shown.of(gain)?.handle)}, ${safe}`;
+  return `${slot}: ${leadText(row)} ${titleOf(gain)}, ${changeText(gain.score)} by the score as it reads, asks ${askedText(listing.price)}, ${handleText(shown.of(gain)?.handle)}, ${verdictText(row)}`;
 };
 
 /** The answer itself, on one line. */
@@ -374,6 +372,7 @@ export const upgradesRows = (
     ...(ended === null
       ? []
       : [`Cut short, ${ended}: what was measured until then is below, the rest is named`]),
+    ...stateNotes(answer),
     ...unprovenLines(answer),
     ...buildLines(answer),
     ...guideRows(shown),

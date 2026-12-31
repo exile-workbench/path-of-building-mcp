@@ -10,7 +10,12 @@ export type WornSide = {
   readonly outputs: Outputs;
   /** The weapon's own damage per second, null when it is no weapon. */
   readonly weaponDps: number | null;
+  /** The other states of the build the item has to hold in too. */
+  readonly states?: readonly SlotInState[];
 };
+
+/** The slot in another state of the build: with the worn item and with the blank one. */
+export type SlotInState = { readonly outputs: Outputs; readonly blank: Outputs };
 
 export type MainSkillSide = {
   /** The slots of the weapons the main skill hits with, of its own weapon set only. Empty for a spell. */
@@ -31,7 +36,9 @@ const numberOf = (outputs: Outputs, name: string): number => {
   return value;
 };
 
-const resistanceNeeds = (blank: Outputs, worn: Outputs): readonly Need[] => {
+type ResistanceNeed = Extract<Need, { readonly kind: 'resistance' }>;
+
+const resistanceNeeds = (blank: Outputs, worn: Outputs): readonly ResistanceNeed[] => {
   const immune = blank.get('ChaosInoculation') === true;
   return ELEMENTS.filter((element) => !(element === 'chaos' && immune)).flatMap((element) => {
     const name = POB_NAME[element];
@@ -42,6 +49,16 @@ const resistanceNeeds = (blank: Outputs, worn: Outputs): readonly Need[] => {
     return min > 0 ? [{ kind: 'resistance', element, min }] : [];
   });
 };
+
+/** For each element the most that any state asks for: an item with less breaks something in that one. */
+const mostOf = (needs: readonly ResistanceNeed[]): readonly Need[] =>
+  ELEMENTS.flatMap((element) => {
+    const min = Math.max(
+      0,
+      ...needs.filter((need) => need.element === element).map((need) => need.min),
+    );
+    return min > 0 ? [{ kind: 'resistance', element, min }] : [];
+  });
 
 /**
  * The needs of a slot. `blank` is the build measured with the blank item in it, `worn` null for an empty slot, which
@@ -58,7 +75,11 @@ export const needsOf = (
   const dps = main.hitsWith.includes(worn.slot) ? (worn.weaponDps ?? 0) : 0;
   const links = main.links ?? 0;
   return [
-    ...resistanceNeeds(blank, worn.outputs),
+    ...mostOf(
+      [{ blank, outputs: worn.outputs }, ...(worn.states ?? [])].flatMap((each) =>
+        resistanceNeeds(each.blank, each.outputs),
+      ),
+    ),
     ...(dps > 0 ? [{ kind: 'weapon-dps', min: dps } as const] : []),
     // One socket has no link to ask for.
     ...(links > 1 ? [{ kind: 'links', min: links } as const] : []),

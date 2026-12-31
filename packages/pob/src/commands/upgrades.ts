@@ -2,11 +2,14 @@
 import { DivineSchema } from '@exile-workbench/contracts';
 import { z } from 'zod';
 import type { PobBuild } from '../builds/build.ts';
+import type { AskedChange } from '../changes/change.ts';
 import { MUST_ASKS } from '../market/head.ts';
 import { upgradesData, upgradesRows } from '../market/rows.ts';
 import type { UpgradeAsk, Upgrades } from '../market/upgrade-types.ts';
 import { createUpgrades } from '../market/upgrades.ts';
 import { BySchema } from '../measure/score.ts';
+import { alsoInArgument, statesOfBuild } from './also-in.ts';
+import { itemIdsOf } from './candidates.ts';
 import { buildIdArgument, command, refuse, type Call, type Command } from './command.ts';
 import { heldBuild } from './held-build.ts';
 import { answerOfRun, waitArgument, type RunText } from './held-run.ts';
@@ -23,17 +26,23 @@ type Asked = {
   readonly ask: UpgradeAsk & { readonly build: PobBuild };
   /** Null = the whole build. */
   readonly place: { readonly slot: string; readonly type: string | null } | null;
+  readonly states: readonly (readonly AskedChange[])[];
 };
 
 const searched = async (
-  { ask, place }: Asked,
+  { ask: given, place, states }: Asked,
   call: Call,
   context: Context,
 ): ReturnType<typeof searchedFor<Upgrades>> =>
   searchedFor<Upgrades>(
     {
-      build: ask.build,
+      build: given.build,
       search: async (parts, run) => {
+        const alsoIn = await statesOfBuild(given.build, states, call);
+        if (!alsoIn.ok) {
+          return alsoIn;
+        }
+        const ask = { ...given, alsoIn: alsoIn.value };
         const upgrades = createUpgrades(parts);
         return place === null ? upgrades.all(ask, run) : upgrades.slot({ ...ask, ...place }, run);
       },
@@ -86,6 +95,9 @@ export const upgradesCommand: Command = command({
         `Lines every found item has to have, as the game writes them, for example "+10% to all Elemental Resistances". The number is the least that is taken. Each is ${MUST_ASKS}`,
       ),
     by: BySchema.optional(),
+    also_in: alsoInArgument(
+      'Each found listing is measured in each of them too, against the build in that state. One that breaks something in any of them stands among those that break and is not named as the best, and the score stays that of the build as given. Every state measures each listing once more.',
+    ),
     top: z
       .int()
       .min(1)
@@ -109,7 +121,7 @@ export const upgradesCommand: Command = command({
   }),
   run: async (args, call) => {
     const { build_id: id, slot, all, cap, by, must = [], top, later, type, wait_s: waitS } = args;
-    const { skip_guide: skipGuide } = args;
+    const { skip_guide: skipGuide, also_in: states = [] } = args;
     if ((slot === undefined) === (all === undefined)) {
       return refuse(
         'bad-arguments',
@@ -122,6 +134,7 @@ export const upgradesCommand: Command = command({
       return build;
     }
     const asked: Asked = {
+      states,
       ask: {
         ...{ build: build.value, must, top, later: later === true },
         cap: cap === undefined ? null : DivineSchema.parse(cap),
@@ -133,6 +146,7 @@ export const upgradesCommand: Command = command({
     return answerOfRun(
       {
         ...{ command: 'upgrades', args, limit: MARKET_LIMIT },
+        pin: () => call.items.pin(itemIdsOf(states.flat(), call.items)),
         work: async (context) =>
           searched(asked, { ...call, signal: context.signal, runId: context.runId }, context),
       },

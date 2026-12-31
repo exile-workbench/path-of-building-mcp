@@ -6,6 +6,7 @@ import { after, firstOf } from '../commands/words.ts';
 import { itemTitle } from '../compare/breaks.ts';
 import { changeText, rulerText } from '../measure/order.ts';
 import { lookedSlots, partsOf } from './gains.ts';
+import { needsNote } from './in-states.ts';
 import { lookLinkText } from './link.ts';
 import { foundBy } from './look-pages.ts';
 import type { MarketRefusal } from './port.ts';
@@ -105,12 +106,12 @@ const wearText = (limits: SlotPlan['limits']): string => {
 };
 
 /** The limits of a slot with their values. */
-const limitsText = ({ needs, limits, floor }: SlotPlan): string =>
+const limitsText = ({ needs, limits, floor }: SlotPlan, answer: Pick<Upgrades, 'states'>): string =>
   [
     wearText(limits),
     needs.length === 0
       ? 'nothing the slot must keep'
-      : `the slot must keep ${needs.map(needText).join(', ')}`,
+      : `the slot must keep ${needs.map(needText).join(', ')}${needsNote(answer)}`,
     ...(floor === null ? [] : ['not below the worn item by weight']),
   ].join('; ');
 
@@ -315,7 +316,7 @@ const slotHead = (slot: LookedSlot, answer: Upgrades, parts: TextParts): readonl
   const { plan, looks } = slot;
   const nothing = mustOnNothing(slot);
   return [
-    `Limits: ${limitsText(plan)}`,
+    `Limits: ${limitsText(plan, answer)}`,
     nothing === null ? `Listings: ${countsText(countsIn(slot))}` : `Listings: ${nothing}`,
     ...noteLines(slot),
     ...uniqueLines(slot, parts),
